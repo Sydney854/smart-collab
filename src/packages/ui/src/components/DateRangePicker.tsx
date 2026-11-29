@@ -1,6 +1,6 @@
 "use client";
 
-import { endOfDay, endOfMonth, endOfYear, startOfDay, startOfMonth, startOfYear, subDays, subMonths } from "date-fns";
+import { endOfDay, endOfMonth, endOfQuarter, endOfYear, startOfDay, startOfMonth, startOfQuarter, startOfYear, subDays, subMonths, subQuarters } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -10,7 +10,7 @@ import { Calendar } from "./ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 
 /** Raccourcis du calendrier global (décision du 28/11/2026) */
-export const RANGE_PRESETS = ["today", "yesterday", "last7", "last30", "thisMonth", "lastMonth", "thisYear"] as const;
+export const RANGE_PRESETS = ["today", "yesterday", "last7", "last30", "thisMonth", "lastMonth", "thisQuarter", "lastQuarter", "thisYear"] as const;
 export type RangePreset = (typeof RANGE_PRESETS)[number];
 export type RangeValue = { preset: RangePreset | "custom"; from: Date; to: Date };
 
@@ -33,6 +33,12 @@ export function presetRange(preset: RangePreset, today: Date = new Date()): { fr
     case "lastMonth": {
       const m = subMonths(today, 1);
       return { from: startOfMonth(m), to: endOfMonth(m) };
+    }
+    case "thisQuarter":
+      return { from: startOfQuarter(today), to: end };
+    case "lastQuarter": {
+      const q = subQuarters(today, 1);
+      return { from: startOfQuarter(q), to: endOfQuarter(q) };
     }
     case "thisYear":
       return { from: startOfYear(today), to: end > endOfYear(today) ? endOfYear(today) : end };

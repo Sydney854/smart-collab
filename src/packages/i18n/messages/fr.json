@@ -334,7 +334,9 @@
       "choose": "Choisir…",
       "from": "Du",
       "to": "Au",
-      "dateLabel": "{label} : {date}"
+      "dateLabel": "{label} : {date}",
+      "thisQuarter": "Ce trimestre",
+      "lastQuarter": "Trimestre dernier"
     }
   },
   "dashboard": {

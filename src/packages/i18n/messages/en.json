@@ -334,7 +334,9 @@
       "choose": "Choose…",
       "from": "From",
       "to": "To",
-      "dateLabel": "{label}: {date}"
+      "dateLabel": "{label}: {date}",
+      "thisQuarter": "This quarter",
+      "lastQuarter": "Last quarter"
     }
   },
   "dashboard": {
