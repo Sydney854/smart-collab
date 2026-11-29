@@ -86,7 +86,7 @@ Principaux textes de l'écran (fichiers de traduction `packages/i18n`).
 
 > Cette section **remplace** les mentions plus anciennes de cette fiche qui la contredisent : fil d'Ariane, palette dans l'en-tête, « Verrouiller », bandeau « en ligne » (remplacé par l'icône réseau), recherche en plein écran sur téléphone (à trancher).
 
-Maquettes : [tailles et ordre](../references/barre-du-haut/tailles-et-ordre.png) (taille **B** retenue), [calendrier](../references/barre-du-haut/calendrier.png), [notifications](../references/barre-du-haut/notifications.png), [profil](../references/barre-du-haut/profil.png), [recherche](../references/barre-du-haut/recherche.png). Données fictives uniquement.
+Maquettes : [tailles et ordre](../references/barre-du-haut/tailles-et-ordre.png) (taille **B** retenue), [calendrier Du / Au](../references/barre-du-haut/calendrier-du-au.png), [notifications](../references/barre-du-haut/notifications.png), [profil](../references/barre-du-haut/profil.png), [recherche](../references/barre-du-haut/recherche.png). Données fictives uniquement.
 
 - Carte blanche arrondie, en mode Liste comme en Mosaïque.
 - À gauche — Liste : bouton du menu latéral, puis Liste / Mosaïque. Mosaïque : Liste / Mosaïque, puis l'entreprise et « ··· » (détail ; « Changer d'entreprise » seulement si la personne en a plusieurs). Plus de fil « entreprise › écran ».
