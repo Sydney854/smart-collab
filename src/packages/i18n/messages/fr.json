@@ -322,8 +322,6 @@
       "hint": "Tapez un mot pour trouver un écran ou une action."
     },
     "range": {
-      "open": "Période : {period}",
-      "presets": "Raccourcis de période",
       "today": "Aujourd'hui",
       "yesterday": "Hier",
       "last7": "7 derniers jours",
@@ -331,15 +329,12 @@
       "thisMonth": "Ce mois-ci",
       "lastMonth": "Mois dernier",
       "thisYear": "Cette année",
-      "custom": "Personnalisée",
-      "cancel": "Annuler",
-      "apply": "Appliquer",
-      "view": "Affichage du calendrier",
-      "days": "Jours",
-      "months": "Mois",
-      "year": "Année",
-      "prevYear": "Année précédente",
-      "nextYear": "Année suivante"
+      "label": "Période",
+      "shortcut": "Raccourci",
+      "choose": "Choisir…",
+      "from": "Du",
+      "to": "Au",
+      "dateLabel": "{label} : {date}"
     }
   },
   "dashboard": {

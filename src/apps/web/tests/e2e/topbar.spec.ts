@@ -57,27 +57,32 @@ test("recherche : loupe ou Ctrl + K, filtres des modules installés, action rapi
   await expect(page.locator('[data-screen="settings"]')).toBeVisible();
 });
 
-test("calendrier global : un raccourci change toute la page et reste retenu", async ({ page }) => {
+test("calendrier global (proposition 3) : raccourci, puis « Du » et « Au », appliqués tout de suite et retenus", async ({ page }) => {
   await open(page);
-  const btn = page.getByTestId("range-button");
-  await expect(btn).toBeVisible();
+  const shortcut = page.getByTestId("range-shortcut");
+  await expect(shortcut).toHaveValue("thisMonth");
   const revenue = page.getByTestId("kpis").locator("> *").first();
   const before = await revenue.innerText();
-  await btn.click();
-  const panel = page.getByTestId("range-panel");
-  await expect(panel.getByRole("radio", { name: "Ce mois-ci" })).toHaveAttribute("aria-checked", "true");
-  await panel.getByRole("radio", { name: "Cette année" }).click();
-  // Annuler ne change rien
-  await panel.getByRole("button", { name: "Annuler" }).click();
-  expect(await revenue.innerText()).toBe(before);
-  await btn.click();
-  await page.getByTestId("range-panel").getByRole("radio", { name: "Cette année" }).click();
-  await page.getByTestId("range-panel").getByRole("button", { name: "Appliquer" }).click();
+  await shortcut.selectOption("thisYear");
   await expect(revenue).not.toHaveText(before);
-  const label = await btn.innerText();
-  expect(label).toMatch(/01 janv\. \d{4}/);
+  await expect(page.getByTestId("range-from")).toHaveText(/^01\/01\/\d{4}/);
+  // « Du » : un calendrier d'un mois qui se referme dès qu'on choisit le jour ; le raccourci passe à « Choisir… »
+  await page.getByTestId("range-from").click();
+  await page.getByRole("dialog").getByRole("button", { name: /15/ }).first().click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByTestId("range-from")).toHaveText(/^15\/01\/\d{4}/);
+  await expect(shortcut).toHaveValue("");
+  const label = await page.getByTestId("range-from").innerText();
   await page.reload();
-  await expect(page.getByTestId("range-button")).toHaveText(label);
+  await expect(page.getByTestId("range-from")).toHaveText(label);
+  // Pas de date « Au » avant « Du » (sur le mois en cours, quand on est après le 15)
+  if (new Date().getDate() > 15) {
+    await shortcut.selectOption("thisMonth");
+    await page.getByTestId("range-from").click();
+    await page.getByRole("dialog").getByRole("button", { name: /15/ }).first().click();
+    await page.getByTestId("range-to").click();
+    await expect(page.getByRole("dialog").getByRole("button", { name: /14/ }).first()).toBeDisabled();
+  }
 });
 
 test("notifications : panneau avec « Uniquement non lu », vide quand il n'y a rien de réel", async ({ page }) => {
@@ -149,38 +154,15 @@ test("barre du haut à 390 px, en anglais et en sombre : panneaux sans erreur, s
   await noFrench("notifications", page.getByTestId("notifications-panel"));
   await fits("notifications");
   await page.keyboard.press("Escape");
-  await page.getByTestId("range-button").click();
-  await expect(page.getByTestId("range-panel")).toBeVisible();
-  await noFrench("calendrier", page.getByTestId("range-panel"));
-  const panel = (await page.getByTestId("range-panel").boundingBox())!;
+  await noFrench("période", page.getByTestId("range-picker"));
+  await page.getByTestId("range-to").click();
+  const panel = (await page.getByRole("dialog").boundingBox())!;
   expect(panel.x).toBeGreaterThanOrEqual(0);
   expect(panel.x + panel.width).toBeLessThanOrEqual(390);
+  await fits("calendrier");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "User menu" }).click();
   await noFrench("profil", page.getByRole("menu"));
   expect(errors).toEqual([]);
 });
 
-test("calendrier, onglet Mois : année, 1 clic = un mois, 2 clics = plusieurs mois, mois à venir grisés, onglet retenu", async ({ page }) => {
-  await open(page);
-  await page.getByTestId("range-button").click();
-  const panel = page.getByTestId("range-panel");
-  await expect(panel.getByRole("tab", { name: "Jours" })).toHaveAttribute("aria-selected", "true");
-  await panel.getByRole("tab", { name: "Mois" }).click();
-  const grid = panel.getByTestId("month-grid");
-  await grid.getByRole("combobox", { name: "Année" }).selectOption("2025");
-  await grid.getByRole("button", { name: "mai 2025" }).click();
-  await expect(panel.getByTestId("range-draft")).toHaveText("01/05/2025 – 31/05/2025");
-  await grid.getByRole("button", { name: "février 2025" }).click();
-  await expect(panel.getByTestId("range-draft")).toHaveText("01/02/2025 – 31/05/2025");
-  await expect(grid.getByRole("button", { name: "mars 2025" })).toHaveAttribute("data-inside", "true");
-  // Mois à venir : grisés
-  const nextYear = String(new Date().getFullYear());
-  await grid.getByRole("combobox", { name: "Année" }).selectOption(nextYear);
-  const month = new Date().getMonth();
-  if (month < 11) await expect(grid.getByRole("button").nth(month + 1 + 2)).toBeDisabled();
-  await panel.getByRole("button", { name: "Annuler" }).click();
-  // L'onglet choisi est retenu
-  await page.getByTestId("range-button").click();
-  await expect(page.getByTestId("range-panel").getByRole("tab", { name: "Mois" })).toHaveAttribute("aria-selected", "true");
-});

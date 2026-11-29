@@ -322,8 +322,6 @@
       "hint": "Type a word to find a screen or an action."
     },
     "range": {
-      "open": "Period: {period}",
-      "presets": "Period shortcuts",
       "today": "Today",
       "yesterday": "Yesterday",
       "last7": "Last 7 days",
@@ -331,15 +329,12 @@
       "thisMonth": "This month",
       "lastMonth": "Last month",
       "thisYear": "This year",
-      "custom": "Custom",
-      "cancel": "Cancel",
-      "apply": "Apply",
-      "view": "Calendar view",
-      "days": "Days",
-      "months": "Months",
-      "year": "Year",
-      "prevYear": "Previous year",
-      "nextYear": "Next year"
+      "label": "Period",
+      "shortcut": "Shortcut",
+      "choose": "Choose…",
+      "from": "From",
+      "to": "To",
+      "dateLabel": "{label}: {date}"
     }
   },
   "dashboard": {

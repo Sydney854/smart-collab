@@ -1,15 +1,12 @@
 "use client";
 
-import { endOfDay, endOfMonth, endOfYear, isSameMonth, startOfDay, startOfMonth, startOfYear, subDays, subMonths } from "date-fns";
-import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { endOfDay, endOfMonth, endOfYear, startOfDay, startOfMonth, startOfYear, subDays, subMonths } from "date-fns";
+import { CalendarIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import type { DateRange } from "react-day-picker";
-import { useIsMobile } from "../hooks/use-mobile";
+import { useState } from "react";
 import { useDateLocale, useFormatDate } from "../lib/dates";
 import { Button } from "./ui/button";
 import { Calendar } from "./ui/calendar";
-import { useStorageKey } from "./SearchDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 
 /** Raccourcis du calendrier global (décision du 28/11/2026) */
@@ -42,219 +39,98 @@ export function presetRange(preset: RangePreset, today: Date = new Date()): { fr
   }
 }
 
-const VIEW_KEY = "sc-range-view";
-const YEARS_BACK = 9;
-
-/**
- * Vue « Mois » (maquette validée le 28/11/2026) : année au choix, 12 mois en grille.
- * 1 clic = tout le mois ; 2 clics = du premier au second mois. Mois à venir grisés.
- */
-function MonthGrid({ draft, onPick }: { draft: RangeValue; onPick: (from: Date, to: Date) => void }) {
+/** Champ de date : un bouton, et un calendrier d'un seul mois qui se referme dès qu'on choisit le jour. */
+function DayField({ label, value, onPick, disabled, testId }: { label: string; value: Date; onPick: (d: Date) => void; disabled: (d: Date) => boolean; testId: string }) {
   const t = useTranslations("ui.range");
+  const locale = useDateLocale();
   const formatDate = useFormatDate();
-  const today = new Date();
-  const [year, setYear] = useState(draft.to.getFullYear());
-  const [anchor, setAnchor] = useState<Date | null>(null);
-  const first = today.getFullYear() - YEARS_BACK;
-  const short = (d: Date) => {
-    const s = formatDate(d, "MMM");
-    return s.charAt(0).toUpperCase() + s.slice(1);
-  };
+  const [open, setOpen] = useState(false);
   return (
-    <div className="flex flex-col gap-3 p-3" data-testid="month-grid">
-      <div className="flex items-center gap-1 rounded-lg border px-1">
-        <Button variant="ghost" size="icon" className="size-8" aria-label={t("prevYear")} disabled={year <= first} onClick={() => setYear(year - 1)}>
-          <ChevronLeftIcon />
-        </Button>
-        <select
-          aria-label={t("year")}
-          value={year}
-          onChange={(e) => setYear(Number(e.target.value))}
-          className="h-9 flex-1 cursor-pointer appearance-none bg-transparent text-center font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {Array.from({ length: YEARS_BACK + 1 }, (_, i) => today.getFullYear() - i).map((y) => (
-            <option key={y} value={y}>
-              {y}
-            </option>
-          ))}
-        </select>
-        <Button variant="ghost" size="icon" className="size-8" aria-label={t("nextYear")} disabled={year >= today.getFullYear()} onClick={() => setYear(year + 1)}>
-          <ChevronRightIcon />
-        </Button>
-      </div>
-      <div className="grid grid-cols-3 gap-2" role="grid" aria-label={t("months")}>
-        {Array.from({ length: 12 }, (_, m) => {
-          const d = new Date(year, m, 1);
-          const future = d > today;
-          const edge = isSameMonth(d, draft.from) || isSameMonth(d, draft.to);
-          const inside = d > draft.from && d < startOfMonth(draft.to);
-          return (
-            <button
-              key={m}
-              type="button"
-              disabled={future}
-              aria-pressed={edge || inside}
-              aria-label={formatDate(d, "LLLL yyyy")}
-              data-current={isSameMonth(d, today) || undefined}
-              data-edge={edge || undefined}
-              data-inside={(inside && !edge) || undefined}
-              onClick={() => {
-                if (!anchor) {
-                  setAnchor(d);
-                  onPick(startOfMonth(d), endOfMonth(d));
-                } else {
-                  const [a, b] = anchor <= d ? [anchor, d] : [d, anchor];
-                  setAnchor(null);
-                  onPick(startOfMonth(a), endOfMonth(b));
-                }
-              }}
-              className="h-11 w-24 rounded-lg border text-sm font-semibold outline-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:text-muted-foreground/50 disabled:hover:border-border data-[current]:ring-2 data-[current]:ring-foreground data-[current]:ring-inset data-[edge]:border-primary data-[edge]:bg-primary data-[edge]:text-primary-foreground data-[inside]:border-primary/40 data-[inside]:bg-primary/15 max-sm:w-full"
-            >
-              {short(d)}
-            </button>
-          );
-        })}
-      </div>
+    <div className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+      <span aria-hidden>{label}</span>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button variant="outline" className="min-w-36 justify-between bg-card font-medium text-foreground tabular-nums data-[state=open]:border-primary" aria-label={t("dateLabel", { label, date: formatDate(value, "dd/MM/yyyy") })} data-testid={testId}>
+            {formatDate(value, "dd/MM/yyyy")}
+            <CalendarIcon aria-hidden />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="end" collisionPadding={8} className="w-auto p-0">
+          <Calendar
+            mode="single"
+            required
+            locale={locale}
+            selected={value}
+            defaultMonth={value}
+            disabled={disabled}
+            showOutsideDays={false}
+            formatters={{
+              // Nom du mois avec une majuscule, jours en une lettre (L M M J V S D)
+              formatCaption: (d) => {
+                const s = formatDate(d, "LLLL yyyy");
+                return s.charAt(0).toUpperCase() + s.slice(1);
+              },
+              formatWeekdayName: (d) => formatDate(d, "EEEEE").toUpperCase(),
+            }}
+            onSelect={(d) => {
+              if (!d) return;
+              onPick(d);
+              setOpen(false);
+            }}
+            className="p-3 [--cell-size:--spacing(9)]"
+          />
+        </PopoverContent>
+      </Popover>
     </div>
   );
 }
 
 /**
- * Calendrier global d'un module (ex. Tableau de bord) : raccourcis à gauche, deux mois côte à côte,
- * « Appliquer » valide la période (un seul mois sur téléphone). Le module décide où retenir la période.
+ * Calendrier global d'un module (proposition 3 validée le 29/11/2026) : un raccourci dans une liste,
+ * puis deux champs « Du » et « Au ». Chaque choix s'applique tout de suite ; le module décide où retenir la période.
  */
 export function DateRangePicker({ value, onChange }: { value: RangeValue; onChange: (value: RangeValue) => void }) {
   const t = useTranslations("ui.range");
-  const locale = useDateLocale();
-  const formatDate = useFormatDate();
-  const isMobile = useIsMobile();
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<RangeValue>(value);
-  const [month, setMonth] = useState<Date>(subMonths(value.to, 1));
-  // Onglet Jours / Mois : « Jours » par défaut, puis le dernier choix retenu sur l'appareil
-  const viewKey = useStorageKey(VIEW_KEY);
-  const [view, setView] = useState<"days" | "months">("days");
-  useEffect(() => {
-    try {
-      if (window.localStorage.getItem(viewKey) === "months") setView("months");
-    } catch {
-      // Stockage indisponible : « Jours »
-    }
-  }, [viewKey]);
-  const chooseView = (v: "days" | "months") => {
-    setView(v);
-    try {
-      window.localStorage.setItem(viewKey, v);
-    } catch {
-      // Rien à faire
-    }
-  };
-
-  const label = `${formatDate(value.from, "dd MMM yyyy")} – ${formatDate(value.to, "dd MMM yyyy")}`;
-
+  const today = endOfDay(new Date());
   return (
-    <Popover
-      open={open}
-      onOpenChange={(o) => {
-        setOpen(o);
-        if (o) {
-          // À chaque ouverture, on repart de la période en cours
-          setDraft(value);
-          setMonth(isMobile ? value.to : subMonths(value.to, 1));
-        }
-      }}
-    >
-      <PopoverTrigger asChild>
-        <Button variant="outline" className="bg-card font-medium tabular-nums data-[state=open]:border-primary" aria-label={t("open", { period: label })} data-testid="range-button">
-          <CalendarIcon aria-hidden />
-          {label}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" collisionPadding={8} className="w-auto max-w-[calc(100vw-1rem)] p-0" data-testid="range-panel">
-        <div className="flex flex-col sm:flex-row">
-          <div role="radiogroup" aria-label={t("presets")} className="flex flex-wrap gap-1 border-b p-2 sm:w-44 sm:flex-col sm:flex-nowrap sm:border-r sm:border-b-0">
-            {[...RANGE_PRESETS, "custom" as const].map((p) => (
-              <button
-                key={p}
-                type="button"
-                role="radio"
-                aria-checked={draft.preset === p}
-                onClick={() => {
-                  if (p === "custom") setDraft({ ...draft, preset: "custom" });
-                  else {
-                    const r = presetRange(p);
-                    setDraft({ preset: p, ...r });
-                    setMonth(isMobile ? r.to : subMonths(r.to, 1));
-                  }
-                }}
-                className="shrink-0 rounded-lg px-3 py-2 text-left text-sm whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-checked:bg-primary/15 aria-checked:font-semibold aria-checked:text-gold-strong"
-              >
-                {t(p)}
-              </button>
-            ))}
-          </div>
-          <div className="flex flex-col">
-            <div role="tablist" aria-label={t("view")} className="mx-3 mt-3 inline-flex self-start overflow-hidden rounded-lg border">
-              {(["days", "months"] as const).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  role="tab"
-                  aria-selected={view === v}
-                  onClick={() => chooseView(v)}
-                  className="px-4 py-1.5 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-selected:bg-primary aria-selected:text-primary-foreground"
-                >
-                  {t(v)}
-                </button>
-              ))}
-            </div>
-            {view === "months" ? (
-              <MonthGrid key={String(open)} draft={draft} onPick={(from, to) => setDraft({ preset: "custom", from, to: endOfDay(to) })} />
-            ) : (
-            <Calendar
-              mode="range"
-              locale={locale}
-              numberOfMonths={isMobile ? 1 : 2}
-              showOutsideDays={false}
-              // Nom du mois avec une majuscule (« Octobre 2026 »), comme sur la maquette
-              formatters={{
-                formatCaption: (d) => {
-                  const s = formatDate(d, "LLLL yyyy");
-                  return s.charAt(0).toUpperCase() + s.slice(1);
-                },
-                // Jours en une lettre majuscule (L M M J V S D), comme sur la maquette
-                formatWeekdayName: (d) => formatDate(d, "EEEEE").toUpperCase(),
-              }}
-              month={month}
-              onMonthChange={setMonth}
-              selected={{ from: draft.from, to: draft.to } satisfies DateRange}
-              onSelect={(r) => {
-                if (!r?.from) return;
-                setDraft({ preset: "custom", from: startOfDay(r.from), to: endOfDay(r.to ?? r.from) });
-              }}
-              className="p-3 [--cell-size:--spacing(9)]"
-            />
-            )}
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t px-3 py-2.5">
-          <span className="mr-auto text-sm text-muted-foreground tabular-nums" data-testid="range-draft">
-            {formatDate(draft.from, "dd/MM/yyyy")} – {formatDate(draft.to, "dd/MM/yyyy")}
-          </span>
-          <Button variant="outline" size="sm" onClick={() => setOpen(false)}>
-            {t("cancel")}
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => {
-              onChange(draft);
-              setOpen(false);
-            }}
-          >
-            {t("apply")}
-          </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
+    <div className="flex flex-wrap items-end gap-2" data-testid="range-picker" role="group" aria-label={t("label")}>
+      <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+        {t("shortcut")}
+        <select
+          value={value.preset === "custom" ? "" : value.preset}
+          onChange={(e) => {
+            const p = e.target.value as RangePreset | "";
+            if (p) onChange({ preset: p, ...presetRange(p) });
+          }}
+          data-testid="range-shortcut"
+          className="h-8 rounded-md border bg-card px-2.5 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <option value="">{t("choose")}</option>
+          {RANGE_PRESETS.map((p) => (
+            <option key={p} value={p}>
+              {t(p)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <DayField
+        label={t("from")}
+        value={value.from}
+        testId="range-from"
+        disabled={(d) => d > today}
+        onPick={(d) => {
+          const from = startOfDay(d);
+          // Si la date de début dépasse la date de fin, la fin suit
+          onChange({ preset: "custom", from, to: from > value.to ? endOfDay(d) : value.to });
+        }}
+      />
+      <DayField
+        label={t("to")}
+        value={value.to}
+        testId="range-to"
+        disabled={(d) => d < startOfDay(value.from) || d > today}
+        onPick={(d) => onChange({ preset: "custom", from: value.from, to: endOfDay(d) })}
+      />
+    </div>
   );
 }
