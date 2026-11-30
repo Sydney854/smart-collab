@@ -95,7 +95,7 @@ function DayField({ label, value, onPick, min, testId }: { label: string; value:
   const goTo = (d: Date) => setMonth(d > lastMonth ? lastMonth : d < new Date(firstYear, 0, 1) ? new Date(firstYear, 0, 1) : d);
 
   return (
-    <div className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+    <div className="flex flex-col gap-0.5 text-[11px] font-semibold text-muted-foreground">
       <span aria-hidden>{label}</span>
       <Popover
         open={open}
@@ -108,20 +108,20 @@ function DayField({ label, value, onPick, min, testId }: { label: string; value:
         }}
       >
         <PopoverTrigger asChild>
-          <Button variant="outline" className="min-w-36 justify-between bg-card font-medium text-foreground tabular-nums data-[state=open]:border-primary" aria-label={t("dateLabel", { label, date: formatDate(value, "dd/MM/yyyy") })} data-testid={testId}>
+          <Button variant="outline" size="sm" className="h-7 min-w-28 justify-between gap-1.5 bg-card px-2 text-xs font-medium text-foreground tabular-nums data-[state=open]:border-primary [&_svg]:size-3.5" aria-label={t("dateLabel", { label, date: formatDate(value, "dd/MM/yyyy") })} data-testid={testId}>
             {formatDate(value, "dd/MM/yyyy")}
             <CalendarIcon aria-hidden />
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="end" collisionPadding={8} className="w-auto p-0" data-testid={`${testId}-calendar`}>
-          <div className="flex flex-col items-center gap-1 px-3 pt-3">
+        <PopoverContent align="start" collisionPadding={8} className="w-auto p-0" data-testid={`${testId}-calendar`}>
+          <div className="flex flex-col items-center gap-0.5 px-2 pt-2">
             {/* Année au-dessus du mois : un clic ouvre la liste des années */}
             <span className="relative inline-flex items-center">
               <select
                 aria-label={t("year")}
                 value={month.getFullYear()}
                 onChange={(e) => goTo(new Date(Number(e.target.value), month.getMonth(), 1))}
-                className="cursor-pointer appearance-none rounded-md bg-transparent py-0.5 pr-6 pl-2 text-sm font-semibold text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="cursor-pointer appearance-none rounded-md bg-transparent py-0.5 pr-6 pl-2 text-xs font-semibold text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {Array.from({ length: YEARS_BACK + 1 }, (_, i) => today.getFullYear() - i).map((y) => (
                   <option key={y} value={y}>
@@ -132,7 +132,7 @@ function DayField({ label, value, onPick, min, testId }: { label: string; value:
               <ChevronDownIcon className="pointer-events-none absolute right-1 size-3.5 text-muted-foreground" aria-hidden />
             </span>
             <div className="flex w-full items-center justify-between gap-2">
-              <Button variant="ghost" size="icon" className="size-8" aria-label={t("prevMonth")} disabled={showMonths || month <= new Date(firstYear, 0, 1)} onClick={() => goTo(subMonths(month, 1))}>
+              <Button variant="ghost" size="icon" className="size-7" aria-label={t("prevMonth")} disabled={showMonths || month <= new Date(firstYear, 0, 1)} onClick={() => goTo(subMonths(month, 1))}>
                 <ChevronLeftIcon />
               </Button>
               <button
@@ -140,19 +140,19 @@ function DayField({ label, value, onPick, min, testId }: { label: string; value:
                 aria-expanded={showMonths}
                 aria-label={t("chooseMonth", { month: capital(formatDate(month, "LLLL")) })}
                 onClick={() => setShowMonths(!showMonths)}
-                className="rounded-md px-2 py-1 text-base font-semibold text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-primary/15"
+                className="rounded-md px-2 py-0.5 text-sm font-semibold text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-primary/15"
                 data-testid={`${testId}-month-title`}
               >
                 {capital(formatDate(month, "LLLL"))}
               </button>
-              <Button variant="ghost" size="icon" className="size-8" aria-label={t("nextMonth")} disabled={showMonths || month >= lastMonth} onClick={() => goTo(new Date(month.getFullYear(), month.getMonth() + 1, 1))}>
+              <Button variant="ghost" size="icon" className="size-7" aria-label={t("nextMonth")} disabled={showMonths || month >= lastMonth} onClick={() => goTo(new Date(month.getFullYear(), month.getMonth() + 1, 1))}>
                 <ChevronRightIcon />
               </Button>
             </div>
           </div>
           {showMonths ? (
             // Les 12 mois de l'année affichée ; mois à venir grisés, mois en cours encadré
-            <div className="grid grid-cols-3 gap-2 p-3" role="group" aria-label={t("months", { year: month.getFullYear() })} data-testid={`${testId}-months`}>
+            <div className="grid grid-cols-3 gap-1.5 p-2" role="group" aria-label={t("months", { year: month.getFullYear() })} data-testid={`${testId}-months`}>
               {Array.from({ length: 12 }, (_, m) => {
                 const d = new Date(month.getFullYear(), m, 1);
                 const current = d.getFullYear() === today.getFullYear() && m === today.getMonth();
@@ -168,7 +168,7 @@ function DayField({ label, value, onPick, min, testId }: { label: string; value:
                       setMonth(d);
                       setShowMonths(false);
                     }}
-                    className="h-10 w-[5.5rem] rounded-lg border text-sm font-semibold outline-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border data-[today]:ring-2 data-[today]:ring-foreground data-[today]:ring-inset aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:text-primary-foreground"
+                    className="h-8 w-[4.5rem] rounded-md border text-xs font-semibold outline-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border data-[today]:ring-2 data-[today]:ring-foreground data-[today]:ring-inset aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:text-primary-foreground"
                   >
                     {capital(formatDate(d, "MMM"))}
                   </button>
@@ -194,7 +194,7 @@ function DayField({ label, value, onPick, min, testId }: { label: string; value:
                 onPick(d);
                 setOpen(false);
               }}
-              className="p-3 pt-1 [--cell-size:--spacing(9)]"
+              className="p-2 pt-0.5 text-xs [--cell-size:--spacing(7)]"
             />
           )}
         </PopoverContent>
@@ -216,8 +216,8 @@ export function DateRangePicker({ value, onChange }: { value: RangeValue; onChan
   const quarters = shown.filter((p) => p in QUARTERS);
   const others = shown.filter((p) => !(p in QUARTERS));
   return (
-    <div className="flex flex-wrap items-end gap-2" data-testid="range-picker" role="group" aria-label={t("label")}>
-      <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+    <div className="flex flex-wrap items-end gap-1.5" data-testid="range-picker" role="group" aria-label={t("label")}>
+      <label className="flex flex-col gap-0.5 text-[11px] font-semibold text-muted-foreground">
         {t("shortcut")}
         <select
           value={value.preset !== "custom" && shown.includes(value.preset) ? value.preset : ""}
@@ -226,7 +226,7 @@ export function DateRangePicker({ value, onChange }: { value: RangeValue; onChan
             if (p) onChange({ preset: p, ...presetRange(p) });
           }}
           data-testid="range-shortcut"
-          className="h-8 rounded-md border bg-card px-2.5 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-7 w-36 rounded-md border bg-card px-2 text-xs font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <option value="">{t("choose")}</option>
           {others.map((p) => (

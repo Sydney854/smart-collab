@@ -122,7 +122,8 @@ export function DashboardScreen() {
   return (
     <>
       <div className="mx-auto flex max-w-7xl flex-col gap-6">
-        <header className="flex flex-wrap items-start justify-between gap-3">
+        {/* Période à gauche, sous le titre, en petit (demande du 30/11/2026) */}
+        <header className="flex flex-col items-start gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
             <p className="mt-1 text-muted-foreground">{t("subtitle")}</p>
