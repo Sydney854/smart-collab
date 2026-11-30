@@ -343,10 +343,10 @@
       "chooseMonth": "{month} : afficher les 12 mois",
       "months": "Mois de {year}",
       "quarters": "Trimestres {year}",
-      "q1": "1er trimestre (janv. – mars)",
-      "q2": "2e trimestre (avr. – juin)",
-      "q3": "3e trimestre (juil. – sept.)",
-      "q4": "4e trimestre (oct. – déc.)"
+      "q1": "1er trimestre",
+      "q2": "2e trimestre",
+      "q3": "3e trimestre",
+      "q4": "4e trimestre"
     }
   },
   "dashboard": {

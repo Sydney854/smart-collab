@@ -44,13 +44,15 @@ export const PERIOD_SHORTCUTS = ["today", "yesterday", "last7", "last30", "thisM
 export type PeriodShortcut = (typeof PERIOD_SHORTCUTS)[number];
 export const DEFAULT_PERIOD_DEFAULT: PeriodShortcut = "thisMonth";
 /** Liste enregistrée sous forme « today,last7,… » ; toute valeur inconnue est ignorée */
-export const DEFAULT_PERIOD_SHORTCUTS = PERIOD_SHORTCUTS.join(",");
+// Liste proposée au départ (décision du 30/11/2026) ; les autres raccourcis se réactivent dans Paramètres → Apparence
+export const DEFAULT_PERIOD_LIST: readonly PeriodShortcut[] = ["today", "yesterday", "last7", "thisMonth", "lastMonth", "q1", "q2", "q3", "q4", "thisYear"];
+export const DEFAULT_PERIOD_SHORTCUTS = DEFAULT_PERIOD_LIST.join(",");
 export function isPeriodShortcut(value: unknown): value is PeriodShortcut {
   return typeof value === "string" && (PERIOD_SHORTCUTS as readonly string[]).includes(value);
 }
 export function parsePeriodShortcuts(value: string | undefined): PeriodShortcut[] {
   const list = (value ?? "").split(",").filter(isPeriodShortcut);
-  return list.length > 0 ? PERIOD_SHORTCUTS.filter((p) => list.includes(p)) : [...PERIOD_SHORTCUTS];
+  return PERIOD_SHORTCUTS.filter((p) => (list.length > 0 ? list : DEFAULT_PERIOD_LIST).includes(p));
 }
 export const WEEK_STARTS = ["monday", "sunday"] as const;
 export type WeekStart = (typeof WEEK_STARTS)[number];

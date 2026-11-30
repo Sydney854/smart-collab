@@ -67,7 +67,10 @@ test("calendrier global (proposition 3) : raccourci, puis « Du » et « Au », 
   await expect(revenue).not.toHaveText(before);
   await expect(page.getByTestId("range-from")).toHaveText(/^01\/01\/\d{4}/);
   // Trimestre (demande du 29/11/2026) : le trimestre en cours commence le 1er janvier, avril, juillet ou octobre
-  await shortcut.selectOption("thisQuarter");
+  // Liste proposée au départ (30/11/2026) : sans « 30 derniers jours », « Ce trimestre » ni « Trimestre dernier »
+  for (const gone of ["30 derniers jours", "Ce trimestre", "Trimestre dernier"]) await expect(shortcut.locator("option", { hasText: gone })).toHaveCount(0);
+  await expect(shortcut.locator("option", { hasText: "1er trimestre" })).toHaveText("1er trimestre");
+  await shortcut.selectOption(`q${Math.floor(new Date().getMonth() / 3) + 1}`);
   await expect(page.getByTestId("range-from")).toHaveText(/^01\/(01|04|07|10)\/\d{4}/);
   await shortcut.selectOption("thisYear");
   // « Du » : un calendrier d'un mois qui se referme dès qu'on choisit le jour ; le raccourci passe à « Choisir… »
