@@ -528,7 +528,11 @@
       "failed": "L'opération a échoué. Réessayez.",
       "core": "Le socle est toujours actif : il ne se désinstalle pas."
     },
-    "installedLiveToast": "« {name} » installée"
+    "installedLiveToast": "« {name} » installée",
+    "familyFilter": "Famille",
+    "allFamilies": "Toutes les familles",
+    "searchApps": "Rechercher une application",
+    "noResult": "Aucune application ne correspond à votre recherche."
   },
   "wizard": {
     "step": "Première connexion · étape 3 sur 5",

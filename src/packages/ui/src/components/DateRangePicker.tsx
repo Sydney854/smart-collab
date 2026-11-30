@@ -62,8 +62,10 @@ export function presetRange(preset: RangePreset, today: Date = new Date()): { fr
     case "q2":
     case "q3":
     case "q4": {
-      // Trimestres 1 à 4 de l'année en cours (demande du 30/11/2026)
-      const start = new Date(today.getFullYear(), QUARTERS[preset], 1);
+      // Trimestres 1 à 4 de l'année en cours (demande du 30/11/2026) ; un trimestre pas encore commencé
+      // (raccourci retenu d'une année sur l'autre) prend celui de l'année précédente, jamais une période à l'envers
+      let start = new Date(today.getFullYear(), QUARTERS[preset], 1);
+      if (start > end) start = new Date(today.getFullYear() - 1, QUARTERS[preset], 1);
       return { from: start, to: upToToday(endOfQuarter(start)) };
     }
     case "thisYear":
@@ -214,9 +216,11 @@ export function DateRangePicker({ value, onChange }: { value: RangeValue; onChan
   const today = new Date();
   const shown = parsePeriodShortcuts(periodShortcuts).filter((p) => available(p, today));
   const quarters = shown.filter((p) => p in QUARTERS);
-  const others = shown.filter((p) => !(p in QUARTERS));
+  // Ordre validé le 30/11 : …, Mois dernier, trimestres, puis Cette année
+  const others = shown.filter((p) => !(p in QUARTERS) && p !== "thisYear");
+  const after = shown.filter((p) => p === "thisYear");
   return (
-    <div className="flex flex-wrap items-end gap-1.5" data-testid="range-picker" role="group" aria-label={t("label")}>
+    <div className="flex max-w-full flex-nowrap items-end gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible" data-testid="range-picker" role="group" aria-label={t("label")}>
       <label className="flex flex-col gap-0.5 text-[11px] font-semibold text-muted-foreground">
         {t("shortcut")}
         <select
@@ -243,6 +247,11 @@ export function DateRangePicker({ value, onChange }: { value: RangeValue; onChan
               ))}
             </optgroup>
           )}
+          {after.map((p) => (
+            <option key={p} value={p}>
+              {t(p)}
+            </option>
+          ))}
         </select>
       </label>
       <DayField

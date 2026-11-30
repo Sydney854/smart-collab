@@ -3,7 +3,7 @@
 import { ConfirmDialog, ModuleIcon, type ModuleIconKey, iconSizeVars, useAppearance } from "@smart-collab/ui";
 import { Button } from "@smart-collab/ui/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@smart-collab/ui/components/ui/dialog";
-import { ArchiveIcon, BlocksIcon, CheckIcon, ClockIcon, LockIcon } from "lucide-react";
+import { ArchiveIcon, BlocksIcon, CheckIcon, ClockIcon, LockIcon, SearchIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -42,14 +42,55 @@ export function StoreLive({ initial }: { initial: StoreData }) {
   };
 
   const families = ["core", "sales", "supply", "finance"] as const;
+  // Filtre par famille et recherche (fiche core.apps), sans accents ni majuscules
+  const [family, setFamily] = useState<string>("all");
+  const [query, setQuery] = useState("");
+  const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const matches = (a: StoreApp) => !query.trim() || fold(`${a.name.fr} ${a.name.en}`).includes(fold(query.trim()));
+  const visible = data.apps.filter((a) => (family === "all" || a.category === family) && matches(a));
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6" data-testid="store-live">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="mt-1 text-muted-foreground">{t("subtitle")}</p>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+          <p className="mt-1 text-muted-foreground">{t("subtitle")}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label={t("familyFilter")}
+            value={family}
+            onChange={(e) => setFamily(e.target.value)}
+            data-testid="store-family"
+            className="h-9 rounded-md border bg-card px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="all">{t("allFamilies")}</option>
+            {families.map((f) => (
+              <option key={f} value={f}>
+                {tf(f)}
+              </option>
+            ))}
+          </select>
+          <div className="relative">
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("searchApps")}
+              aria-label={t("searchApps")}
+              data-testid="store-search"
+              className="h-9 w-48 rounded-md border bg-card pr-2 pl-8 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </div>
+        </div>
       </header>
+      {visible.length === 0 && (
+        <p className="rounded-xl border bg-card p-6 text-center text-sm text-muted-foreground" data-testid="store-empty">
+          {t("noResult")}
+        </p>
+      )}
       {families.map((family) => {
-        const apps = data.apps.filter((a) => a.category === family);
+        const apps = visible.filter((a) => a.category === family);
         if (apps.length === 0) return null;
         return (
           <section key={family} className="flex flex-col gap-3">

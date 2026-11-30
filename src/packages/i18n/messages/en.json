@@ -528,7 +528,11 @@
       "failed": "The operation failed. Please try again.",
       "core": "The core is always on: it cannot be uninstalled."
     },
-    "installedLiveToast": "“{name}” installed"
+    "installedLiveToast": "“{name}” installed",
+    "familyFilter": "Family",
+    "allFamilies": "All families",
+    "searchApps": "Search an app",
+    "noResult": "No app matches your search."
   },
   "wizard": {
     "step": "First sign-in · step 3 of 5",
