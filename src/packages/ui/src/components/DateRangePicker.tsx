@@ -113,7 +113,7 @@ function DayField({ label, value, onPick, min, testId }: { label: string; value:
             <CalendarIcon aria-hidden />
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="start" collisionPadding={8} className="w-auto p-0" data-testid={`${testId}-calendar`}>
+        <PopoverContent align="end" collisionPadding={8} className="w-auto p-0" data-testid={`${testId}-calendar`}>
           <div className="flex flex-col items-center gap-0.5 px-2 pt-2">
             {/* Année au-dessus du mois : un clic ouvre la liste des années */}
             <span className="relative inline-flex items-center">
