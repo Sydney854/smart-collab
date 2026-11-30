@@ -170,3 +170,55 @@ test("barre du haut à 390 px, en anglais et en sombre : panneaux sans erreur, s
   expect(errors).toEqual([]);
 });
 
+
+test("calendrier : année au-dessus du mois (liste des années), clic sur le mois = les 12 mois ; trimestres 1 à 4", async ({ page }) => {
+  await open(page);
+  // Trimestres de l'année en cours : seuls ceux déjà commencés
+  const options = await page.getByTestId("range-shortcut").locator("optgroup option").allInnerTexts();
+  expect(options[0]).toContain("1er trimestre");
+  expect(options.length).toBe(Math.floor(new Date().getMonth() / 3) + 1);
+  await page.getByTestId("range-shortcut").selectOption("q1");
+  await expect(page.getByTestId("range-from")).toHaveText(/^01\/01\/\d{4}/);
+  await expect(page.getByTestId("range-to")).toHaveText(/^31\/03\/\d{4}/);
+
+  await page.getByTestId("range-from").click();
+  const cal = page.getByTestId("range-from-calendar");
+  const year = cal.getByRole("combobox", { name: "Année" });
+  const title = cal.getByTestId("range-from-month-title");
+  const yb = (await year.boundingBox())!;
+  const tb = (await title.boundingBox())!;
+  expect(yb.y + yb.height).toBeLessThanOrEqual(tb.y + 1);
+  await expect(title).toHaveText("Janvier");
+  // Liste des années
+  const thisYear = new Date().getFullYear();
+  await year.selectOption(String(thisYear - 1));
+  // Clic sur le mois : les 12 mois de l'année affichée
+  await title.click();
+  const months = cal.getByTestId("range-from-months");
+  await expect(months.getByRole("button")).toHaveCount(12);
+  await months.getByRole("button", { name: `juin ${thisYear - 1}` }).click();
+  await expect(title).toHaveText("Juin");
+  await cal.getByRole("button", { name: /15/ }).first().click();
+  await expect(page.getByTestId("range-from")).toHaveText(`15/06/${thisYear - 1}`);
+});
+
+test("Paramètres → Apparence : barre de période (raccourcis affichés, raccourci par défaut, premier jour)", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Menu utilisateur" }).click();
+  await page.getByRole("menuitem", { name: "Paramètres" }).click();
+  const section = page.getByTestId("setting-period");
+  await expect(section).toBeVisible();
+  // Masquer « Hier », choisir « Cette année » par défaut, la semaine commence le dimanche
+  await section.getByRole("checkbox", { name: "Hier" }).click();
+  await section.getByTestId("setting-period-default").selectOption("thisYear");
+  await section.getByRole("radio", { name: "Dimanche" }).click();
+  await page.reload();
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("sc-dashboard-period")) localStorage.removeItem(k); });
+  await page.reload();
+  const shortcut = page.getByTestId("range-shortcut");
+  await expect(shortcut).toHaveValue("thisYear");
+  await expect(shortcut.locator("option", { hasText: "Hier" })).toHaveCount(0);
+  await page.getByTestId("range-to").click();
+  await expect(page.getByTestId("range-to-calendar").locator("th, [role=columnheader]").first()).toHaveText("D");
+});

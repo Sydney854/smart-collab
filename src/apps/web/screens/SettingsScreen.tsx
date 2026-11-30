@@ -3,6 +3,14 @@
 import {
   BAR_POSITIONS,
   type BarPosition,
+  DateRangePicker,
+  PERIOD_SHORTCUTS,
+  type PeriodShortcut,
+  type RangeValue,
+  WEEK_STARTS,
+  type WeekStart,
+  parsePeriodShortcuts,
+  presetRange,
   ICON_SIZES,
   ICON_STYLES,
   type IconSize,
@@ -20,7 +28,8 @@ import { useOpenScreen } from "@smart-collab/ui";
 import { CheckIcon, ChevronRightIcon, ShieldCheckIcon, UsersIcon } from "lucide-react";
 import { useCan } from "@/lib/permissions";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
+import { type ReactNode, useState } from "react";
 
 const PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "pos", "stock", "purchases", "finance"];
 
@@ -52,7 +61,17 @@ function Choice({ checked, onSelect, label, hint, children }: { checked: boolean
  */
 export function SettingsScreen() {
   const t = useTranslations("settings");
-  const { iconStyle, iconSize, wizardLayout, barPosition, set } = useAppearance();
+  const { iconStyle, iconSize, wizardLayout, barPosition, periodShortcuts, periodDefault, weekStart, set } = useAppearance();
+  const tr = useTranslations("ui.range");
+  const shortcuts = parsePeriodShortcuts(periodShortcuts);
+  // Aperçu de la barre de période, avec les réglages en cours
+  const [preview, setPreview] = useState<RangeValue>(() => ({ preset: periodDefault, ...presetRange(periodDefault) }));
+  const toggleShortcut = (p: PeriodShortcut, on: boolean) => {
+    const next = PERIOD_SHORTCUTS.filter((x) => (x === p ? on : shortcuts.includes(x)));
+    if (next.length === 0) return; // au moins un raccourci reste affiché
+    set("periodShortcuts", next.join(","));
+    if (!next.includes(periodDefault)) set("periodDefault", next[0] as PeriodShortcut);
+  };
   const ta = useTranslations("admin");
   const can = useCan();
   const openScreen = useOpenScreen();
@@ -148,6 +167,55 @@ export function SettingsScreen() {
               {BAR_POSITIONS.map((p: BarPosition) => (
                 <Choice key={p} checked={barPosition === p} onSelect={() => set("barPosition", p)} label={t(`barPositions.${p}`)} />
               ))}
+            </div>
+          </section>
+
+          <section aria-labelledby="set-period" data-testid="setting-period" className="flex flex-col gap-4">
+            <div>
+              <h2 id="set-period" className="font-semibold">{t("period")}</h2>
+              <p className="text-sm text-muted-foreground">{t("periodHint")}</p>
+            </div>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-2 text-sm font-medium">{t("periodShortcuts")}</legend>
+              <div className="grid gap-x-4 gap-y-2 @md:grid-cols-2 @2xl:grid-cols-3">
+                {PERIOD_SHORTCUTS.map((p) => (
+                  <label key={p} className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                      checked={shortcuts.includes(p)}
+                      disabled={shortcuts.length === 1 && shortcuts.includes(p)}
+                      onCheckedChange={(c) => toggleShortcut(p, c === true)}
+                    />
+                    {tr(p)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <label className="flex flex-col gap-1 text-sm font-medium @xl:max-w-xs">
+              {t("periodDefault")}
+              <select
+                value={periodDefault}
+                onChange={(e) => set("periodDefault", e.target.value as PeriodShortcut)}
+                data-testid="setting-period-default"
+                className="h-9 rounded-md border bg-card px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {shortcuts.map((p) => (
+                  <option key={p} value={p}>
+                    {tr(p)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div>
+              <p id="set-week" className="mb-2 text-sm font-medium">{t("weekStart")}</p>
+              <div role="radiogroup" aria-labelledby="set-week" className="grid grid-cols-2 gap-3 @xl:max-w-md">
+                {WEEK_STARTS.map((w: WeekStart) => (
+                  <Choice key={w} checked={weekStart === w} onSelect={() => set("weekStart", w)} label={t(`weekStarts.${w}`)} />
+                ))}
+              </div>
+            </div>
+            <div className="rounded-xl border bg-muted p-4" aria-label={t("preview")}>
+              <p className="mb-2 text-xs font-semibold text-muted-foreground uppercase">{t("preview")}</p>
+              <DateRangePicker value={preview} onChange={setPreview} />
             </div>
           </section>
 

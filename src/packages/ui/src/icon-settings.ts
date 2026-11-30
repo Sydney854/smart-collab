@@ -36,6 +36,29 @@ export function isBarPosition(value: unknown): value is BarPosition {
   return typeof value === "string" && (BAR_POSITIONS as readonly string[]).includes(value);
 }
 
+/**
+ * Barre de période (calendrier global), personnalisable dans Paramètres → Apparence (demande du 30/11/2026) :
+ * raccourcis affichés, raccourci par défaut, premier jour de la semaine.
+ */
+export const PERIOD_SHORTCUTS = ["today", "yesterday", "last7", "last30", "thisMonth", "lastMonth", "thisQuarter", "lastQuarter", "q1", "q2", "q3", "q4", "thisYear"] as const;
+export type PeriodShortcut = (typeof PERIOD_SHORTCUTS)[number];
+export const DEFAULT_PERIOD_DEFAULT: PeriodShortcut = "thisMonth";
+/** Liste enregistrée sous forme « today,last7,… » ; toute valeur inconnue est ignorée */
+export const DEFAULT_PERIOD_SHORTCUTS = PERIOD_SHORTCUTS.join(",");
+export function isPeriodShortcut(value: unknown): value is PeriodShortcut {
+  return typeof value === "string" && (PERIOD_SHORTCUTS as readonly string[]).includes(value);
+}
+export function parsePeriodShortcuts(value: string | undefined): PeriodShortcut[] {
+  const list = (value ?? "").split(",").filter(isPeriodShortcut);
+  return list.length > 0 ? PERIOD_SHORTCUTS.filter((p) => list.includes(p)) : [...PERIOD_SHORTCUTS];
+}
+export const WEEK_STARTS = ["monday", "sunday"] as const;
+export type WeekStart = (typeof WEEK_STARTS)[number];
+export const DEFAULT_WEEK_START: WeekStart = "monday";
+export function isWeekStart(value: unknown): value is WeekStart {
+  return typeof value === "string" && (WEEK_STARTS as readonly string[]).includes(value);
+}
+
 export function isIconSize(value: unknown): value is IconSize {
   return typeof value === "string" && Object.hasOwn(ICON_SIZES, value);
 }
@@ -43,7 +66,16 @@ export function isWizardLayout(value: unknown): value is WizardLayout {
   return typeof value === "string" && (WIZARD_LAYOUTS as readonly string[]).includes(value);
 }
 
-export type Appearance = { iconStyle: IconStyle; iconSize: IconSize; wizardLayout: WizardLayout; barPosition: BarPosition };
+export type Appearance = {
+  iconStyle: IconStyle;
+  iconSize: IconSize;
+  wizardLayout: WizardLayout;
+  barPosition: BarPosition;
+  /** Raccourcis de la barre de période, séparés par des virgules (voir parsePeriodShortcuts) */
+  periodShortcuts: string;
+  periodDefault: PeriodShortcut;
+  weekStart: WeekStart;
+};
 
 /** Lit les réglages (cookies ou autre source), valeurs par défaut sinon. */
 export function readAppearance(get: (name: string) => string | undefined, companyDefaultStyle: IconStyle = DEFAULT_ICON_STYLE): Appearance {
@@ -51,7 +83,14 @@ export function readAppearance(get: (name: string) => string | undefined, compan
   const size = get(APPEARANCE_COOKIES.iconSize);
   const wizard = get(APPEARANCE_COOKIES.wizardLayout);
   const bar = get(APPEARANCE_COOKIES.barPosition);
+  const shortcuts = parsePeriodShortcuts(get(APPEARANCE_COOKIES.periodShortcuts));
+  const def = get(APPEARANCE_COOKIES.periodDefault);
+  const week = get(APPEARANCE_COOKIES.weekStart);
   return {
+    periodShortcuts: shortcuts.join(","),
+    // Le raccourci par défaut doit faire partie des raccourcis affichés
+    periodDefault: isPeriodShortcut(def) && shortcuts.includes(def) ? def : shortcuts.includes(DEFAULT_PERIOD_DEFAULT) ? DEFAULT_PERIOD_DEFAULT : (shortcuts[0] as PeriodShortcut),
+    weekStart: isWeekStart(week) ? week : DEFAULT_WEEK_START,
     barPosition: isBarPosition(bar) ? bar : DEFAULT_BAR_POSITION,
     iconStyle: isIconStyle(style) ? style : companyDefaultStyle,
     iconSize: isIconSize(size) ? size : DEFAULT_ICON_SIZE,
@@ -59,7 +98,15 @@ export function readAppearance(get: (name: string) => string | undefined, compan
   };
 }
 
-export const APPEARANCE_COOKIES = { iconStyle: "sc-icon-style", iconSize: "sc-icon-size", wizardLayout: "sc-wizard", barPosition: "sc-bar-position" } as const;
+export const APPEARANCE_COOKIES = {
+  iconStyle: "sc-icon-style",
+  iconSize: "sc-icon-size",
+  wizardLayout: "sc-wizard",
+  barPosition: "sc-bar-position",
+  periodShortcuts: "sc-period-shortcuts",
+  periodDefault: "sc-period-default",
+  weekStart: "sc-week-start",
+} as const;
 
 /** Variables CSS de taille pour un conteneur de tuiles (ramenées à Moyenne sur téléphone par la classe sc-icon-sized). */
 export function iconSizeVars(size: IconSize): CSSProperties {

@@ -336,7 +336,17 @@
       "to": "Au",
       "dateLabel": "{label} : {date}",
       "thisQuarter": "Ce trimestre",
-      "lastQuarter": "Trimestre dernier"
+      "lastQuarter": "Trimestre dernier",
+      "year": "Année",
+      "prevMonth": "Mois précédent",
+      "nextMonth": "Mois suivant",
+      "chooseMonth": "{month} : afficher les 12 mois",
+      "months": "Mois de {year}",
+      "quarters": "Trimestres {year}",
+      "q1": "1er trimestre (janv. – mars)",
+      "q2": "2e trimestre (avr. – juin)",
+      "q3": "3e trimestre (juil. – sept.)",
+      "q4": "4e trimestre (oct. – déc.)"
     }
   },
   "dashboard": {
@@ -476,6 +486,15 @@
     "barPositions": {
       "bottom": "En bas",
       "top": "En haut"
+    },
+    "period": "Barre de période",
+    "periodHint": "Le choix de la période en tête du Tableau de bord : raccourcis proposés, raccourci au départ et calendrier.",
+    "periodShortcuts": "Raccourcis affichés",
+    "periodDefault": "Raccourci par défaut",
+    "weekStart": "Premier jour de la semaine dans le calendrier",
+    "weekStarts": {
+      "monday": "Lundi",
+      "sunday": "Dimanche"
     }
   },
   "store": {

@@ -5,6 +5,9 @@ import {
   type Appearance,
   DEFAULT_BAR_POSITION,
   DEFAULT_ICON_SIZE,
+  DEFAULT_PERIOD_DEFAULT,
+  DEFAULT_PERIOD_SHORTCUTS,
+  DEFAULT_WEEK_START,
   DEFAULT_ICON_STYLE,
   DEFAULT_WIZARD_LAYOUT,
 } from "./icon-settings";
@@ -16,6 +19,9 @@ export const AppearanceContext = createContext<AppearanceValue>({
   iconSize: DEFAULT_ICON_SIZE,
   wizardLayout: DEFAULT_WIZARD_LAYOUT,
   barPosition: DEFAULT_BAR_POSITION,
+  periodShortcuts: DEFAULT_PERIOD_SHORTCUTS,
+  periodDefault: DEFAULT_PERIOD_DEFAULT,
+  weekStart: DEFAULT_WEEK_START,
   set: () => {},
 });
 

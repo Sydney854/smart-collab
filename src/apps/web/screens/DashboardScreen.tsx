@@ -13,6 +13,7 @@ import {
   formatMoney,
   presetRange,
   useFormatDate,
+  useAppearance,
   useStorageKey,
 } from "@smart-collab/ui";
 import { addMonths, differenceInCalendarDays, endOfMonth, isValid, startOfMonth } from "date-fns";
@@ -24,9 +25,8 @@ import { DEMO_CURRENCY, type DemoSale, demoRecentSales, demoRevenue } from "@/li
 
 /** Période du tableau de bord, retenue sur cet appareil (décision du 28/11/2026) */
 const PERIOD_KEY = "sc-dashboard-period";
-const DEFAULT_PRESET: RangePreset = "thisMonth";
 
-function readPeriod(key: string): RangeValue {
+function readPeriod(key: string, fallback: RangePreset): RangeValue {
   try {
     const v = JSON.parse(window.localStorage.getItem(key) ?? "null") as { preset?: string; from?: string; to?: string } | null;
     // Un raccourci se recalcule chaque jour (« ce mois-ci » reste « ce mois-ci ») ; une période choisie reste fixe
@@ -39,7 +39,7 @@ function readPeriod(key: string): RangeValue {
   } catch {
     // Stockage indisponible : période par défaut
   }
-  return { preset: DEFAULT_PRESET, ...presetRange(DEFAULT_PRESET) };
+  return { preset: fallback, ...presetRange(fallback) };
 }
 function savePeriod(key: string, v: RangeValue) {
   try {
@@ -71,9 +71,11 @@ export function DashboardScreen() {
   const format = useFormatter();
   const formatDate = useFormatDate();
   // Calendrier global : une seule période pour tout le tableau de bord (chiffres, graphique, dernières ventes)
-  const [period, setPeriod] = useState<RangeValue>(() => ({ preset: DEFAULT_PRESET, ...presetRange(DEFAULT_PRESET) }));
+  // Raccourci par défaut : Paramètres → Apparence → Barre de période
+  const { periodDefault } = useAppearance();
+  const [period, setPeriod] = useState<RangeValue>(() => ({ preset: periodDefault, ...presetRange(periodDefault) }));
   const periodKey = useStorageKey(PERIOD_KEY);
-  useEffect(() => setPeriod(readPeriod(periodKey)), [periodKey]);
+  useEffect(() => setPeriod(readPeriod(periodKey, periodDefault)), [periodKey, periodDefault]);
   const changePeriod = (v: RangeValue) => {
     setPeriod(v);
     savePeriod(periodKey, v);
