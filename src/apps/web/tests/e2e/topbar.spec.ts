@@ -177,8 +177,10 @@ test("barre du haut à 390 px, en anglais et en sombre : panneaux sans erreur, s
 test("calendrier : année au-dessus du mois (liste des années), clic sur le mois = les 12 mois ; trimestres 1 à 4", async ({ page }) => {
   await open(page);
   // Trimestres de l'année en cours : seuls ceux déjà commencés
-  const options = await page.getByTestId("range-shortcut").locator("optgroup option").allInnerTexts();
-  expect(options[0]).toContain("1er trimestre");
+  // Sans titre de groupe : les trimestres sont directement dans la liste (décision du 30/11/2026)
+  await expect(page.getByTestId("range-shortcut").locator("optgroup")).toHaveCount(0);
+  const options = (await page.getByTestId("range-shortcut").locator("option").allInnerTexts()).filter((o) => /trimestre$/.test(o));
+  expect(options[0]).toBe("1er trimestre");
   expect(options.length).toBe(Math.floor(new Date().getMonth() / 3) + 1);
   await page.getByTestId("range-shortcut").selectOption("q1");
   await expect(page.getByTestId("range-from")).toHaveText(/^01\/01\/\d{4}/);

@@ -233,21 +233,8 @@ export function DateRangePicker({ value, onChange }: { value: RangeValue; onChan
           className="h-7 w-36 rounded-md border bg-card px-2 text-xs font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <option value="">{t("choose")}</option>
-          {others.map((p) => (
-            <option key={p} value={p}>
-              {t(p)}
-            </option>
-          ))}
-          {quarters.length > 0 && (
-            <optgroup label={t("quarters", { year: today.getFullYear() })}>
-              {quarters.map((p) => (
-                <option key={p} value={p}>
-                  {t(p)}
-                </option>
-              ))}
-            </optgroup>
-          )}
-          {after.map((p) => (
+          {/* Trimestres directement dans la liste, sans titre de groupe (décision du 30/11/2026) */}
+          {[...others, ...quarters, ...after].map((p) => (
             <option key={p} value={p}>
               {t(p)}
             </option>
