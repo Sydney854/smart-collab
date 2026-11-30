@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ICON_SIZES, ICON_STYLES, isIconSize, isIconStyle, isWizardLayout, readAppearance } from "../src/icon-settings";
+import { DEFAULT_PERIOD_LIST, DEFAULT_PERIOD_SHORTCUTS, ICON_SIZES, ICON_STYLES, isIconSize, isIconStyle, isWizardLayout, parsePeriodShortcuts, readAppearance } from "../src/icon-settings";
 import { MODULE_ICONS, type ModuleIconDef, paintFor } from "../src/components/ModuleIcon";
 import { MODULE_PALETTE } from "../src/tokens";
 
@@ -44,7 +44,22 @@ describe("icônes illustrées des modules", () => {
       expect(isIconSize(bad), bad).toBe(false);
       expect(isWizardLayout(bad), bad).toBe(false);
     }
-    expect(readAppearance(() => "toString")).toEqual({ iconStyle: "multi", iconSize: "l", wizardLayout: "1", barPosition: "bottom" });
+    expect(readAppearance(() => "toString")).toEqual({
+      iconStyle: "multi",
+      iconSize: "l",
+      wizardLayout: "1",
+      barPosition: "bottom",
+      periodShortcuts: DEFAULT_PERIOD_SHORTCUTS,
+      periodDefault: "thisMonth",
+      weekStart: "monday",
+    });
+    // Barre de période (30/11/2026) : valeurs inconnues ignorées ; le raccourci par défaut fait partie de la liste
+    const cookies: Record<string, string> = { "sc-period-shortcuts": "today,inconnu,q1", "sc-period-default": "thisYear", "sc-week-start": "sunday" };
+    const a = readAppearance((n) => cookies[n]);
+    expect(a.periodShortcuts).toBe("today,q1");
+    expect(a.periodDefault).toBe("today");
+    expect(a.weekStart).toBe("sunday");
+    expect(parsePeriodShortcuts(undefined)).toEqual([...DEFAULT_PERIOD_LIST]);
     expect(ICON_SIZES.l).toEqual([72, 52]);
   });
 });

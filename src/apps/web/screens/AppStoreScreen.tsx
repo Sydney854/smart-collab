@@ -2,6 +2,7 @@
 
 import { ModuleIcon, iconSizeVars, useAppearance, useToast } from "@smart-collab/ui";
 import { Button } from "@smart-collab/ui/components/ui/button";
+import { Skeleton } from "@smart-collab/ui/components/ui/skeleton";
 import { CheckIcon, LockIcon, ClockIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -16,13 +17,32 @@ import { CATALOG } from "@/lib/modules";
  */
 /** Connecté : l'App Store réel (étape 4) ; démonstration sans connexion : la maquette du lot 0 */
 export function AppStoreScreen() {
-  const [live, setLive] = useState<StoreData | null | undefined>(undefined);
-  useEffect(() => {
+  const t = useTranslations("store");
+  const [live, setLive] = useState<StoreData | null | "error" | undefined>(undefined);
+  const load = () => {
+    setLive(undefined);
     loadStore()
       .then(setLive)
-      .catch(() => setLive(null));
-  }, []);
-  if (live === undefined) return null;
+      .catch(() => setLive("error"));
+  };
+  useEffect(load, []);
+  // Chargement : cartes en squelettes (fiche core.apps, états)
+  if (live === undefined)
+    return (
+      <div className="mx-auto grid max-w-7xl gap-3 @xl:grid-cols-2 @4xl:grid-cols-3" data-testid="store-loading" aria-busy>
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skeleton key={i} className="h-44 rounded-2xl" />
+        ))}
+      </div>
+    );
+  // Erreur : message et Réessayer
+  if (live === "error")
+    return (
+      <div className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-2xl border bg-card p-8 text-center" role="alert" data-testid="store-error">
+        <p>{t("loadError")}</p>
+        <Button onClick={load}>{t("retry")}</Button>
+      </div>
+    );
   return live ? <StoreLive initial={live} /> : <AppStoreDemo />;
 }
 
