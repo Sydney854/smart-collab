@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { authConfigured } from "@/lib/supabase/config";
+import { authConfigured, demoWithoutAuth } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -31,6 +31,11 @@ async function client() {
   const { data } = await supabase.auth.getClaims();
   const tenant = (data?.claims as { tenant_id?: string } | undefined)?.tenant_id;
   return tenant ? { supabase, tenant } : null;
+}
+
+/** Démonstration sans connexion (maquette du lot 0) : seulement dans ce cas l'App Store montre la maquette */
+export async function storeIsDemo(): Promise<boolean> {
+  return demoWithoutAuth;
 }
 
 export async function loadStore(): Promise<StoreData | null> {

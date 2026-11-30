@@ -6,7 +6,7 @@ import { Skeleton } from "@smart-collab/ui/components/ui/skeleton";
 import { CheckIcon, LockIcon, ClockIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { type StoreData, loadStore } from "@/lib/apps/actions";
+import { type StoreData, loadStore, storeIsDemo } from "@/lib/apps/actions";
 import { StoreLive } from "./StoreLive";
 import { CATALOG } from "@/lib/modules";
 
@@ -18,11 +18,12 @@ import { CATALOG } from "@/lib/modules";
 /** Connecté : l'App Store réel (étape 4) ; démonstration sans connexion : la maquette du lot 0 */
 export function AppStoreScreen() {
   const t = useTranslations("store");
-  const [live, setLive] = useState<StoreData | null | "error" | undefined>(undefined);
+  const [live, setLive] = useState<StoreData | null | "error" | "forbidden" | undefined>(undefined);
   const load = () => {
     setLive(undefined);
-    loadStore()
-      .then(setLive)
+    // Maquette du lot 0 seulement en démonstration sans connexion ; connecté sans droit : accès refusé
+    Promise.all([loadStore(), storeIsDemo()])
+      .then(([data, demo]) => setLive(data ?? (demo ? null : "forbidden")))
       .catch(() => setLive("error"));
   };
   useEffect(load, []);
@@ -41,6 +42,12 @@ export function AppStoreScreen() {
       <div className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-2xl border bg-card p-8 text-center" role="alert" data-testid="store-error">
         <p>{t("loadError")}</p>
         <Button onClick={load}>{t("retry")}</Button>
+      </div>
+    );
+  if (live === "forbidden")
+    return (
+      <div className="mx-auto max-w-md rounded-2xl border bg-card p-8 text-center text-muted-foreground" role="alert" data-testid="store-forbidden">
+        {t("forbidden")}
       </div>
     );
   return live ? <StoreLive initial={live} /> : <AppStoreDemo />;

@@ -563,7 +563,8 @@
       "studio": "Réglages avancés, états imprimés et tableaux de bord.",
       "control": "Alertes et journaux de contrôle de l'activité.",
       "accounting": "Comptabilité SYSCOHADA et déclarations fiscales."
-    }
+    },
+    "forbidden": "Vous n'avez pas accès aux applications de l'entreprise. Demandez-le à votre administrateur."
   },
   "wizard": {
     "step": "Première connexion · étape 3 sur 5",

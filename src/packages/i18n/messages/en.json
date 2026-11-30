@@ -563,7 +563,8 @@
       "studio": "Advanced settings, printed reports and dashboards.",
       "control": "Alerts and activity control logs.",
       "accounting": "SYSCOHADA accounting and tax returns."
-    }
+    },
+    "forbidden": "You don't have access to the company's apps. Ask your administrator."
   },
   "wizard": {
     "step": "First sign-in · step 3 of 5",
