@@ -525,7 +525,8 @@
       "plan": "Application non incluse dans votre formule.",
       "dependents": "Impossible : ces applications installées en dépendent : {list}.",
       "reason": "Motif obligatoire (3 caractères au moins).",
-      "failed": "L'opération a échoué. Réessayez."
+      "failed": "L'opération a échoué. Réessayez.",
+      "core": "Le socle est toujours actif : il ne se désinstalle pas."
     },
     "installedLiveToast": "« {name} » installée"
   },

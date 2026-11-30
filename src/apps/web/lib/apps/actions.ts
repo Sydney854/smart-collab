@@ -21,7 +21,7 @@ export type StoreApp = {
 };
 export type StoreData = { apps: StoreApp[] };
 export type PreviewItem = { id: string; name: { fr: string; en: string }; installed: boolean; inPlan: boolean };
-export type StoreResult = { ok: boolean; error?: "forbidden" | "plan" | "dependents" | "reason" | "failed"; detail?: string; added?: string[] };
+export type StoreResult = { ok: boolean; error?: "forbidden" | "plan" | "dependents" | "reason" | "core" | "failed"; detail?: string; added?: string[] };
 
 const appId = z.string().regex(/^[a-z_]{2,40}$/);
 
@@ -36,6 +36,9 @@ async function client() {
 export async function loadStore(): Promise<StoreData | null> {
   const c = await client();
   if (!c) return null;
+  // Droit « voir les applications » revérifié côté serveur (contrôle de sécurité du 30/11/2026)
+  const { data: perms } = await c.supabase.rpc("my_permissions");
+  if (!((perms as string[] | null) ?? []).includes("core.apps.view")) return null;
   const [apps, deps, installs, tenant] = await Promise.all([
     c.supabase.from("apps").select("id, name, category, is_core, manifest").order("id"),
     c.supabase.from("app_dependencies").select("app_id, depends_on"),
@@ -86,6 +89,8 @@ export async function installApp(id: string): Promise<StoreResult> {
 export async function uninstallApp(id: string, reason: string): Promise<StoreResult> {
   const c = await client();
   if (!c || !appId.safeParse(id).success) return { ok: false, error: "failed" };
+  // Le socle ne se désinstalle jamais : message propre (la base refuse aussi)
+  if (id === "core") return { ok: false, error: "core" };
   if (!z.string().trim().min(3).max(500).safeParse(reason).success) return { ok: false, error: "reason" };
   const { error } = await c.supabase.rpc("uninstall_app", { p_app: id, p_reason: reason });
   if (!error) return { ok: true };
