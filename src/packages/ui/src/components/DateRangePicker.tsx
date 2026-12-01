@@ -222,7 +222,7 @@ export function DateRangePicker({ value, onChange }: { value: RangeValue; onChan
   const shown = parsePeriodShortcuts(periodShortcuts).filter((p) => available(p, today));
   const quarters = shown.filter((p) => p in QUARTERS);
   // Ordre validé le 30/11 : …, Mois dernier, trimestres, puis Cette année
-  const others = shown.filter((p) => !(p in QUARTERS) && p !== "thisYear");
+  const others = shown.filter((p) => !(p in QUARTERS) && p !== "thisYear" && p !== "lastYear");
   const after = shown.filter((p) => p === "thisYear" || p === "lastYear");
   return (
     <div className="flex max-w-full flex-nowrap items-end gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible" data-testid="range-picker" role="group" aria-label={t("label")}>
