@@ -261,7 +261,7 @@ export type ModuleColor = keyof typeof MODULE_PALETTE;
 /** Encres des icônes, en clair et en sombre (bleu marine éclairci en sombre pour rester lisible). */
 export const ICON_INKS: Record<ThemeMode, { navy: string; navyMulti: string; white: string; hole: string }> = {
   light: { navy: "#1e2a4a", navyMulti: "#2b3a67", white: "#ffffff", hole: "#ffffff" },
-  dark: { navy: "#3b4e7e", navyMulti: "#3b4e7e", white: "#ffffff", hole: "#1f2b42" },
+  dark: { navy: "#3b4e7e", navyMulti: "#3b4e7e", white: "#ffffff", hole: "#131c2e" },
 };
 
 /**

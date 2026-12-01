@@ -25,7 +25,7 @@ const CORE = CATALOG.filter((m) => m.core).map((m) => m.key);
 // Modules pas encore construits : « À venir », non cochables (décision du 26/11/2026)
 const UPCOMING = CATALOG.filter((m) => m.example).map((m) => m.key);
 
-/** Cadre net autour de l'icône (styles autres que « pastille », qui porte son propre fond). */
+/** Cadre net autour de l'icône. */
 function IconFrame({
   module,
   children,

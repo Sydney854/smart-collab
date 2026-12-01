@@ -200,7 +200,7 @@ Aucun au lot 0 (pas de connexion). L'utilisatrice affichée « Awa Koné, Admini
 
 ### Icônes des modules et Paramètres → Apparence
 
-- Icônes illustrées des tuiles de modules (mosaïque, App Store, assistant) : `packages/ui/src/components/ModuleIcon.tsx` (un dessin par module, rôles de couleur `p s t n w`, 6 styles). Couleurs : `MODULE_PALETTE` et `ICON_INKS` dans `tokens.ts`. Le reste de l'interface reste en Lucide.
+- Icônes illustrées des tuiles de modules (mosaïque, App Store, assistant) : `packages/ui/src/components/ModuleIcon.tsx` (un dessin par module, rôles de couleur `p s t n w ok`, 5 styles). Couleurs : `MODULE_PALETTE`, `ICON_PALETTES` (palettes de marque) et `ICON_INKS` dans `tokens.ts` ; dessins repris de `05_UI_UX/references/icones-modules-valides.json`. Le reste de l'interface reste en Lucide.
 - Réglages (écran Paramètres) : style (`sc-icon-style`), taille (`sc-icon-size`), présentation de l'assistant (`sc-wizard`) ; listes fermées dans `packages/ui/src/icon-settings.ts`.
 - Nouveau module : ajouter son dessin dans `MODULE_ICONS` (géométrie 48 × 48 + rôles + couleur + trio), puis `moduleIcon` dans `apps/web/screens/registry.tsx`.
 - App Store (`?ecran=apps`) et assistant (`?ecran=setup`) : maquettes du lot 0, données fictives (`apps/web/lib/modules.ts`) ; la version réelle arrive au lot 1.

@@ -7,7 +7,7 @@
     "t": "3e couleur du trio",
     "n": "sombre : #2B3A67 en thème clair, #3B4E7E en thème sombre",
     "w": "blanc : #FFFFFF (trous, fenêtres, signes)",
-    "ok": "vert de validation : #1F9D55 (blanc en style Pastille)"
+    "ok": "vert de validation : #1F9D55"
   },
   "superposition": "Une forme marquée « superposition: true » est rendue avec mix-blend-mode: multiply dans les styles Multicolore (B) et Dégradé (C) : là où elle recouvre une autre forme, la couleur devient plus foncée. Le SVG porte style=\"isolation:isolate\".",
   "couleurs": {

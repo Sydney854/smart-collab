@@ -385,11 +385,12 @@ export function paintFor(
       return as(`url(#${id})`);
     }
     case "duo": {
-      const stroke = mode === "dark" ? tintHex(c, 0.2) : shadeHex(c, 0.12);
+      // Contour de la couleur exacte du module, trait de 2,4 (planche validée le 01/12/2026)
+      const stroke = c;
       if (line) return { fill: "none", stroke };
-      if (role === "w") return { fill: ink.hole, stroke, strokeWidth: 2 };
+      if (role === "w") return { fill: ink.hole, stroke, strokeWidth: 2.4 };
       // Teinte opaque : la forme de devant cache celle de derrière (décision du 01/12/2026)
-      return { fill: mixHex(c, ink.hole, 0.8), stroke, strokeWidth: 2 };
+      return { fill: mixHex(c, ink.hole, 0.8), stroke, strokeWidth: 2.4 };
     }
   }
 }

@@ -127,7 +127,7 @@ export function SettingsScreen() {
             <div role="radiogroup" aria-labelledby="set-style" className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @4xl:grid-cols-5">
               {ICON_STYLES.map((s: IconStyle) => (
                 <Choice key={s} checked={iconStyle === s} onSelect={() => set("iconStyle", s)} label={t(`styles.${s}`)}>
-                  <span className="flex gap-1.5">
+                  <span className="flex gap-1.5 rounded-lg bg-card p-1">
                     {(["dashboard", "sales", "stock"] as ModuleIconKey[]).map((k) => (
                       <ModuleIcon key={k} module={k} iconStyle={s} className="size-9" />
                     ))}
@@ -143,7 +143,7 @@ export function SettingsScreen() {
             <div role="radiogroup" aria-labelledby="set-palette" className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
               {(Object.keys(ICON_PALETTES) as IconPalette[]).map((p) => (
                 <Choice key={p} checked={iconPalette === p} onSelect={() => set("iconPalette", p)} label={t(`palettes.${p}.name`)} hint={t(`palettes.${p}.hint`)}>
-                  <span className="flex flex-wrap justify-center gap-1.5">
+                  <span className="flex flex-wrap justify-center gap-1.5 rounded-lg bg-card p-1">
                     {PALETTE_PREVIEW.map((k) => (
                       // En Trait, les icônes suivent la couleur de l'interface : l'aperçu montre la palette en Multicolore
                       <ModuleIcon key={k} module={k} iconStyle={iconStyle === "trait" ? "multi" : iconStyle} palette={p} className="size-8" />

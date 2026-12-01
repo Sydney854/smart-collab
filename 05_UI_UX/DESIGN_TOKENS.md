@@ -83,7 +83,7 @@ Or (défaut) `#d9a441`, Bleu `#2563eb`, Vert `#0d9488`, Violet `#7c3aed`, Rouge 
 
 ## Couleurs des modules (icônes illustrées, validées le 26/11/2026)
 
-Utilisées **uniquement** par les icônes illustrées des tuiles de modules (`ICONES_MODULES.md`). En code : `MODULE_PALETTE` et `ICON_INKS` dans `src/packages/ui/src/tokens.ts`.
+Utilisées **uniquement** par les icônes illustrées des tuiles de modules (`ICONES_MODULES.md`). En code : `MODULE_PALETTE`, `ICON_PALETTES` et `ICON_INKS` dans `src/packages/ui/src/tokens.ts`.
 
 | Jeton | Valeur | | Jeton | Valeur |
 |-------|--------|-|-------|--------|
@@ -92,7 +92,10 @@ Utilisées **uniquement** par les icônes illustrées des tuiles de modules (`IC
 | `module-teal` | `#1e9e8f` | | `module-plum` | `#a24e9a` |
 | `module-blue` | `#3478c6` | | `module-sky` | `#2a9fd6` |
 | `module-orange` | `#ee8a2a` | | `module-indigo` | `#4a5bd0` |
-| `module-green` | `#2f9a5c` | | | |
+| `module-green` | `#2f9a5c` | | `module-navy` | `#33467a` |
+| `module-sand` | `#f0d49a` | | `module-red` | `#d63c3c` |
+
+**Palettes de marque** (Paramètres → Apparence, 01/12/2026) : `smart` (ces couleurs, par défaut), `marine-or`, `ivoire`, `kente`, `lagune`. Chaque palette redonne une teinte à chaque couleur ci-dessus ; valeurs exactes dans `05_UI_UX/references/icones-modules-valides.json` (`palettes`) et `ICON_PALETTES` dans `tokens.ts`. La coche verte (`#1f9d55`) et les encres ne changent pas.
 
 Encres des icônes :
 

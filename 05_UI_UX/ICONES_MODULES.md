@@ -100,20 +100,20 @@ Comme pour le mode Liste / Mosaïque : le choix est d'abord retenu dans le navig
 | CRM & Clients | Carnet de contact (bonhomme : tête et corps en barre), deux barres qui montent hors du cadre | 01/12 |
 | Transferts & Sites | Deux cartons et deux flèches qui se croisent | 01/12 |
 | Studio | Trois blocs et un crayon | 01/12 |
-| Centre de contrôle | Bouclier coché et pastille | 01/12 |
+| Centre de contrôle | Bouclier coché et pastille **rouge** | 01/12 |
 | Caisse | Écran tactile et imprimante à tickets sur le tiroir-caisse ; tiroir turquoise, écran marine, ticket or (remplace la caisse enregistreuse) | 01/12 |
 | Stock | Carton en perspective avec pastille verte cochée | 01/12 |
 | Finance | Banque à colonnes, fronton qui recouvre les colonnes (remplace le portefeuille, jugé trop personnel) | 01/12 |
-| Comptabilité SYSCOHADA | Document, balance, et en haut à droite une pièce or avec une courbe qui monte | 01/12 |
+| Comptabilité SYSCOHADA | Document, balance, et en haut à droite une pièce **verte**, au premier plan, avec une courbe qui monte | 01/12 |
 | Paramètres | Trois curseurs (dessin de la maquette du 26/11, confirmé) | 01/12 (tour 1) |
-| Sites & Entrepôts | Entrepôt à porte roulante et épingle de carte qui recouvre le toit | 01/12 (tour 1) |
-| Facturation | Facture et tampon vert « payé » sur le coin | 01/12 (tour 1) |
-| Chantier | Casque de chantier : dôme or, arête corail, visière marine | 01/12 (tour 1) |
-| Rapports & BI | Trois grandes barres qui se chevauchent et une courbe qui monte | 01/12 (tour 1) |
-| Projet | Porte-bloc avec sa pince, liste cochée et crayon | 01/12 (tour 2) |
-| Feuilles de temps | Calendrier vert à bandeau marine et horloge jaune (couleurs demandées : jaune et vert) | 01/12 (tour 2) |
+| Sites & Entrepôts | Deux épingles de carte : l'orange, au premier plan avec une maison, recouvre la turquoise | 01/12 (tour 3) |
+| Facturation | Facture bleue et avion de papier orange au premier plan | 01/12 (tour 3) |
+| Chantier | Cône de signalisation or à bandes blanches, socle marine | 01/12 (tour 3) |
+| Rapports & BI | Trois grandes barres rouge, bleu et jaune qui se chevauchent, courbe verte qui monte | 01/12 (tour 2) |
+| Projet | Porte-bloc avec sa pince, liste cochée en blanc, crayon au premier plan | 01/12 (tour 4) |
+| Feuilles de temps | Calendrier vert à bandeau marine, horloge jaune au premier plan | 01/12 (tour 3) |
 
-**Superposition à la manière d'Odoo** : certaines formes sont marquées `superposition` dans le fichier. Dans les styles Multicolore (B) et Dégradé (C), elles sont rendues avec `mix-blend-mode: multiply` (SVG en `isolation: isolate`) : là où elles recouvrent une autre forme, la couleur fonce. Aucun dessin d'Odoo n'est repris.
+**Superposition à la manière d'Odoo** : certaines formes sont marquées `superposition` dans le fichier. Dans les styles Multicolore (B) et Dégradé (C), elles sont rendues avec `mix-blend-mode: multiply` (SVG en `isolation: isolate`) : là où elles recouvrent une autre forme, la couleur fonce. Aucun dessin d'Odoo n'est repris. **Préférence de la cheffe de projet (01/12)** : la forme qui recouvre est souvent voulue au premier plan, opaque (horloge, avion, crayon, pièce, épingle) ; toute nouvelle superposition lui est montrée.
 
 **Écartés** : l'emblème de la BCEAO et le poisson-scie (symbole trop associé à la banque centrale : risque de laisser croire à un agrément) ; le dollar.
 
