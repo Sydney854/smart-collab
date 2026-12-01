@@ -35,6 +35,11 @@ describe("icônes des modules = dessins validés le 01/12/2026", () => {
     }
   });
 
+  it("dans l'autre sens : toute icône de l'application est dans le fichier (sauf la page de démonstration)", () => {
+    const fromFile = new Set(ref.icones.map((ic) => KEY[ic.id] ?? ic.id));
+    for (const key of Object.keys(icons)) if (key !== "components") expect(fromFile.has(key), key).toBe(true);
+  });
+
   it("les couleurs de la palette et le vert de validation sont ceux du fichier", () => {
     for (const [name, hex] of Object.entries(ref.couleurs)) expect(MODULE_PALETTE[name as keyof typeof MODULE_PALETTE], name).toBe(hex.toLowerCase());
     expect(ref.roles.ok).toContain(ICON_OK.toUpperCase());

@@ -30,6 +30,9 @@ test("assistant complet : entreprise et sites, métier, modules, équipe, récap
 
   // Étape 2 : Multi-sites choisi par Smart Collab ; changer de métier est possible et signalé
   await expect(page.getByRole("radio", { name: /Multi-sites/ })).toHaveAttribute("aria-checked", "true");
+  // Icônes des cartes de métier (validées le 01/12) : Multi-sites = Sites & Entrepôts, Commerce = Caisse
+  await expect(page.getByRole("radio", { name: /Multi-sites/ }).locator('svg[data-module="sites"]')).toHaveCount(1);
+  await expect(page.getByRole("radio", { name: /Commerce de détail/ }).locator('svg[data-module="pos"]')).toHaveCount(1);
   await page.getByRole("radio", { name: /Commerce de détail/ }).click();
   await expect(page.getByTestId("setup-wizard").getByRole("status")).toContainText("Métier changé");
   await page.getByRole("radio", { name: /Multi-sites/ }).click();
