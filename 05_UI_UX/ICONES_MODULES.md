@@ -27,7 +27,7 @@ Les cinq styles sont **tous disponibles** (la Pastille a été retirée le 01/12
 
 - **Un seul dessin par module, cinq rendus.** Chaque icône est décrite une fois (formes SVG sur une grille de 48 × 48) et chaque forme porte un **rôle** : `p` principal, `s` second, `t` troisième, `n` sombre, `w` blanc (trous, fenêtres). Le style choisi transforme les rôles en couleurs : on ne dessine jamais cinq fois la même icône.
 - Chaque module a une **couleur propre** (A, D) et un **trio de couleurs** (B, C), choisis dans une palette tenue, cohérente avec l'or et le bleu marine. La palette fait partie des jetons (`DESIGN_TOKENS.md`), pas du code des écrans.
-- **Palettes de marque (01/12/2026)** : Paramètres → Apparence propose cinq palettes : Smart Collab (par défaut), Marine & Or, Ivoire, Kente, Lagune. Une palette redonne une teinte à chaque couleur des icônes ; le dessin ne change pas. Les teintes sont dans `references/icones-modules-valides.json` (`palettes`) et dans les jetons (`ICON_PALETTES`). En Trait, les icônes suivent la couleur principale de l'interface.
+- **Palettes de marque (01/12/2026)** : Paramètres → Apparence propose cinq palettes : Smart Collab (par défaut), Marine & Or, Ivoire, Éclat (couleurs des icônes Présences et RH, remplace Kente), Lagune. Une palette redonne une teinte à chaque couleur des icônes ; le dessin ne change pas. Les teintes sont dans `references/icones-modules-valides.json` (`palettes`) et dans les jetons (`ICON_PALETTES`). En Trait, les icônes suivent la couleur principale de l'interface.
 - Thème sombre : mêmes dessins ; le bleu marine des rôles `s`/`n` est éclairci pour rester lisible.
 - Tout nouveau module livre son icône (géométrie + rôles + couleurs) avec son manifeste (`16_CONTRAT_APPLICATION.md`).
 
@@ -81,7 +81,7 @@ La proposition 3 de la maquette (liste avec interrupteurs) est **écartée**.
 | Réglage | Valeurs | Par défaut | Portée |
 |---|---|---|---|
 | Style des icônes de modules | `trait`, `bi`, `multi`, `grad`, `duo` | `multi` (B · Multicolore), modifiable par l'entreprise | Par utilisateur ; valeur par défaut fixée par l'entreprise |
-| Palette des icônes | `smart`, `marine-or`, `ivoire`, `kente`, `lagune` | `smart` (Smart Collab) | Par utilisateur (cookie `sc-icon-palette`) ; par entreprise avec l'écran Société |
+| Palette des icônes | `smart`, `marine-or`, `ivoire`, `eclat`, `lagune` | `smart` (Smart Collab) | Par utilisateur (cookie `sc-icon-palette`) ; par entreprise avec l'écran Société |
 | Taille des icônes de modules | Petite, Moyenne, Grande, Très grande | Grande | Par utilisateur |
 | Présentation de l'assistant de choix des modules | Proposition 1, Proposition 2 | Proposition 1 | Par entreprise |
 

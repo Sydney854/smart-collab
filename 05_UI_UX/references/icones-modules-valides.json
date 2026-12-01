@@ -1742,23 +1742,23 @@
         "red": "#E4572E"
       }
     },
-    "kente": {
-      "nom": "Kente",
+    "eclat": {
+      "nom": "Éclat",
       "couleurs": {
-        "gold": "#F2B705",
-        "coral": "#C62828",
-        "teal": "#138A36",
-        "blue": "#1B1B2F",
-        "orange": "#F2B705",
-        "green": "#138A36",
-        "violet": "#C62828",
-        "pink": "#E0533D",
-        "plum": "#1B1B2F",
-        "sky": "#138A36",
-        "indigo": "#1B1B2F",
-        "navy": "#1B1B2F",
-        "sand": "#F6D58E",
-        "red": "#C62828"
+        "gold": "#F7A21B",
+        "coral": "#F57C2A",
+        "teal": "#17B5A5",
+        "blue": "#1E88E5",
+        "orange": "#F59E0B",
+        "green": "#14B8A6",
+        "violet": "#9C27B0",
+        "pink": "#D63AAF",
+        "plum": "#7B1FA2",
+        "sky": "#29B6F6",
+        "indigo": "#5E35B1",
+        "navy": "#4A148C",
+        "sand": "#FFD08A",
+        "red": "#E53935"
       }
     },
     "lagune": {

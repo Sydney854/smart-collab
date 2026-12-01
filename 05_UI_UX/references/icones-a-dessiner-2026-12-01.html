@@ -72,14 +72,14 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
 
 <main class="band"><div class="wrap">
   <header>
-    <h1>Icônes des modules : les 23</h1>
-    <p class="lead">Toutes les icônes réunies : les 7 du 26/11 (Tableau de bord, Applications, Ventes, Achats, RH, Présences, Paie), les 9 du 01/12 et les 7 nouvelles, avec vos 4 dernières corrections. En bas, les palettes, appliquées aux 23.</p>
+    <h1>Présences, RH et palette Éclat</h1>
+    <p class="lead">Les icônes Présences et RH redessinées d'après vos deux images, en quatre variantes chacune, et la palette Kente remplacée par les couleurs de ces images (palette « Éclat »). Les 23 icônes actuelles restent rappelées plus bas.</p>
   </header>
 
   <section class="ins" aria-labelledby="ins-t">
-    <h2 id="ins-t">Vos 4 dernières corrections</h2>
-    <ul><li>Facturation : l'avion en orange.</li><li>Comptabilité : la pièce à la courbe passe devant (plus d'assombrissement).</li></ul>
-    <ul><li>Projet : les tâches reviennent en blanc, le crayon reste devant.</li><li>Sites &amp; Entrepôts : l'épingle orange passe devant.</li></ul>
+    <h2 id="ins-t">Ma préférence</h2>
+    <ul><li><b>Présences, variante 1</b> : fidèle à votre image ; la coche dit « présent ».</li><li>Les deux icônes partagent le même groupe de trois personnes : la pastille (Présences) et l'anneau (RH) les distinguent.</li></ul>
+    <ul><li><b>RH, variante 1</b> : fidèle à votre image ; en petit, l'anneau reste lisible.</li><li>Le bleu de l'anneau utilise le marine des icônes ; avec la palette Éclat il reste foncé.</li></ul>
   </section>
 
   <div class="ctrls" role="group" aria-label="Réglages d'affichage">
@@ -251,10 +251,31 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
     { id: "smart", name: "Smart Collab", note: "Les couleurs actuelles, pour comparer.", p: {} },
     { id: "marine-or", name: "Marine & Or", note: "Les couleurs de Smart Collab : bleu marine, or, bleu clair et sable.", p: { gold: "#d9a13b", coral: "#e0b25a", teal: "#3f6fb5", blue: "#33467a", orange: "#c98a2b", green: "#5b8def", violet: "#2b3a67", pink: "#e8c27a", plum: "#4a5c93", sky: "#5b8def", indigo: "#33467a", navy: "#22305a", sand: "#f0d49a", red: "#b8862e" } },
     { id: "ivoire", name: "Ivoire", note: "Orange et vert du pays, avec un bleu marine profond.", p: { gold: "#f7a21b", coral: "#f77f00", teal: "#009e60", blue: "#12213f", orange: "#f77f00", green: "#009e60", violet: "#0b6e4f", pink: "#f9a03f", plum: "#12213f", sky: "#00b377", indigo: "#12213f", navy: "#12213f", sand: "#fad7a0", red: "#e4572e" } },
-    { id: "kente", name: "Kente", note: "Jaune, rouge, vert et presque noir, comme le tissage.", p: { gold: "#f2b705", coral: "#c62828", teal: "#138a36", blue: "#1b1b2f", orange: "#f2b705", green: "#138a36", violet: "#c62828", pink: "#e0533d", plum: "#1b1b2f", sky: "#138a36", indigo: "#1b1b2f", navy: "#1b1b2f", sand: "#f6d58e", red: "#c62828" } },
+    { id: "eclat", name: "Éclat", note: "Orange, violet, turquoise et bleu, comme vos icônes Présences et RH (remplace Kente).", p: { gold: "#f7a21b", coral: "#f57c2a", teal: "#17b5a5", blue: "#1e88e5", orange: "#f59e0b", green: "#14b8a6", violet: "#9c27b0", pink: "#d63aaf", plum: "#7b1fa2", sky: "#29b6f6", indigo: "#5e35b1", navy: "#4a148c", sand: "#ffd08a", red: "#e53935" } },
     { id: "lagune", name: "Lagune", note: "Turquoise, corail, bleu nuit et sable : plus frais.", p: { gold: "#f5c48a", coral: "#f07c6c", teal: "#0e9aa7", blue: "#1e3a5f", orange: "#f07c6c", green: "#0e9aa7", violet: "#1e3a5f", pink: "#f49b8e", plum: "#2e5a87", sky: "#38bdf8", indigo: "#1e3a5f", navy: "#1e3a5f", sand: "#f5e1b8", red: "#e5484d" } },
   ];
-  const MODS = [];
+  /* Présences et RH redessinées d'après vos images (01/12) */
+  const PERS = (cx, cy, r, bw, by, role, b = false) => [["circle", (b ? B : (o) => o)({ cx, cy, r }), role], ["path", (b ? B : (o) => o)({ d: `M${cx - bw} ${by}a${bw} ${bw} 0 0 1 ${2 * bw} 0Z` }), role]];
+  const TRIO3 = [...PERS(10, 19, 5.5, 9, 39, "s"), ...PERS(38, 19, 5.5, 9, 39, "t"), ...PERS(24, 14, 6.5, 12.5, 42, "p")];
+  const RAYS = [L("M24 2.5v3.5", 2.4, "p"), L("M16 4.5l1.8 2.8", 2.4, "p"), L("M32 4.5l-1.8 2.8", 2.4, "p")];
+  const BADGE = (cx, cy, r) => [["circle", { cx, cy, r: r + 2 }, "w"], ["circle", { cx, cy, r }, "p"], L(`M${cx - r * 0.45} ${cy}l${r * 0.3} ${r * 0.3} ${r * 0.55}-${r * 0.6}`, 2.6)];
+  const CLOCKB = (cx, cy, r) => [["circle", { cx, cy, r: r + 2 }, "w"], ["circle", { cx, cy, r }, "p"], L(`M${cx} ${cy - r * 0.55}v${r * 0.55}l${r * 0.4} ${r * 0.3}`, 2.4)];
+  const SMALL3 = (dy = 0) => [...PERS(13, 20 + dy, 4.5, 7.5, 35 + dy, "s"), ...PERS(35, 20 + dy, 4.5, 7.5, 35 + dy, "t"), ...PERS(24, 16 + dy, 6, 10, 35 + dy, "p")];
+  const MODS = [
+    { id: "attendance", name: "Présences", fam: "Ressources humaines", color: "violet", desc: "D'après votre image 1 : trois personnes, une coche dans une pastille et des rayons.", props: [
+      { badge: "Variante 1 · fidèle", idea: "Comme votre image : trois personnes, la pastille cochée devant, les rayons au-dessus.", trio: ["violet", "orange", "teal"], shapes: [...RAYS, ...TRIO3, ...BADGE(24, 38.5, 7.5)] },
+      { badge: "Variante 2", idea: "Sans les rayons : plus simple en petit.", trio: ["violet", "orange", "teal"], shapes: [...TRIO3.map((s) => s), ...BADGE(24, 38.5, 7.5)] },
+      { badge: "Variante 3", idea: "La pastille porte une horloge (heure d'arrivée) au lieu de la coche.", trio: ["violet", "orange", "teal"], shapes: [...RAYS, ...TRIO3, ...CLOCKB(24, 38.5, 7.5)] },
+      { badge: "Variante 4", idea: "La pastille cochée passe en bas à droite, les trois personnes restent entières.", trio: ["violet", "orange", "teal"], shapes: [...RAYS, ...TRIO3, ...BADGE(38, 37, 7.5)] },
+    ] },
+    { id: "hr", name: "RH", fam: "Ressources humaines", color: "violet", desc: "D'après votre image 2 : trois personnes dans un anneau violet et bleu.", props: [
+      { badge: "Variante 1 · fidèle", idea: "Comme votre image : anneau violet ouvert, terminé en bleu, trois personnes au centre.", trio: ["violet", "orange", "teal"], shapes: [L("M12.0 41.2A21 21 0 1 1 44.9 25.8", 2.6, "p"), L("M43.0 32.9A21 21 0 0 1 16.8 43.7", 2.6, "n"), ...SMALL3()] },
+      { badge: "Variante 2", idea: "Anneau complet d'une seule couleur.", trio: ["violet", "orange", "teal"], shapes: [L("M24 3A21 21 0 1 1 24 45A21 21 0 1 1 24 3", 2.6, "p"), ...SMALL3()] },
+      { badge: "Variante 3", idea: "Anneau plus épais, dégradé violet puis bleu (deux arcs).", trio: ["violet", "orange", "teal"], shapes: [L("M12.0 41.2A21 21 0 1 1 44.9 25.8", 4, "p"), L("M43.0 32.9A21 21 0 0 1 16.8 43.7", 4, "n"), ...SMALL3()] },
+      { badge: "Variante 4", idea: "Sans anneau : les trois personnes plus grandes, posées sur une ligne.", trio: ["violet", "orange", "teal"], shapes: [...SMALL3(2).map((s) => s), BAR(4, 39, 40, "n", 3)] },
+    ] },
+  ];
+
   window.__ALL = ALL; window.__PALETTES = PALETTES;
   let front = true;
   let style = "multi", size = [72, 52];
@@ -304,7 +325,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
     document.querySelectorAll("#segTheme button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "dark") === dark())));
     document.querySelectorAll("#segSize button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === size.join(","))));
     document.getElementById("refrow").innerHTML = Object.entries(ALL).map(([n, [c, trio, sh]]) => `<div class="tile" style="width:112px">${frame(svg(c, trio, sh, style), style)}${esc(n)}</div>`).join("");
-    const pal = document.querySelector("#pals input:checked")?.value ?? "lagune";
+    const pal = document.querySelector("#pals input:checked")?.value ?? "eclat";
     document.getElementById("pals").innerHTML = PALETTES.map((x) => {
       Object.assign(P, BASE, typeof x.p === "function" ? x.p() : x.p);
       const icons = Object.entries(ALL).map(([n, [c, trio, sh]]) => `<span title="${esc(n)}">${frame(svg(c, trio, sh, style), style)}</span>`).join("");
@@ -331,9 +352,10 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
     answer();
   }
   function answer() {
-    const v = document.querySelector("#pals input:checked")?.value ?? "lagune";
+    const lines = MODS.map((m, i) => `${i + 1}. ${m.name} : variante ${document.querySelector(`input[name="${m.id}"]:checked`)?.value ?? "1"}`);
+    const v = document.querySelector("#pals input:checked")?.value ?? "eclat";
     const n = PALETTES.find((x) => x.id === v).name;
-    document.getElementById("out").textContent = `Icônes, les 23 :\n1. Je valide les 23 icônes (dont les 7 du 26/11).\n2. Palettes dans Paramètres → Apparence : je garde Smart Collab par défaut et j'ajoute ${n === "Smart Collab" ? "les quatre autres" : "les quatre autres palettes ; ma préférée : " + n}.\n3. Intègre tout dans l'application et lance les contrôles.\n4. Corrections éventuelles : …\nStyle utilisé pour juger : ${STYLES.find(([k]) => k === style)[1]}.`;
+    document.getElementById("out").textContent = `Présences, RH et palettes :\n${lines.join("\n")}\n3. Palette Éclat à la place de Kente : je valide. Ma palette préférée : ${n}.\n4. Corrections éventuelles : …\nStyle utilisé pour juger : ${STYLES.find(([k]) => k === style)[1]}.`;
   }
   document.addEventListener("click", (e) => {
     const s = e.target.closest("#segStyle button"); if (s) { style = s.dataset.v; render(); }
