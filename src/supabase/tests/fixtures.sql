@@ -46,6 +46,7 @@ begin
     insert into public.config_items (tenant_id, app_id, kind, code) values (t, 'core', 'theme', 'default') returning id into c;
     insert into public.config_versions (tenant_id, config_item_id, version, valid_from, definition) values (t, c, 1, '2026-01-01', '{}');
     insert into public.number_sequences (tenant_id, code, prefix) values (t, 'pos.ticket', 'T');
+    insert into public.sites (tenant_id, name, city) values (t, 'Site fixture', 'Abidjan');
     insert into public.audit_log (tenant_id, user_id, action, entity, entity_id) values (t, u, 'install', 'app', 'core');
     insert into public.access_log (tenant_id, email, event) values (t, 'x@demo.test', 'login');
     insert into public.event_outbox (tenant_id, type, payload) values (t, 'core.app.installed', '{}');
