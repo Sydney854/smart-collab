@@ -56,12 +56,20 @@ export type DemoSale = {
   status: Status;
 };
 
+/** Date fictive relative à aujourd'hui : les dernières ventes restent dans « 7 derniers jours » quelle que soit la date */
+function daysAgo(n: number): Date {
+  const d = new Date();
+  d.setHours(10, 0, 0, 0);
+  d.setDate(d.getDate() - n);
+  return d;
+}
+
 export const demoRecentSales: DemoSale[] = [
-  { id: "s1", invoice: "FAC-2026-0412", customer: "Épicerie du Plateau", date: new Date(2026, 10, 24), amount: "245000", status: "paid" },
-  { id: "s2", invoice: "FAC-2026-0411", customer: "Maquis Le Baobab", date: new Date(2026, 10, 24), amount: "87500", status: "partial" },
-  { id: "s3", invoice: "FAC-2026-0410", customer: "Pharmacie des Lagunes", date: new Date(2026, 10, 23), amount: "1320000", status: "paid" },
-  { id: "s4", invoice: "FAC-2026-0409", customer: "Boutique Akwaba", date: new Date(2026, 10, 22), amount: "56000", status: "late" },
-  { id: "s5", invoice: "FAC-2026-0408", customer: "Superette Riviera", date: new Date(2026, 10, 21), amount: "412300", status: "validated" },
-  { id: "s6", invoice: "FAC-2026-0407", customer: "Quincaillerie Adjamé", date: new Date(2026, 10, 20), amount: "198000", status: "cancelled" },
-  { id: "s7", invoice: "FAC-2026-0406", customer: "Épicerie du Plateau", date: new Date(2026, 10, 19), amount: "73250", status: "paid" },
+  { id: "s1", invoice: "FAC-2026-0412", customer: "Épicerie du Plateau", date: daysAgo(0), amount: "245000", status: "paid" },
+  { id: "s2", invoice: "FAC-2026-0411", customer: "Maquis Le Baobab", date: daysAgo(0), amount: "87500", status: "partial" },
+  { id: "s3", invoice: "FAC-2026-0410", customer: "Pharmacie des Lagunes", date: daysAgo(1), amount: "1320000", status: "paid" },
+  { id: "s4", invoice: "FAC-2026-0409", customer: "Boutique Akwaba", date: daysAgo(2), amount: "56000", status: "late" },
+  { id: "s5", invoice: "FAC-2026-0408", customer: "Superette Riviera", date: daysAgo(3), amount: "412300", status: "validated" },
+  { id: "s6", invoice: "FAC-2026-0407", customer: "Quincaillerie Adjamé", date: daysAgo(4), amount: "198000", status: "cancelled" },
+  { id: "s7", invoice: "FAC-2026-0406", customer: "Épicerie du Plateau", date: daysAgo(5), amount: "73250", status: "paid" },
 ];

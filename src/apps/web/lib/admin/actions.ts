@@ -91,7 +91,7 @@ export async function loadAdminData(): Promise<AdminData | null> {
       permissions: (perms.data ?? []).filter((p) => p.role_id === r.id).map((p) => p.permission as string),
       masks: (masks.data ?? []).filter((m) => m.role_id === r.id).map((m) => `${m.entity}.${m.field}`),
     })),
-    invitations: (invitations.data ?? []).map((i) => ({ id: i.id as string, email: i.email as string, fullName: i.full_name as string, roleId: i.role_id as string, expiresAt: i.expires_at as string })),
+    invitations: (invitations.data ?? []).map((i) => ({ id: i.id as string, email: i.email as string, fullName: (i.full_name as string | null) ?? "", roleId: i.role_id as string, expiresAt: i.expires_at as string })),
     permissions: (catalog.data ?? []).map((p) => ({ code: p.code as string, appId: p.app_id as string, action: p.action as string, label: p.label as Label })),
     sensitiveFields: (fields.data ?? []).map((f) => ({ key: `${f.entity}.${f.field}`, label: f.label as Label })),
   };

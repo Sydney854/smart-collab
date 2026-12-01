@@ -6,6 +6,8 @@ test.beforeEach(async ({ context }) => {
 
 /** Ouvre une page et attend que l'interface soit active (JavaScript chargé). */
 async function open(page: Page, path = "/") {
+  // Période « 7 derniers jours » : les ventes fictives y tombent quelle que soit la date du jour
+  await page.context().addCookies([{ name: "sc-period-default", value: "last7", url: "http://localhost:3100" }]);
   await page.goto(path);
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
 }

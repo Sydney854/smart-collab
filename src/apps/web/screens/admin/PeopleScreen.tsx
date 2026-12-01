@@ -178,7 +178,7 @@ export function PeopleScreen() {
             {data.invitations.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-3 text-sm">
                 <span>
-                  <span className="font-medium">{i.fullName}</span> · {i.email} · {roleName(i.roleId)}
+                  {i.fullName && <><span className="font-medium">{i.fullName}</span> · </>}{i.email} · {roleName(i.roleId)}
                   <span className="block text-xs text-muted-foreground">{t("expires", { date: formatDate(new Date(i.expiresAt), "PPP") })}</span>
                 </span>
                 {can("core.users.invite") && (

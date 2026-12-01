@@ -764,5 +764,211 @@
       "role": "Create a role",
       "roleKeywords": "profile rights permissions"
     }
+  },
+  "setup": {
+    "title": "Let's set up your workspace",
+    "subtitle": "First sign-in · {plan} plan",
+    "stepsLabel": "Setup steps",
+    "stepOf": "Step {n} of {total} · {name}",
+    "optional": "optional",
+    "back": "Back",
+    "continue": "Continue",
+    "finish": "Finish",
+    "later": "Later",
+    "retry": "Retry",
+    "backToSummary": "Back to summary",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Copy failed: select the link and copy it.",
+    "steps": {
+      "company": "Company",
+      "domain": "Business type",
+      "modules": "Modules",
+      "users": "Users",
+      "summary": "Summary"
+    },
+    "company": {
+      "title": "Your company",
+      "sub": "This information will appear on your documents. You can change it in Settings → Company.",
+      "legalName": "Company name",
+      "legalNameHint": "Pre-filled by Smart Collab; you can correct it.",
+      "country": "Country",
+      "timezone": "Time zone: {zone}",
+      "currency": "Currency",
+      "currencyValue": "CFA franc (XOF) · shown as “F”",
+      "currencyHint": "Shared by the 8 WAEMU countries.",
+      "locale": "Language",
+      "phone": "Phone",
+      "rccmHint": "Trade and personal property credit register",
+      "later": "Address, logo, VAT and financial year are set in Settings → Company."
+    },
+    "sites": {
+      "title": "Your sites",
+      "sub": "Shop, warehouse or office. The first is the main site; you can add more later.",
+      "main": "Main site",
+      "mainShort": "main site",
+      "other": "Site {n}",
+      "city": "City",
+      "namePlaceholder": "E.g. Plateau shop",
+      "remove": "Remove this site",
+      "add": "Add a site"
+    },
+    "domain": {
+      "title": "Your business type",
+      "sub": "It pre-selects useful modules and suggests matching roles. Nothing is final.",
+      "preset": "{count, plural, one {# module pre-selected} other {# modules pre-selected}}",
+      "none": "No module pre-selected",
+      "changed": "Business type changed: pre-selected modules and the roles offered in step 4 were updated."
+    },
+    "domains": {
+      "retail": {
+        "name": "Retail",
+        "desc": "One shop: checkout, stock, customers."
+      },
+      "multisite": {
+        "name": "Multi-site / Distribution",
+        "desc": "Several shops or warehouses, transfers between sites."
+      },
+      "electrical": {
+        "name": "Electrical engineering",
+        "desc": "Equipment trading and site work."
+      },
+      "consulting": {
+        "name": "Audit, consulting, projects",
+        "desc": "Engagements, time spent, fixed-fee or hourly billing."
+      },
+      "mixed": {
+        "name": "Mixed (custom)",
+        "desc": "You choose each module yourself."
+      }
+    },
+    "modules": {
+      "title": "Your modules",
+      "sub": "Pre-selected for “{domain}”, among the modules of your {plan} plan. You can change them later from Apps.",
+      "count": "{count, plural, one {# module will be installed} other {# modules will be installed}}, including the core. Modules needed by another are added automatically and shown in gold.",
+      "alwaysOn": "Always on",
+      "needed": "Added because needed",
+      "selection": "Your selection",
+      "word": "{count, plural, one {module} other {modules}}"
+    },
+    "cannotRemove": "“{name}” is needed by: {list}. Remove that module first.",
+    "autoAdded": "“{name}” was added because it is needed by: {list}.",
+    "users": {
+      "title": "Invite your team",
+      "sub": "Each person will get a link to create a password. Roles offered for “{domain}”.",
+      "name": "Name",
+      "namePlaceholder": "First Last",
+      "email": "Email",
+      "role": "Role",
+      "remove": "Remove this person",
+      "add": "Add a person",
+      "linksNote": "Until the email tool is set up, invitation links will be shown once at the end so you can pass them on yourself. They are valid for 7 days."
+    },
+    "summary": {
+      "title": "All set?",
+      "sub": "Check before finishing. “Finish” completes your company in one go; if it fails, nothing is saved.",
+      "edit": "Edit",
+      "sites": "{count, plural, one {Site} other {Sites · #}}",
+      "modules": "Modules of your {plan} plan · {count}",
+      "team": "{count, plural, =0 {Team} one {Team · # invitation} other {Team · # invitations}}",
+      "nobody": "Nobody yet: you can invite people later from Settings → Team."
+    },
+    "prep": {
+      "title": "Preparing your workspace…",
+      "company": "Company and sites",
+      "modules": "Modules and their dependencies",
+      "roles": "Business roles",
+      "invitations": "Invitations",
+      "audit": "Audit log"
+    },
+    "fail": {
+      "title": "Setup could not finish",
+      "text": "Nothing was saved: you can retry without creating duplicates. Your answers are kept."
+    },
+    "offline": {
+      "title": "Connection needed to finish",
+      "text": "Your device is offline. Your answers stay on this page; reconnect and retry."
+    },
+    "done": {
+      "title": "Welcome, {name}",
+      "text": "Your workspace is ready, with {count, plural, one {# module} other {# modules}}.",
+      "links": "Invitation links to pass on",
+      "linksHint": "Shown only once: copy them now and send them by email or chat. Valid for 7 days; later, “Resend” in Team creates a new one.",
+      "open": "Open my dashboard"
+    },
+    "waiting": {
+      "title": "Your workspace is being prepared",
+      "text": "Your company's administrator is finishing the setup. You can sign in as soon as it is ready."
+    },
+    "errors": {
+      "legalName": "Enter the company name.",
+      "siteName": "Enter the site name (at least 2 characters).",
+      "city": "Enter the city.",
+      "siteDuplicate": "Two sites have this name.",
+      "domain": "Choose a business type to continue.",
+      "emailRequired": "Enter the email.",
+      "emailInvalid": "This email address is not valid.",
+      "emailSelf": "This is your own address: you are already an administrator.",
+      "emailDuplicate": "This person is already in the list.",
+      "invalid": "Some information is incomplete. Check the steps."
+    },
+    "countries": {
+      "CI": {
+        "name": "Côte d'Ivoire",
+        "fiscal": "NCC",
+        "fiscalHint": "Taxpayer account number (DGI)",
+        "zone": "Abidjan (GMT)",
+        "city": "Abidjan"
+      },
+      "SN": {
+        "name": "Senegal",
+        "fiscal": "NINEA",
+        "fiscalHint": "National business identification number",
+        "zone": "Dakar (GMT)",
+        "city": "Dakar"
+      },
+      "BF": {
+        "name": "Burkina Faso",
+        "fiscal": "IFU",
+        "fiscalHint": "Single financial identifier",
+        "zone": "Ouagadougou (GMT)",
+        "city": "Ouagadougou"
+      },
+      "ML": {
+        "name": "Mali",
+        "fiscal": "NIF",
+        "fiscalHint": "Tax identification number",
+        "zone": "Bamako (GMT)",
+        "city": "Bamako"
+      },
+      "BJ": {
+        "name": "Benin",
+        "fiscal": "IFU",
+        "fiscalHint": "Single tax identifier",
+        "zone": "Porto-Novo (GMT+1)",
+        "city": "Cotonou"
+      },
+      "TG": {
+        "name": "Togo",
+        "fiscal": "NIF",
+        "fiscalHint": "Tax identification number",
+        "zone": "Lomé (GMT)",
+        "city": "Lomé"
+      },
+      "NE": {
+        "name": "Niger",
+        "fiscal": "NIF",
+        "fiscalHint": "Tax identification number",
+        "zone": "Niamey (GMT+1)",
+        "city": "Niamey"
+      },
+      "GW": {
+        "name": "Guinea-Bissau",
+        "fiscal": "NIF",
+        "fiscalHint": "Tax identification number",
+        "zone": "Bissau (GMT)",
+        "city": "Bissau"
+      }
+    }
   }
 }

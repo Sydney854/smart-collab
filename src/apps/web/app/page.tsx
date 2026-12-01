@@ -1,5 +1,6 @@
 import { isLayoutMode } from "@smart-collab/ui/workspace";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { Workspace } from "@/components/Workspace";
 import { LAYOUT_COOKIE } from "@/lib/preferences";
 import { authConfigured, demoWithoutAuth } from "@/lib/supabase/config";
@@ -14,7 +15,7 @@ async function currentAccount() {
   if (!claims?.sub || !claims.tenant_id) return null;
   const [{ data: me }, { data: company }] = await Promise.all([
     supabase.from("users").select("full_name, email").eq("id", claims.sub).maybeSingle(),
-    supabase.from("tenants").select("legal_name, business_domain").eq("id", claims.tenant_id).maybeSingle(),
+    supabase.from("tenants").select("legal_name, business_domain, configured_at").eq("id", claims.tenant_id).maybeSingle(),
   ]);
   const [{ data: perms }, { data: installs }, { count: companies }] = await Promise.all([
     supabase.rpc("my_permissions"),
@@ -30,6 +31,8 @@ async function currentAccount() {
     company: company?.legal_name ?? "",
     domain: company?.business_domain ?? "",
     companies: companies ?? 1,
+    // Entreprise créée par Smart Collab mais pas encore configurée : l'assistant s'ouvre (étape 5)
+    configured: Boolean(company?.configured_at),
     // Portée du stockage de l'appareil (identifiants techniques, pas de nom ni d'e-mail)
     scope: `${claims.sub}:${claims.tenant_id}`,
   };
@@ -41,6 +44,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const { ecran } = await searchParams;
   const layout = store.get(LAYOUT_COOKIE)?.value;
   const account = await currentAccount();
+  if (account && !account.configured) redirect("/configuration");
   return (
     <Workspace
       account={account}

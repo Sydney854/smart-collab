@@ -764,5 +764,211 @@
       "role": "Créer un rôle",
       "roleKeywords": "profil droits permissions"
     }
+  },
+  "setup": {
+    "title": "Configurons votre espace",
+    "subtitle": "Première connexion · formule {plan}",
+    "stepsLabel": "Étapes de l'assistant",
+    "stepOf": "Étape {n} sur {total} · {name}",
+    "optional": "facultatif",
+    "back": "Précédent",
+    "continue": "Continuer",
+    "finish": "Terminer",
+    "later": "Plus tard",
+    "retry": "Réessayer",
+    "backToSummary": "Revenir au récapitulatif",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyFailed": "Copie impossible : sélectionnez le lien et copiez-le.",
+    "steps": {
+      "company": "Entreprise",
+      "domain": "Métier",
+      "modules": "Modules",
+      "users": "Utilisateurs",
+      "summary": "Récapitulatif"
+    },
+    "company": {
+      "title": "Votre entreprise",
+      "sub": "Ces informations figureront sur vos documents. Vous pourrez les modifier dans Paramètres → Société.",
+      "legalName": "Raison sociale",
+      "legalNameHint": "Pré-remplie par Smart Collab ; vous pouvez la corriger.",
+      "country": "Pays",
+      "timezone": "Fuseau horaire : {zone}",
+      "currency": "Devise",
+      "currencyValue": "Franc CFA (XOF) · affiché « F »",
+      "currencyHint": "Commune aux 8 pays de l'UEMOA.",
+      "locale": "Langue",
+      "phone": "Téléphone",
+      "rccmHint": "Registre du commerce et du crédit mobilier",
+      "later": "L'adresse, le logo, la TVA et l'exercice comptable se renseignent dans Paramètres → Société."
+    },
+    "sites": {
+      "title": "Vos sites",
+      "sub": "Boutique, dépôt ou bureau. Le premier est le site principal ; vous pourrez en ajouter d'autres plus tard.",
+      "main": "Site principal",
+      "mainShort": "site principal",
+      "other": "Site {n}",
+      "city": "Ville",
+      "namePlaceholder": "Ex. Boutique Plateau",
+      "remove": "Retirer ce site",
+      "add": "Ajouter un site"
+    },
+    "domain": {
+      "title": "Votre métier",
+      "sub": "Il pré-coche les modules utiles et propose les rôles adaptés. Rien n'est définitif.",
+      "preset": "{count, plural, one {# module pré-coché} other {# modules pré-cochés}}",
+      "none": "Aucun module pré-coché",
+      "changed": "Métier changé : les modules pré-cochés et les rôles proposés à l'étape 4 ont été mis à jour."
+    },
+    "domains": {
+      "retail": {
+        "name": "Commerce de détail",
+        "desc": "Une boutique : caisse, stock, clients."
+      },
+      "multisite": {
+        "name": "Multi-sites / Distribution",
+        "desc": "Plusieurs boutiques ou dépôts, transferts entre sites."
+      },
+      "electrical": {
+        "name": "Génie électrique",
+        "desc": "Négoce de matériel et prestations de chantier."
+      },
+      "consulting": {
+        "name": "Audit, conseil, projet",
+        "desc": "Missions, temps passé, facturation au forfait ou à l'heure."
+      },
+      "mixed": {
+        "name": "Mixte (personnalisé)",
+        "desc": "Vous choisissez vous-même chaque module."
+      }
+    },
+    "modules": {
+      "title": "Vos modules",
+      "sub": "Pré-cochés pour le métier « {domain} », parmi les modules de votre formule {plan}. Vous pourrez changer plus tard depuis Applications.",
+      "count": "{count, plural, one {# module sera installé} other {# modules seront installés}}, dont le socle. Les modules nécessaires à un autre s'ajoutent seuls et sont signalés en or.",
+      "alwaysOn": "Toujours actif",
+      "needed": "Ajouté car nécessaire",
+      "selection": "Votre sélection",
+      "word": "{count, plural, one {module} other {modules}}"
+    },
+    "cannotRemove": "« {name} » est nécessaire à : {list}. Retirez d'abord ce module.",
+    "autoAdded": "« {name} » a été ajouté car il est nécessaire à : {list}.",
+    "users": {
+      "title": "Invitez votre équipe",
+      "sub": "Chaque personne recevra un lien pour créer son mot de passe. Rôles proposés pour le métier « {domain} ».",
+      "name": "Nom",
+      "namePlaceholder": "Prénom Nom",
+      "email": "E-mail",
+      "role": "Rôle",
+      "remove": "Retirer cette personne",
+      "add": "Ajouter une personne",
+      "linksNote": "En attendant l'outil d'envoi d'e-mails, les liens d'invitation s'afficheront une seule fois à la fin, pour que vous les transmettiez vous-même. Ils sont valables 7 jours."
+    },
+    "summary": {
+      "title": "Tout est prêt ?",
+      "sub": "Vérifiez avant de terminer. « Terminer » complète votre entreprise en une seule fois ; en cas d'échec, rien n'est enregistré.",
+      "edit": "Modifier",
+      "sites": "{count, plural, one {Site} other {Sites · #}}",
+      "modules": "Modules de votre formule {plan} · {count}",
+      "team": "{count, plural, =0 {Équipe} one {Équipe · # invitation} other {Équipe · # invitations}}",
+      "nobody": "Personne pour l'instant : vous pourrez inviter plus tard depuis Paramètres → Collaborateurs."
+    },
+    "prep": {
+      "title": "Préparation de votre espace…",
+      "company": "Entreprise et sites",
+      "modules": "Modules et leurs dépendances",
+      "roles": "Rôles du métier",
+      "invitations": "Invitations",
+      "audit": "Journal d'audit"
+    },
+    "fail": {
+      "title": "La configuration n'a pas abouti",
+      "text": "Rien n'a été enregistré : vous pouvez réessayer sans risque de doublon. Vos réponses sont conservées."
+    },
+    "offline": {
+      "title": "Connexion nécessaire pour terminer",
+      "text": "Votre appareil n'est pas connecté à Internet. Vos réponses restent sur cette page ; reconnectez-vous puis réessayez."
+    },
+    "done": {
+      "title": "Bienvenue, {name}",
+      "text": "Votre espace est prêt, avec {count, plural, one {# module} other {# modules}}.",
+      "links": "Liens d'invitation à transmettre",
+      "linksHint": "Affichés une seule fois : copiez-les maintenant et envoyez-les par e-mail ou messagerie. Valables 7 jours ; plus tard, « Renvoyer » dans Collaborateurs en créera un nouveau.",
+      "open": "Ouvrir mon tableau de bord"
+    },
+    "waiting": {
+      "title": "Votre espace est en préparation",
+      "text": "L'administrateur de votre entreprise termine sa configuration. Vous pourrez vous connecter dès qu'elle sera prête."
+    },
+    "errors": {
+      "legalName": "Indiquez la raison sociale.",
+      "siteName": "Indiquez le nom du site (2 caractères au moins).",
+      "city": "Indiquez la ville.",
+      "siteDuplicate": "Deux sites portent ce nom.",
+      "domain": "Choisissez un métier pour continuer.",
+      "emailRequired": "Indiquez l'e-mail.",
+      "emailInvalid": "Cette adresse e-mail n'est pas valide.",
+      "emailSelf": "C'est votre propre adresse : vous êtes déjà administrateur.",
+      "emailDuplicate": "Cette personne est déjà dans la liste.",
+      "invalid": "Certaines informations sont incomplètes. Vérifiez les étapes."
+    },
+    "countries": {
+      "CI": {
+        "name": "Côte d'Ivoire",
+        "fiscal": "NCC",
+        "fiscalHint": "Numéro de compte contribuable (DGI)",
+        "zone": "Abidjan (GMT)",
+        "city": "Abidjan"
+      },
+      "SN": {
+        "name": "Sénégal",
+        "fiscal": "NINEA",
+        "fiscalHint": "Numéro d'identification national des entreprises",
+        "zone": "Dakar (GMT)",
+        "city": "Dakar"
+      },
+      "BF": {
+        "name": "Burkina Faso",
+        "fiscal": "IFU",
+        "fiscalHint": "Identifiant financier unique",
+        "zone": "Ouagadougou (GMT)",
+        "city": "Ouagadougou"
+      },
+      "ML": {
+        "name": "Mali",
+        "fiscal": "NIF",
+        "fiscalHint": "Numéro d'identification fiscale",
+        "zone": "Bamako (GMT)",
+        "city": "Bamako"
+      },
+      "BJ": {
+        "name": "Bénin",
+        "fiscal": "IFU",
+        "fiscalHint": "Identifiant fiscal unique",
+        "zone": "Porto-Novo (GMT+1)",
+        "city": "Cotonou"
+      },
+      "TG": {
+        "name": "Togo",
+        "fiscal": "NIF",
+        "fiscalHint": "Numéro d'identification fiscale",
+        "zone": "Lomé (GMT)",
+        "city": "Lomé"
+      },
+      "NE": {
+        "name": "Niger",
+        "fiscal": "NIF",
+        "fiscalHint": "Numéro d'identification fiscale",
+        "zone": "Niamey (GMT+1)",
+        "city": "Niamey"
+      },
+      "GW": {
+        "name": "Guinée-Bissau",
+        "fiscal": "NIF",
+        "fiscalHint": "Numéro d'identification fiscale",
+        "zone": "Bissau (GMT)",
+        "city": "Bissau"
+      }
+    }
   }
 }
