@@ -27,9 +27,9 @@ type Shape =
 export type ModuleIconDef = { color: ModuleColor; trio: [ModuleColor, ModuleColor, ModuleColor]; shapes: Shape[] };
 
 /**
- * Dessins des modules : repris EXACTEMENT de 05_UI_UX/references/icones-modules-valides.json (validé le 01/12/2026,
- * ICONES_MODULES.md § 7), générés depuis ce fichier, sans retouche. « blend » = superposition (mix-blend-mode: multiply
- * dans les styles Multicolore et Dégradé). Rôle « ok » = vert de validation.
+ * Dessins des modules : repris EXACTEMENT de 05_UI_UX/references/icones-modules-valides.json (23 icônes validées le
+ * 01/12/2026, ICONES_MODULES.md § 7), générés depuis ce fichier, sans retouche. « blend » = superposition (mix-blend-mode:
+ * multiply dans les styles Multicolore et Dégradé). Rôle « ok » = vert de validation.
  */
 export const MODULE_ICONS = {
   // Tableau de bord — validé le 2026-11-26
@@ -234,7 +234,7 @@ export const MODULE_ICONS = {
       ["path", { d: "M-6 3.5-2.5 0 0 1.8 5.5-3.8M2.2-3.8h3.3v3.3", transform: "translate(31 11) scale(0.95)", stroke: "line", strokeWidth: 2 }, "w"],
     ],
   },
-  // Paramètres — dessin de la maquette du 26/11 ; nouveau dessin à proposer et valider (ICONES_MODULES.md § 7)
+  // Paramètres — validé le 2026-12-01
   settings: {
     color: "indigo",
     trio: ["indigo", "gold", "teal"],
@@ -248,6 +248,89 @@ export const MODULE_ICONS = {
       ["circle", { cx: 15, cy: 12, r: 2.2 }, "w"],
       ["circle", { cx: 32, cy: 24, r: 2.2 }, "w"],
       ["circle", { cx: 21, cy: 36, r: 2.2 }, "w"],
+    ],
+  },
+  // Sites & Entrepôts — validé le 2026-12-01
+  sites: {
+    color: "orange",
+    trio: ["orange", "teal", "navy"],
+    shapes: [
+      ["path", { d: "M3 20 21 9l18 11v22a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" }, "p"],
+      ["rect", { x: 13, y: 28, width: 16, height: 16, rx: 1 }, "t"],
+      ["rect", { x: 13, y: 32, width: 16, height: 3, rx: 1.5 }, "w"],
+      ["rect", { x: 13, y: 37, width: 16, height: 3, rx: 1.5 }, "w"],
+      ["path", { d: "M37 2a9 9 0 0 1 9 9c0 7-9 15-9 15s-9-8-9-15a9 9 0 0 1 9-9Z", blend: true }, "s"],
+      ["circle", { cx: 37, cy: 11, r: 3.2 }, "w"],
+    ],
+  },
+  // Facturation — validé le 2026-12-01
+  billing: {
+    color: "pink",
+    trio: ["pink", "gold", "navy"],
+    shapes: [
+      ["rect", { x: 4, y: 3, width: 28, height: 38, rx: 4 }, "p"],
+      ["rect", { x: 9, y: 10, width: 14, height: 3, rx: 1.5 }, "w"],
+      ["rect", { x: 9, y: 16, width: 18, height: 3, rx: 1.5 }, "w"],
+      ["rect", { x: 9, y: 22, width: 10, height: 3, rx: 1.5 }, "w"],
+      ["rect", { x: 9, y: 30, width: 18, height: 4, rx: 2 }, "s"],
+      ["circle", { cx: 35, cy: 34, r: 11, blend: true }, "ok"],
+      ["path", { d: "M30 34l3.5 3.5 6.5-7", stroke: "line", strokeWidth: 3 }, "w"],
+    ],
+  },
+  // Projet — validé le 2026-12-01
+  project: {
+    color: "blue",
+    trio: ["blue", "orange", "teal"],
+    shapes: [
+      ["rect", { x: 4, y: 6, width: 30, height: 38, rx: 4 }, "p"],
+      ["rect", { x: 12, y: 2, width: 14, height: 8, rx: 3 }, "n"],
+      ["path", { d: "M9 17l2.5 2.5L16 14.5", stroke: "line", strokeWidth: 2.6 }, "w"],
+      ["rect", { x: 19, y: 16, width: 11, height: 3, rx: 1.5 }, "w"],
+      ["path", { d: "M9 26l2.5 2.5L16 23.5", stroke: "line", strokeWidth: 2.6 }, "w"],
+      ["rect", { x: 19, y: 25, width: 11, height: 3, rx: 1.5 }, "w"],
+      ["path", { d: "M9 35l2.5 2.5L16 32.5", stroke: "line", strokeWidth: 2.6 }, "w"],
+      ["rect", { x: 19, y: 34, width: 7, height: 3, rx: 1.5 }, "w"],
+      ["path", { d: "M27 39 37 21l6 3.5-10 18L26 45Z", blend: true }, "s"],
+      ["path", { d: "M37 21l2-3.5 6 3.5-2 3.5Z" }, "n"],
+    ],
+  },
+  // Feuilles de temps — validé le 2026-12-01
+  timesheets: {
+    color: "green",
+    trio: ["green", "navy", "gold"],
+    shapes: [
+      ["rect", { x: 3, y: 7, width: 32, height: 33, rx: 5 }, "p"],
+      ["rect", { x: 3, y: 7, width: 32, height: 9, rx: 4 }, "s"],
+      ["rect", { x: 10, y: 3, width: 3.5, height: 8, rx: 1.75 }, "s"],
+      ["rect", { x: 25, y: 3, width: 3.5, height: 8, rx: 1.75 }, "s"],
+      ["rect", { x: 8, y: 21, width: 5, height: 4, rx: 2 }, "w"],
+      ["rect", { x: 16, y: 21, width: 5, height: 4, rx: 2 }, "w"],
+      ["rect", { x: 24, y: 21, width: 5, height: 4, rx: 2 }, "w"],
+      ["rect", { x: 8, y: 29, width: 5, height: 4, rx: 2 }, "w"],
+      ["rect", { x: 16, y: 29, width: 5, height: 4, rx: 2 }, "w"],
+      ["circle", { cx: 35, cy: 35, r: 11, blend: true }, "t"],
+      ["path", { d: "M35 29v6l4 2.5", stroke: "line", strokeWidth: 2.8 }, "w"],
+    ],
+  },
+  // Chantier — validé le 2026-12-01
+  worksite: {
+    color: "gold",
+    trio: ["gold", "navy", "coral"],
+    shapes: [
+      ["path", { d: "M8 32a16 16 0 0 1 32 0Z" }, "p"],
+      ["rect", { x: 20, y: 12, width: 8, height: 20, rx: 4, blend: true }, "t"],
+      ["rect", { x: 3, y: 31, width: 42, height: 8, rx: 4 }, "s"],
+    ],
+  },
+  // Rapports & BI — validé le 2026-12-01
+  reports: {
+    color: "violet",
+    trio: ["violet", "gold", "teal"],
+    shapes: [
+      ["rect", { x: 3, y: 27, width: 15, height: 17, rx: 3 }, "p"],
+      ["rect", { x: 15, y: 18, width: 15, height: 26, rx: 3, blend: true }, "s"],
+      ["rect", { x: 28, y: 9, width: 16, height: 35, rx: 3, blend: true }, "t"],
+      ["path", { d: "M5 20 17 11l8 5 17-13", stroke: "line", strokeWidth: 3.5 }, "n"],
     ],
   },
   // Page de démonstration (hors menus)

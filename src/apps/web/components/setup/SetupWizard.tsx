@@ -39,7 +39,7 @@ const PRESETS: Record<Domain, string[]> = {
 };
 const CURRENT_LOT = 1;
 /** Icône illustrée de chaque métier (modèle validé le 01/12/2026) */
-const DOMAIN_ICONS: Record<Domain, ModuleIconKey> = { retail: "pos", multisite: "stock", electrical: "purchases", consulting: "sales", mixed: "apps" };
+const DOMAIN_ICONS: Record<Domain, ModuleIconKey> = { retail: "pos", multisite: "sites", electrical: "purchases", consulting: "sales", mixed: "apps" };
 const STEPS = ["company", "domain", "modules", "users", "summary"] as const;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

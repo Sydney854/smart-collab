@@ -104,9 +104,16 @@ Comme pour le mode Liste / Mosaïque : le choix est d'abord retenu dans le navig
 | Stock | Carton en perspective avec pastille verte cochée | 01/12 |
 | Finance | Banque à colonnes, fronton qui recouvre les colonnes (remplace le portefeuille, jugé trop personnel) | 01/12 |
 | Comptabilité SYSCOHADA | Document, balance, et en haut à droite une pièce or avec une courbe qui monte | 01/12 |
+| Paramètres | Trois curseurs (dessin de la maquette du 26/11, confirmé) | 01/12 (tour 1) |
+| Sites & Entrepôts | Entrepôt à porte roulante et épingle de carte qui recouvre le toit | 01/12 (tour 1) |
+| Facturation | Facture et tampon vert « payé » sur le coin | 01/12 (tour 1) |
+| Chantier | Casque de chantier : dôme or, arête corail, visière marine | 01/12 (tour 1) |
+| Rapports & BI | Trois grandes barres qui se chevauchent et une courbe qui monte | 01/12 (tour 1) |
+| Projet | Porte-bloc avec sa pince, liste cochée et crayon | 01/12 (tour 2) |
+| Feuilles de temps | Calendrier vert à bandeau marine et horloge jaune (couleurs demandées : jaune et vert) | 01/12 (tour 2) |
 
 **Superposition à la manière d'Odoo** : certaines formes sont marquées `superposition` dans le fichier. Dans les styles Multicolore (B) et Dégradé (C), elles sont rendues avec `mix-blend-mode: multiply` (SVG en `isolation: isolate`) : là où elles recouvrent une autre forme, la couleur fonce. Aucun dessin d'Odoo n'est repris.
 
 **Écartés** : l'emblème de la BCEAO et le poisson-scie (symbole trop associé à la banque centrale : risque de laisser croire à un agrément) ; le dollar.
 
-**Icônes encore à dessiner et à valider** : Paramètres, Sites & Entrepôts, Facturation, Projet, Feuilles de temps, Chantier, Rapports & BI.
+**Icônes encore à dessiner** : aucune (23 validées le 01/12 ; planches `references/icones-revision-2026-12-01.html` et `references/icones-a-dessiner-2026-12-01.html`). Tout nouveau module : planche de 4 variantes avant usage.

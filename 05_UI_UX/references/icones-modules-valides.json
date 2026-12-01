@@ -1,5 +1,5 @@
 {
-  "description": "Icônes de modules validées par la cheffe de projet. Grille 48 × 48. À reprendre exactement : ne pas redessiner (voir 05_UI_UX/ICONES_MODULES.md, § 7).",
+  "description": "Icônes de modules validées par la cheffe de projet (16 le 01/12, puis 7 au tour 2 le 01/12). Grille 48 × 48. À reprendre exactement : ne pas redessiner (voir 05_UI_UX/ICONES_MODULES.md, § 7).",
   "grille": 48,
   "roles": {
     "p": "couleur principale (1re couleur du trio)",
@@ -22,7 +22,8 @@
     "sky": "#2A9FD6",
     "indigo": "#4A5BD0",
     "navy": "#33467A",
-    "sand": "#F0D49A"
+    "sand": "#F0D49A",
+    "pink": "#D1508A"
   },
   "icones": [
     {
@@ -1114,15 +1115,617 @@
           "role": "w"
         }
       ]
+    },
+    {
+      "id": "settings",
+      "nom": "Paramètres",
+      "validee_le": "2026-12-01",
+      "couleur_module": "indigo",
+      "trio": [
+        "indigo",
+        "gold",
+        "teal"
+      ],
+      "formes": [
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 5,
+            "y": 9,
+            "width": 38,
+            "height": 6,
+            "rx": 3
+          },
+          "role": "s"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 5,
+            "y": 21,
+            "width": 38,
+            "height": 6,
+            "rx": 3
+          },
+          "role": "s"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 5,
+            "y": 33,
+            "width": 38,
+            "height": 6,
+            "rx": 3
+          },
+          "role": "s"
+        },
+        {
+          "balise": "circle",
+          "attributs": {
+            "cx": 15,
+            "cy": 12,
+            "r": 6
+          },
+          "role": "p"
+        },
+        {
+          "balise": "circle",
+          "attributs": {
+            "cx": 32,
+            "cy": 24,
+            "r": 6
+          },
+          "role": "t"
+        },
+        {
+          "balise": "circle",
+          "attributs": {
+            "cx": 21,
+            "cy": 36,
+            "r": 6
+          },
+          "role": "n"
+        },
+        {
+          "balise": "circle",
+          "attributs": {
+            "cx": 15,
+            "cy": 12,
+            "r": 2.2
+          },
+          "role": "w"
+        },
+        {
+          "balise": "circle",
+          "attributs": {
+            "cx": 32,
+            "cy": 24,
+            "r": 2.2
+          },
+          "role": "w"
+        },
+        {
+          "balise": "circle",
+          "attributs": {
+            "cx": 21,
+            "cy": 36,
+            "r": 2.2
+          },
+          "role": "w"
+        }
+      ]
+    },
+    {
+      "id": "sites",
+      "nom": "Sites & Entrepôts",
+      "validee_le": "2026-12-01",
+      "couleur_module": "orange",
+      "trio": [
+        "orange",
+        "teal",
+        "navy"
+      ],
+      "formes": [
+        {
+          "balise": "path",
+          "attributs": {
+            "d": "M3 20 21 9l18 11v22a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"
+          },
+          "role": "p"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 13,
+            "y": 28,
+            "width": 16,
+            "height": 16,
+            "rx": 1
+          },
+          "role": "t"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 13,
+            "y": 32,
+            "width": 16,
+            "height": 3,
+            "rx": 1.5
+          },
+          "role": "w"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 13,
+            "y": 37,
+            "width": 16,
+            "height": 3,
+            "rx": 1.5
+          },
+          "role": "w"
+        },
+        {
+          "balise": "path",
+          "attributs": {
+            "d": "M37 2a9 9 0 0 1 9 9c0 7-9 15-9 15s-9-8-9-15a9 9 0 0 1 9-9Z",
+            "superposition": true
+          },
+          "role": "s"
+        },
+        {
+          "balise": "circle",
+          "attributs": {
+            "cx": 37,
+            "cy": 11,
+            "r": 3.2
+          },
+          "role": "w"
+        }
+      ]
+    },
+    {
+      "id": "billing",
+      "nom": "Facturation",
+      "validee_le": "2026-12-01",
+      "couleur_module": "pink",
+      "trio": [
+        "pink",
+        "gold",
+        "navy"
+      ],
+      "formes": [
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 4,
+            "y": 3,
+            "width": 28,
+            "height": 38,
+            "rx": 4
+          },
+          "role": "p"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 9,
+            "y": 10,
+            "width": 14,
+            "height": 3,
+            "rx": 1.5
+          },
+          "role": "w"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 9,
+            "y": 16,
+            "width": 18,
+            "height": 3,
+            "rx": 1.5
+          },
+          "role": "w"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 9,
+            "y": 22,
+            "width": 10,
+            "height": 3,
+            "rx": 1.5
+          },
+          "role": "w"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 9,
+            "y": 30,
+            "width": 18,
+            "height": 4,
+            "rx": 2
+          },
+          "role": "s"
+        },
+        {
+          "balise": "circle",
+          "attributs": {
+            "cx": 35,
+            "cy": 34,
+            "r": 11,
+            "superposition": true
+          },
+          "role": "ok"
+        },
+        {
+          "balise": "path",
+          "attributs": {
+            "d": "M30 34l3.5 3.5 6.5-7",
+            "fill": "none",
+            "stroke-width": 3,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          },
+          "role": "w"
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "nom": "Projet",
+      "validee_le": "2026-12-01",
+      "couleur_module": "blue",
+      "trio": [
+        "blue",
+        "orange",
+        "teal"
+      ],
+      "formes": [
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 4,
+            "y": 6,
+            "width": 30,
+            "height": 38,
+            "rx": 4
+          },
+          "role": "p"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 12,
+            "y": 2,
+            "width": 14,
+            "height": 8,
+            "rx": 3
+          },
+          "role": "n"
+        },
+        {
+          "balise": "path",
+          "attributs": {
+            "d": "M9 17l2.5 2.5L16 14.5",
+            "fill": "none",
+            "stroke-width": 2.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          },
+          "role": "w"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 19,
+            "y": 16,
+            "width": 11,
+            "height": 3,
+            "rx": 1.5
+          },
+          "role": "w"
+        },
+        {
+          "balise": "path",
+          "attributs": {
+            "d": "M9 26l2.5 2.5L16 23.5",
+            "fill": "none",
+            "stroke-width": 2.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          },
+          "role": "w"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 19,
+            "y": 25,
+            "width": 11,
+            "height": 3,
+            "rx": 1.5
+          },
+          "role": "w"
+        },
+        {
+          "balise": "path",
+          "attributs": {
+            "d": "M9 35l2.5 2.5L16 32.5",
+            "fill": "none",
+            "stroke-width": 2.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          },
+          "role": "w"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 19,
+            "y": 34,
+            "width": 7,
+            "height": 3,
+            "rx": 1.5
+          },
+          "role": "w"
+        },
+        {
+          "balise": "path",
+          "attributs": {
+            "d": "M27 39 37 21l6 3.5-10 18L26 45Z",
+            "superposition": true
+          },
+          "role": "s"
+        },
+        {
+          "balise": "path",
+          "attributs": {
+            "d": "M37 21l2-3.5 6 3.5-2 3.5Z"
+          },
+          "role": "n"
+        }
+      ]
+    },
+    {
+      "id": "timesheets",
+      "nom": "Feuilles de temps",
+      "validee_le": "2026-12-01",
+      "couleur_module": "green",
+      "trio": [
+        "green",
+        "navy",
+        "gold"
+      ],
+      "formes": [
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 3,
+            "y": 7,
+            "width": 32,
+            "height": 33,
+            "rx": 5
+          },
+          "role": "p"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 3,
+            "y": 7,
+            "width": 32,
+            "height": 9,
+            "rx": 4
+          },
+          "role": "s"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 10,
+            "y": 3,
+            "width": 3.5,
+            "height": 8,
+            "rx": 1.75
+          },
+          "role": "s"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 25,
+            "y": 3,
+            "width": 3.5,
+            "height": 8,
+            "rx": 1.75
+          },
+          "role": "s"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 8,
+            "y": 21,
+            "width": 5,
+            "height": 4,
+            "rx": 2
+          },
+          "role": "w"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 16,
+            "y": 21,
+            "width": 5,
+            "height": 4,
+            "rx": 2
+          },
+          "role": "w"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 24,
+            "y": 21,
+            "width": 5,
+            "height": 4,
+            "rx": 2
+          },
+          "role": "w"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 8,
+            "y": 29,
+            "width": 5,
+            "height": 4,
+            "rx": 2
+          },
+          "role": "w"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 16,
+            "y": 29,
+            "width": 5,
+            "height": 4,
+            "rx": 2
+          },
+          "role": "w"
+        },
+        {
+          "balise": "circle",
+          "attributs": {
+            "cx": 35,
+            "cy": 35,
+            "r": 11,
+            "superposition": true
+          },
+          "role": "t"
+        },
+        {
+          "balise": "path",
+          "attributs": {
+            "d": "M35 29v6l4 2.5",
+            "fill": "none",
+            "stroke-width": 2.8,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          },
+          "role": "w"
+        }
+      ]
+    },
+    {
+      "id": "worksite",
+      "nom": "Chantier",
+      "validee_le": "2026-12-01",
+      "couleur_module": "gold",
+      "trio": [
+        "gold",
+        "navy",
+        "coral"
+      ],
+      "formes": [
+        {
+          "balise": "path",
+          "attributs": {
+            "d": "M8 32a16 16 0 0 1 32 0Z"
+          },
+          "role": "p"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 20,
+            "y": 12,
+            "width": 8,
+            "height": 20,
+            "rx": 4,
+            "superposition": true
+          },
+          "role": "t"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 3,
+            "y": 31,
+            "width": 42,
+            "height": 8,
+            "rx": 4
+          },
+          "role": "s"
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "nom": "Rapports & BI",
+      "validee_le": "2026-12-01",
+      "couleur_module": "violet",
+      "trio": [
+        "violet",
+        "gold",
+        "teal"
+      ],
+      "formes": [
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 3,
+            "y": 27,
+            "width": 15,
+            "height": 17,
+            "rx": 3
+          },
+          "role": "p"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 15,
+            "y": 18,
+            "width": 15,
+            "height": 26,
+            "rx": 3,
+            "superposition": true
+          },
+          "role": "s"
+        },
+        {
+          "balise": "rect",
+          "attributs": {
+            "x": 28,
+            "y": 9,
+            "width": 16,
+            "height": 35,
+            "rx": 3,
+            "superposition": true
+          },
+          "role": "t"
+        },
+        {
+          "balise": "path",
+          "attributs": {
+            "d": "M5 20 17 11l8 5 17-13",
+            "fill": "none",
+            "stroke-width": 3.5,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          },
+          "role": "n"
+        }
+      ]
     }
   ],
-  "a_dessiner": [
-    "Paramètres",
-    "Sites & Entrepôts",
-    "Facturation",
-    "Projet",
-    "Feuilles de temps",
-    "Chantier",
-    "Rapports & BI"
-  ]
+  "a_dessiner": []
 }

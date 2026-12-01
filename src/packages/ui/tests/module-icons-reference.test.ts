@@ -24,8 +24,8 @@ function expected(attrs: Record<string, unknown>) {
 }
 
 describe("icônes des modules = dessins validés le 01/12/2026", () => {
-  it("les 16 icônes du fichier sont dans l'application, forme par forme", () => {
-    expect(ref.icones).toHaveLength(16);
+  it("les 23 icônes du fichier sont dans l'application, forme par forme", () => {
+    expect(ref.icones).toHaveLength(23);
     for (const ic of ref.icones) {
       const def = icons[KEY[ic.id] ?? ic.id];
       expect(def, ic.nom).toBeDefined();
