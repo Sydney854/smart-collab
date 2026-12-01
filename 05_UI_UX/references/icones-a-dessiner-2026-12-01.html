@@ -70,14 +70,14 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
 
 <main class="band"><div class="wrap">
   <header>
-    <h1>Icônes à dessiner : 7 modules × 4 variantes</h1>
-    <p class="lead">Paramètres, Sites &amp; Entrepôts, Facturation, Projet, Feuilles de temps, Chantier et Rapports &amp; BI. Même grammaire que les 16 icônes validées le 01/12 (rappelées plus bas) : grille de 48, grandes formes, superposition à la manière d'Odoo. Rien n'est utilisé dans l'application avant votre choix.</p>
+    <h1>Icônes à dessiner : tour 2</h1>
+    <p class="lead">Cinq icônes sont choisies. Il reste Projet (une check-liste avec un crayon) et Feuilles de temps (en jaune et vert), selon vos commentaires. Rien n'est utilisé dans l'application avant votre choix.</p>
   </header>
 
   <section class="ins" aria-labelledby="ins-t">
-    <h2 id="ins-t">Comment choisir</h2>
-    <ul><li>Cliquez sur une variante par module : la réponse en bas de page se met à jour.</li><li>Changez de <b>style</b> et de <b>thème</b> en haut : chaque variante est aussi montrée en petit dans les six styles.</li></ul>
-    <ul><li>Les variantes déjà cochées sont <b>ma préférence</b> : Paramètres 2 (roues dentées, signe connu de tous), et la variante 1 ailleurs (une grande forme et un signe qui la recouvre, comme le Stock et la Comptabilité validés).</li><li>Les couleurs de chaque module se changent facilement après le choix du dessin.</li></ul>
+    <h2 id="ins-t">Ma préférence</h2>
+    <ul><li><b>Projet, variante 1</b> : la liste reste lisible en petit et le crayon est le même que celui du Studio, déjà validé.</li><li>Le crayon est aussi le signe du Studio : si vous voulez bien les distinguer, la variante 4 (crayon en biais qui écrit) s'en éloigne le plus.</li></ul>
+    <ul><li><b>Feuilles de temps, variante 1 jaune + vert</b> : c'est votre dessin, et l'horloge verte se détache bien sur la feuille.</li><li>Le jaune est l'or de Smart Collab, déjà utilisé par le Tableau de bord et le Chantier.</li></ul>
   </section>
 
   <div class="ctrls" role="group" aria-label="Réglages d'affichage">
@@ -87,8 +87,8 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
   </div>
 
   <section class="ref" aria-labelledby="ref-t">
-    <h2 id="ref-t">Pour comparer : icônes validées le 01/12</h2>
-    <p style="margin:-4px 0 0;color:var(--muted);font-size:14px">Les nouvelles icônes doivent vivre à côté de celles-ci dans la mosaïque.</p>
+    <h2 id="ref-t">Les 16 icônes validées et vos 5 choix du tour 1</h2>
+    <p style="margin:-4px 0 0;color:var(--muted);font-size:14px">Vos choix : Paramètres 1, Sites &amp; Entrepôts 1, Facturation 1, Chantier 1, Rapports &amp; BI 3. Les deux icônes ci-dessous doivent vivre à côté de celles-ci.</p>
     <div class="refrow" id="refrow"></div>
   </section>
 
@@ -129,7 +129,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
   const GEAR_CORNER = "M31.4 25.1 31.7 22.2 36.3 22.2 36.6 25.1 38.5 25.9 40.7 24.0 44.0 27.3 42.1 29.5 42.9 31.4 45.8 31.7 45.8 36.3 42.9 36.6 42.1 38.5 44.0 40.7 40.7 44.0 38.5 42.1 36.6 42.9 36.3 45.8 31.7 45.8 31.4 42.9 29.5 42.1 27.3 44.0 24.0 40.7 25.9 38.5 25.1 36.6 22.2 36.3 22.2 31.7 25.1 31.4 25.9 29.5 24.0 27.3 27.3 24.0 29.5 25.9Z";
   const DOC = (x, y, w, h, role = "p", b = false) => ["rect", (b ? B : (o) => o)({ x, y, width: w, height: h, rx: 4 }), role];
   const BAR = (x, y, w, role = "w", h = 3) => ["rect", { x, y, width: w, height: h, rx: h / 2 }, role];
-  const MODS = [
+  const OLD = [
     { id: "settings", reco: 2, name: "Paramètres", fam: "Socle (toujours actif)", color: "indigo", desc: "Réglages de l'entreprise, des utilisateurs et de l'apparence.", props: [
       { badge: "Variante 1 · Dessin actuel", idea: "Les trois curseurs de la maquette du 26/11 (aujourd'hui dans l'application, en attendant).", trio: ["indigo", "gold", "teal"], shapes: [BAR(5, 9, 38, "s", 6), BAR(5, 21, 38, "s", 6), BAR(5, 33, 38, "s", 6), ["circle", { cx: 15, cy: 12, r: 6 }, "p"], ["circle", { cx: 32, cy: 24, r: 6 }, "t"], ["circle", { cx: 21, cy: 36, r: 6 }, "n"], ["circle", { cx: 15, cy: 12, r: 2.2 }, "w"], ["circle", { cx: 32, cy: 24, r: 2.2 }, "w"], ["circle", { cx: 21, cy: 36, r: 2.2 }, "w"]] },
       { badge: "Variante 2", idea: "Deux roues dentées qui s'engrènent ; la petite recouvre la grande.", trio: ["indigo", "gold", "teal"], shapes: [["path", { d: GEAR_BIG }, "p"], ["circle", { cx: 21, cy: 26, r: 6 }, "w"], ["path", B({ d: GEAR_SMALL }), "s"], ["circle", { cx: 37, cy: 12, r: 3 }, "w"]] },
@@ -171,6 +171,28 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
       { badge: "Variante 2", idea: "Un rapport avec son graphique et une loupe pour analyser.", trio: ["violet", "gold", "teal"], shapes: [DOC(4, 3, 28, 38), BAR(9, 9, 14), ["rect", { x: 9, y: 24, width: 4, height: 11, rx: 1 }, "w"], ["rect", { x: 15, y: 18, width: 4, height: 17, rx: 1 }, "w"], ["rect", { x: 21, y: 28, width: 4, height: 7, rx: 1 }, "w"], L("M40.5 38.5 45 43", 4.5, "n"), ["circle", B({ cx: 34, cy: 32, r: 9 }), "s"], ["circle", { cx: 34, cy: 32, r: 4.5 }, "w"]] },
       { badge: "Variante 3", idea: "Trois grandes barres qui se chevauchent et une courbe qui monte.", trio: ["violet", "gold", "teal"], shapes: [["rect", { x: 3, y: 27, width: 15, height: 17, rx: 3 }, "p"], ["rect", B({ x: 15, y: 18, width: 15, height: 26, rx: 3 }), "s"], ["rect", B({ x: 28, y: 9, width: 16, height: 35, rx: 3 }), "t"], L("M5 20 17 11l8 5 17-13", 3.5, "n")] },
       { badge: "Variante 4", idea: "Un tableau croisé et un camembert posé sur son coin.", trio: ["violet", "gold", "teal"], shapes: [["rect", { x: 3, y: 3, width: 30, height: 30, rx: 5 }, "p"], ["rect", { x: 3, y: 12, width: 30, height: 2.2 }, "w"], ["rect", { x: 3, y: 21.5, width: 30, height: 2.2 }, "w"], ["rect", { x: 13, y: 3, width: 2.2, height: 30 }, "w"], ["rect", { x: 23, y: 3, width: 2.2, height: 30 }, "w"], ["circle", B({ cx: 34, cy: 34, r: 11 }), "s"], ["path", B({ d: "M34 34V23a11 11 0 0 1 11 11Z" }), "t"]] },
+    ] },
+  ];
+  /* Vos 5 choix du 01/12 (tour 1) */
+  const pick = (id, n) => { const m = OLD.find((x) => x.id === id); const v = m.props[n - 1]; return [m.color, v.trio, v.shapes]; };
+  const CHOSEN = { "Paramètres (1)": pick("settings", 1), "Sites & Entrepôts (1)": pick("sites", 1), "Facturation (1)": pick("billing", 1), "Chantier (1)": pick("site-works", 1), "Rapports & BI (3)": pick("reports", 3) };
+  /* Tour 2 : vos deux commentaires */
+  const PENCIL = (role = "s") => [["path", B({ d: "M27 39 37 21l6 3.5-10 18L26 45Z" }), role], ["path", { d: "M37 21l2-3.5 6 3.5-2 3.5Z" }, "n"]];
+  const ROW = (y, w) => [L(`M9 ${y}l2.5 2.5L16 ${y - 2.5}`, 2.6), BAR(19, y - 1, w)];
+  const TS1 = [DOC(4, 3, 28, 38), BAR(9, 10, 16), BAR(9, 16, 12), BAR(9, 22, 16), BAR(9, 28, 10), ["circle", B({ cx: 34, cy: 33, r: 12 }), "s"], L("M34 26v7l5 3", 3)];
+  const TS2 = [["rect", { x: 3, y: 7, width: 32, height: 33, rx: 5 }, "p"], ["rect", { x: 3, y: 7, width: 32, height: 9, rx: 4 }, "s"], ["rect", { x: 10, y: 3, width: 3.5, height: 8, rx: 1.75 }, "s"], ["rect", { x: 25, y: 3, width: 3.5, height: 8, rx: 1.75 }, "s"], BAR(8, 21, 5, "w", 4), BAR(16, 21, 5, "w", 4), BAR(24, 21, 5, "w", 4), BAR(8, 29, 5, "w", 4), BAR(16, 29, 5, "w", 4), ["circle", B({ cx: 35, cy: 35, r: 11 }), "t"], L("M35 29v6l4 2.5", 2.8)];
+  const MODS = [
+    { id: "project", name: "Projet", fam: "Services & Projets", color: "blue", desc: "Votre commentaire : « je préfère une check-liste avec un crayon ». Quatre façons de le dessiner.", props: [
+      { badge: "Variante 1", idea: "Une liste de trois tâches cochées et un crayon qui la recouvre en bas à droite.", trio: ["blue", "orange", "teal"], shapes: [DOC(4, 3, 30, 40), ...ROW(13, 11), ...ROW(22, 11), ...ROW(31, 7), ...PENCIL()] },
+      { badge: "Variante 2", idea: "Des pastilles vertes cochées devant chaque tâche, et le crayon.", trio: ["blue", "orange", "teal"], shapes: [DOC(4, 3, 30, 40), ["circle", { cx: 12, cy: 12, r: 4 }, "ok"], L("M10 12l1.6 1.6 3-3.2", 2), BAR(19, 10.5, 11), ["circle", { cx: 12, cy: 22, r: 4 }, "ok"], L("M10 22l1.6 1.6 3-3.2", 2), BAR(19, 20.5, 11), ["circle", { cx: 12, cy: 32, r: 4 }, "w"], BAR(19, 30.5, 7), ...PENCIL()] },
+      { badge: "Variante 3", idea: "Un porte-bloc avec sa pince, la liste cochée et le crayon.", trio: ["blue", "orange", "teal"], shapes: [["rect", { x: 4, y: 6, width: 30, height: 38, rx: 4 }, "p"], ["rect", { x: 12, y: 2, width: 14, height: 8, rx: 3 }, "n"], ...ROW(17, 11), ...ROW(26, 11), ...ROW(35, 7), ...PENCIL()] },
+      { badge: "Variante 4", idea: "Le crayon, tenu en biais, écrit la dernière tâche de la liste.", trio: ["blue", "orange", "teal"], shapes: [DOC(4, 3, 30, 40), ...ROW(12, 11), ...ROW(21, 11), BAR(9, 30, 8), ["rect", B({ x: -3.5, y: -16, width: 7, height: 22, rx: 1.5, transform: "translate(31 32) rotate(45)" }), "s"], ["path", { d: "M-3.5 6 0 13 3.5 6Z", transform: "translate(31 32) rotate(45)" }, "n"], ["rect", { x: -3.5, y: -20, width: 7, height: 5, rx: 2, transform: "translate(31 32) rotate(45)" }, "t"]] },
+    ] },
+    { id: "timesheet", name: "Feuilles de temps", fam: "Services & Projets", color: "gold", desc: "Votre commentaire : « du jaune et du vert ». Votre variante 1, et la variante 2 que vous avez commentée, chacune en deux sens.", props: [
+      { badge: "Variante 1 · jaune + vert", idea: "Feuille jaune, horloge verte qui la recouvre.", trio: ["gold", "green", "navy"], shapes: TS1 },
+      { badge: "Variante 1 · vert + jaune", idea: "Feuille verte, horloge jaune.", trio: ["green", "gold", "navy"], shapes: TS1 },
+      { badge: "Variante 2 · jaune + vert", idea: "Calendrier jaune à bandeau marine, horloge verte.", trio: ["gold", "navy", "green"], shapes: TS2 },
+      { badge: "Variante 2 · vert + jaune", idea: "Calendrier vert à bandeau marine, horloge jaune.", trio: ["green", "navy", "gold"], shapes: TS2 },
     ] },
   ];
   let style = "multi", size = [72, 52];
@@ -217,7 +239,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
     document.getElementById("segStyle").innerHTML = STYLES.map(([k, n]) => `<button data-v="${k}" aria-pressed="${k === style}">${n}</button>`).join("");
     document.querySelectorAll("#segTheme button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "dark") === dark())));
     document.querySelectorAll("#segSize button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === size.join(","))));
-    document.getElementById("refrow").innerHTML = Object.entries(REF).map(([n, [c, trio, sh]]) => `<div class="tile" style="width:112px">${frame(svg(c, trio, sh, style), style)}${esc(n)}</div>`).join("");
+    document.getElementById("refrow").innerHTML = Object.entries({ ...REF, ...CHOSEN }).map(([n, [c, trio, sh]]) => `<div class="tile" style="width:112px">${frame(svg(c, trio, sh, style), style)}${esc(n)}</div>`).join("");
     const chosen = {};
     document.querySelectorAll("#mods input:checked").forEach((i) => (chosen[i.name] = i.value));
     document.getElementById("mods").innerHTML = MODS.map((m) => `
@@ -241,7 +263,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
       const v = document.querySelector(`input[name="${m.id}"]:checked`)?.value ?? String(m.reco ?? 1);
       return `${i + 1}. ${m.name} : variante ${v}`;
     });
-    document.getElementById("out").textContent = `Icônes à dessiner :\n${lines.join("\n")}\n${MODS.length + 1}. Corrections éventuelles : …\nStyle utilisé pour juger : ${STYLES.find(([k]) => k === style)[1]}.`;
+    document.getElementById("out").textContent = `Icônes à dessiner, tour 2 :\n${lines.join("\n")}\n${MODS.length + 1}. Je confirme mes 5 choix du tour 1 (Paramètres 1, Sites & Entrepôts 1, Facturation 1, Chantier 1, Rapports & BI 3).\n${MODS.length + 2}. Corrections éventuelles : …\nStyle utilisé pour juger : ${STYLES.find(([k]) => k === style)[1]}.`;
   }
   document.addEventListener("click", (e) => {
     const s = e.target.closest("#segStyle button"); if (s) { style = s.dataset.v; render(); }
