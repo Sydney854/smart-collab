@@ -85,3 +85,28 @@ La proposition 3 de la maquette (liste avec interrupteurs) est **écartée**.
 | Présentation de l'assistant de choix des modules | Proposition 1, Proposition 2 | Proposition 1 | Par entreprise |
 
 Comme pour le mode Liste / Mosaïque : le choix est d'abord retenu dans le navigateur (liste fermée de valeurs, toute autre valeur est ignorée), puis dans le profil quand la connexion existera (lot 1).
+
+## 7. Dessins validés (01/12/2026)
+
+**Fichier de référence : `references/icones-modules-valides.json`.** Il contient la géométrie exacte de chaque icône validée : formes SVG sur la grille de 48, rôle de couleur de chaque forme, couleur du module et trio de couleurs. Planche visuelle : `references/icones-revision-2026-12-01.html`.
+
+**Règle : reprendre exactement ces dessins et ces couleurs, sans les redessiner.** Toute retouche d'une icône existante, et toute icône d'un nouveau module, est montrée à la cheffe de projet en comparaison et validée avant d'être utilisée. L'agent `coherence-ecran` vérifie que les icônes affichées correspondent au fichier.
+
+| Module | Icône validée | Le |
+|---|---|---|
+| Tableau de bord, Applications, Ventes, Achats, RH, Présences, Paie | Dessins de la maquette du 26/11 (inchangés) | 26/11 |
+| Tiers | Deux fiches de contact qui se chevauchent | 01/12 |
+| CRM & Clients | Carnet de contact (bonhomme : tête et corps en barre), deux barres qui montent hors du cadre | 01/12 |
+| Transferts & Sites | Deux cartons et deux flèches qui se croisent | 01/12 |
+| Studio | Trois blocs et un crayon | 01/12 |
+| Centre de contrôle | Bouclier coché et pastille | 01/12 |
+| Caisse | Écran tactile et imprimante à tickets sur le tiroir-caisse ; tiroir turquoise, écran marine, ticket or (remplace la caisse enregistreuse) | 01/12 |
+| Stock | Carton en perspective avec pastille verte cochée | 01/12 |
+| Finance | Banque à colonnes, fronton qui recouvre les colonnes (remplace le portefeuille, jugé trop personnel) | 01/12 |
+| Comptabilité SYSCOHADA | Document, balance, et en haut à droite une pièce or avec une courbe qui monte | 01/12 |
+
+**Superposition à la manière d'Odoo** : certaines formes sont marquées `superposition` dans le fichier. Dans les styles Multicolore (B) et Dégradé (C), elles sont rendues avec `mix-blend-mode: multiply` (SVG en `isolation: isolate`) : là où elles recouvrent une autre forme, la couleur fonce. Aucun dessin d'Odoo n'est repris.
+
+**Écartés** : l'emblème de la BCEAO et le poisson-scie (symbole trop associé à la banque centrale : risque de laisser croire à un agrément) ; le dollar.
+
+**Icônes encore à dessiner et à valider** : Paramètres, Sites & Entrepôts, Facturation, Projet, Feuilles de temps, Chantier, Rapports & BI.
