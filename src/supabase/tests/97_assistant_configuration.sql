@@ -88,6 +88,19 @@ do $$ begin
 end $$;
 reset role;
 
+-- Création d'entreprise par l'équipe Smart Collab : entreprise « à configurer », socle, rôles du métier, invitation de l'administrateur
+do $$
+declare tok text; t uuid;
+begin
+  tok := app.provision_tenant('Réseau Démo C', 'multisite', 'business', 'Admin@Demo-C.test', null);
+  assert length(tok) >= 32, 'Jeton d''invitation de l''administrateur';
+  select id into t from public.tenants where legal_name = 'Réseau Démo C';
+  assert (select configured_at from public.tenants where id = t) is null, 'Nouvelle entreprise marquée configurée';
+  assert exists (select 1 from public.app_installations where tenant_id = t and app_id = 'core' and status = 'installed'), 'Socle non installé';
+  assert exists (select 1 from public.roles where tenant_id = t and code = 'network_director'), 'Rôles du métier absents';
+  assert (select r.code from public.invitations i join public.roles r on r.id = i.role_id where i.tenant_id = t and i.email = 'admin@demo-c.test') = 'admin', 'Invitation administrateur';
+end $$;
+
 -- Création d'entreprise par Smart Collab : pas appelable depuis l'application
 do $$ begin
   assert not has_function_privilege('authenticated', 'app.provision_tenant(text, text, text, text, text)', 'execute'), 'Création d''entreprise ouverte';

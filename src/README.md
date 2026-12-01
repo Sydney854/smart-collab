@@ -89,6 +89,23 @@ Création : `src/supabase/seed/demo.sql` (remplacer `__DEMO_PASSWORD_HASH__` par
 - Démonstration : la boutique a Point de vente (avec Tiers, Produits & Inventaire, Finance) ; Ventes et Achats restent à installer. Le réseau a aussi Transferts et Achats.
 - Pas encore : traitement en arrière-plan des événements (`pg_cron` + fonctions serveur), applications « ponts », manifestes complets dans `src/apps/<id>/` (avec chaque lot métier).
 
+## Lot 1 — étape 5 : assistant de première configuration
+
+Une entreprise cliente est créée par l'équipe Smart Collab (jamais depuis l'application), dans l'éditeur SQL de Supabase :
+
+```sql
+select app.provision_tenant('Raison sociale', 'multisite', 'business', 'admin@entreprise.ci', 'Prénom Nom');
+```
+
+La commande renvoie un jeton : le lien `https://<adresse de l'application>/invitation/<jeton>` est à transmettre au premier
+administrateur (valable 7 jours). À sa première connexion, l'assistant (`/configuration`) s'ouvre : entreprise et sites, métier,
+modules, équipe, récapitulatif ; « Terminer » complète l'entreprise en une seule opération (`public.complete_setup`).
+Tant que l'entreprise n'est pas configurée, l'accueil renvoie vers l'assistant ; les autres membres voient « Votre espace est en préparation ».
+En démonstration sans connexion, l'assistant s'essaie à l'adresse `/configuration` (rien n'est enregistré).
+
+Base de développement : l'entreprise « Réseau Démo Treichville » (Multi-sites, formule Business) attend sa configuration ;
+son administrateur fictif est `admin@demo-nouveau.test` (lien d'invitation transmis à la cheffe de projet).
+
 ## État au lot 0 (branche `lot-00`)
 
 Ce qui existe :
