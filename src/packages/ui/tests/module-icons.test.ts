@@ -22,7 +22,7 @@ describe("icônes illustrées des modules", () => {
           def.shapes.forEach(([, attrs, role], i) => {
             const line = (attrs as { stroke?: string }).stroke === "line";
             const paint = paintFor(def, role, style, mode, line, "g", []);
-            if (style === "trait" && role === "w") return expect(paint).toBeNull();
+            if (style === "trait" && role === "w" && !line) return expect(paint).toBeNull();
             const where = `${key}/${style}/${mode}/forme ${i}`;
             expect(paint, where).not.toBeNull();
             if (style === "trait") return expect(paint?.style?.stroke, where).toBe("var(--sc-accent-strong)");

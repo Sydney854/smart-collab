@@ -278,8 +278,9 @@ export function paintFor(def: ModuleIconDef, role: Role, style: IconStyle, mode:
 
   switch (style) {
     case "trait":
-      // Contour or de l'interface (suit la couleur principale choisie) ; pas de trous
-      if (role === "w") return null;
+      // Contour or de l'interface (suit la couleur principale choisie) ; pas de trous, mais les traits blancs
+      // (coches, courbe) restent dessinés, comme sur la planche validée le 01/12/2026
+      if (role === "w" && !line) return null;
       return { fill: "none", style: { stroke: "var(--sc-accent-strong)" }, strokeWidth: 2.4 };
     case "bi":
       return as({ p: c, s: ink.navy, t: tintHex(c, 0.5), n: ink.navy, w: ink.white, ok: ICON_OK }[role]);
