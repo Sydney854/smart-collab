@@ -157,7 +157,7 @@ export function SearchDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         // Téléphone : plein écran, comme toutes les fenêtres (décision du 01/12/2026)
-        className="max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:rounded-none max-sm:border-0 top-[12vh] translate-y-0 gap-0 p-0 sm:max-w-xl"
+        className="max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:w-screen max-sm:max-w-none max-sm:ring-0 max-sm:translate-x-0 max-sm:rounded-none max-sm:border-0 top-[12vh] translate-y-0 gap-0 p-0 sm:max-w-xl"
         data-testid="search-dialog"
       >
         <DialogHeader className="px-5 pt-5 pb-3">

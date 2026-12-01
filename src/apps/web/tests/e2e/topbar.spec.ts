@@ -234,8 +234,9 @@ test("recherche en plein écran sur téléphone ; raccourci « Année dernière 
   await page.getByTestId("range-shortcut").selectOption("lastYear");
   await expect(page.getByTestId("range-from")).toHaveText(`01/01/${new Date().getFullYear() - 1}`);
   await page.getByRole("button", { name: "Rechercher", exact: true }).click();
-  const box = (await page.getByTestId("search-dialog").boundingBox())!;
   const vp = page.viewportSize()!;
-  if (isMobile) expect(Math.round(box.width)).toBe(vp.width);
-  else expect(box.width).toBeLessThan(vp.width);
+  // Mesure après l'animation d'ouverture (agrandissement de 95 % à 100 %)
+  const width = () => page.getByTestId("search-dialog").boundingBox().then((b) => Math.round(b?.width ?? 0));
+  if (isMobile) await expect.poll(width).toBe(vp.width);
+  else await expect.poll(width).toBeLessThan(vp.width);
 });
