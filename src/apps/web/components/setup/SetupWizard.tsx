@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { LocaleSwitch, ThemeToggle } from "@/components/HeaderControls";
 import { type SetupLink, completeSetup, rolesFor } from "@/lib/setup/actions";
 import { COUNTRIES, DOMAINS, type SetupInput, setupSchema } from "@/lib/setup/schema";
+import { APP_ICONS } from "@/lib/modules";
 
 /**
  * Assistant de première configuration (lot 1, étape 5 ; maquette validée le 01/12/2026 ; fiche core.setup-wizard).
@@ -26,7 +27,7 @@ type Domain = (typeof DOMAINS)[number];
 type Country = (typeof COUNTRIES)[number];
 type Person = { name: string; email: string; role: string; touched?: boolean };
 
-const ICONS: Record<string, ModuleIconKey> = { core: "apps", inventory: "stock", purchase: "purchases", finance: "finance", pos: "pos", sales: "sales" };
+const ICONS = APP_ICONS;
 const FAMILIES = ["core", "sales", "supply", "finance"] as const;
 /** Modules pré-cochés par métier (ceux de la formule seulement) */
 const PRESETS: Record<Domain, string[]> = {

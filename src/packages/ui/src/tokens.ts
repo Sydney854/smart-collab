@@ -250,6 +250,9 @@ export const MODULE_PALETTE = {
   plum: "#a24e9a",
   sky: "#2a9fd6",
   indigo: "#4a5bd0",
+  // Ajoutées avec les dessins validés le 01/12/2026 (icones-modules-valides.json)
+  navy: "#33467a",
+  sand: "#f0d49a",
 } as const;
 export type ModuleColor = keyof typeof MODULE_PALETTE;
 
@@ -258,6 +261,9 @@ export const ICON_INKS: Record<ThemeMode, { navy: string; navyMulti: string; whi
   light: { navy: "#1e2a4a", navyMulti: "#2b3a67", white: "#ffffff", hole: "#ffffff" },
   dark: { navy: "#3b4e7e", navyMulti: "#3b4e7e", white: "#ffffff", hole: "#1f2b42" },
 };
+
+/** Vert de validation des icônes (rôle « ok », coche du Stock et du Centre de contrôle) */
+export const ICON_OK = "#1f9d55";
 
 /** Mélange deux couleurs #rrggbb (a = 0 : première, a = 1 : seconde). */
 export function mixHex(from: string, to: string, a: number): string {

@@ -76,6 +76,7 @@ Dernière mise à jour : 26/11/2026.
 | Un réglage ou un état personnel est d'abord retenu sur l'appareil, puis enregistré sur le profil quand l'écran correspondant existe ; la limite est dite clairement | Notifications lues (01/12) |
 | Une information secondaire qui ne tient pas sur la ligne passe en infobulle plutôt que d'être coupée | Ligne « métier · abonnement » du menu (01/12) |
 | Elle préfère voir plusieurs propositions illustrées (artefacts cliquables) avant de choisir, puis commenter directement dessus | Sélecteurs de date, questions illustrées, assistant (29/11–01/12) |
+| Icônes : préfère le style Odoo (grandes formes qui se superposent), donne des images de référence, demande 4 variantes avant de valider | Icônes des modules validées le 01/12 |
 
 ## 5. Ce qui la fait revenir en arrière
 

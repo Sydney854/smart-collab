@@ -12,9 +12,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { type PreviewItem, type StoreApp, type StoreData, installApp, loadStore, previewInstall, uninstallApp } from "@/lib/apps/actions";
 import { useCan } from "@/lib/permissions";
+import { APP_ICONS } from "@/lib/modules";
 
 /** Icône illustrée quand elle existe pour l'application (ICONES_MODULES.md), sinon une icône Lucide sobre */
-const ICONS: Record<string, ModuleIconKey> = { core: "apps", inventory: "stock", purchase: "purchases", finance: "finance", pos: "pos", sales: "sales" };
+const ICONS = APP_ICONS;
 /** Lot en cours : une application d'un lot ultérieur est installable en « Aperçu » (décision A du 30/11/2026) */
 const CURRENT_LOT = 1;
 const FAMILIES = ["core", "sales", "supply", "finance"] as const;

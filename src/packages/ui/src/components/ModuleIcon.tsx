@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * Icônes illustrées des modules Smart Collab (05_UI_UX/ICONES_MODULES.md, validé le 26/11/2026).
+ * Icônes illustrées des modules Smart Collab (05_UI_UX/ICONES_MODULES.md, validé le 26/11/2026, dessins du 01/12/2026).
  *
  * Un seul dessin par module, sur une grille de 48 × 48 : chaque forme porte un RÔLE
- * (p principal, s second, t troisième, n sombre, w blanc). Le style choisi dans
+ * (p principal, s second, t troisième, n sombre, w blanc, ok vert de validation). Le style choisi dans
  * Paramètres → Apparence transforme les rôles en couleurs : on ne dessine jamais six fois.
  * Couleurs : tokens.ts (MODULE_PALETTE, ICON_INKS) ; aucune couleur écrite ici.
  * Ces icônes servent UNIQUEMENT aux tuiles des modules ; l'interface reste en Lucide.
@@ -13,19 +13,26 @@
 import { type SVGProps, useId } from "react";
 import { useScTheme } from "../context";
 import type { IconStyle } from "../icon-settings";
-import { ICON_INKS, MODULE_PALETTE, type ModuleColor, type ThemeMode, shadeHex, tintHex } from "../tokens";
+import { ICON_INKS, ICON_OK, MODULE_PALETTE, type ModuleColor, type ThemeMode, shadeHex, tintHex } from "../tokens";
 
 
-type Role = "p" | "s" | "t" | "n" | "w";
+type Role = "p" | "s" | "t" | "n" | "w" | "ok";
+/** blend : forme en superposition (mix-blend-mode: multiply en Multicolore et Dégradé) */
+type Common = { transform?: string; opacity?: number; blend?: boolean };
 type Shape =
-  | ["rect", { x: number; y: number; width: number; height: number; rx?: number; transform?: string; opacity?: number }, Role]
-  | ["circle", { cx: number; cy: number; r: number }, Role]
-  | ["path", { d: string; stroke?: "line"; strokeWidth?: number }, Role];
+  | ["rect", Common & { x: number; y: number; width: number; height: number; rx?: number }, Role]
+  | ["circle", Common & { cx: number; cy: number; r: number }, Role]
+  | ["path", Common & { d: string; stroke?: "line"; strokeWidth?: number }, Role];
 
 export type ModuleIconDef = { color: ModuleColor; trio: [ModuleColor, ModuleColor, ModuleColor]; shapes: Shape[] };
 
-/** Dessins des modules (géométrie reprise de 05_UI_UX/references/icones-modules.html). */
+/**
+ * Dessins des modules : repris EXACTEMENT de 05_UI_UX/references/icones-modules-valides.json (validé le 01/12/2026,
+ * ICONES_MODULES.md § 7), générés depuis ce fichier, sans retouche. « blend » = superposition (mix-blend-mode: multiply
+ * dans les styles Multicolore et Dégradé). Rôle « ok » = vert de validation.
+ */
 export const MODULE_ICONS = {
+  // Tableau de bord — validé le 2026-11-26
   dashboard: {
     color: "gold",
     trio: ["gold", "coral", "teal"],
@@ -36,6 +43,18 @@ export const MODULE_ICONS = {
       ["circle", { cx: 37.5, cy: 15, r: 5 }, "n"],
     ],
   },
+  // Applications — validé le 2026-11-26
+  apps: {
+    color: "violet",
+    trio: ["violet", "teal", "gold"],
+    shapes: [
+      ["rect", { x: 5, y: 5, width: 17, height: 17, rx: 4.5 }, "p"],
+      ["rect", { x: 26, y: 5, width: 17, height: 17, rx: 4.5 }, "s"],
+      ["rect", { x: 5, y: 26, width: 17, height: 17, rx: 4.5 }, "t"],
+      ["circle", { cx: 34.5, cy: 34.5, r: 8.5 }, "n"],
+    ],
+  },
+  // Ventes — validé le 2026-11-26
   sales: {
     color: "coral",
     trio: ["coral", "gold", "violet"],
@@ -46,29 +65,7 @@ export const MODULE_ICONS = {
       ["circle", { cx: 34, cy: 35, r: 4.5 }, "t"],
     ],
   },
-  pos: {
-    color: "orange",
-    trio: ["orange", "violet", "teal"],
-    shapes: [
-      ["rect", { x: 30, y: 15, width: 4, height: 6 }, "n"],
-      ["rect", { x: 23, y: 5, width: 18, height: 11, rx: 2.5 }, "s"],
-      ["path", { d: "M9 20H39L43 34H5Z" }, "p"],
-      ["rect", { x: 3, y: 34, width: 42, height: 9, rx: 2.5 }, "t"],
-      ["rect", { x: 12, y: 24, width: 5, height: 3.5, rx: 1 }, "w"],
-      ["rect", { x: 21.5, y: 24, width: 5, height: 3.5, rx: 1 }, "w"],
-      ["rect", { x: 31, y: 24, width: 5, height: 3.5, rx: 1 }, "w"],
-    ],
-  },
-  stock: {
-    color: "teal",
-    trio: ["teal", "blue", "gold"],
-    shapes: [
-      ["path", { d: "M6 15 24 24V43L6 34Z" }, "p"],
-      ["path", { d: "M24 24 42 15V34L24 43Z" }, "s"],
-      ["path", { d: "M24 6 42 15 24 24 6 15Z" }, "t"],
-      ["path", { d: "M15 10.5 33 19.5V25L29 27V21.5L11 12.5Z" }, "w"],
-    ],
-  },
+  // Achats — validé le 2026-11-26
   purchases: {
     color: "blue",
     trio: ["blue", "teal", "gold"],
@@ -82,27 +79,162 @@ export const MODULE_ICONS = {
       ["circle", { cx: 36, cy: 35, r: 2 }, "t"],
     ],
   },
+  // RH / Employés — validé le 2026-11-26
+  "hr-employees": {
+    color: "plum",
+    trio: ["violet", "gold", "teal"],
+    shapes: [
+      ["circle", { cx: 32, cy: 14, r: 6 }, "s"],
+      ["rect", { x: 21, y: 23, width: 22, height: 17, rx: 8.5 }, "s"],
+      ["circle", { cx: 17, cy: 17, r: 7 }, "p"],
+      ["rect", { x: 4, y: 27, width: 26, height: 17, rx: 8.5 }, "p"],
+      ["rect", { x: 15, y: 31, width: 4, height: 9, rx: 2 }, "t"],
+    ],
+  },
+  // Présences — validé le 2026-11-26
+  "hr-attendance": {
+    color: "sky",
+    trio: ["blue", "coral", "gold"],
+    shapes: [
+      ["circle", { cx: 11, cy: 10, r: 5 }, "t"],
+      ["circle", { cx: 37, cy: 10, r: 5 }, "t"],
+      ["circle", { cx: 24, cy: 26, r: 18 }, "p"],
+      ["circle", { cx: 24, cy: 26, r: 13.5 }, "w"],
+      ["path", { d: "M24 26V16.5", stroke: "line", strokeWidth: 3.2 }, "n"],
+      ["path", { d: "M24 26 31 30.5", stroke: "line", strokeWidth: 3.2 }, "s"],
+      ["circle", { cx: 24, cy: 26, r: 2.4 }, "n"],
+    ],
+  },
+  // Paie — validé le 2026-11-26
+  "hr-payroll": {
+    color: "indigo",
+    trio: ["gold", "teal", "violet"],
+    shapes: [
+      ["rect", { x: 6, y: 4, width: 27, height: 35, rx: 3.5 }, "s"],
+      ["rect", { x: 11, y: 11, width: 17, height: 3, rx: 1.5 }, "w"],
+      ["rect", { x: 11, y: 17, width: 12, height: 3, rx: 1.5 }, "w"],
+      ["rect", { x: 11, y: 23, width: 14, height: 3, rx: 1.5 }, "w"],
+      ["circle", { cx: 33, cy: 34, r: 10.5 }, "p"],
+      ["circle", { cx: 33, cy: 34, r: 5 }, "t"],
+    ],
+  },
+  // Tiers — validé le 2026-12-01
+  partners: {
+    color: "plum",
+    trio: ["plum", "gold", "teal"],
+    shapes: [
+      ["rect", { x: 4, y: 12, width: 26, height: 30, rx: 4 }, "s"],
+      ["rect", { x: 18, y: 6, width: 26, height: 30, rx: 4 }, "p"],
+      ["circle", { cx: 31, cy: 16, r: 4.5 }, "w"],
+      ["rect", { x: 24, y: 23, width: 14, height: 5, rx: 2.5 }, "w"],
+      ["rect", { x: 9, y: 34, width: 10, height: 3.5, rx: 1.75 }, "t"],
+    ],
+  },
+  // CRM & Clients — validé le 2026-12-01
+  crm: {
+    color: "sky",
+    trio: ["sky", "gold", "teal"],
+    shapes: [
+      ["rect", { x: 2, y: 4, width: 30, height: 40, rx: 6 }, "p"],
+      ["circle", { cx: 17, cy: 16, r: 6.5 }, "w"],
+      ["rect", { x: 8, y: 26, width: 18, height: 8, rx: 4 }, "w"],
+      ["rect", { x: 34.5, y: 26, width: 5.5, height: 18, rx: 2 }, "s"],
+      ["rect", { x: 41.5, y: 14, width: 5.5, height: 30, rx: 2 }, "t"],
+    ],
+  },
+  // Transferts & Sites — validé le 2026-12-01
+  transfers: {
+    color: "teal",
+    trio: ["teal", "gold", "violet"],
+    shapes: [
+      ["rect", { x: 4, y: 17, width: 14, height: 14, rx: 3 }, "s"],
+      ["rect", { x: 30, y: 17, width: 14, height: 14, rx: 3 }, "t"],
+      ["path", { d: "M14 6h17V2l8 7-8 7v-4H14Z" }, "p"],
+      ["path", { d: "M34 42H17v4l-8-7 8-7v4h17Z" }, "n"],
+    ],
+  },
+  // Studio — validé le 2026-12-01
+  studio: {
+    color: "violet",
+    trio: ["violet", "gold", "teal"],
+    shapes: [
+      ["rect", { x: 4, y: 4, width: 18, height: 18, rx: 4 }, "p"],
+      ["rect", { x: 26, y: 4, width: 18, height: 10, rx: 3.5 }, "t"],
+      ["rect", { x: 4, y: 26, width: 18, height: 18, rx: 4 }, "t"],
+      ["path", { d: "M27 39 37 21l6 3.5-10 18L26 45Z" }, "s"],
+      ["path", { d: "M37 21l2-3.5 6 3.5-2 3.5Z" }, "n"],
+    ],
+  },
+  // Centre de contrôle — validé le 2026-12-01
+  control: {
+    color: "green",
+    trio: ["green", "gold", "teal"],
+    shapes: [
+      ["path", { d: "M24 4 41 10v13c0 11-7 18-17 21C14 41 7 34 7 23V10Z" }, "p"],
+      ["path", { d: "M16 24l6 6 11-12", stroke: "line", strokeWidth: 4 }, "w"],
+      ["circle", { cx: 38, cy: 38, r: 6 }, "s"],
+    ],
+  },
+  // Caisse (Point de vente) — validé le 2026-12-01
+  pos: {
+    color: "teal",
+    trio: ["teal", "navy", "gold"],
+    shapes: [
+      ["rect", { x: 8, y: 11, width: 9, height: 12, rx: 1 }, "t"],
+      ["rect", { x: 4, y: 20, width: 17, height: 13, rx: 4 }, "n"],
+      ["rect", { x: 30, y: 22, width: 5, height: 11, rx: 1 }, "n"],
+      ["path", { d: "M22 7.5 42.5 4a2 2 0 0 1 2.3 1.7l2.5 15.6a2 2 0 0 1-1.6 2.3L25.3 27a2 2 0 0 1-2.3-1.6L20.4 9.8A2 2 0 0 1 22 7.5Z", blend: true }, "s"],
+      ["rect", { x: 2, y: 31, width: 44, height: 14, rx: 3.5, blend: true }, "p"],
+      ["rect", { x: 7, y: 37, width: 12, height: 2.6, rx: 1.3 }, "w"],
+      ["rect", { x: 29, y: 37, width: 12, height: 2.6, rx: 1.3 }, "w"],
+      ["circle", { cx: 24, cy: 38.3, r: 2.3 }, "w"],
+    ],
+  },
+  // Stock (Produits & Inventaire) — validé le 2026-12-01
+  stock: {
+    color: "teal",
+    trio: ["teal", "blue", "gold"],
+    shapes: [
+      ["path", { d: "M6 15 24 24V43L6 34Z" }, "p"],
+      ["path", { d: "M24 24 42 15V34L24 43Z" }, "s"],
+      ["path", { d: "M24 6 42 15 24 24 6 15Z" }, "t"],
+      ["path", { d: "M15 10.5 33 19.5V25L29 27V21.5L11 12.5Z" }, "w"],
+      ["circle", { cx: 38, cy: 37, r: 9, blend: true }, "ok"],
+      ["path", { d: "M34 37l3 3 5-6", stroke: "line", strokeWidth: 2.8 }, "w"],
+    ],
+  },
+  // Finance — validé le 2026-12-01
   finance: {
     color: "green",
-    trio: ["green", "gold", "coral"],
+    trio: ["green", "indigo", "gold"],
     shapes: [
-      ["rect", { x: 11, y: 6, width: 26, height: 15, rx: 2.5, transform: "rotate(-8 24 13)" }, "t"],
-      ["rect", { x: 5, y: 14, width: 38, height: 28, rx: 4.5 }, "p"],
-      ["rect", { x: 28, y: 22, width: 15, height: 12, rx: 3.5 }, "s"],
-      ["circle", { cx: 34.5, cy: 28, r: 2.5 }, "w"],
+      ["rect", { x: 9, y: 14, width: 6, height: 24, rx: 2 }, "p"],
+      ["rect", { x: 21, y: 14, width: 6, height: 24, rx: 2 }, "p"],
+      ["rect", { x: 33, y: 14, width: 6, height: 24, rx: 2 }, "p"],
+      ["path", { d: "M24 3 45 16H3Z", blend: true }, "s"],
+      ["rect", { x: 4, y: 38, width: 40, height: 6, rx: 2.5 }, "n"],
+      ["circle", { cx: 24, cy: 11, r: 2.5 }, "w"],
     ],
   },
-  apps: {
-    color: "violet",
-    trio: ["violet", "teal", "gold"],
+  // Comptabilité SYSCOHADA — validé le 2026-12-01
+  accounting: {
+    color: "indigo",
+    trio: ["indigo", "gold", "teal"],
     shapes: [
-      ["rect", { x: 5, y: 5, width: 17, height: 17, rx: 4.5 }, "p"],
-      ["rect", { x: 26, y: 5, width: 17, height: 17, rx: 4.5 }, "s"],
-      ["rect", { x: 5, y: 26, width: 17, height: 17, rx: 4.5 }, "t"],
-      ["circle", { cx: 34.5, cy: 34.5, r: 8.5 }, "n"],
+      ["rect", { x: 3, y: 3, width: 26, height: 33, rx: 4, blend: true }, "p"],
+      ["rect", { x: 8, y: 9, width: 12, height: 3, rx: 1.5 }, "w"],
+      ["rect", { x: 8, y: 15, width: 15, height: 3, rx: 1.5 }, "w"],
+      ["rect", { x: 9, y: 23, width: 30, height: 3, rx: 1.5 }, "n"],
+      ["path", { d: "M14 24.5 9 35M14 24.5 19 35M34 24.5 29 35M34 24.5 39 35", stroke: "line", strokeWidth: 1.8 }, "n"],
+      ["path", { d: "M7 35h14a7 7 0 0 1-14 0Z", blend: true }, "t"],
+      ["path", { d: "M27 35h14a7 7 0 0 1-14 0Z", blend: true }, "t"],
+      ["path", { d: "M21.5 21h5l2 21h-9Z" }, "n"],
+      ["rect", { x: 15, y: 42, width: 18, height: 3.5, rx: 1.75 }, "n"],
+      ["circle", { cx: 31, cy: 11, r: 9, blend: true }, "s"],
+      ["path", { d: "M-6 3.5-2.5 0 0 1.8 5.5-3.8M2.2-3.8h3.3v3.3", transform: "translate(31 11) scale(0.95)", stroke: "line", strokeWidth: 2 }, "w"],
     ],
   },
-  // Paramètres : trois curseurs (nouveau dessin, même grammaire que les autres)
+  // Paramètres — dessin de la maquette du 26/11 ; nouveau dessin à proposer et valider (ICONES_MODULES.md § 7)
   settings: {
     color: "indigo",
     trio: ["indigo", "gold", "teal"],
@@ -118,6 +250,7 @@ export const MODULE_ICONS = {
       ["circle", { cx: 21, cy: 36, r: 2.2 }, "w"],
     ],
   },
+  // Page de démonstration (hors menus)
   components: {
     color: "pink",
     trio: ["coral", "blue", "gold"],
@@ -125,42 +258,6 @@ export const MODULE_ICONS = {
       ["circle", { cx: 17, cy: 18, r: 12 }, "p"],
       ["rect", { x: 20, y: 21, width: 23, height: 22, rx: 4.5, opacity: 0.92 }, "s"],
       ["path", { d: "M35 4 44 18H26Z" }, "t"],
-    ],
-  },
-  "hr-employees": {
-    color: "plum",
-    trio: ["violet", "gold", "teal"],
-    shapes: [
-      ["circle", { cx: 32, cy: 14, r: 6 }, "s"],
-      ["rect", { x: 21, y: 23, width: 22, height: 17, rx: 8.5 }, "s"],
-      ["circle", { cx: 17, cy: 17, r: 7 }, "p"],
-      ["rect", { x: 4, y: 27, width: 26, height: 17, rx: 8.5 }, "p"],
-      ["rect", { x: 15, y: 31, width: 4, height: 9, rx: 2 }, "t"],
-    ],
-  },
-  "hr-attendance": {
-    color: "sky",
-    trio: ["blue", "coral", "gold"],
-    shapes: [
-      ["circle", { cx: 11, cy: 10, r: 5 }, "t"],
-      ["circle", { cx: 37, cy: 10, r: 5 }, "t"],
-      ["circle", { cx: 24, cy: 26, r: 18 }, "p"],
-      ["circle", { cx: 24, cy: 26, r: 13.5 }, "w"],
-      ["path", { d: "M24 26V16.5", stroke: "line", strokeWidth: 3.2 }, "n"],
-      ["path", { d: "M24 26 31 30.5", stroke: "line", strokeWidth: 3.2 }, "s"],
-      ["circle", { cx: 24, cy: 26, r: 2.4 }, "n"],
-    ],
-  },
-  "hr-payroll": {
-    color: "indigo",
-    trio: ["gold", "teal", "violet"],
-    shapes: [
-      ["rect", { x: 6, y: 4, width: 27, height: 35, rx: 3.5 }, "s"],
-      ["rect", { x: 11, y: 11, width: 17, height: 3, rx: 1.5 }, "w"],
-      ["rect", { x: 11, y: 17, width: 12, height: 3, rx: 1.5 }, "w"],
-      ["rect", { x: 11, y: 23, width: 14, height: 3, rx: 1.5 }, "w"],
-      ["circle", { cx: 33, cy: 34, r: 10.5 }, "p"],
-      ["circle", { cx: 33, cy: 34, r: 5 }, "t"],
     ],
   },
 } as const satisfies Record<string, ModuleIconDef>;
@@ -176,6 +273,8 @@ export function paintFor(def: ModuleIconDef, role: Role, style: IconStyle, mode:
   const [m0, m1, m2] = def.trio.map((k) => MODULE_PALETTE[k]);
   const ink = ICON_INKS[mode];
   const as = (color: string): Paint => (line ? { fill: "none", stroke: color } : { fill: color });
+  // Vert de validation (coche) : même vert partout, blanc sur la pastille, contour en Trait
+  if (role === "ok" && style !== "trait") return as(style === "pill" ? ink.white : ICON_OK);
 
   switch (style) {
     case "trait":
@@ -183,12 +282,12 @@ export function paintFor(def: ModuleIconDef, role: Role, style: IconStyle, mode:
       if (role === "w") return null;
       return { fill: "none", style: { stroke: "var(--sc-accent-strong)" }, strokeWidth: 2.4 };
     case "bi":
-      return as({ p: c, s: ink.navy, t: tintHex(c, 0.5), n: ink.navy, w: ink.white }[role]);
+      return as({ p: c, s: ink.navy, t: tintHex(c, 0.5), n: ink.navy, w: ink.white, ok: ICON_OK }[role]);
     case "multi":
-      return as({ p: m0, s: m1, t: m2, n: ink.navyMulti, w: ink.white }[role]);
+      return as({ p: m0, s: m1, t: m2, n: ink.navyMulti, w: ink.white, ok: ICON_OK }[role]);
     case "grad": {
       if (role === "w") return { fill: ink.white, fillOpacity: 0.92 };
-      const base = { p: c, s: m1 === c ? m0 : m1, t: tintHex(c, 0.35), n: shadeHex(c, 0.35) }[role];
+      const base = { p: c, s: m1 === c ? m0 : m1, t: tintHex(c, 0.35), n: shadeHex(c, 0.35), ok: ICON_OK }[role];
       const id = `${gid}-${role}`;
       if (!grads.some((g) => g.id === id)) grads.push({ id, from: tintHex(base, 0.38), to: shadeHex(base, 0.1) });
       return as(`url(#${id})`);
@@ -197,12 +296,12 @@ export function paintFor(def: ModuleIconDef, role: Role, style: IconStyle, mode:
       const stroke = mode === "dark" ? tintHex(c, 0.2) : shadeHex(c, 0.12);
       if (line) return { fill: "none", stroke };
       if (role === "w") return { fill: ink.hole, stroke, strokeWidth: 2 };
-      return { fill: c, fillOpacity: { p: 0.32, s: 0.5, t: 0.18, n: 0.6 }[role], stroke, strokeWidth: 2 };
+      return { fill: c, fillOpacity: { p: 0.32, s: 0.5, t: 0.18, n: 0.6, ok: 0.6 }[role], stroke, strokeWidth: 2 };
     }
     case "pill":
       if (line) return { fill: "none", stroke: c };
       if (role === "w") return { fill: c };
-      return { fill: ink.white, fillOpacity: { p: 1, s: 0.7, t: 0.5, n: 0.88 }[role] };
+      return { fill: ink.white, fillOpacity: { p: 1, s: 0.7, t: 0.5, n: 0.88, ok: 1 }[role] };
   }
 }
 
@@ -218,16 +317,20 @@ export function ModuleIcon({
   const gid = `sc-ico-${useId().replace(/[^a-zA-Z0-9-]/g, "")}`;
   const def: ModuleIconDef = MODULE_ICONS[module];
   const grads: Gradient[] = [];
+  // Superposition à la manière d'Odoo : seulement en Multicolore et Dégradé (ICONES_MODULES.md § 7)
+  const overlay = iconStyle === "multi" || iconStyle === "grad";
 
   const shapes = def.shapes.map(([tag, attrs, role], i) => {
-    const { stroke: lineFlag, strokeWidth: lineWidth, ...geometry } = attrs as Record<string, unknown> & { stroke?: string; strokeWidth?: number };
+    const { stroke: lineFlag, strokeWidth: lineWidth, blend, ...geometry } = attrs as Record<string, unknown> & { stroke?: string; strokeWidth?: number; blend?: boolean };
     const line = lineFlag === "line";
     const paint = paintFor(def, role, iconStyle, m, line, gid, grads);
     if (!paint) return null;
+    const multiply = blend && overlay;
     const common = {
       key: i,
       ...geometry,
       ...paint,
+      style: multiply ? { ...paint.style, mixBlendMode: "multiply" as const } : paint.style,
       strokeWidth: line ? lineWidth : paint.strokeWidth,
       strokeLinecap: line || iconStyle === "trait" ? ("round" as const) : undefined,
       strokeLinejoin: paint.stroke || paint.style ? ("round" as const) : undefined,
@@ -260,7 +363,7 @@ export function ModuleIcon({
     );
   }
   return (
-    <svg viewBox="0 0 48 48" aria-hidden data-icon-style={iconStyle} data-module={module} style={iconStyle === "multi" ? { isolation: "isolate" } : undefined} {...props}>
+    <svg viewBox="0 0 48 48" aria-hidden data-icon-style={iconStyle} data-module={module} style={overlay ? { isolation: "isolate" } : undefined} {...props}>
       {grads.length > 0 && defs()}
       {shapes}
     </svg>
