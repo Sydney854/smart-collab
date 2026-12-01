@@ -227,3 +227,15 @@ test("Paramètres → Apparence : barre de période (raccourcis affichés, racco
   await page.getByTestId("range-to").click();
   await expect(page.getByTestId("range-to-calendar").locator("th, [role=columnheader]").first()).toHaveText("D");
 });
+
+test("recherche en plein écran sur téléphone ; raccourci « Année dernière » (décisions du 01/12)", async ({ page, isMobile }) => {
+  await open(page);
+  await expect(page.getByTestId("range-shortcut").locator("option", { hasText: "Année dernière" })).toHaveCount(1);
+  await page.getByTestId("range-shortcut").selectOption("lastYear");
+  await expect(page.getByTestId("range-from")).toHaveText(`01/01/${new Date().getFullYear() - 1}`);
+  await page.getByRole("button", { name: "Rechercher", exact: true }).click();
+  const box = (await page.getByTestId("search-dialog").boundingBox())!;
+  const vp = page.viewportSize()!;
+  if (isMobile) expect(Math.round(box.width)).toBe(vp.width);
+  else expect(box.width).toBeLessThan(vp.width);
+});

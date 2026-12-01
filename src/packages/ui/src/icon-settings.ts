@@ -40,12 +40,12 @@ export function isBarPosition(value: unknown): value is BarPosition {
  * Barre de période (calendrier global), personnalisable dans Paramètres → Apparence (demande du 30/11/2026) :
  * raccourcis affichés, raccourci par défaut, premier jour de la semaine.
  */
-export const PERIOD_SHORTCUTS = ["today", "yesterday", "last7", "last30", "thisMonth", "lastMonth", "thisQuarter", "lastQuarter", "q1", "q2", "q3", "q4", "thisYear"] as const;
+export const PERIOD_SHORTCUTS = ["today", "yesterday", "last7", "last30", "thisMonth", "lastMonth", "thisQuarter", "lastQuarter", "q1", "q2", "q3", "q4", "thisYear", "lastYear"] as const;
 export type PeriodShortcut = (typeof PERIOD_SHORTCUTS)[number];
 export const DEFAULT_PERIOD_DEFAULT: PeriodShortcut = "thisMonth";
 /** Liste enregistrée sous forme « today,last7,… » ; toute valeur inconnue est ignorée */
 // Liste proposée au départ (décision du 30/11/2026) ; les autres raccourcis se réactivent dans Paramètres → Apparence
-export const DEFAULT_PERIOD_LIST: readonly PeriodShortcut[] = ["today", "yesterday", "last7", "thisMonth", "lastMonth", "q1", "q2", "q3", "q4", "thisYear"];
+export const DEFAULT_PERIOD_LIST: readonly PeriodShortcut[] = ["today", "yesterday", "last7", "thisMonth", "lastMonth", "q1", "q2", "q3", "q4", "thisYear", "lastYear"];
 export const DEFAULT_PERIOD_SHORTCUTS = DEFAULT_PERIOD_LIST.join(",");
 export function isPeriodShortcut(value: unknown): value is PeriodShortcut {
   return typeof value === "string" && (PERIOD_SHORTCUTS as readonly string[]).includes(value);

@@ -13,11 +13,14 @@ import {
   formatMoney,
   presetRange,
   useFormatDate,
+  ModuleIcon,
   useAppearance,
+  useOpenScreen,
   useStorageKey,
 } from "@smart-collab/ui";
+import { useAccount } from "@/lib/account";
 import { addMonths, differenceInCalendarDays, endOfMonth, isValid, startOfMonth } from "date-fns";
-import { BanknoteIcon, FileWarningIcon, ShoppingCartIcon, WalletIcon } from "lucide-react";
+import { BanknoteIcon, BlocksIcon, FileWarningIcon, ShoppingCartIcon, WalletIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -63,8 +66,48 @@ function monthsIn(from: Date, to: Date): number[] {
   return Array.from({ length: last - first + 1 }, (_, k) => first + k);
 }
 
-/** Écran « Tableau de bord » (données fictives), affiché en page ou en fenêtre. */
+/**
+ * Écran « Tableau de bord ». Entreprise qui vient de terminer l'assistant : accueil simple (décision B du 01/12/2026) ;
+ * entreprises de démonstration : tableau de bord aux données fictives.
+ */
 export function DashboardScreen() {
+  const account = useAccount();
+  return account.simpleHome ? <WelcomeHome /> : <DashboardDemo />;
+}
+
+/** Accueil simple : bienvenue, raccourcis vers les modules installés, « Pas encore de données » */
+function WelcomeHome() {
+  const t = useTranslations("dashboard");
+  const { firstName, shortcuts } = useAccount();
+  const open = useOpenScreen();
+  const { iconStyle } = useAppearance();
+  return (
+    <div className="mx-auto flex max-w-7xl flex-col gap-6" data-testid="welcome-home">
+      <header className="rounded-2xl bg-primary/15 p-5">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("welcome", { name: firstName })}</h1>
+        <p className="mt-1 text-muted-foreground">{t("welcomeText")}</p>
+      </header>
+      <section aria-labelledby="shortcuts-title" className="flex flex-col gap-3">
+        <h2 id="shortcuts-title" className="font-semibold">{t("shortcuts")}</h2>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {shortcuts.map((s) => (
+            <li key={s.key}>
+              <button type="button" onClick={() => open(s.key)} className="flex w-full flex-col items-center gap-2 rounded-2xl border bg-card p-4 text-center text-sm font-semibold shadow-card outline-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
+                <span className="grid size-14 place-items-center rounded-[22%] border bg-card">
+                  {s.moduleIcon ? <ModuleIcon module={s.moduleIcon} iconStyle={iconStyle} className="size-10" /> : <BlocksIcon className="size-8 text-gold-strong" aria-hidden />}
+                </span>
+                {s.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <p className="rounded-2xl border border-dashed bg-card p-8 text-center text-muted-foreground">{t("noData")}</p>
+    </div>
+  );
+}
+
+function DashboardDemo() {
   const t = useTranslations("dashboard");
   const tDemo = useTranslations("demo");
   const tStatus = useTranslations("ui.status");
@@ -83,6 +126,7 @@ export function DashboardScreen() {
 
   const idx = useMemo(() => monthsIn(period.from, period.to), [period]);
   const months = idx.map((i) => formatDate(addMonths(demoRevenue.start, i), "MMM yy"));
+  const outside = idx.filter((i) => endOfMonth(addMonths(demoRevenue.start, i)) < period.from).length;
   const series = useMemo(
     () => [
       { name: tDemo("chart.thisYear"), data: idx.map((i) => demoRevenue.thisYear[i] as number), color: "accent" as const },
@@ -144,6 +188,9 @@ export function DashboardScreen() {
           title={t("chartTitle")}
           description={t("chartDescription")}
           categories={months}
+          // Mois ajoutés avant la période (courbe d'au moins 3 points) : zone plus claire et mention (décision du 01/12/2026)
+          outsideBefore={outside}
+          outsideLabel={outside > 0 ? t("beforePeriod") : undefined}
           series={series}
           valueFormatter={millions}
         />

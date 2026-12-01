@@ -40,9 +40,10 @@ export const demoReportLines = [
   { label: "Papeterie", amount: "198750" },
 ];
 
-/** Chiffre d'affaires mensuel fictif (millions de francs), de décembre 2025 à novembre 2026. */
+/** Chiffre d'affaires mensuel fictif (millions de francs), sur les 12 derniers mois. */
 export const demoRevenue = {
-  start: new Date(2025, 11, 1),
+  // Les 12 derniers mois jusqu'au mois en cours (relatif à aujourd'hui, comme les dernières ventes)
+  start: new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1),
   thisYear: [7.4, 8.2, 9.1, 10.4, 9.8, 11.6, 12.9, 11.8, 12.2, 13.5, 12.7, 14.1],
   lastYear: [6.9, 7.1, 7.9, 8.8, 9.0, 9.7, 10.5, 10.1, 10.6, 11.2, 11.0, 11.9],
 };

@@ -40,6 +40,8 @@ export function ChartCard({
   height = 260,
   valueFormatter,
   toolbar,
+  outsideBefore = 0,
+  outsideLabel,
 }: {
   id: string;
   title: string;
@@ -51,6 +53,9 @@ export function ChartCard({
   valueFormatter?: (value: number) => string;
   /** Contrôles supplémentaires dans l'en-tête (ex. choix de période) */
   toolbar?: ReactNode;
+  /** Nombre de premières catégories hors de la période choisie : affichées en plus clair (décision du 01/12/2026) */
+  outsideBefore?: number;
+  outsideLabel?: string;
 }) {
   const t = useTranslations("ui.chart");
   const { colors, mode } = useScTheme();
@@ -69,6 +74,21 @@ export function ChartCard({
       },
       yaxis: { labels: { style: { colors: colors.muted }, formatter: valueFormatter } },
       grid: { borderColor: colors.line, strokeDashArray: 4 },
+      annotations:
+        outsideBefore > 0 && categories.length > outsideBefore
+          ? {
+              xaxis: [
+                {
+                  x: categories[0],
+                  x2: categories[outsideBefore],
+                  fillColor: colors.muted,
+                  opacity: 0.12,
+                  borderColor: "transparent",
+                  label: outsideLabel ? { text: outsideLabel, orientation: "horizontal", borderColor: "transparent", style: { background: "transparent", color: colors.muted } } : undefined,
+                },
+              ],
+            }
+          : undefined,
       legend: { position: "top", horizontalAlign: "right", labels: { colors: colors["ink-2"] } },
       dataLabels: { enabled: false },
       stroke: { curve: "smooth", width: type === "bar" ? 0 : 2 },
@@ -76,7 +96,7 @@ export function ChartCard({
       fill: type === "area" ? { type: "gradient", gradient: { opacityFrom: 0.35, opacityTo: 0.02 } } : { opacity: 1 },
       tooltip: { theme: mode, y: { formatter: valueFormatter } },
     }),
-    [id, mode, colors, categories, series, type, valueFormatter],
+    [id, mode, colors, categories, series, type, valueFormatter, outsideBefore, outsideLabel],
   );
 
   async function exportPng() {

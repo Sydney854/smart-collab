@@ -345,7 +345,8 @@
       "q1": "1er trimestre",
       "q2": "2e trimestre",
       "q3": "3e trimestre",
-      "q4": "4e trimestre"
+      "q4": "4e trimestre",
+      "lastYear": "Année dernière"
     }
   },
   "dashboard": {
@@ -368,7 +369,12 @@
     "status": "Statut",
     "openSale": "Vente {name}",
     "exportName": "ventes",
-    "kpiOrders": "Ventes de la période"
+    "kpiOrders": "Ventes de la période",
+    "beforePeriod": "Avant la période",
+    "welcome": "Bienvenue, {name}",
+    "welcomeText": "Votre espace est prêt. Retrouvez ici vos modules ; les chiffres apparaîtront dès vos premières opérations.",
+    "shortcuts": "Vos modules",
+    "noData": "Pas encore de données. Les chiffres apparaîtront ici dès vos premières ventes."
   },
   "screens": {
     "planned": "Cet écran sera construit au lot {lot}. Il sert ici à essayer les modes Liste et Mosaïque.",
@@ -439,7 +445,7 @@
     }
   },
   "families": {
-    "core": "Core / Système",
+    "core": "Socle (toujours actif)",
     "sales": "Ventes & CRM",
     "supply": "Chaîne d'approvisionnement",
     "finance": "Finance & Comptabilité",

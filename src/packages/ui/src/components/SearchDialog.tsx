@@ -155,7 +155,11 @@ export function SearchDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="top-[12vh] translate-y-0 gap-0 p-0 sm:max-w-xl" data-testid="search-dialog">
+      <DialogContent
+        // Téléphone : plein écran, comme toutes les fenêtres (décision du 01/12/2026)
+        className="max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:rounded-none max-sm:border-0 top-[12vh] translate-y-0 gap-0 p-0 sm:max-w-xl"
+        data-testid="search-dialog"
+      >
         <DialogHeader className="px-5 pt-5 pb-3">
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription className="sr-only">{t("description")}</DialogDescription>
@@ -213,7 +217,7 @@ export function SearchDialog({
             </section>
           )}
 
-          <div id="sc-search-results" role="listbox" aria-label={t("results")} className="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
+          <div id="sc-search-results" role="listbox" aria-label={t("results")} className="flex max-h-[50vh] flex-col gap-3 overflow-y-auto max-sm:max-h-none">
             {groups.map((g) => {
               if (g.items.length === 0) return null;
               return (

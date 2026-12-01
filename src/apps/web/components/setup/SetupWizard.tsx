@@ -37,6 +37,8 @@ const PRESETS: Record<Domain, string[]> = {
   mixed: [],
 };
 const CURRENT_LOT = 1;
+/** Icône illustrée de chaque métier (modèle validé le 01/12/2026) */
+const DOMAIN_ICONS: Record<Domain, ModuleIconKey> = { retail: "pos", multisite: "stock", electrical: "purchases", consulting: "sales", mixed: "apps" };
 const STEPS = ["company", "domain", "modules", "users", "summary"] as const;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -299,6 +301,9 @@ export function SetupWizard({
               }}
               className="flex min-w-0 flex-col gap-2 rounded-2xl border-2 bg-card p-4 text-left outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-primary aria-checked:bg-primary/5"
             >
+              <span className="grid size-12 place-items-center rounded-xl border bg-card shadow-card">
+                <ModuleIcon module={DOMAIN_ICONS[d]} iconStyle={iconStyle} className="size-8" />
+              </span>
               <span className="font-semibold">{t(`domains.${d}.name`)}</span>
               <span className="text-sm text-muted-foreground">{t(`domains.${d}.desc`)}</span>
               <span className="w-fit rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">

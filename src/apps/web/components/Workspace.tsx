@@ -10,10 +10,11 @@ import { type InstalledApps, InstalledAppsContext, type Permissions, Permissions
 import { toast } from "sonner";
 import { LAYOUT_COOKIE, writeCookie } from "@/lib/preferences";
 import { useScreens } from "@/screens/registry";
+import { AccountContext } from "@/lib/account";
 import { HeaderControls } from "./HeaderControls";
 
 /** Cadre de l'application de démonstration (entreprise et utilisatrice fictives). */
-export type Account = { name: string; email: string; company: string; domain: string; companies?: number; scope?: string };
+export type Account = { name: string; email: string; company: string; domain: string; companies?: number; scope?: string; simpleHome?: boolean };
 
 const initialsOf = (name: string) =>
   name
@@ -64,6 +65,11 @@ function WorkspaceInner({
   const t = useTranslations("dashboard");
   const tHeader = useTranslations("header");
   const screens = useScreens();
+  const accountInfo = {
+    firstName: (account?.name ?? "").split(/\s+/)[0] ?? "",
+    simpleHome: Boolean(account?.simpleHome),
+    shortcuts: screens.filter((s) => !s.hidden && s.app).map((s) => ({ key: s.key, label: s.label, moduleIcon: s.moduleIcon })),
+  };
   const tSearch = useTranslations("search");
 
   // L'adresse suit l'écran courant (/?ecran=…), sans recharger la page
@@ -75,6 +81,7 @@ function WorkspaceInner({
   }, []);
 
   return (
+    <AccountContext.Provider value={accountInfo}>
     <AppShell
       screens={screens}
       initialMode={initialMode}
@@ -116,5 +123,6 @@ function WorkspaceInner({
       ]}
       onSwitchCompany={account && (account.companies ?? 1) > 1 ? () => router.push("/connexion/entreprise") : undefined}
     />
+    </AccountContext.Provider>
   );
 }

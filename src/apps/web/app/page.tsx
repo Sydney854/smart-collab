@@ -15,7 +15,7 @@ async function currentAccount() {
   if (!claims?.sub || !claims.tenant_id) return null;
   const [{ data: me }, { data: company }] = await Promise.all([
     supabase.from("users").select("full_name, email").eq("id", claims.sub).maybeSingle(),
-    supabase.from("tenants").select("legal_name, business_domain, configured_at").eq("id", claims.tenant_id).maybeSingle(),
+    supabase.from("tenants").select("legal_name, business_domain, configured_at, created_at").eq("id", claims.tenant_id).maybeSingle(),
   ]);
   const [{ data: perms }, { data: installs }, { count: companies }] = await Promise.all([
     supabase.rpc("my_permissions"),
@@ -33,6 +33,8 @@ async function currentAccount() {
     companies: companies ?? 1,
     // Entreprise créée par Smart Collab mais pas encore configurée : l'assistant s'ouvre (étape 5)
     configured: Boolean(company?.configured_at),
+    // Configurée par l'assistant (et non entreprise de démonstration créée déjà configurée) : accueil simple
+    simpleHome: Boolean(company?.configured_at && company.configured_at !== company.created_at),
     // Portée du stockage de l'appareil (identifiants techniques, pas de nom ni d'e-mail)
     scope: `${claims.sub}:${claims.tenant_id}`,
   };

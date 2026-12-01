@@ -70,6 +70,11 @@ export function presetRange(preset: RangePreset, today: Date = new Date()): { fr
     }
     case "thisYear":
       return { from: startOfYear(today), to: upToToday(endOfYear(today)) };
+    case "lastYear": {
+      // Année dernière (décision du 01/12/2026), pour comparer avec l'an passé
+      const y = new Date(today.getFullYear() - 1, 0, 1);
+      return { from: y, to: endOfYear(y) };
+    }
   }
 }
 
@@ -218,7 +223,7 @@ export function DateRangePicker({ value, onChange }: { value: RangeValue; onChan
   const quarters = shown.filter((p) => p in QUARTERS);
   // Ordre validé le 30/11 : …, Mois dernier, trimestres, puis Cette année
   const others = shown.filter((p) => !(p in QUARTERS) && p !== "thisYear");
-  const after = shown.filter((p) => p === "thisYear");
+  const after = shown.filter((p) => p === "thisYear" || p === "lastYear");
   return (
     <div className="flex max-w-full flex-nowrap items-end gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible" data-testid="range-picker" role="group" aria-label={t("label")}>
       <label className="flex flex-col gap-0.5 text-[11px] font-semibold text-muted-foreground">

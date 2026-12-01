@@ -197,7 +197,8 @@ function CompanyBadge({ company, onSidebar }: { company: ShellCompany; onSidebar
       {/* En-tête du mode Mosaïque sur téléphone : logo seul, faute de place */}
       <div className={`min-w-0 flex-1 text-left text-sm leading-tight ${onSidebar ? "grid" : "hidden sm:grid"}`}>
         <span className={`truncate font-semibold ${onSidebar ? "text-sidebar-accent-foreground" : ""}`}>{company.name}</span>
-        <span className={`truncate text-xs ${onSidebar ? "" : "text-muted-foreground"}`}>{company.detail}</span>
+        {/* Menu : la ligne « métier · abonnement » passe au survol (décision du 01/12/2026) */}
+        {!onSidebar && <span className="truncate text-xs text-muted-foreground">{company.detail}</span>}
       </div>
     </>
   );
@@ -496,7 +497,7 @@ export function AppShell({
       <Sidebar collapsible="icon" aria-label={t("navigation")}>
         <SidebarHeader>
           <SidebarMenu>
-            <SidebarMenuItem>
+            <SidebarMenuItem title={`${company.name} · ${company.detail}`}>
               <SidebarMenuButton size="lg" className="pointer-events-none">
                 <CompanyBadge company={company} onSidebar />
               </SidebarMenuButton>
