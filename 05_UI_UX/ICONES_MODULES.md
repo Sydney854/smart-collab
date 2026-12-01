@@ -95,7 +95,9 @@ Comme pour le mode Liste / Mosaïque : le choix est d'abord retenu dans le navig
 
 | Module | Icône validée | Le |
 |---|---|---|
-| Tableau de bord, Applications, Ventes, Achats, RH, Présences, Paie | Dessins de la maquette du 26/11 (inchangés) | 26/11 |
+| Tableau de bord, Applications, Ventes, Achats, Paie | Dessins de la maquette du 26/11 (inchangés ; Achats et Ventes : nouvelles propositions d'après les images de la cheffe de projet, en attente) | 26/11 |
+| Présences | Trois personnes (orange, violet, turquoise), rayons au-dessus, pastille violette cochée en bas à droite (d'après l'image de la cheffe de projet) | 01/12 |
+| RH | Trois personnes dans un anneau violet ouvert terminé en marine (d'après l'image de la cheffe de projet) | 01/12 |
 | Tiers | Deux fiches de contact qui se chevauchent | 01/12 |
 | CRM & Clients | Carnet de contact (bonhomme : tête et corps en barre), deux barres qui montent hors du cadre | 01/12 |
 | Transferts & Sites | Deux cartons et deux flèches qui se croisent | 01/12 |

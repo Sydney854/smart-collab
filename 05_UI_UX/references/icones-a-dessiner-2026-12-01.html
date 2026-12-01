@@ -72,14 +72,14 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
 
 <main class="band"><div class="wrap">
   <header>
-    <h1>Présences, RH et palette Éclat</h1>
-    <p class="lead">Les icônes Présences et RH redessinées d'après vos deux images, en quatre variantes chacune, et la palette Kente remplacée par les couleurs de ces images (palette « Éclat »). Les 23 icônes actuelles restent rappelées plus bas.</p>
+    <h1>Achats et Ventes, d'après vos images</h1>
+    <p class="lead">Achats (poignée de main) et Ventes (sac et étiquette « % ») redessinés d'après vos deux images, quatre variantes chacune. Présences (variante 4) et RH (variante 1) sont validées et rangées avec les autres plus bas ; la palette Éclat remplace Kente.</p>
   </header>
 
   <section class="ins" aria-labelledby="ins-t">
-    <h2 id="ins-t">Ma préférence</h2>
-    <ul><li><b>Présences, variante 1</b> : fidèle à votre image ; la coche dit « présent ».</li><li>Les deux icônes partagent le même groupe de trois personnes : la pastille (Présences) et l'anneau (RH) les distinguent.</li></ul>
-    <ul><li><b>RH, variante 1</b> : fidèle à votre image ; en petit, l'anneau reste lisible.</li><li>Le bleu de l'anneau utilise le marine des icônes ; avec la palette Éclat il reste foncé.</li></ul>
+    <h2 id="ins-t">À savoir</h2>
+    <ul><li>Vos images ont un <b>fond carré à bandes</b> (turquoise, marine, violet) : c'est proche de la Pastille retirée. Les variantes 1 et 4 le gardent, les variantes 2 et 3 dessinent l'objet seul, comme les 23 autres icônes.</li><li>Avec un fond, l'icône ressort plus que ses voisines dans la mosaïque.</li></ul>
+    <ul><li>Ma préférence : <b>variante 2</b> pour les deux, pour rester cohérent avec les autres icônes ; <b>variante 1</b> si vous voulez l'aspect exact de vos images.</li><li>Les couleurs suivent les palettes et le style choisi (Dégradé compris).</li></ul>
   </section>
 
   <div class="ctrls" role="group" aria-label="Réglages d'affichage">
@@ -261,22 +261,39 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
   const BADGE = (cx, cy, r) => [["circle", { cx, cy, r: r + 2 }, "w"], ["circle", { cx, cy, r }, "p"], L(`M${cx - r * 0.45} ${cy}l${r * 0.3} ${r * 0.3} ${r * 0.55}-${r * 0.6}`, 2.6)];
   const CLOCKB = (cx, cy, r) => [["circle", { cx, cy, r: r + 2 }, "w"], ["circle", { cx, cy, r }, "p"], L(`M${cx} ${cy - r * 0.55}v${r * 0.55}l${r * 0.4} ${r * 0.3}`, 2.4)];
   const SMALL3 = (dy = 0) => [...PERS(13, 20 + dy, 4.5, 7.5, 35 + dy, "s"), ...PERS(35, 20 + dy, 4.5, 7.5, 35 + dy, "t"), ...PERS(24, 16 + dy, 6, 10, 35 + dy, "p")];
+  /* Achats (poignée de main) et Ventes (sac et étiquette), d'après vos images */
+  const TILE = (bands = true) => [["rect", { x: 2, y: 2, width: 44, height: 44, rx: 10 }, "p"], ...(bands ? [["rect", { x: 2, y: 2, width: 44, height: 14, rx: 10 }, "s"], ["rect", { x: 2, y: 11, width: 44, height: 9 }, "n"]] : [])];
+  const HS = "translate(6 10.5) scale(1.5)";
+  const HAND_L = ["M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3", "M3 4h8", "m11 17 2 2a1 1 0 1 0 3-3"];
+  const HAND_R = ["m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4", "m21 3 1 11h-2"];
+  const SHAKE = (l = "w", r = "w") => [...HAND_L.map((d) => L(d, 2, l, { transform: HS })), ...HAND_R.map((d) => L(d, 2, r, { transform: HS }))];
+  const SHRAYS = (role = "w", y = 3.5) => [L(`M24 ${y}v4`, 2.4, role), L(`M17 ${y + 2}l2 3`, 2.4, role), L(`M31 ${y + 2}l-2 3`, 2.4, role)];
+  const BAG = (role = "w", h = "w", dy = 0) => [L(`M18 ${18 + dy}v-3.5a6 6 0 0 1 12 0v3.5`, 3, h), ["path", { d: `M10 ${18 + dy}h28l-2.4 22a2.5 2.5 0 0 1-2.5 2.2H14.9a2.5 2.5 0 0 1-2.5-2.2Z` }, role]];
+  const TG = "translate(35 31) rotate(-30) scale(1.2)";
+  const PCT = "translate(34 31.5)";
+  const TAG = (role = "p", outline = true) => [
+    ...(outline ? [["path", { d: "M-8.5 -8.5h8.5l7.5 8.5-7.5 8.5h-8.5a2.5 2.5 0 0 1-2.5-2.5V-6a2.5 2.5 0 0 1 2.5-2.5Z", transform: TG }, "w"]] : []),
+    ["path", { d: "M-7 -7h7l6 7-6 7h-7a2 2 0 0 1-2-2V-5a2 2 0 0 1 2-2Z", transform: TG }, role],
+    ["circle", { cx: -3, cy: -3, r: 1.6, transform: PCT }, "w"], ["circle", { cx: 3, cy: 3, r: 1.6, transform: PCT }, "w"], L("M-3.5 4.5 3.5-4.5", 1.6, "w", { transform: PCT }),
+  ];
   const MODS = [
-    { id: "attendance", name: "Présences", fam: "Ressources humaines", color: "violet", desc: "D'après votre image 1 : trois personnes, une coche dans une pastille et des rayons.", props: [
-      { badge: "Variante 1 · fidèle", idea: "Comme votre image : trois personnes, la pastille cochée devant, les rayons au-dessus.", trio: ["violet", "orange", "teal"], shapes: [...RAYS, ...TRIO3, ...BADGE(24, 38.5, 7.5)] },
-      { badge: "Variante 2", idea: "Sans les rayons : plus simple en petit.", trio: ["violet", "orange", "teal"], shapes: [...TRIO3.map((s) => s), ...BADGE(24, 38.5, 7.5)] },
-      { badge: "Variante 3", idea: "La pastille porte une horloge (heure d'arrivée) au lieu de la coche.", trio: ["violet", "orange", "teal"], shapes: [...RAYS, ...TRIO3, ...CLOCKB(24, 38.5, 7.5)] },
-      { badge: "Variante 4", idea: "La pastille cochée passe en bas à droite, les trois personnes restent entières.", trio: ["violet", "orange", "teal"], shapes: [...RAYS, ...TRIO3, ...BADGE(38, 37, 7.5)] },
+    { id: "purchase", name: "Achats", fam: "Supply Chain", color: "plum", desc: "D'après votre image 1 : une poignée de main et des rayons, sur un fond violet à bandes turquoise et marine.", props: [
+      { badge: "Variante 1 · fidèle", idea: "Comme votre image : fond violet, bandes turquoise et marine en haut, poignée de main et rayons blancs.", trio: ["plum", "teal", "navy"], shapes: [...TILE(), ...SHRAYS("w", 4), ...SHAKE()] },
+      { badge: "Variante 2", idea: "Sans fond : les deux mains en deux couleurs, rayons marine.", trio: ["plum", "teal", "navy"], shapes: [...SHRAYS("n", 2), ...SHAKE("s", "p").map((s) => [s[0], { ...s[1], "stroke-width": 2.4 }, s[2]])] },
+      { badge: "Variante 3", idea: "La poignée de main blanche dans un rond violet.", trio: ["plum", "teal", "navy"], shapes: [["circle", { cx: 24, cy: 24, r: 22 }, "p"], ...SHRAYS("w", 5), ...SHAKE()] },
+      { badge: "Variante 4", idea: "Fond violet uni, sans bandes : plus sobre en petit.", trio: ["plum", "teal", "navy"], shapes: [...TILE(false), ...SHRAYS("w", 4), ...SHAKE()] },
     ] },
-    { id: "hr", name: "RH", fam: "Ressources humaines", color: "violet", desc: "D'après votre image 2 : trois personnes dans un anneau violet et bleu.", props: [
-      { badge: "Variante 1 · fidèle", idea: "Comme votre image : anneau violet ouvert, terminé en bleu, trois personnes au centre.", trio: ["violet", "orange", "teal"], shapes: [L("M12.0 41.2A21 21 0 1 1 44.9 25.8", 2.6, "p"), L("M43.0 32.9A21 21 0 0 1 16.8 43.7", 2.6, "n"), ...SMALL3()] },
-      { badge: "Variante 2", idea: "Anneau complet d'une seule couleur.", trio: ["violet", "orange", "teal"], shapes: [L("M24 3A21 21 0 1 1 24 45A21 21 0 1 1 24 3", 2.6, "p"), ...SMALL3()] },
-      { badge: "Variante 3", idea: "Anneau plus épais, dégradé violet puis bleu (deux arcs).", trio: ["violet", "orange", "teal"], shapes: [L("M12.0 41.2A21 21 0 1 1 44.9 25.8", 4, "p"), L("M43.0 32.9A21 21 0 0 1 16.8 43.7", 4, "n"), ...SMALL3()] },
-      { badge: "Variante 4", idea: "Sans anneau : les trois personnes plus grandes, posées sur une ligne.", trio: ["violet", "orange", "teal"], shapes: [...SMALL3(2).map((s) => s), BAR(4, 39, 40, "n", 3)] },
+    { id: "sales", name: "Ventes", fam: "Ventes", color: "plum", desc: "D'après votre image 2 : un sac de courses blanc et une étiquette « % » violette.", props: [
+      { badge: "Variante 1 · fidèle", idea: "Comme votre image : fond violet à bandes turquoise et marine, sac blanc, étiquette violette bordée de blanc.", trio: ["plum", "teal", "navy"], shapes: [...TILE(), ...BAG("w", "w", 2), ...TAG()] },
+      { badge: "Variante 2", idea: "Sans fond : sac violet, anse marine, étiquette turquoise.", trio: ["plum", "teal", "navy"], shapes: [...BAG("p", "n"), ...TAG("s")] },
+      { badge: "Variante 3", idea: "Sac turquoise et étiquette violette, l'étiquette au premier plan.", trio: ["plum", "teal", "navy"], shapes: [...BAG("s", "n"), ...TAG("p")] },
+      { badge: "Variante 4", idea: "Fond violet uni, sans bandes, sac blanc et étiquette.", trio: ["plum", "teal", "navy"], shapes: [...TILE(false), ...BAG("w", "w", 2), ...TAG()] },
     ] },
   ];
 
-  window.__ALL = ALL; window.__PALETTES = PALETTES;
+  ALL["Présences"] = ["violet", ["violet", "orange", "teal"], [...RAYS, ...TRIO3, ...BADGE(38, 37, 7.5)]];
+  ALL["RH"] = ["violet", ["violet", "orange", "teal"], [L("M12.0 41.2A21 21 0 1 1 44.9 25.8", 2.6, "p"), L("M43.0 32.9A21 21 0 0 1 16.8 43.7", 2.6, "n"), ...SMALL3()]];
+  window.__ALL = ALL; window.__PALETTES = PALETTES; window.__MODS = () => MODS;
   let front = true;
   let style = "multi", size = [72, 52];
   const dark = () => { const a = document.documentElement.getAttribute("data-theme"); return a ? a === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
@@ -325,7 +342,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
     document.querySelectorAll("#segTheme button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "dark") === dark())));
     document.querySelectorAll("#segSize button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === size.join(","))));
     document.getElementById("refrow").innerHTML = Object.entries(ALL).map(([n, [c, trio, sh]]) => `<div class="tile" style="width:112px">${frame(svg(c, trio, sh, style), style)}${esc(n)}</div>`).join("");
-    const pal = document.querySelector("#pals input:checked")?.value ?? "eclat";
+    const pal = document.querySelector("#pals input:checked")?.value ?? "smart";
     document.getElementById("pals").innerHTML = PALETTES.map((x) => {
       Object.assign(P, BASE, typeof x.p === "function" ? x.p() : x.p);
       const icons = Object.entries(ALL).map(([n, [c, trio, sh]]) => `<span title="${esc(n)}">${frame(svg(c, trio, sh, style), style)}</span>`).join("");
@@ -353,9 +370,9 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
   }
   function answer() {
     const lines = MODS.map((m, i) => `${i + 1}. ${m.name} : variante ${document.querySelector(`input[name="${m.id}"]:checked`)?.value ?? "1"}`);
-    const v = document.querySelector("#pals input:checked")?.value ?? "eclat";
+    const v = document.querySelector("#pals input:checked")?.value ?? "smart";
     const n = PALETTES.find((x) => x.id === v).name;
-    document.getElementById("out").textContent = `Présences, RH et palettes :\n${lines.join("\n")}\n3. Palette Éclat à la place de Kente : je valide. Ma palette préférée : ${n}.\n4. Corrections éventuelles : …\nStyle utilisé pour juger : ${STYLES.find(([k]) => k === style)[1]}.`;
+    document.getElementById("out").textContent = `Achats et Ventes :\n${lines.join("\n")}\n3. Ma palette préférée : ${n}.\n4. Corrections éventuelles : …\nStyle utilisé pour juger : ${STYLES.find(([k]) => k === style)[1]}.`;
   }
   document.addEventListener("click", (e) => {
     const s = e.target.closest("#segStyle button"); if (s) { style = s.dataset.v; render(); }
