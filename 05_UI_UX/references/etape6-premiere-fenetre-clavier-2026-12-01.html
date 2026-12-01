@@ -1,0 +1,341 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Maquette de l'étape 6 du lot 1 (01/12/2026), à valider avant de coder. Ouvrir dans un navigateur. -->
+<title>Étape 6 du lot 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work — maquette à essayer avant de coder, comme les planches précédentes
+   IDEA un poste de travail Smart Collab : on se connecte en tant que quelqu'un, et on pilote les fenêtres au clavier
+   PICTURE le petit bureau de fenêtres qui réagit aux touches, et la fenêtre qui s'ouvre après la connexion
+   COLOUR fond de l'application, or pour le choix, bleu marine pour l'en-tête des fenêtres (jetons du projet)
+   TYPE Inter, comme l'application
+   LAYOUT deux parties ; dans chacune : propositions à cocher, puis l'essai en grand ; une colonne sur téléphone */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1220);--card:light-dark(#ffffff,#131c2e);--soft:light-dark(#eef2f8,#0f1727);--ink:light-dark(#16233a,#e8eef8);--muted:light-dark(#5f6e86,#97a7c0);--line:light-dark(#e1e7f0,#26324a);--gold:light-dark(#d9a441,#e0b154);--gold-ink:light-dark(#8a5e0c,#ecc479);--gold-soft:light-dark(#d9a4411f,#e0b15426);--on-gold:#0c1e37;--navy:light-dark(#1e2a4a,#2c3c66);--green:light-dark(#0c8a5f,#3ecf98);--red:light-dark(#c2410c,#fb923c);--desk:light-dark(#e7edf6,#0a1120)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:24px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0}
+h2{font-size:22px;margin:0;letter-spacing:-.01em}
+h3{font-size:15px;margin:0}
+.lead{color:var(--muted);margin:6px 0 0;max-width:76ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.part{display:flex;flex-direction:column;gap:14px}
+.props{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.prop{position:relative;border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;cursor:pointer;background:var(--card)}
+.prop:has(input:checked){border-color:var(--gold);background:var(--gold-soft)}
+.prop input{position:absolute;opacity:0;pointer-events:none}
+.prop:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.ph{display:flex;align-items:center;gap:8px}
+.ph b{font-size:15px;flex:1}
+.tick{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:var(--on-gold);font-size:12px}
+.prop:has(input:checked) .tick{background:var(--gold);border-color:var(--gold)}
+.prop p{margin:0;font-size:14px;color:var(--muted)}
+.reco{font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--gold-soft);color:var(--gold-ink);white-space:nowrap}
+.warn{color:var(--red)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.mock{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.mock>header{background:var(--soft);padding:8px 12px;font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.mock>header b{color:var(--ink)}
+.mock .body{padding:12px;display:flex;flex-direction:column;gap:10px}
+.mock.off{opacity:.45}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+select{font:15px "Inter",system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:100%}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:0}
+.chain{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.chain li{display:flex;gap:10px;align-items:center;font-size:14px;padding:7px 10px;border-radius:10px;background:var(--soft);color:var(--muted)}
+.chain li .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--card);border:1px solid var(--line);flex:none}
+.chain li.skip{text-decoration:line-through}
+.chain li.hit{background:var(--gold-soft);color:var(--ink);font-weight:600}
+.chain li.hit .n{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.chain li.na{opacity:.4}
+.opened{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.opened .bar{background:var(--navy);color:#fff;font-size:13px;font-weight:600;padding:7px 10px;display:flex;justify-content:space-between}
+.opened .in{padding:14px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.ln{height:9px;border-radius:5px;background:var(--soft)}
+.toast{font-size:13px;border-left:3px solid var(--gold);background:var(--gold-soft);padding:6px 10px;border-radius:6px}
+/* Bureau de fenêtres */
+.deskwrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:860px){.deskwrap{grid-template-columns:minmax(0,1fr)}}
+.desk{position:relative;height:380px;background:var(--desk);border-radius:14px;border:1px solid var(--line);overflow:hidden;outline:none}
+.desk:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.win{position:absolute;width:58%;height:58%;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px #16233a1f;display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .15s}
+.win.act{box-shadow:0 0 0 2px var(--gold),0 10px 26px #16233a33}
+.win.max{inset:0 0 44px 0!important;width:auto;height:auto;border-radius:0}
+.win .bar{background:var(--navy);color:#fff;font-size:12.5px;font-weight:600;padding:6px 9px;display:flex;gap:8px;align-items:center}
+.win .bar .num{background:#ffffff26;border-radius:5px;padding:0 6px;font-size:11.5px}
+.win .bar span:nth-child(2){flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win:not(.act) .bar{background:light-dark(#8a96ad,#3a4762)}
+.win .in{padding:10px;display:flex;flex-direction:column;gap:7px}
+.task{position:absolute;left:0;right:0;bottom:0;height:44px;background:var(--card);border-top:1px solid var(--line);display:flex;gap:6px;align-items:center;padding:0 8px;overflow-x:auto}
+.task button{font:500 12.5px "Inter",system-ui,sans-serif;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;padding:4px 8px;white-space:nowrap;cursor:pointer}
+.task button.min{border-style:dashed;color:var(--muted)}
+.task button.act{border-color:var(--gold);background:var(--gold-soft)}
+.badge{position:absolute;top:10px;right:10px;background:var(--navy);color:#fff;font-size:13px;font-weight:600;border-radius:8px;padding:5px 10px}
+.pal{position:absolute;left:50%;top:14%;transform:translateX(-50%);width:min(340px,90%);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #16233a40;padding:10px;display:flex;flex-direction:column;gap:6px;z-index:50}
+.pal input{font:15px "Inter",system-ui,sans-serif;border:1px solid var(--gold);border-radius:8px;padding:7px 9px;background:var(--card);color:var(--ink)}
+.pal div{font-size:14px;padding:5px 8px;border-radius:7px}
+.pal div.on{background:var(--soft)}
+.help{position:absolute;inset:16px 16px 60px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #16233a40;padding:14px;overflow:auto;z-index:60;font-size:14px}
+.keys{display:flex;flex-direction:column;gap:6px}
+.krow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+kbd{font:600 12.5px "Inter",system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 7px;background:var(--soft);white-space:nowrap}
+.krow button{all:unset;cursor:pointer;display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.krow button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.log{font-size:13px;color:var(--muted);min-height:20px}
+.reset{font:600 13px "Inter",system-ui,sans-serif;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;align-self:flex-start}
+.answer{border:1.5px solid var(--gold);border-radius:16px;padding:18px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.answer pre{margin:0;white-space:pre-wrap;font:15px/1.6 "Inter",system-ui,sans-serif;background:var(--soft);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.copy{align-self:flex-start;font:600 15px "Inter",system-ui,sans-serif;background:var(--gold);color:var(--on-gold);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.done{font-size:14px;color:var(--green);font-weight:600}
+ul.plain{margin:0;padding-left:18px;font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+ul.plain b{color:var(--ink)}
+</style>
+
+<main class="band"><div class="wrap">
+  <header>
+    <h1>Étape 6 : première fenêtre et fenêtres au clavier</h1>
+    <p class="lead">Deux réglages du cadre général, à choisir avant de coder. La <b>première fenêtre</b> est l'écran qui s'ouvre tout seul après la connexion (la Caisse pour un caissier, par exemple). Les <b>fenêtres au clavier</b> permettent de passer d'une fenêtre à l'autre, de les réduire ou de les fermer sans la souris. Les personnes et les profils sont fictifs.</p>
+  </header>
+
+  <!-- PARTIE 1 -->
+  <section class="card part" aria-labelledby="p1">
+    <div><h2 id="p1">1. La première fenêtre après la connexion</h2>
+    <p class="note">Choisissez qui décide de cet écran, puis essayez : « se connecter en tant que » une personne.</p></div>
+    <div class="props" role="radiogroup" aria-label="Qui choisit la première fenêtre" id="pA">
+      <label class="prop"><input type="radio" name="A" value="1"><span class="ph"><b>A1 · Par profil seulement</b><span class="tick">✓</span></span><p>Réglée une fois dans Paramètres → Profils et droits. Tous les caissiers ouvrent la Caisse.</p></label>
+      <label class="prop"><input type="radio" name="A" value="2" checked><span class="ph"><b>A2 · Par profil, ajustable par personne</b><span class="reco">Ma préférence</span><span class="tick">✓</span></span><p>Comme A1, et l'administrateur peut changer l'écran d'une personne dans sa fiche Collaborateur. C'est ce que prévoit la fiche de connexion.</p></label>
+      <label class="prop"><input type="radio" name="A" value="3"><span class="ph"><b>A3 · Chacun choisit dans « Mon profil »</b><span class="tick">✓</span></span><p>La personne décide elle-même. Dépend de l'écran Mon profil, prévu plus tard dans le lot 1.</p></label>
+    </div>
+
+    <div class="grid2">
+      <div class="mock" id="mRoles">
+        <header>Paramètres › <b>Profils et droits</b></header>
+        <div class="body">
+          <table><thead><tr><th>Profil</th><th>Première fenêtre</th></tr></thead><tbody id="roles"></tbody></table>
+          <p class="note">Valeurs proposées par défaut selon le métier (Commerce de détail).</p>
+        </div>
+      </div>
+      <div class="mock" id="mPerson">
+        <header id="mPersonHead">Paramètres › Collaborateurs › <b>Awa Koné</b></header>
+        <div class="body">
+          <label class="f">Première fenêtre<select id="personSel"></select></label>
+          <p class="note" id="personNote"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="mock">
+        <header><b>Essai</b> : se connecter</header>
+        <div class="body">
+          <label class="f">Se connecter en tant que<select id="who"></select></label>
+          <label class="f">Cas particulier<select id="case">
+            <option value="">Aucun</option>
+            <option value="uninstalled">La Caisse a été désinstallée</option>
+            <option value="last">La personne avait laissé « Stock » ouvert hier</option>
+          </select></label>
+          <ol class="chain" id="chain" aria-label="Ordre de décision"></ol>
+        </div>
+      </div>
+      <div class="mock">
+        <header><b>Ce qui s'ouvre</b></header>
+        <div class="body" id="opened" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTIE 2 -->
+  <section class="card part" aria-labelledby="p2">
+    <div><h2 id="p2">2. Les fenêtres au clavier</h2>
+    <p class="note">Choisissez une façon de faire, cliquez dans le bureau, puis utilisez votre clavier (ou cliquez sur les touches à droite).</p></div>
+    <div class="props" role="radiogroup" aria-label="Façon de piloter les fenêtres" id="pB">
+      <label class="prop"><input type="radio" name="B" value="1" checked><span class="ph"><b>B1 · Touche Fenêtre, puis une touche</b><span class="reco">Ma préférence</span><span class="tick">✓</span></span><p><kbd>Alt</kbd>+<kbd>W</kbd> puis <kbd>1</kbd>…<kbd>6</kbd>, <kbd>R</kbd> réduire, <kbd>A</kbd> agrandir, <kbd>F</kbd> fermer. Aucun conflit avec le navigateur ; un petit badge rappelle les touches.</p></label>
+      <label class="prop"><input type="radio" name="B" value="2"><span class="ph"><b>B2 · Raccourcis directs</b><span class="tick">✓</span></span><p><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>6</kbd>, <kbd>Alt</kbd>+<kbd>Maj</kbd>+lettre. Plus rapide, mais <span class="warn">Alt+chiffre change d'onglet dans Firefox et sous Linux</span>.</p></label>
+      <label class="prop"><input type="radio" name="B" value="3"><span class="ph"><b>B3 · Tout depuis la recherche</b><span class="tick">✓</span></span><p><kbd>Ctrl</kbd>+<kbd>K</kbd> (existe déjà), puis on tape « fermer », « réduire » ou le nom d'une fenêtre. Rien à apprendre, mais plus lent.</p></label>
+    </div>
+
+    <div class="deskwrap">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="desk" id="desk" tabindex="0" aria-label="Bureau de démonstration : cliquez ici puis utilisez le clavier"></div>
+        <div class="log" id="log" aria-live="polite">Cliquez dans le bureau pour essayer.</div>
+        <button class="reset" id="reset" type="button">Remettre les 4 fenêtres</button>
+      </div>
+      <div class="mock">
+        <header><b>Les touches</b> de la proposition choisie</header>
+        <div class="body"><div class="keys" id="keys"></div>
+          <ul class="plain">
+            <li><b>Mode Liste</b> : les mêmes touches passent d'un onglet à l'autre et les ferment.</li>
+            <li><b>Téléphone</b> : pas concerné (pas de clavier, une fenêtre à la fois).</li>
+            <li><kbd>Ctrl</kbd>+<kbd>W</kbd> et <kbd>Ctrl</kbd>+<kbd>Tab</kbd> restent au navigateur : aucune page ne peut les reprendre.</li>
+            <li>Rien de neuf : pas de « Tout réduire », ouverture en cascade, 6 fenêtres au plus (décisions du 26/11).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="answer" aria-live="polite">
+    <h2>Votre réponse, prête à envoyer</h2>
+    <pre id="out"></pre>
+    <button class="copy" id="copy" type="button">Copier la réponse</button>
+    <span class="done" id="done" hidden></span>
+  </section>
+</div></main>
+
+<script>
+{
+  const SCREENS = { dash: "Tableau de bord", sales: "Ventes", pos: "Caisse", stock: "Stock", purchases: "Achats", finance: "Finance", settings: "Paramètres" };
+  const ROLES = [
+    { k: "admin", n: "Administrateur", first: "dash", can: ["dash", "sales", "pos", "stock", "purchases", "finance", "settings"] },
+    { k: "manager", n: "Gérant", first: "dash", can: ["dash", "sales", "pos", "stock", "purchases", "finance"] },
+    { k: "cashier", n: "Caissier", first: "pos", can: ["dash", "pos", "sales"] },
+    { k: "storekeeper", n: "Magasinier", first: "stock", can: ["dash", "stock", "purchases"] },
+  ];
+  const PEOPLE = [
+    { k: "awa", n: "Awa Koné", role: "cashier", own: "" },
+    { k: "yao", n: "Yao Kouassi", role: "storekeeper", own: "" },
+    { k: "fatou", n: "Fatou Bamba", role: "admin", own: "" },
+    { k: "marc", n: "Marc Diallo", role: "manager", own: "sales" },
+  ];
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const opt = (v, t, sel) => `<option value="${v}"${sel ? " selected" : ""}>${esc(t)}</option>`;
+  const role = (k) => ROLES.find((r) => r.k === k);
+  const A = () => document.querySelector('input[name="A"]:checked').value;
+  const B = () => document.querySelector('input[name="B"]:checked').value;
+  let editing = "awa";
+
+  function drawRoles() {
+    $("roles").innerHTML = ROLES.map((r) => `<tr><td>${esc(r.n)}</td><td><select data-role="${r.k}" aria-label="Première fenêtre du profil ${esc(r.n)}">${r.can.map((s) => opt(s, SCREENS[s], s === r.first)).join("")}</select></td></tr>`).join("");
+  }
+  function drawPerson() {
+    const p = PEOPLE.find((x) => x.k === editing), r = role(p.role), a = A();
+    $("mPersonHead").innerHTML = a === "3" ? `Profil › <b>Mon profil</b> (${esc(p.n)})` : `Paramètres › Collaborateurs › <b>${esc(p.n)}</b>`;
+    $("personSel").innerHTML = opt("", `Comme son profil (${SCREENS[r.first]})`, !p.own) + r.can.map((s) => opt(s, SCREENS[s], p.own === s)).join("");
+    $("personSel").disabled = a === "1";
+    $("mPerson").classList.toggle("off", a === "1");
+    $("personNote").textContent = a === "1" ? "A1 : ce réglage n'existe pas, seul le profil compte." : a === "2" ? "Seuls les écrans que son profil permet sont proposés." : "La personne choisit elle-même ; l'administrateur ne le règle pas.";
+    $("mRoles").classList.toggle("off", false);
+  }
+  function login() {
+    const p = PEOPLE.find((x) => x.k === $("who").value), r = role(p.role), a = A(), c = $("case").value;
+    const usable = (s) => s && r.can.includes(s) && !(c === "uninstalled" && s === "pos");
+    const steps = [
+      { t: a === "3" ? "Son choix dans Mon profil" : "Le choix fait pour la personne", s: a === "1" ? null : p.own, na: a === "1" },
+      { t: `Le choix de son profil (${r.n})`, s: r.first },
+      { t: "Le dernier écran qu'elle avait ouvert", s: c === "last" ? "stock" : null },
+      { t: "Tableau de bord, toujours", s: "dash" },
+    ];
+    let hit = -1, skipped = null;
+    steps.forEach((st, i) => { if (hit < 0 && !st.na && st.s) { if (usable(st.s)) hit = i; else if (!skipped) skipped = st.s; } });
+    $("chain").innerHTML = steps.map((st, i) => `<li class="${st.na ? "na" : i === hit ? "hit" : i < hit && st.s ? "skip" : ""}"><span class="n">${i + 1}</span><span>${esc(st.t)}${st.s && !st.na ? ` : ${esc(SCREENS[st.s])}` : st.na ? " (pas dans cette proposition)" : " : rien de réglé"}</span></li>`).join("");
+    const s = steps[hit].s;
+    $("opened").innerHTML = `${skipped ? `<div class="toast">L'écran « ${esc(SCREENS[skipped])} » n'est pas disponible pour ${esc(p.n)} : « ${esc(SCREENS[s])} » s'ouvre à la place.</div>` : ""}
+      <div class="opened"><div class="bar"><span>${esc(SCREENS[s])}</span><span>${esc(p.n)} · ${esc(r.n)}</span></div><div class="in"><div class="ln" style="width:60%"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:40%"></div><div class="ln" style="width:72%"></div></div></div>
+      <p class="note">Règle : on prend la première ligne réglée et permise, de haut en bas. Un écran retiré ou interdit est sauté, avec ce message discret.</p>`;
+  }
+
+  /* ---- Bureau ---- */
+  const W0 = [["dash", "Tableau de bord"], ["sales", "Ventes"], ["stock", "Stock"], ["pos", "Caisse"]];
+  let wins, z, act, armed = false, armTimer, pal = null, help = false;
+  function reset() { wins = W0.map(([k, t]) => ({ k, t, min: false, max: false })); z = wins.map((w) => w.k); act = "pos"; armed = false; pal = null; help = false; drawDesk(); say("Quatre fenêtres ouvertes. La Caisse est devant."); }
+  const say = (t) => ($("log").textContent = t);
+  const w = (k) => wins.find((x) => x.k === k);
+  const front = (k) => { z = z.filter((x) => x !== k).concat(k); act = k; };
+  const topVisible = () => [...z].reverse().find((k) => !w(k).min) || null;
+  const ACT = {
+    go(n) { const x = wins[n - 1]; if (!x) return say(`Pas de fenêtre ${n}.`); x.min = false; front(x.k); say(`Fenêtre ${n} : ${x.t} devant.`); },
+    next(d) { if (!wins.length) return; const i = wins.findIndex((x) => x.k === act); const x = wins[(i + d + wins.length) % wins.length]; x.min = false; front(x.k); say(`${d > 0 ? "Suivante" : "Précédente"} : ${x.t}.`); },
+    min() { const x = w(act); if (!x || x.min) return; x.min = true; act = topVisible(); say(`Fenêtre « ${x.t} » réduite dans la barre du bas.`); },
+    max() { const x = w(act); if (!x) return; x.max = !x.max; say(`Fenêtre « ${x.t} » ${x.max ? "agrandie" : "remise à sa taille"}.`); },
+    close() { const x = w(act); if (!x) return; wins = wins.filter((y) => y !== x); z = z.filter((k) => k !== x.k); act = topVisible(); say(`Fenêtre « ${x.t} » fermée.`); },
+    help() { help = !help; say(help ? "Aide des touches ouverte (même touche pour la fermer)." : "Aide fermée."); },
+  };
+  const KEYS = {
+    1: [["Aller à la fenêtre 1 à 6", ["Alt", "W", "puis 1…6"], () => ACT.go(2)], ["Fenêtre suivante / précédente", ["Alt", "W", "puis → / ←"], () => ACT.next(1)], ["Réduire", ["Alt", "W", "puis R"], () => ACT.min()], ["Agrandir / remettre", ["Alt", "W", "puis A"], () => ACT.max()], ["Fermer", ["Alt", "W", "puis F"], () => ACT.close()], ["Aide des touches", ["Alt", "W", "puis ?"], () => ACT.help()]],
+    2: [["Aller à la fenêtre 1 à 6", ["Alt", "1…6"], () => ACT.go(2)], ["Fenêtre suivante / précédente", ["Alt", "Maj", "→ / ←"], () => ACT.next(1)], ["Réduire", ["Alt", "Maj", "R"], () => ACT.min()], ["Agrandir / remettre", ["Alt", "Maj", "A"], () => ACT.max()], ["Fermer", ["Alt", "Maj", "F"], () => ACT.close()], ["Aide des touches", ["Alt", "Maj", "?"], () => ACT.help()]],
+    3: [["Ouvrir la recherche", ["Ctrl", "K"], () => openPal()], ["Puis taper, par exemple", ["« caisse »"], () => openPal("caisse")], ["", ["« réduire »"], () => openPal("réduire")], ["", ["« fermer »"], () => openPal("fermer")], ["", ["« suivante »"], () => openPal("suivante")]],
+  };
+  function drawKeys() {
+    $("keys").innerHTML = KEYS[B()].map(([t, ks], i) => `<div class="krow"><span>${esc(t)}</span><button type="button" data-k="${i}" aria-label="Essayer : ${esc(t || ks.join(" "))}">${ks.map((k) => k.startsWith("puis") || k.startsWith("«") ? `<span style="font-size:13px;color:var(--muted)">${esc(k)}</span>` : `<kbd>${esc(k)}</kbd>`).join("")}</button></div>`).join("");
+  }
+  const CMDS = () => [...wins.map((x, i) => ({ t: `Aller à : ${x.t}`, f: () => ACT.go(i + 1) })), { t: "Réduire la fenêtre", f: ACT.min }, { t: "Agrandir la fenêtre", f: ACT.max }, { t: "Fermer la fenêtre", f: ACT.close }, { t: "Fenêtre suivante", f: () => ACT.next(1) }];
+  const fold = (s) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  function openPal(q = "") { pal = { q, i: 0 }; drawDesk(); const inp = $("palIn"); if (inp) { inp.focus(); inp.setSelectionRange(q.length, q.length); } }
+  function palList() { return CMDS().filter((c) => fold(c.t).includes(fold(pal.q))); }
+  function drawDesk() {
+    const order = z;
+    let html = wins.map((x, i) => {
+      if (x.min) return "";
+      const zi = order.indexOf(x.k) + 1, off = i * 7;
+      return `<div class="win${x.k === act ? " act" : ""}${x.max ? " max" : ""}" style="left:${4 + off}%;top:${5 + off}%;z-index:${zi}"><div class="bar"><span class="num">${i + 1}</span><span>${esc(x.t)}</span></div><div class="in"><div class="ln" style="width:70%"></div><div class="ln" style="width:50%"></div><div class="ln" style="width:85%"></div></div></div>`;
+    }).join("");
+    html += `<div class="task">${wins.length ? wins.map((x, i) => `<button type="button" data-w="${x.k}" class="${x.min ? "min" : ""} ${x.k === act ? "act" : ""}">${i + 1} · ${esc(x.t)}</button>`).join("") : '<span class="note">Aucune fenêtre ouverte.</span>'}</div>`;
+    if (armed) html += `<div class="badge">Fenêtre : 1–6 · R · A · F · ← → · ?</div>`;
+    if (pal) { const L = palList(); pal.i = Math.min(pal.i, Math.max(L.length - 1, 0)); html += `<div class="pal"><input id="palIn" value="${esc(pal.q)}" aria-label="Rechercher une action" placeholder="Que voulez-vous faire ?">${L.map((c, i) => `<div class="${i === pal.i ? "on" : ""}">${esc(c.t)}</div>`).join("") || '<div class="note">Aucune action.</div>'}</div>`; }
+    if (help) html += `<div class="help"><h3>Touches des fenêtres</h3>${KEYS[B()].map(([t, ks]) => `<div class="krow"><span>${esc(t)}</span><span>${ks.map((k) => `<kbd>${esc(k)}</kbd>`).join(" ")}</span></div>`).join("")}</div>`;
+    $("desk").innerHTML = html;
+  }
+  function key(e) {
+    const b = B(), k = e.key, lk = k.toLowerCase();
+    if (pal) {
+      if (k === "Escape") { pal = null; drawDesk(); $("desk").focus(); e.preventDefault(); return; }
+      if (k === "ArrowDown" || k === "ArrowUp") { pal.i += k === "ArrowDown" ? 1 : -1; pal.i = Math.max(0, pal.i); drawDesk(); $("palIn").focus(); e.preventDefault(); return; }
+      if (k === "Enter") { const c = palList()[pal.i]; pal = null; c ? c.f() : say("Aucune action."); drawDesk(); $("desk").focus(); e.preventDefault(); }
+      return;
+    }
+    let done = true;
+    if (b === "1") {
+      if (armed) {
+        clearTimeout(armTimer); armed = false;
+        if (/^[1-6]$/.test(k)) ACT.go(+k); else if (k === "ArrowRight") ACT.next(1); else if (k === "ArrowLeft") ACT.next(-1);
+        else if (lk === "r") ACT.min(); else if (lk === "a") ACT.max(); else if (lk === "f") ACT.close(); else if (k === "?") ACT.help(); else if (k === "Escape") say("Annulé.");
+        else say(`« ${k} » ne fait rien après Alt+W.`);
+      } else if (e.altKey && lk === "w") { armed = true; say("Alt+W : choisissez une touche (le badge les rappelle)."); armTimer = setTimeout(() => { armed = false; drawDesk(); say("Délai passé : rien n'a été fait."); }, 2500); }
+      else if (k === "Escape" && help) ACT.help(); else done = false;
+    } else if (b === "2") {
+      if (e.altKey && !e.shiftKey && /^[1-6]$/.test(k)) ACT.go(+k);
+      else if (e.altKey && e.shiftKey && k === "ArrowRight") ACT.next(1); else if (e.altKey && e.shiftKey && k === "ArrowLeft") ACT.next(-1);
+      else if (e.altKey && e.shiftKey && lk === "r") ACT.min(); else if (e.altKey && e.shiftKey && lk === "a") ACT.max(); else if (e.altKey && e.shiftKey && lk === "f") ACT.close();
+      else if (e.altKey && e.shiftKey && (k === "?" || k === "/" )) ACT.help(); else if (k === "Escape" && help) ACT.help(); else done = false;
+    } else {
+      if ((e.ctrlKey || e.metaKey) && lk === "k") openPal(); else done = false;
+      if (done) { e.preventDefault(); return; }
+    }
+    if (done) { e.preventDefault(); drawDesk(); }
+  }
+
+  function answer() {
+    const nA = { 1: "A1, par profil seulement", 2: "A2, par profil et ajustable par personne", 3: "A3, chacun dans Mon profil" }[A()];
+    const nB = { 1: "B1, Alt+W puis une touche", 2: "B2, raccourcis directs", 3: "B3, tout depuis la recherche" }[B()];
+    $("out").textContent = `Étape 6 :\n1. Première fenêtre : ${nA}.\n2. Fenêtres au clavier : ${nB}.\n3. Corrections éventuelles : …`;
+  }
+
+  document.addEventListener("change", (e) => {
+    if (e.target.matches("[data-role]")) { role(e.target.dataset.role).first = e.target.value; drawPerson(); login(); }
+    else if (e.target.id === "personSel") { PEOPLE.find((x) => x.k === editing).own = e.target.value; login(); }
+    else if (e.target.id === "who") { editing = e.target.value; drawPerson(); login(); }
+    else if (e.target.id === "case") login();
+    else if (e.target.name === "A") { drawPerson(); login(); answer(); }
+    else if (e.target.name === "B") { armed = false; pal = null; help = false; drawKeys(); drawDesk(); answer(); say("Façon de faire changée : cliquez dans le bureau pour essayer."); }
+  });
+  $("desk").addEventListener("keydown", key);
+  $("desk").addEventListener("input", (e) => { if (e.target.id === "palIn") { pal.q = e.target.value; pal.i = 0; const v = pal.q; drawDesk(); const i = $("palIn"); i.focus(); i.setSelectionRange(v.length, v.length); } });
+  $("desk").addEventListener("click", (e) => { const t = e.target.closest("[data-w]"); if (t) { const x = w(t.dataset.w); if (x.k === act && !x.min) ACT.min(); else { x.min = false; front(x.k); say(`Fenêtre « ${x.t} » devant.`); } drawDesk(); } if (!e.target.closest(".pal")) $("desk").focus(); });
+  $("keys").addEventListener("click", (e) => { const t = e.target.closest("[data-k]"); if (!t) return; KEYS[B()][+t.dataset.k][2](); if (!pal) drawDesk(); });
+  $("reset").addEventListener("click", reset);
+  const done = $("done"), out = $("out");
+  $("copy").addEventListener("click", () => {
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(out); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done.textContent = "Texte sélectionné : copiez-le avec Ctrl + C."; done.hidden = false; };
+    try { navigator.clipboard.writeText(out.textContent).then(() => { done.textContent = "Copié. Collez-le dans la conversation."; done.hidden = false; }, fallback); } catch { fallback(); }
+  });
+
+  $("who").innerHTML = PEOPLE.map((p) => opt(p.k, `${p.n} (${role(p.role).n})`, p.k === "awa")).join("");
+  drawRoles(); drawPerson(); login(); drawKeys(); reset(); answer();
+}
+</script>
