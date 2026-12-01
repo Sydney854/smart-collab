@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Planche de révision des icônes, validée le 01/12/2026 (05_UI_UX/ICONES_MODULES.md, § 7). Ouvrir dans un navigateur. -->
-<title>Icônes à dessiner</title>
+<title>Icônes des modules</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -65,20 +65,21 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
 .copy{align-self:flex-start;font:600 15px "Inter",system-ui,sans-serif;background:var(--gold);color:var(--on-gold);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
 .done{font-size:14px;color:var(--green);font-weight:600}
 
+.pals{display:flex;flex-direction:column;gap:10px}.pal .grid23{display:flex;flex-wrap:wrap;gap:8px}.pal .grid23 .frame{--box:46px;--draw:32px}.dots{display:inline-flex;gap:3px;margin-left:10px}.dots i{width:14px;height:14px;border-radius:4px;display:block}
 .cmp{border-collapse:collapse;font-size:13px}.cmp th,.cmp td{padding:4px 10px;text-align:center}.cmp tbody th{text-align:left;font-weight:600;white-space:nowrap}.cmp .frame{--box:52px;--draw:38px;margin:auto}.cmp td:nth-child(3),.cmp td:nth-child(5){background:var(--gold-soft)}
 @media(max-width:520px){.props{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 <main class="band"><div class="wrap">
   <header>
-    <h1>Icônes à dessiner : tour 3</h1>
-    <p class="lead">Vos 10 commentaires sont appliqués : style Pastille retiré, point rouge du Centre de contrôle, Rapports &amp; BI en rouge, bleu et jaune, Projet aux tâches vertes. Sites &amp; Entrepôts, Facturation et Chantier sont redessinés. Rien n'est utilisé dans l'application avant votre choix.</p>
+    <h1>Icônes des modules : tour 4</h1>
+    <p class="lead">Vos choix du tour 3 et vos 6 derniers commentaires sont appliqués aux 23 icônes. En bas, quatre palettes de couleurs à proposer dans Paramètres → Apparence. Rien n'est encore dans l'application.</p>
   </header>
 
   <section class="ins" aria-labelledby="ins-t">
-    <h2 id="ins-t">Ma préférence</h2>
-    <ul><li><b>Sites &amp; Entrepôts 1</b> : deux entrepôts qui se chevauchent disent « plusieurs sites » sans texte.</li><li><b>Facturation 1</b> : la pile de factures se distingue de la Comptabilité (document et balance).</li></ul>
-    <ul><li><b>Chantier 1</b> : le cône se reconnaît tout de suite, même en petit.</li><li><b>Trait et Contour teinté</b> : adopter le rendu proposé (colonnes surlignées), qui suit l'ordre avant / arrière du Multicolore.</li></ul>
+    <h2 id="ins-t">Vos corrections</h2>
+    <ul><li>Feuilles de temps (variante 4) : l'horloge passe devant le calendrier.</li><li>Facturation (variante 4) : fond bleu, avion vert devant la facture.</li><li>Comptabilité : la pièce en vert.</li></ul>
+    <ul><li>Rapports &amp; BI : la courbe en vert.</li><li>Projet : le crayon passe devant le porte-bloc.</li><li>Sites &amp; Entrepôts 4, Chantier 1, Pastille retirée, point rouge, rendu Trait et Contour teinté proposé : appliqués.</li></ul>
   </section>
 
   <div class="ctrls" role="group" aria-label="Réglages d'affichage">
@@ -88,15 +89,15 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
   </div>
 
   <section class="ref" aria-labelledby="ref-t">
-    <h2 id="ref-t">Icônes retenues, avec vos corrections</h2>
-    <p style="margin:-4px 0 0;color:var(--muted);font-size:14px">Les 16 icônes validées (Centre de contrôle : point rouge), puis Paramètres, Projet (tâches vertes) et Rapports &amp; BI (rouge, bleu, jaune).</p>
+    <h2 id="ref-t">Les 23 icônes, avec vos corrections</h2>
+    <p style="margin:-4px 0 0;color:var(--muted);font-size:14px">Les 16 icônes du 01/12 (Centre de contrôle : point rouge ; Comptabilité : pièce verte) et les 7 nouvelles.</p>
     <div class="refrow" id="refrow"></div>
   </section>
 
-  <section class="ref" aria-labelledby="cmp-t">
-    <h2 id="cmp-t">Trait et Contour teinté : qui est devant ?</h2>
-    <p style="margin:-4px 0 0;color:var(--muted);font-size:14px">Aujourd'hui, les formes sont transparentes : on voit les traits de la forme de derrière à travers celle de devant (Caisse, Stock, Finance, Comptabilité). Proposé : la forme de devant cache celle de derrière, comme en Multicolore, et les trous blancs sont dessinés.</p>
-    <div class="scroll"><table class="cmp"><thead><tr><th></th><th>Trait<br>aujourd'hui</th><th>Trait<br>proposé</th><th>Contour teinté<br>aujourd'hui</th><th>Contour teinté<br>proposé</th></tr></thead><tbody id="cmprows"></tbody></table></div>
+  <section class="ref" aria-labelledby="pal-t">
+    <h2 id="pal-t">Palettes de couleurs des icônes (Paramètres → Apparence)</h2>
+    <p style="margin:-4px 0 0;color:var(--muted);font-size:14px">Chaque palette mélange 3 ou 4 couleurs sur toutes les icônes, pour qu'elles portent la marque. Chaque entreprise pourra choisir la palette de ses icônes. Le dessin ne change pas, seules les teintes changent. En style Trait, les icônes suivent la couleur principale de l'interface : regardez les palettes en Multicolore, Bicolore, Dégradé ou Contour teinté.</p>
+    <div id="pals" class="pals" role="radiogroup" aria-labelledby="pal-t"></div>
   </section>
 
   <div id="mods" style="display:flex;flex-direction:column;gap:14px"></div>
@@ -194,7 +195,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
   const TS1 = [DOC(4, 3, 28, 38), BAR(9, 10, 16), BAR(9, 16, 12), BAR(9, 22, 16), BAR(9, 28, 10), ["circle", B({ cx: 34, cy: 33, r: 12 }), "s"], L("M34 26v7l5 3", 3)];
   const TS2 = [["rect", { x: 3, y: 7, width: 32, height: 33, rx: 5 }, "p"], ["rect", { x: 3, y: 7, width: 32, height: 9, rx: 4 }, "s"], ["rect", { x: 10, y: 3, width: 3.5, height: 8, rx: 1.75 }, "s"], ["rect", { x: 25, y: 3, width: 3.5, height: 8, rx: 1.75 }, "s"], BAR(8, 21, 5, "w", 4), BAR(16, 21, 5, "w", 4), BAR(24, 21, 5, "w", 4), BAR(8, 29, 5, "w", 4), BAR(16, 29, 5, "w", 4), ["circle", B({ cx: 35, cy: 35, r: 11 }), "t"], L("M35 29v6l4 2.5", 2.8)];
   const ROT = (a, x = 24, y = 24) => `translate(${x} ${y}) rotate(${a})`;
-  const MODS = [
+  const T3 = [
     { id: "sites", name: "Sites & Entrepôts", fam: "Supply Chain", color: "orange", desc: "À refaire : quatre nouvelles idées.", props: [
       { badge: "Variante 1", idea: "Deux entrepôts qui se chevauchent : plusieurs sites.", trio: ["orange", "teal", "navy"], shapes: [["path", { d: "M18 16 31 8l13 8v26a2 2 0 0 1-2 2H18Z" }, "s"], ["rect", { x: 34, y: 30, width: 7, height: 14, rx: 1 }, "w"], ["path", B({ d: "M4 22 17 14l13 8v20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" }), "p"], ["rect", { x: 10, y: 30, width: 14, height: 14, rx: 1 }, "t"], BAR(10, 34, 14), BAR(10, 39, 14)] },
       { badge: "Variante 2", idea: "Un entrepôt ouvert, rempli de cartons empilés.", trio: ["orange", "teal", "gold"], shapes: [["path", { d: "M3 18 24 6l21 12v24a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" }, "p"], ["rect", { x: 10, y: 23, width: 28, height: 21, rx: 1.5 }, "w"], ["rect", { x: 13, y: 33, width: 10, height: 11, rx: 1.5 }, "s"], ["rect", { x: 25, y: 33, width: 10, height: 11, rx: 1.5 }, "t"], ["rect", B({ x: 18, y: 24, width: 11, height: 10, rx: 1.5 }), "s"]] },
@@ -220,6 +221,30 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
       { badge: "Variante 2 · vert + jaune", idea: "Calendrier vert à bandeau marine, horloge jaune.", trio: ["green", "navy", "gold"], shapes: TS2 },
     ] },
   ];
+  /* Tour 4 : vos choix du tour 3 et vos 6 commentaires */
+  const NB = (sh) => [sh[0], Object.fromEntries(Object.entries(sh[1]).filter(([k]) => k !== "data-b")), sh[2]];
+  const t3 = (id, n) => T3.find((m) => m.id === id).props[n - 1];
+  REF["Comptabilité"][1] = ["indigo", "green", "teal"]; // pièce verte
+  const FINAL = {
+    "Paramètres": CHOSEN["Paramètres"],
+    "Projet": ["blue", ["blue", "orange", "teal"], PROJECT.map((sh, i) => (i >= PROJECT.length - 2 ? NB(sh) : sh))], // crayon devant
+    "Rapports & BI": ["blue", ["red", "blue", "gold"], CHOSEN["Rapports & BI (rouge, bleu, jaune)"][2].map((sh) => (sh[0] === "path" && sh[1].fill === "none" ? [sh[0], sh[1], "ok"] : sh))], // courbe verte
+    "Sites & Entrepôts": ["orange", t3("sites", 4).trio, t3("sites", 4).shapes],
+    "Facturation": ["blue", ["blue", "green", "navy"], t3("billing", 4).shapes.map((sh) => (sh[0] === "path" && !sh[1].fill ? NB(sh) : sh))], // fond bleu, avion vert devant
+    "Chantier": ["gold", t3("site-works", 1).trio, t3("site-works", 1).shapes],
+    "Feuilles de temps": ["green", ["green", "navy", "gold"], TS2.map((sh) => (sh[0] === "circle" ? NB(sh) : sh))], // horloge devant
+  };
+  const ALL = { ...REF, ...FINAL };
+  /* Palettes pour Paramètres → Apparence : chaque palette redonne une teinte à chaque couleur des icônes */
+  const BASE = { ...P };
+  const PALETTES = [
+    { id: "smart", name: "Smart Collab", note: "Les couleurs actuelles, pour comparer.", p: {} },
+    { id: "marine-or", name: "Marine & Or", note: "Les couleurs de Smart Collab : bleu marine, or, bleu clair et sable.", p: { gold: "#d9a13b", coral: "#e0b25a", teal: "#3f6fb5", blue: "#33467a", orange: "#c98a2b", green: "#5b8def", violet: "#2b3a67", pink: "#e8c27a", plum: "#4a5c93", sky: "#5b8def", indigo: "#33467a", navy: "#22305a", sand: "#f0d49a", red: "#b8862e" } },
+    { id: "ivoire", name: "Ivoire", note: "Orange et vert du pays, avec un bleu marine profond.", p: { gold: "#f7a21b", coral: "#f77f00", teal: "#009e60", blue: "#12213f", orange: "#f77f00", green: "#009e60", violet: "#0b6e4f", pink: "#f9a03f", plum: "#12213f", sky: "#00b377", indigo: "#12213f", navy: "#12213f", sand: "#fad7a0", red: "#e4572e" } },
+    { id: "kente", name: "Kente", note: "Jaune, rouge, vert et presque noir, comme le tissage.", p: { gold: "#f2b705", coral: "#c62828", teal: "#138a36", blue: "#1b1b2f", orange: "#f2b705", green: "#138a36", violet: "#c62828", pink: "#e0533d", plum: "#1b1b2f", sky: "#138a36", indigo: "#1b1b2f", navy: "#1b1b2f", sand: "#f6d58e", red: "#c62828" } },
+    { id: "lagune", name: "Lagune", note: "Turquoise, corail, bleu nuit et sable : plus frais.", p: { gold: "#f5c48a", coral: "#f07c6c", teal: "#0e9aa7", blue: "#1e3a5f", orange: "#f07c6c", green: "#0e9aa7", violet: "#1e3a5f", pink: "#f49b8e", plum: "#2e5a87", sky: "#38bdf8", indigo: "#1e3a5f", navy: "#1e3a5f", sand: "#f5e1b8", red: "#e5484d" } },
+  ];
+  const MODS = [];
   let front = true;
   let style = "multi", size = [72, 52];
   const dark = () => { const a = document.documentElement.getAttribute("data-theme"); return a ? a === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
@@ -267,8 +292,15 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
     document.getElementById("segStyle").innerHTML = STYLES.map(([k, n]) => `<button data-v="${k}" aria-pressed="${k === style}">${n}</button>`).join("");
     document.querySelectorAll("#segTheme button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "dark") === dark())));
     document.querySelectorAll("#segSize button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === size.join(","))));
-    document.getElementById("refrow").innerHTML = Object.entries({ ...REF, ...CHOSEN }).map(([n, [c, trio, sh]]) => `<div class="tile" style="width:112px">${frame(svg(c, trio, sh, style), style)}${esc(n)}</div>`).join("");
-    document.getElementById("cmprows").innerHTML = Object.entries({ ...REF, ...CHOSEN }).map(([n, [c, trio, sh]]) => `<tr><th scope="row">${esc(n)}</th>${[["trait", false], ["trait", true], ["duo", false], ["duo", true]].map(([st, o]) => `<td>${frame(svg(c, trio, sh, st, o), st)}</td>`).join("")}</tr>`).join("");
+    document.getElementById("refrow").innerHTML = Object.entries(ALL).map(([n, [c, trio, sh]]) => `<div class="tile" style="width:112px">${frame(svg(c, trio, sh, style), style)}${esc(n)}</div>`).join("");
+    const pal = document.querySelector("#pals input:checked")?.value ?? "marine-or";
+    document.getElementById("pals").innerHTML = PALETTES.map((x) => {
+      Object.assign(P, BASE, typeof x.p === "function" ? x.p() : x.p);
+      const icons = Object.entries(ALL).map(([n, [c, trio, sh]]) => `<span title="${esc(n)}">${frame(svg(c, trio, sh, style), style)}</span>`).join("");
+      const dots = ["gold", "coral", "teal", "blue", "green", "violet", "red", "navy"].map((k) => `<i style="background:${P[k]}"></i>`).join("");
+      Object.assign(P, BASE);
+      return `<label class="prop pal"><input type="radio" name="palette" value="${x.id}" ${x.id === pal ? "checked" : ""}><span class="ph"><b>${esc(x.name)}</b><span class="dots">${dots}</span><span class="tick" style="margin-left:auto">✓</span></span><span class="idea">${esc(x.note)}</span><span class="grid23">${icons}</span></label>`;
+    }).join("");
     const chosen = {};
     document.querySelectorAll("#mods input:checked").forEach((i) => (chosen[i.name] = i.value));
     document.getElementById("mods").innerHTML = MODS.map((m) => `
@@ -288,18 +320,16 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
     answer();
   }
   function answer() {
-    const lines = MODS.map((m, i) => {
-      const v = document.querySelector(`input[name="${m.id}"]:checked`)?.value ?? String(m.reco ?? 1);
-      return `${i + 1}. ${m.name} : variante ${v}`;
-    });
-    document.getElementById("out").textContent = `Icônes à dessiner, tour 3 :\n${lines.join("\n")}\n${MODS.length + 1}. Trait et Contour teinté : rendu proposé (la forme de devant cache celle de derrière).\n${MODS.length + 2}. Je confirme : Pastille retirée, point rouge du Centre de contrôle, Rapports & BI en rouge, bleu, jaune, Projet variante 3 aux tâches vertes, Paramètres variante 1.\n${MODS.length + 3}. Corrections éventuelles : …\nStyle utilisé pour juger : ${STYLES.find(([k]) => k === style)[1]}.`;
+    const v = document.querySelector("#pals input:checked")?.value ?? "marine-or";
+    const n = PALETTES.find((x) => x.id === v).name;
+    document.getElementById("out").textContent = `Icônes, tour 4 :\n1. Je valide les 23 icônes avec mes corrections (horloge, avion vert et fond bleu, pièce verte, courbe verte, crayon devant).\n2. Palettes dans Paramètres → Apparence : je garde Smart Collab par défaut et j'ajoute ${n === "Smart Collab" ? "les quatre autres" : "les quatre autres palettes ; ma préférée : " + n}.\n3. Intègre tout dans l'application et lance les contrôles.\n4. Corrections éventuelles : …\nStyle utilisé pour juger : ${STYLES.find(([k]) => k === style)[1]}.`;
   }
   document.addEventListener("click", (e) => {
     const s = e.target.closest("#segStyle button"); if (s) { style = s.dataset.v; render(); }
     const t = e.target.closest("#segTheme button"); if (t) { document.documentElement.setAttribute("data-theme", t.dataset.v); render(); }
     const z = e.target.closest("#segSize button"); if (z) { size = z.dataset.v.split(",").map(Number); render(); }
   });
-  document.addEventListener("change", (e) => { if (e.target.matches("#mods input")) answer(); });
+  document.addEventListener("change", (e) => { if (e.target.matches("#mods input, #pals input")) answer(); });
   const done = document.getElementById("done"), out = document.getElementById("out");
   document.getElementById("copy").addEventListener("click", () => {
     const fallback = () => { const r = document.createRange(); r.selectNodeContents(out); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done.textContent = "Texte sélectionné : copiez-le avec Ctrl + C."; done.hidden = false; };
