@@ -77,6 +77,8 @@ Dernière mise à jour : 26/11/2026.
 | Une information secondaire qui ne tient pas sur la ligne passe en infobulle plutôt que d'être coupée | Ligne « métier · abonnement » du menu (01/12) |
 | Elle préfère voir plusieurs propositions illustrées (artefacts cliquables) avant de choisir, puis commenter directement dessus | Sélecteurs de date, questions illustrées, assistant (29/11–01/12) |
 | Icônes : préfère le style Odoo (grandes formes qui se superposent), donne des images de référence, demande 4 variantes avant de valider | Icônes des modules validées le 01/12 |
+| Dans une icône, la forme qui recouvre doit être nettement au premier plan (opaque) : elle refuse l'assombrissement là où deux formes se chevauchent | Horloge, avion, crayon, pièce, épingle « en avant-plan » (01/12) |
+| Elle corrige les icônes par commentaires sur la planche, forme par forme (couleur, avant / arrière) : toujours lire les commentaires avec sa réponse | Tours 1 à 4 des icônes (01/12) |
 
 ## 5. Ce qui la fait revenir en arrière
 

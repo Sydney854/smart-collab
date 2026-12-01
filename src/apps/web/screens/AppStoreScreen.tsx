@@ -77,11 +77,11 @@ function AppStoreDemo() {
           const isInstalled = m.core || installed.has(m.key);
           return (
             <li key={m.key} data-app={m.key} className="flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-4 shadow-card">
-              <span className="grid size-[var(--sc-icon-box)] place-items-center rounded-[22%] border bg-card shadow-card data-[pill=true]:border-0 data-[pill=true]:shadow-none" data-pill={iconStyle === "pill"}>
+              <span className="grid size-[var(--sc-icon-box)] place-items-center rounded-[22%] border bg-card shadow-card">
                 <ModuleIcon
                   module={m.key}
                   iconStyle={iconStyle}
-                  className={iconStyle === "pill" ? "size-[var(--sc-icon-box)]" : "size-[var(--sc-icon-draw)]"}
+                  className="size-[var(--sc-icon-draw)]"
                 />
               </span>
               <div className="min-w-0">

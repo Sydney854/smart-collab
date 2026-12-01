@@ -24,11 +24,25 @@ test("mosaïque : cadre autour de l'icône seule, nom dessous, sans description,
 
 test("Paramètres → Apparence : le style choisi s'applique aux tuiles et reste après rechargement", async ({ page }) => {
   await open(page, "/?ecran=settings");
-  await page.getByTestId("setting-style").getByRole("radio", { name: /E · Pastille couleur/ }).click();
-  await expect(page.getByTestId("setting-style").getByRole("radio", { name: /E · Pastille couleur/ })).toHaveAttribute("aria-checked", "true");
+  // Pastille retirée le 01/12/2026 : cinq styles
+  await expect(page.getByTestId("setting-style").getByRole("radio")).toHaveCount(5);
+  await page.getByTestId("setting-style").getByRole("radio", { name: /D · Contour teinté/ }).click();
+  await expect(page.getByTestId("setting-style").getByRole("radio", { name: /D · Contour teinté/ })).toHaveAttribute("aria-checked", "true");
   await page.context().addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
   await page.goto("/");
-  await expect(page.locator("[data-tile=stock] svg[data-module=stock]")).toHaveAttribute("data-icon-style", "pill");
+  await expect(page.locator("[data-tile=stock] svg[data-module=stock]")).toHaveAttribute("data-icon-style", "duo");
+});
+
+test("Paramètres → Apparence : la palette choisie s'applique aux tuiles et reste après rechargement", async ({ page }) => {
+  await open(page, "/?ecran=settings");
+  const group = page.getByTestId("setting-palette");
+  await expect(group.getByRole("radio")).toHaveCount(5);
+  await expect(group.getByRole("radio", { name: /Smart Collab/ })).toHaveAttribute("aria-checked", "true");
+  await group.getByRole("radio", { name: /Lagune/ }).click();
+  await expect(group.getByRole("radio", { name: /Lagune/ })).toHaveAttribute("aria-checked", "true");
+  await page.context().addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
+  await page.goto("/");
+  await expect(page.locator("[data-tile=sales] svg[data-module=sales]")).toHaveAttribute("data-palette", "lagune");
 });
 
 test("Paramètres → Apparence : la taille change les tuiles ; sur téléphone elle reste Moyenne", async ({ page, isMobile }) => {

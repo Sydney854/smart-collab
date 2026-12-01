@@ -34,19 +34,15 @@ function IconFrame({
   children?: ReactNode;
 }) {
   const { iconStyle } = useAppearance();
-  const pill = iconStyle === "pill";
   return (
     <span className="relative inline-grid shrink-0 leading-none">
       <span
-        data-pill={pill}
-        className="grid size-[var(--sc-icon-box)] place-items-center rounded-[22%] border bg-card shadow-card data-[pill=true]:border-0 data-[pill=true]:bg-transparent data-[pill=true]:shadow-none"
+        className="grid size-[var(--sc-icon-box)] place-items-center rounded-[22%] border bg-card shadow-card"
       >
         <ModuleIcon
           module={module}
           iconStyle={iconStyle}
-          className={
-            pill ? "size-[var(--sc-icon-box)]" : "size-[var(--sc-icon-draw)]"
-          }
+          className="size-[var(--sc-icon-draw)]"
         />
       </span>
       {children}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PERIOD_LIST, DEFAULT_PERIOD_SHORTCUTS, ICON_SIZES, ICON_STYLES, isIconSize, isIconStyle, isWizardLayout, parsePeriodShortcuts, readAppearance } from "../src/icon-settings";
 import { MODULE_ICONS, type ModuleIconDef, paintFor } from "../src/components/ModuleIcon";
-import { MODULE_PALETTE } from "../src/tokens";
+import { ICON_INKS, ICON_PALETTES, MODULE_PALETTE, paletteColors } from "../src/tokens";
 
 const defs = Object.entries(MODULE_ICONS) as [string, ModuleIconDef][];
 const isColor = (v?: string) => typeof v === "string" && (/^#[0-9a-f]{6}$/.test(v) || /^url\(#.+\)$/.test(v));
@@ -15,17 +15,21 @@ describe("icônes illustrées des modules", () => {
     }
   });
 
-  it("un seul dessin, six rendus : chaque style donne une couleur à chaque forme, en clair et en sombre", () => {
+  it("un seul dessin, cinq rendus : chaque style donne une couleur à chaque forme, en clair et en sombre", () => {
     for (const [key, def] of defs)
       for (const style of ICON_STYLES)
         for (const mode of ["light", "dark"] as const)
           def.shapes.forEach(([, attrs, role], i) => {
             const line = (attrs as { stroke?: string }).stroke === "line";
             const paint = paintFor(def, role, style, mode, line, "g", []);
-            if (style === "trait" && role === "w" && !line) return expect(paint).toBeNull();
             const where = `${key}/${style}/${mode}/forme ${i}`;
             expect(paint, where).not.toBeNull();
-            if (style === "trait") return expect(paint?.style?.stroke, where).toBe("var(--sc-accent-strong)");
+            if (style === "trait") {
+              expect(paint?.style?.stroke, where).toBe("var(--sc-accent-strong)");
+              // Forme opaque : celle de devant cache celle de derrière (01/12/2026)
+              return expect(paint?.fill, where).toBe(line ? "none" : ICON_INKS[mode].hole);
+            }
+            if (style === "duo" && !line) expect(paint?.fillOpacity, where).toBeUndefined();
             expect(isColor(paint?.fill === "none" ? paint?.stroke : paint?.fill), where).toBe(true);
           });
   });
@@ -46,6 +50,7 @@ describe("icônes illustrées des modules", () => {
     }
     expect(readAppearance(() => "toString")).toEqual({
       iconStyle: "multi",
+      iconPalette: "smart",
       iconSize: "l",
       wizardLayout: "1",
       barPosition: "bottom",
@@ -53,6 +58,11 @@ describe("icônes illustrées des modules", () => {
       periodDefault: "thisMonth",
       weekStart: "monday",
     });
+    // Pastille retirée (01/12/2026) : un ancien réglage revient au style par défaut ; palettes : liste fermée
+    expect(isIconStyle("pill")).toBe(false);
+    expect(readAppearance((n) => ({ "sc-icon-style": "pill", "sc-icon-palette": "lagune" })[n]).iconStyle).toBe("multi");
+    expect(readAppearance((n) => ({ "sc-icon-palette": "lagune" })[n]).iconPalette).toBe("lagune");
+    expect(readAppearance((n) => ({ "sc-icon-palette": "__proto__" })[n]).iconPalette).toBe("smart");
     // Barre de période (30/11/2026) : valeurs inconnues ignorées ; le raccourci par défaut fait partie de la liste
     const cookies: Record<string, string> = { "sc-period-shortcuts": "today,inconnu,q1", "sc-period-default": "thisYear", "sc-week-start": "sunday" };
     const a = readAppearance((n) => cookies[n]);
@@ -61,5 +71,15 @@ describe("icônes illustrées des modules", () => {
     expect(a.weekStart).toBe("sunday");
     expect(parsePeriodShortcuts(undefined)).toEqual([...DEFAULT_PERIOD_LIST]);
     expect(ICON_SIZES.l).toEqual([72, 52]);
+  });
+
+  it("les palettes de marque redonnent une teinte à chaque couleur, sans toucher au dessin", () => {
+    for (const p of Object.keys(ICON_PALETTES) as (keyof typeof ICON_PALETTES)[]) {
+      const colors = paletteColors(p);
+      for (const k of Object.keys(MODULE_PALETTE)) expect(colors[k as keyof typeof colors], `${p}/${k}`).toMatch(/^#[0-9a-f]{6}$/);
+    }
+    expect(paletteColors("smart")).toEqual(MODULE_PALETTE);
+    const def = MODULE_ICONS.reports as ModuleIconDef;
+    expect(paintFor(def, "p", "multi", "light", false, "g", [], paletteColors("lagune"))?.fill).toBe(ICON_PALETTES.lagune.red);
   });
 });

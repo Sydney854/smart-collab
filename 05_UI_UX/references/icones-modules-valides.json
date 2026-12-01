@@ -1,5 +1,5 @@
 {
-  "description": "Icônes de modules validées par la cheffe de projet (16, puis 5 au tour 1 et 2 au tour 2, le 01/12). Grille 48 × 48. À reprendre exactement : ne pas redessiner (voir 05_UI_UX/ICONES_MODULES.md, § 7).",
+  "description": "Icônes de modules validées par la cheffe de projet (23, dernière validation le 01/12/2026). Grille 48 × 48. À reprendre exactement : ne pas redessiner (voir 05_UI_UX/ICONES_MODULES.md, § 7).",
   "grille": 48,
   "roles": {
     "p": "couleur principale (1re couleur du trio)",
@@ -23,7 +23,8 @@
     "indigo": "#4A5BD0",
     "navy": "#33467A",
     "sand": "#F0D49A",
-    "pink": "#D1508A"
+    "pink": "#D1508A",
+    "red": "#D63C3C"
   },
   "icones": [
     {
@@ -726,7 +727,7 @@
       "couleur_module": "green",
       "trio": [
         "green",
-        "gold",
+        "red",
         "teal"
       ],
       "formes": [
@@ -999,7 +1000,7 @@
       "couleur_module": "indigo",
       "trio": [
         "indigo",
-        "gold",
+        "green",
         "teal"
       ],
       "formes": [
@@ -1097,8 +1098,7 @@
           "attributs": {
             "cx": 31,
             "cy": 11,
-            "r": 9,
-            "superposition": true
+            "r": 9
           },
           "role": "s"
         },
@@ -1129,90 +1129,90 @@
       "formes": [
         {
           "balise": "rect",
+          "role": "s",
           "attributs": {
             "x": 5,
             "y": 9,
             "width": 38,
             "height": 6,
             "rx": 3
-          },
-          "role": "s"
+          }
         },
         {
           "balise": "rect",
+          "role": "s",
           "attributs": {
             "x": 5,
             "y": 21,
             "width": 38,
             "height": 6,
             "rx": 3
-          },
-          "role": "s"
+          }
         },
         {
           "balise": "rect",
+          "role": "s",
           "attributs": {
             "x": 5,
             "y": 33,
             "width": 38,
             "height": 6,
             "rx": 3
-          },
-          "role": "s"
+          }
         },
         {
           "balise": "circle",
+          "role": "p",
           "attributs": {
             "cx": 15,
             "cy": 12,
             "r": 6
-          },
-          "role": "p"
+          }
         },
         {
           "balise": "circle",
+          "role": "t",
           "attributs": {
             "cx": 32,
             "cy": 24,
             "r": 6
-          },
-          "role": "t"
+          }
         },
         {
           "balise": "circle",
+          "role": "n",
           "attributs": {
             "cx": 21,
             "cy": 36,
             "r": 6
-          },
-          "role": "n"
+          }
         },
         {
           "balise": "circle",
+          "role": "w",
           "attributs": {
             "cx": 15,
             "cy": 12,
             "r": 2.2
-          },
-          "role": "w"
+          }
         },
         {
           "balise": "circle",
+          "role": "w",
           "attributs": {
             "cx": 32,
             "cy": 24,
             "r": 2.2
-          },
-          "role": "w"
+          }
         },
         {
           "balise": "circle",
+          "role": "w",
           "attributs": {
             "cx": 21,
             "cy": 36,
             "r": 2.2
-          },
-          "role": "w"
+          }
         }
       ]
     },
@@ -1229,60 +1229,34 @@
       "formes": [
         {
           "balise": "path",
+          "role": "s",
           "attributs": {
-            "d": "M3 20 21 9l18 11v22a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"
-          },
-          "role": "p"
-        },
-        {
-          "balise": "rect",
-          "attributs": {
-            "x": 13,
-            "y": 28,
-            "width": 16,
-            "height": 16,
-            "rx": 1
-          },
-          "role": "t"
-        },
-        {
-          "balise": "rect",
-          "attributs": {
-            "x": 13,
-            "y": 32,
-            "width": 16,
-            "height": 3,
-            "rx": 1.5
-          },
-          "role": "w"
-        },
-        {
-          "balise": "rect",
-          "attributs": {
-            "x": 13,
-            "y": 37,
-            "width": 16,
-            "height": 3,
-            "rx": 1.5
-          },
-          "role": "w"
+            "d": "M31 2c-7.7 0-14 6.3-14 14 0 10 14 22 14 22s14-12 14-22c0-7.7-6.3-14-14-14Z"
+          }
         },
         {
           "balise": "path",
+          "role": "p",
           "attributs": {
-            "d": "M37 2a9 9 0 0 1 9 9c0 7-9 15-9 15s-9-8-9-15a9 9 0 0 1 9-9Z",
-            "superposition": true
-          },
-          "role": "s"
+            "d": "M17 8C9.3 8 3 14.3 3 22c0 10 14 22 14 22s14-12 14-22C31 14.3 24.7 8 17 8Z"
+          }
         },
         {
-          "balise": "circle",
+          "balise": "path",
+          "role": "w",
           "attributs": {
-            "cx": 37,
-            "cy": 11,
-            "r": 3.2
-          },
-          "role": "w"
+            "d": "M10 23 17 17.5 24 23v7H10Z"
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "p",
+          "attributs": {
+            "x": 15,
+            "y": 25,
+            "width": 4,
+            "height": 5
+          }
         }
       ]
     },
@@ -1290,88 +1264,85 @@
       "id": "billing",
       "nom": "Facturation",
       "validee_le": "2026-12-01",
-      "couleur_module": "pink",
+      "couleur_module": "blue",
       "trio": [
-        "pink",
-        "gold",
+        "blue",
+        "orange",
         "navy"
       ],
       "formes": [
         {
           "balise": "rect",
+          "role": "p",
           "attributs": {
             "x": 4,
             "y": 3,
-            "width": 28,
-            "height": 38,
+            "width": 26,
+            "height": 36,
             "rx": 4
-          },
-          "role": "p"
+          }
         },
         {
           "balise": "rect",
+          "role": "w",
           "attributs": {
             "x": 9,
             "y": 10,
-            "width": 14,
+            "width": 13,
             "height": 3,
             "rx": 1.5
-          },
-          "role": "w"
+          }
         },
         {
           "balise": "rect",
+          "role": "w",
           "attributs": {
             "x": 9,
             "y": 16,
-            "width": 18,
+            "width": 16,
             "height": 3,
             "rx": 1.5
-          },
-          "role": "w"
+          }
         },
         {
           "balise": "rect",
+          "role": "w",
           "attributs": {
             "x": 9,
             "y": 22,
-            "width": 10,
+            "width": 9,
             "height": 3,
             "rx": 1.5
-          },
-          "role": "w"
+          }
         },
         {
           "balise": "rect",
+          "role": "t",
           "attributs": {
             "x": 9,
             "y": 30,
-            "width": 18,
+            "width": 10,
             "height": 4,
             "rx": 2
-          },
-          "role": "s"
-        },
-        {
-          "balise": "circle",
-          "attributs": {
-            "cx": 35,
-            "cy": 34,
-            "r": 11,
-            "superposition": true
-          },
-          "role": "ok"
+          }
         },
         {
           "balise": "path",
+          "role": "s",
           "attributs": {
-            "d": "M30 34l3.5 3.5 6.5-7",
+            "d": "M19 31 46 19 37 45 31 36Z"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M31 36 46 19",
             "fill": "none",
-            "stroke-width": 3,
+            "stroke-width": 2,
             "stroke-linecap": "round",
             "stroke-linejoin": "round"
-          },
-          "role": "w"
+          }
         }
       ]
     },
@@ -1388,106 +1359,105 @@
       "formes": [
         {
           "balise": "rect",
+          "role": "p",
           "attributs": {
             "x": 4,
             "y": 6,
             "width": 30,
             "height": 38,
             "rx": 4
-          },
-          "role": "p"
+          }
         },
         {
           "balise": "rect",
+          "role": "n",
           "attributs": {
             "x": 12,
             "y": 2,
             "width": 14,
             "height": 8,
             "rx": 3
-          },
-          "role": "n"
+          }
         },
         {
           "balise": "path",
+          "role": "w",
           "attributs": {
             "d": "M9 17l2.5 2.5L16 14.5",
             "fill": "none",
             "stroke-width": 2.6,
             "stroke-linecap": "round",
             "stroke-linejoin": "round"
-          },
-          "role": "w"
+          }
         },
         {
           "balise": "rect",
+          "role": "w",
           "attributs": {
             "x": 19,
             "y": 16,
             "width": 11,
             "height": 3,
             "rx": 1.5
-          },
-          "role": "w"
+          }
         },
         {
           "balise": "path",
+          "role": "w",
           "attributs": {
             "d": "M9 26l2.5 2.5L16 23.5",
             "fill": "none",
             "stroke-width": 2.6,
             "stroke-linecap": "round",
             "stroke-linejoin": "round"
-          },
-          "role": "w"
+          }
         },
         {
           "balise": "rect",
+          "role": "w",
           "attributs": {
             "x": 19,
             "y": 25,
             "width": 11,
             "height": 3,
             "rx": 1.5
-          },
-          "role": "w"
+          }
         },
         {
           "balise": "path",
+          "role": "w",
           "attributs": {
             "d": "M9 35l2.5 2.5L16 32.5",
             "fill": "none",
             "stroke-width": 2.6,
             "stroke-linecap": "round",
             "stroke-linejoin": "round"
-          },
-          "role": "w"
+          }
         },
         {
           "balise": "rect",
+          "role": "w",
           "attributs": {
             "x": 19,
             "y": 34,
             "width": 7,
             "height": 3,
             "rx": 1.5
-          },
-          "role": "w"
+          }
         },
         {
           "balise": "path",
+          "role": "s",
           "attributs": {
-            "d": "M27 39 37 21l6 3.5-10 18L26 45Z",
-            "superposition": true
-          },
-          "role": "s"
+            "d": "M27 39 37 21l6 3.5-10 18L26 45Z"
+          }
         },
         {
           "balise": "path",
+          "role": "n",
           "attributs": {
             "d": "M37 21l2-3.5 6 3.5-2 3.5Z"
-          },
-          "role": "n"
+          }
         }
       ]
     },
@@ -1504,123 +1474,122 @@
       "formes": [
         {
           "balise": "rect",
+          "role": "p",
           "attributs": {
             "x": 3,
             "y": 7,
             "width": 32,
             "height": 33,
             "rx": 5
-          },
-          "role": "p"
+          }
         },
         {
           "balise": "rect",
+          "role": "s",
           "attributs": {
             "x": 3,
             "y": 7,
             "width": 32,
             "height": 9,
             "rx": 4
-          },
-          "role": "s"
+          }
         },
         {
           "balise": "rect",
+          "role": "s",
           "attributs": {
             "x": 10,
             "y": 3,
             "width": 3.5,
             "height": 8,
             "rx": 1.75
-          },
-          "role": "s"
+          }
         },
         {
           "balise": "rect",
+          "role": "s",
           "attributs": {
             "x": 25,
             "y": 3,
             "width": 3.5,
             "height": 8,
             "rx": 1.75
-          },
-          "role": "s"
+          }
         },
         {
           "balise": "rect",
+          "role": "w",
           "attributs": {
             "x": 8,
             "y": 21,
             "width": 5,
             "height": 4,
             "rx": 2
-          },
-          "role": "w"
+          }
         },
         {
           "balise": "rect",
+          "role": "w",
           "attributs": {
             "x": 16,
             "y": 21,
             "width": 5,
             "height": 4,
             "rx": 2
-          },
-          "role": "w"
+          }
         },
         {
           "balise": "rect",
+          "role": "w",
           "attributs": {
             "x": 24,
             "y": 21,
             "width": 5,
             "height": 4,
             "rx": 2
-          },
-          "role": "w"
+          }
         },
         {
           "balise": "rect",
+          "role": "w",
           "attributs": {
             "x": 8,
             "y": 29,
             "width": 5,
             "height": 4,
             "rx": 2
-          },
-          "role": "w"
+          }
         },
         {
           "balise": "rect",
+          "role": "w",
           "attributs": {
             "x": 16,
             "y": 29,
             "width": 5,
             "height": 4,
             "rx": 2
-          },
-          "role": "w"
+          }
         },
         {
           "balise": "circle",
+          "role": "t",
           "attributs": {
             "cx": 35,
             "cy": 35,
-            "r": 11,
-            "superposition": true
-          },
-          "role": "t"
+            "r": 11
+          }
         },
         {
           "balise": "path",
+          "role": "w",
           "attributs": {
             "d": "M35 29v6l4 2.5",
             "fill": "none",
             "stroke-width": 2.8,
             "stroke-linecap": "round",
             "stroke-linejoin": "round"
-          },
-          "role": "w"
+          }
         }
       ]
     },
@@ -1637,33 +1606,35 @@
       "formes": [
         {
           "balise": "path",
+          "role": "p",
           "attributs": {
-            "d": "M8 32a16 16 0 0 1 32 0Z"
-          },
-          "role": "p"
+            "d": "M22 3h4l11 37H11Z"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M19.6 15.6h8.8l1.7 5H17.9Z"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M15.6 27h16.8l1.4 5H14.2Z"
+          }
         },
         {
           "balise": "rect",
+          "role": "s",
           "attributs": {
-            "x": 20,
-            "y": 12,
-            "width": 8,
-            "height": 20,
-            "rx": 4,
-            "superposition": true
-          },
-          "role": "t"
-        },
-        {
-          "balise": "rect",
-          "attributs": {
-            "x": 3,
-            "y": 31,
-            "width": 42,
-            "height": 8,
-            "rx": 4
-          },
-          "role": "s"
+            "x": 5,
+            "y": 38,
+            "width": 38,
+            "height": 7,
+            "rx": 2.5
+          }
         }
       ]
     },
@@ -1671,26 +1642,27 @@
       "id": "reports",
       "nom": "Rapports & BI",
       "validee_le": "2026-12-01",
-      "couleur_module": "violet",
+      "couleur_module": "blue",
       "trio": [
-        "violet",
-        "gold",
-        "teal"
+        "red",
+        "blue",
+        "gold"
       ],
       "formes": [
         {
           "balise": "rect",
+          "role": "p",
           "attributs": {
             "x": 3,
             "y": 27,
             "width": 15,
             "height": 17,
             "rx": 3
-          },
-          "role": "p"
+          }
         },
         {
           "balise": "rect",
+          "role": "s",
           "attributs": {
             "x": 15,
             "y": 18,
@@ -1698,11 +1670,11 @@
             "height": 26,
             "rx": 3,
             "superposition": true
-          },
-          "role": "s"
+          }
         },
         {
           "balise": "rect",
+          "role": "t",
           "attributs": {
             "x": 28,
             "y": 9,
@@ -1710,22 +1682,104 @@
             "height": 35,
             "rx": 3,
             "superposition": true
-          },
-          "role": "t"
+          }
         },
         {
           "balise": "path",
+          "role": "ok",
           "attributs": {
             "d": "M5 20 17 11l8 5 17-13",
             "fill": "none",
             "stroke-width": 3.5,
             "stroke-linecap": "round",
             "stroke-linejoin": "round"
-          },
-          "role": "n"
+          }
         }
       ]
     }
   ],
-  "a_dessiner": []
+  "styles": "Cinq styles : Multicolore (B), Bicolore (A), Dégradé (C), Contour teinté (D), Trait. Pastille retirée le 01/12/2026. En Trait et Contour teinté, chaque forme est opaque : celle de devant cache celle de derrière, et les trous blancs sont dessinés.",
+  "palettes": {
+    "smart": {
+      "nom": "Smart Collab",
+      "couleurs": {}
+    },
+    "marine-or": {
+      "nom": "Marine & Or",
+      "couleurs": {
+        "gold": "#D9A13B",
+        "coral": "#E0B25A",
+        "teal": "#3F6FB5",
+        "blue": "#33467A",
+        "orange": "#C98A2B",
+        "green": "#5B8DEF",
+        "violet": "#2B3A67",
+        "pink": "#E8C27A",
+        "plum": "#4A5C93",
+        "sky": "#5B8DEF",
+        "indigo": "#33467A",
+        "navy": "#22305A",
+        "sand": "#F0D49A",
+        "red": "#B8862E"
+      }
+    },
+    "ivoire": {
+      "nom": "Ivoire",
+      "couleurs": {
+        "gold": "#F7A21B",
+        "coral": "#F77F00",
+        "teal": "#009E60",
+        "blue": "#12213F",
+        "orange": "#F77F00",
+        "green": "#009E60",
+        "violet": "#0B6E4F",
+        "pink": "#F9A03F",
+        "plum": "#12213F",
+        "sky": "#00B377",
+        "indigo": "#12213F",
+        "navy": "#12213F",
+        "sand": "#FAD7A0",
+        "red": "#E4572E"
+      }
+    },
+    "kente": {
+      "nom": "Kente",
+      "couleurs": {
+        "gold": "#F2B705",
+        "coral": "#C62828",
+        "teal": "#138A36",
+        "blue": "#1B1B2F",
+        "orange": "#F2B705",
+        "green": "#138A36",
+        "violet": "#C62828",
+        "pink": "#E0533D",
+        "plum": "#1B1B2F",
+        "sky": "#138A36",
+        "indigo": "#1B1B2F",
+        "navy": "#1B1B2F",
+        "sand": "#F6D58E",
+        "red": "#C62828"
+      }
+    },
+    "lagune": {
+      "nom": "Lagune",
+      "couleurs": {
+        "gold": "#F5C48A",
+        "coral": "#F07C6C",
+        "teal": "#0E9AA7",
+        "blue": "#1E3A5F",
+        "orange": "#F07C6C",
+        "green": "#0E9AA7",
+        "violet": "#1E3A5F",
+        "pink": "#F49B8E",
+        "plum": "#2E5A87",
+        "sky": "#38BDF8",
+        "indigo": "#1E3A5F",
+        "navy": "#1E3A5F",
+        "sand": "#F5E1B8",
+        "red": "#E5484D"
+      }
+    }
+  },
+  "palette_par_defaut": "smart"
 }

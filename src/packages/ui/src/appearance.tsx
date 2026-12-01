@@ -9,6 +9,7 @@ import {
   DEFAULT_PERIOD_SHORTCUTS,
   DEFAULT_WEEK_START,
   DEFAULT_ICON_STYLE,
+  DEFAULT_ICON_PALETTE,
   DEFAULT_WIZARD_LAYOUT,
 } from "./icon-settings";
 
@@ -16,6 +17,7 @@ export type AppearanceValue = Appearance & { set: <K extends keyof Appearance>(k
 
 export const AppearanceContext = createContext<AppearanceValue>({
   iconStyle: DEFAULT_ICON_STYLE,
+  iconPalette: DEFAULT_ICON_PALETTE,
   iconSize: DEFAULT_ICON_SIZE,
   wizardLayout: DEFAULT_WIZARD_LAYOUT,
   barPosition: DEFAULT_BAR_POSITION,

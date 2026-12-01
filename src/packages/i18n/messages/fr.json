@@ -463,8 +463,31 @@
       "bi": "A · Plat bicolore",
       "multi": "B · Multicolore",
       "grad": "C · Dégradé doux",
-      "duo": "D · Contour teinté",
-      "pill": "E · Pastille couleur"
+      "duo": "D · Contour teinté"
+    },
+    "iconPalette": "Palette des icônes",
+    "iconPaletteHint": "Les couleurs des icônes de modules, aux couleurs de votre marque. Le dessin ne change pas. En style Trait, les icônes suivent la couleur principale de l'interface.",
+    "palettes": {
+      "smart": {
+        "name": "Smart Collab",
+        "hint": "Les couleurs d'origine (par défaut)"
+      },
+      "marine-or": {
+        "name": "Marine & Or",
+        "hint": "Bleu marine, or, bleu clair et sable"
+      },
+      "ivoire": {
+        "name": "Ivoire",
+        "hint": "Orange et vert, bleu marine profond"
+      },
+      "kente": {
+        "name": "Kente",
+        "hint": "Jaune, rouge, vert et presque noir"
+      },
+      "lagune": {
+        "name": "Lagune",
+        "hint": "Turquoise, corail, bleu nuit et sable"
+      }
     },
     "iconSize": "Taille des icônes de modules",
     "iconSizeHint": "Sur téléphone, la taille est ramenée à Moyenne pour garder deux tuiles par ligne.",

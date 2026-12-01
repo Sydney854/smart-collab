@@ -253,6 +253,8 @@ export const MODULE_PALETTE = {
   // Ajoutées avec les dessins validés le 01/12/2026 (icones-modules-valides.json)
   navy: "#33467a",
   sand: "#f0d49a",
+  // Rouge du point du Centre de contrôle et des Rapports & BI (01/12/2026)
+  red: "#d63c3c",
 } as const;
 export type ModuleColor = keyof typeof MODULE_PALETTE;
 
@@ -262,6 +264,22 @@ export const ICON_INKS: Record<ThemeMode, { navy: string; navyMulti: string; whi
   dark: { navy: "#3b4e7e", navyMulti: "#3b4e7e", white: "#ffffff", hole: "#1f2b42" },
 };
 
+/**
+ * Palettes de marque des icônes (Paramètres → Apparence, validées le 01/12/2026) : chaque palette redonne une teinte
+ * à chaque couleur des icônes ; le dessin ne change pas. « smart » = couleurs d'origine (par défaut).
+ */
+export const ICON_PALETTES = {
+  smart: {  },
+  "marine-or": { gold: "#d9a13b", coral: "#e0b25a", teal: "#3f6fb5", blue: "#33467a", orange: "#c98a2b", green: "#5b8def", violet: "#2b3a67", pink: "#e8c27a", plum: "#4a5c93", sky: "#5b8def", indigo: "#33467a", navy: "#22305a", sand: "#f0d49a", red: "#b8862e" },
+  ivoire: { gold: "#f7a21b", coral: "#f77f00", teal: "#009e60", blue: "#12213f", orange: "#f77f00", green: "#009e60", violet: "#0b6e4f", pink: "#f9a03f", plum: "#12213f", sky: "#00b377", indigo: "#12213f", navy: "#12213f", sand: "#fad7a0", red: "#e4572e" },
+  kente: { gold: "#f2b705", coral: "#c62828", teal: "#138a36", blue: "#1b1b2f", orange: "#f2b705", green: "#138a36", violet: "#c62828", pink: "#e0533d", plum: "#1b1b2f", sky: "#138a36", indigo: "#1b1b2f", navy: "#1b1b2f", sand: "#f6d58e", red: "#c62828" },
+  lagune: { gold: "#f5c48a", coral: "#f07c6c", teal: "#0e9aa7", blue: "#1e3a5f", orange: "#f07c6c", green: "#0e9aa7", violet: "#1e3a5f", pink: "#f49b8e", plum: "#2e5a87", sky: "#38bdf8", indigo: "#1e3a5f", navy: "#1e3a5f", sand: "#f5e1b8", red: "#e5484d" },
+} as const satisfies Record<string, Partial<Record<ModuleColor, string>>>;
+export type IconPalette = keyof typeof ICON_PALETTES;
+/** Couleurs des icônes pour une palette (les couleurs non redéfinies gardent leur teinte d'origine) */
+export function paletteColors(palette: IconPalette = "smart"): Record<ModuleColor, string> {
+  return { ...MODULE_PALETTE, ...ICON_PALETTES[palette] };
+}
 /** Vert de validation des icônes (rôle « ok », coche du Stock et du Centre de contrôle) */
 export const ICON_OK = "#1f9d55";
 

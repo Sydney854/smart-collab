@@ -7,8 +7,16 @@
  */
 
 import type { CSSProperties } from "react";
+import { ICON_PALETTES, type IconPalette } from "./tokens";
 
-export const ICON_STYLES = ["trait", "bi", "multi", "grad", "duo", "pill"] as const;
+/** Palettes de marque des icônes (Smart Collab par défaut, décision du 01/12/2026) */
+export const DEFAULT_ICON_PALETTE: IconPalette = "smart";
+export function isIconPalette(value: unknown): value is IconPalette {
+  return typeof value === "string" && Object.hasOwn(ICON_PALETTES, value);
+}
+
+// Pastille retirée le 01/12/2026 : un ancien réglage « pill » revient au style par défaut
+export const ICON_STYLES = ["trait", "bi", "multi", "grad", "duo"] as const;
 export type IconStyle = (typeof ICON_STYLES)[number];
 /** Style par défaut (B · Multicolore), modifiable par l'entreprise. */
 export const DEFAULT_ICON_STYLE: IconStyle = "multi";
@@ -70,6 +78,7 @@ export function isWizardLayout(value: unknown): value is WizardLayout {
 
 export type Appearance = {
   iconStyle: IconStyle;
+  iconPalette: IconPalette;
   iconSize: IconSize;
   wizardLayout: WizardLayout;
   barPosition: BarPosition;
@@ -82,6 +91,7 @@ export type Appearance = {
 /** Lit les réglages (cookies ou autre source), valeurs par défaut sinon. */
 export function readAppearance(get: (name: string) => string | undefined, companyDefaultStyle: IconStyle = DEFAULT_ICON_STYLE): Appearance {
   const style = get(APPEARANCE_COOKIES.iconStyle);
+  const palette = get(APPEARANCE_COOKIES.iconPalette);
   const size = get(APPEARANCE_COOKIES.iconSize);
   const wizard = get(APPEARANCE_COOKIES.wizardLayout);
   const bar = get(APPEARANCE_COOKIES.barPosition);
@@ -95,6 +105,7 @@ export function readAppearance(get: (name: string) => string | undefined, compan
     weekStart: isWeekStart(week) ? week : DEFAULT_WEEK_START,
     barPosition: isBarPosition(bar) ? bar : DEFAULT_BAR_POSITION,
     iconStyle: isIconStyle(style) ? style : companyDefaultStyle,
+    iconPalette: isIconPalette(palette) ? palette : DEFAULT_ICON_PALETTE,
     iconSize: isIconSize(size) ? size : DEFAULT_ICON_SIZE,
     wizardLayout: isWizardLayout(wizard) ? wizard : DEFAULT_WIZARD_LAYOUT,
   };
@@ -102,6 +113,7 @@ export function readAppearance(get: (name: string) => string | undefined, compan
 
 export const APPEARANCE_COOKIES = {
   iconStyle: "sc-icon-style",
+  iconPalette: "sc-icon-palette",
   iconSize: "sc-icon-size",
   wizardLayout: "sc-wizard",
   barPosition: "sc-bar-position",

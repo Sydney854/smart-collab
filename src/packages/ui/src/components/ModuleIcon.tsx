@@ -13,7 +13,8 @@
 import { type SVGProps, useId } from "react";
 import { useScTheme } from "../context";
 import type { IconStyle } from "../icon-settings";
-import { ICON_INKS, ICON_OK, MODULE_PALETTE, type ModuleColor, type ThemeMode, shadeHex, tintHex } from "../tokens";
+import { useAppearance } from "../appearance";
+import { ICON_INKS, ICON_OK, type IconPalette, MODULE_PALETTE, type ModuleColor, type ThemeMode, mixHex, paletteColors, shadeHex, tintHex } from "../tokens";
 
 
 type Role = "p" | "s" | "t" | "n" | "w" | "ok";
@@ -168,7 +169,7 @@ export const MODULE_ICONS = {
   // Centre de contrôle — validé le 2026-12-01
   control: {
     color: "green",
-    trio: ["green", "gold", "teal"],
+    trio: ["green", "red", "teal"],
     shapes: [
       ["path", { d: "M24 4 41 10v13c0 11-7 18-17 21C14 41 7 34 7 23V10Z" }, "p"],
       ["path", { d: "M16 24l6 6 11-12", stroke: "line", strokeWidth: 4 }, "w"],
@@ -219,7 +220,7 @@ export const MODULE_ICONS = {
   // Comptabilité SYSCOHADA — validé le 2026-12-01
   accounting: {
     color: "indigo",
-    trio: ["indigo", "gold", "teal"],
+    trio: ["indigo", "green", "teal"],
     shapes: [
       ["rect", { x: 3, y: 3, width: 26, height: 33, rx: 4, blend: true }, "p"],
       ["rect", { x: 8, y: 9, width: 12, height: 3, rx: 1.5 }, "w"],
@@ -230,7 +231,7 @@ export const MODULE_ICONS = {
       ["path", { d: "M27 35h14a7 7 0 0 1-14 0Z", blend: true }, "t"],
       ["path", { d: "M21.5 21h5l2 21h-9Z" }, "n"],
       ["rect", { x: 15, y: 42, width: 18, height: 3.5, rx: 1.75 }, "n"],
-      ["circle", { cx: 31, cy: 11, r: 9, blend: true }, "s"],
+      ["circle", { cx: 31, cy: 11, r: 9 }, "s"],
       ["path", { d: "M-6 3.5-2.5 0 0 1.8 5.5-3.8M2.2-3.8h3.3v3.3", transform: "translate(31 11) scale(0.95)", stroke: "line", strokeWidth: 2 }, "w"],
     ],
   },
@@ -255,26 +256,24 @@ export const MODULE_ICONS = {
     color: "orange",
     trio: ["orange", "teal", "navy"],
     shapes: [
-      ["path", { d: "M3 20 21 9l18 11v22a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" }, "p"],
-      ["rect", { x: 13, y: 28, width: 16, height: 16, rx: 1 }, "t"],
-      ["rect", { x: 13, y: 32, width: 16, height: 3, rx: 1.5 }, "w"],
-      ["rect", { x: 13, y: 37, width: 16, height: 3, rx: 1.5 }, "w"],
-      ["path", { d: "M37 2a9 9 0 0 1 9 9c0 7-9 15-9 15s-9-8-9-15a9 9 0 0 1 9-9Z", blend: true }, "s"],
-      ["circle", { cx: 37, cy: 11, r: 3.2 }, "w"],
+      ["path", { d: "M31 2c-7.7 0-14 6.3-14 14 0 10 14 22 14 22s14-12 14-22c0-7.7-6.3-14-14-14Z" }, "s"],
+      ["path", { d: "M17 8C9.3 8 3 14.3 3 22c0 10 14 22 14 22s14-12 14-22C31 14.3 24.7 8 17 8Z" }, "p"],
+      ["path", { d: "M10 23 17 17.5 24 23v7H10Z" }, "w"],
+      ["rect", { x: 15, y: 25, width: 4, height: 5 }, "p"],
     ],
   },
   // Facturation — validé le 2026-12-01
   billing: {
-    color: "pink",
-    trio: ["pink", "gold", "navy"],
+    color: "blue",
+    trio: ["blue", "orange", "navy"],
     shapes: [
-      ["rect", { x: 4, y: 3, width: 28, height: 38, rx: 4 }, "p"],
-      ["rect", { x: 9, y: 10, width: 14, height: 3, rx: 1.5 }, "w"],
-      ["rect", { x: 9, y: 16, width: 18, height: 3, rx: 1.5 }, "w"],
-      ["rect", { x: 9, y: 22, width: 10, height: 3, rx: 1.5 }, "w"],
-      ["rect", { x: 9, y: 30, width: 18, height: 4, rx: 2 }, "s"],
-      ["circle", { cx: 35, cy: 34, r: 11, blend: true }, "ok"],
-      ["path", { d: "M30 34l3.5 3.5 6.5-7", stroke: "line", strokeWidth: 3 }, "w"],
+      ["rect", { x: 4, y: 3, width: 26, height: 36, rx: 4 }, "p"],
+      ["rect", { x: 9, y: 10, width: 13, height: 3, rx: 1.5 }, "w"],
+      ["rect", { x: 9, y: 16, width: 16, height: 3, rx: 1.5 }, "w"],
+      ["rect", { x: 9, y: 22, width: 9, height: 3, rx: 1.5 }, "w"],
+      ["rect", { x: 9, y: 30, width: 10, height: 4, rx: 2 }, "t"],
+      ["path", { d: "M19 31 46 19 37 45 31 36Z" }, "s"],
+      ["path", { d: "M31 36 46 19", stroke: "line", strokeWidth: 2 }, "w"],
     ],
   },
   // Projet — validé le 2026-12-01
@@ -290,7 +289,7 @@ export const MODULE_ICONS = {
       ["rect", { x: 19, y: 25, width: 11, height: 3, rx: 1.5 }, "w"],
       ["path", { d: "M9 35l2.5 2.5L16 32.5", stroke: "line", strokeWidth: 2.6 }, "w"],
       ["rect", { x: 19, y: 34, width: 7, height: 3, rx: 1.5 }, "w"],
-      ["path", { d: "M27 39 37 21l6 3.5-10 18L26 45Z", blend: true }, "s"],
+      ["path", { d: "M27 39 37 21l6 3.5-10 18L26 45Z" }, "s"],
       ["path", { d: "M37 21l2-3.5 6 3.5-2 3.5Z" }, "n"],
     ],
   },
@@ -308,7 +307,7 @@ export const MODULE_ICONS = {
       ["rect", { x: 24, y: 21, width: 5, height: 4, rx: 2 }, "w"],
       ["rect", { x: 8, y: 29, width: 5, height: 4, rx: 2 }, "w"],
       ["rect", { x: 16, y: 29, width: 5, height: 4, rx: 2 }, "w"],
-      ["circle", { cx: 35, cy: 35, r: 11, blend: true }, "t"],
+      ["circle", { cx: 35, cy: 35, r: 11 }, "t"],
       ["path", { d: "M35 29v6l4 2.5", stroke: "line", strokeWidth: 2.8 }, "w"],
     ],
   },
@@ -317,20 +316,21 @@ export const MODULE_ICONS = {
     color: "gold",
     trio: ["gold", "navy", "coral"],
     shapes: [
-      ["path", { d: "M8 32a16 16 0 0 1 32 0Z" }, "p"],
-      ["rect", { x: 20, y: 12, width: 8, height: 20, rx: 4, blend: true }, "t"],
-      ["rect", { x: 3, y: 31, width: 42, height: 8, rx: 4 }, "s"],
+      ["path", { d: "M22 3h4l11 37H11Z" }, "p"],
+      ["path", { d: "M19.6 15.6h8.8l1.7 5H17.9Z" }, "w"],
+      ["path", { d: "M15.6 27h16.8l1.4 5H14.2Z" }, "w"],
+      ["rect", { x: 5, y: 38, width: 38, height: 7, rx: 2.5 }, "s"],
     ],
   },
   // Rapports & BI — validé le 2026-12-01
   reports: {
-    color: "violet",
-    trio: ["violet", "gold", "teal"],
+    color: "blue",
+    trio: ["red", "blue", "gold"],
     shapes: [
       ["rect", { x: 3, y: 27, width: 15, height: 17, rx: 3 }, "p"],
       ["rect", { x: 15, y: 18, width: 15, height: 26, rx: 3, blend: true }, "s"],
       ["rect", { x: 28, y: 9, width: 16, height: 35, rx: 3, blend: true }, "t"],
-      ["path", { d: "M5 20 17 11l8 5 17-13", stroke: "line", strokeWidth: 3.5 }, "n"],
+      ["path", { d: "M5 20 17 11l8 5 17-13", stroke: "line", strokeWidth: 3.5 }, "ok"],
     ],
   },
   // Page de démonstration (hors menus)
@@ -351,20 +351,28 @@ type Paint = { fill?: string; fillOpacity?: number; stroke?: string; strokeWidth
 type Gradient = { id: string; from: string; to: string };
 
 /** Couleurs d'une forme selon le style (fonction pure, testée). */
-export function paintFor(def: ModuleIconDef, role: Role, style: IconStyle, mode: ThemeMode, line: boolean, gid: string, grads: Gradient[]): Paint | null {
-  const c = MODULE_PALETTE[def.color];
-  const [m0, m1, m2] = def.trio.map((k) => MODULE_PALETTE[k]);
+export function paintFor(
+  def: ModuleIconDef,
+  role: Role,
+  style: IconStyle,
+  mode: ThemeMode,
+  line: boolean,
+  gid: string,
+  grads: Gradient[],
+  colors: Record<ModuleColor, string> = MODULE_PALETTE,
+): Paint | null {
+  const c = colors[def.color];
+  const [m0, m1, m2] = def.trio.map((k) => colors[k]);
   const ink = ICON_INKS[mode];
   const as = (color: string): Paint => (line ? { fill: "none", stroke: color } : { fill: color });
-  // Vert de validation (coche) : même vert partout, blanc sur la pastille, contour en Trait
-  if (role === "ok" && style !== "trait") return as(style === "pill" ? ink.white : ICON_OK);
+  // Vert de validation (coche) : même vert partout, contour en Trait
+  if (role === "ok" && style !== "trait" && style !== "duo") return as(ICON_OK);
 
   switch (style) {
     case "trait":
-      // Contour or de l'interface (suit la couleur principale choisie) ; pas de trous, mais les traits blancs
-      // (coches, courbe) restent dessinés, comme sur la planche validée le 01/12/2026
-      if (role === "w" && !line) return null;
-      return { fill: "none", style: { stroke: "var(--sc-accent-strong)" }, strokeWidth: 2.4 };
+      // Contour de la couleur principale de l'interface. Chaque forme est opaque (fond de la tuile) : celle de devant
+      // cache celle de derrière, et les trous blancs sont dessinés (décision du 01/12/2026)
+      return { fill: line ? "none" : ink.hole, style: { stroke: "var(--sc-accent-strong)" }, strokeWidth: 2.4 };
     case "bi":
       return as({ p: c, s: ink.navy, t: tintHex(c, 0.5), n: ink.navy, w: ink.white, ok: ICON_OK }[role]);
     case "multi":
@@ -380,12 +388,9 @@ export function paintFor(def: ModuleIconDef, role: Role, style: IconStyle, mode:
       const stroke = mode === "dark" ? tintHex(c, 0.2) : shadeHex(c, 0.12);
       if (line) return { fill: "none", stroke };
       if (role === "w") return { fill: ink.hole, stroke, strokeWidth: 2 };
-      return { fill: c, fillOpacity: { p: 0.32, s: 0.5, t: 0.18, n: 0.6, ok: 0.6 }[role], stroke, strokeWidth: 2 };
+      // Teinte opaque : la forme de devant cache celle de derrière (décision du 01/12/2026)
+      return { fill: mixHex(c, ink.hole, 0.8), stroke, strokeWidth: 2 };
     }
-    case "pill":
-      if (line) return { fill: "none", stroke: c };
-      if (role === "w") return { fill: c };
-      return { fill: ink.white, fillOpacity: { p: 1, s: 0.7, t: 0.5, n: 0.88, ok: 1 }[role] };
   }
 }
 
@@ -394,9 +399,13 @@ export function ModuleIcon({
   module,
   iconStyle,
   mode,
+  palette,
   ...props
-}: { module: ModuleIconKey; iconStyle: IconStyle; mode?: ThemeMode } & Omit<SVGProps<SVGSVGElement>, "style" | "mode">) {
+}: { module: ModuleIconKey; iconStyle: IconStyle; mode?: ThemeMode; palette?: IconPalette } & Omit<SVGProps<SVGSVGElement>, "style" | "mode">) {
   const theme = useScTheme();
+  const appearance = useAppearance();
+  const paletteKey = palette ?? appearance.iconPalette;
+  const colors = paletteColors(paletteKey);
   const m = mode ?? theme.mode;
   const gid = `sc-ico-${useId().replace(/[^a-zA-Z0-9-]/g, "")}`;
   const def: ModuleIconDef = MODULE_ICONS[module];
@@ -407,7 +416,7 @@ export function ModuleIcon({
   const shapes = def.shapes.map(([tag, attrs, role], i) => {
     const { stroke: lineFlag, strokeWidth: lineWidth, blend, ...geometry } = attrs as Record<string, unknown> & { stroke?: string; strokeWidth?: number; blend?: boolean };
     const line = lineFlag === "line";
-    const paint = paintFor(def, role, iconStyle, m, line, gid, grads);
+    const paint = paintFor(def, role, iconStyle, m, line, gid, grads, colors);
     if (!paint) return null;
     const multiply = blend && overlay;
     const common = {
@@ -424,9 +433,9 @@ export function ModuleIcon({
     return <path key={i} {...(common as SVGProps<SVGPathElement>)} />;
   });
 
-  const defs = (extra?: Gradient) => (
+  const defs = () => (
     <defs>
-      {[...grads, ...(extra ? [extra] : [])].map((g) => (
+      {grads.map((g) => (
         <linearGradient key={g.id} id={g.id} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={g.from} />
           <stop offset="1" stopColor={g.to} />
@@ -435,19 +444,8 @@ export function ModuleIcon({
     </defs>
   );
 
-  if (iconStyle === "pill") {
-    const c = MODULE_PALETTE[def.color];
-    const bg = { id: `${gid}-bg`, from: tintHex(c, 0.18), to: shadeHex(c, 0.14) };
-    return (
-      <svg viewBox="0 0 48 48" aria-hidden data-icon-style={iconStyle} data-module={module} {...props}>
-        {defs(bg)}
-        <rect width="48" height="48" rx="12" fill={`url(#${bg.id})`} />
-        <g transform="translate(10.5 10.5) scale(.5625)">{shapes}</g>
-      </svg>
-    );
-  }
   return (
-    <svg viewBox="0 0 48 48" aria-hidden data-icon-style={iconStyle} data-module={module} style={overlay ? { isolation: "isolate" } : undefined} {...props}>
+    <svg viewBox="0 0 48 48" aria-hidden data-icon-style={iconStyle} data-palette={paletteKey} data-module={module} style={overlay ? { isolation: "isolate" } : undefined} {...props}>
       {grads.length > 0 && defs()}
       {shapes}
     </svg>

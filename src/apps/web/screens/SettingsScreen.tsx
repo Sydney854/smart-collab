@@ -12,7 +12,9 @@ import {
   parsePeriodShortcuts,
   presetRange,
   ICON_SIZES,
+  ICON_PALETTES,
   ICON_STYLES,
+  type IconPalette,
   type IconSize,
   type IconStyle,
   ModuleIcon,
@@ -32,6 +34,8 @@ import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
 import { type ReactNode, useState } from "react";
 
 const PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "pos", "stock", "purchases", "finance"];
+/** Aperçu des palettes : des icônes qui couvrent la plupart des couleurs */
+const PALETTE_PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "control", "finance", "reports", "sites"];
 
 /** Carte de choix (bouton radio) : aperçu + nom, bordure or quand choisie. */
 function Choice({ checked, onSelect, label, hint, children }: { checked: boolean; onSelect: () => void; label: string; hint?: string; children?: ReactNode }) {
@@ -61,7 +65,7 @@ function Choice({ checked, onSelect, label, hint, children }: { checked: boolean
  */
 export function SettingsScreen() {
   const t = useTranslations("settings");
-  const { iconStyle, iconSize, wizardLayout, barPosition, periodShortcuts, periodDefault, weekStart, set } = useAppearance();
+  const { iconStyle, iconPalette, iconSize, wizardLayout, barPosition, periodShortcuts, periodDefault, weekStart, set } = useAppearance();
   const tr = useTranslations("ui.range");
   const shortcuts = parsePeriodShortcuts(periodShortcuts);
   // Aperçu de la barre de période, avec les réglages en cours
@@ -120,12 +124,29 @@ export function SettingsScreen() {
           <section aria-labelledby="set-style" data-testid="setting-style">
             <h2 id="set-style" className="font-semibold">{t("iconStyle")}</h2>
             <p className="mb-3 text-sm text-muted-foreground">{t("iconStyleHint")}</p>
-            <div role="radiogroup" aria-labelledby="set-style" className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @4xl:grid-cols-6">
+            <div role="radiogroup" aria-labelledby="set-style" className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @4xl:grid-cols-5">
               {ICON_STYLES.map((s: IconStyle) => (
                 <Choice key={s} checked={iconStyle === s} onSelect={() => set("iconStyle", s)} label={t(`styles.${s}`)}>
                   <span className="flex gap-1.5">
                     {(["dashboard", "sales", "stock"] as ModuleIconKey[]).map((k) => (
                       <ModuleIcon key={k} module={k} iconStyle={s} className="size-9" />
+                    ))}
+                  </span>
+                </Choice>
+              ))}
+            </div>
+          </section>
+
+          <section aria-labelledby="set-palette" data-testid="setting-palette">
+            <h2 id="set-palette" className="font-semibold">{t("iconPalette")}</h2>
+            <p className="mb-3 text-sm text-muted-foreground">{t("iconPaletteHint")}</p>
+            <div role="radiogroup" aria-labelledby="set-palette" className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
+              {(Object.keys(ICON_PALETTES) as IconPalette[]).map((p) => (
+                <Choice key={p} checked={iconPalette === p} onSelect={() => set("iconPalette", p)} label={t(`palettes.${p}.name`)} hint={t(`palettes.${p}.hint`)}>
+                  <span className="flex flex-wrap justify-center gap-1.5">
+                    {PALETTE_PREVIEW.map((k) => (
+                      // En Trait, les icônes suivent la couleur de l'interface : l'aperçu montre la palette en Multicolore
+                      <ModuleIcon key={k} module={k} iconStyle={iconStyle === "trait" ? "multi" : iconStyle} palette={p} className="size-8" />
                     ))}
                   </span>
                 </Choice>

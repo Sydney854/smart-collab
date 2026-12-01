@@ -463,8 +463,31 @@
       "bi": "A · Flat two-tone",
       "multi": "B · Multicolour",
       "grad": "C · Soft gradient",
-      "duo": "D · Tinted outline",
-      "pill": "E · Colour badge"
+      "duo": "D · Tinted outline"
+    },
+    "iconPalette": "Icon palette",
+    "iconPaletteHint": "The colours of the module icons, in your brand colours. The drawings stay the same. In Line style, icons follow the interface's main colour.",
+    "palettes": {
+      "smart": {
+        "name": "Smart Collab",
+        "hint": "The original colours (default)"
+      },
+      "marine-or": {
+        "name": "Navy & Gold",
+        "hint": "Navy blue, gold, light blue and sand"
+      },
+      "ivoire": {
+        "name": "Ivory",
+        "hint": "Orange and green, deep navy"
+      },
+      "kente": {
+        "name": "Kente",
+        "hint": "Yellow, red, green and near-black"
+      },
+      "lagune": {
+        "name": "Lagoon",
+        "hint": "Turquoise, coral, midnight blue and sand"
+      }
     },
     "iconSize": "Module icon size",
     "iconSizeHint": "On phones, the size is reduced to Medium to keep two tiles per row.",
