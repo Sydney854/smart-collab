@@ -1,5 +1,5 @@
 {
-  "description": "Icônes de modules validées par la cheffe de projet (16 le 01/12, puis 7 au tour 2 le 01/12). Grille 48 × 48. À reprendre exactement : ne pas redessiner (voir 05_UI_UX/ICONES_MODULES.md, § 7).",
+  "description": "Icônes de modules validées par la cheffe de projet (16, puis 5 au tour 1 et 2 au tour 2, le 01/12). Grille 48 × 48. À reprendre exactement : ne pas redessiner (voir 05_UI_UX/ICONES_MODULES.md, § 7).",
   "grille": 48,
   "roles": {
     "p": "couleur principale (1re couleur du trio)",
