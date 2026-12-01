@@ -127,6 +127,8 @@ export function DataList<T>({
     [columns, t],
   );
 
+  // TanStack Table (outil validé) n'est pas encore optimisable par le compilateur React : avertissement attendu
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data,
     columns: tableColumns,

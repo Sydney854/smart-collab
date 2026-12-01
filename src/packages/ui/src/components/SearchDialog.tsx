@@ -2,7 +2,7 @@
 
 import { ClockIcon, CornerDownLeftIcon, SearchIcon, ZapIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, createContext, useContext, useEffect, useMemo, useState } from "react";
+import { type ReactNode, createContext, useContext, useMemo, useState } from "react";
 import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
 
@@ -72,36 +72,44 @@ type Item = { key: string; label: string; icon: ReactNode; hint?: string; run: (
  * Recherche globale (maquette validée le 28/11/2026) : fenêtre centrée, « Je recherche » limite la recherche
  * à un module installé, actions rapides, recherches récentes (retenues sur cet appareil). Flèches + Entrée.
  */
-export function SearchDialog({
-  open,
-  onOpenChange,
-  scopes,
-  screens,
-  actions,
-  onSearch,
-}: {
+type SearchProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   scopes: SearchScope[];
   screens: SearchAction[];
   actions: SearchAction[];
   onSearch: (query: string, scope: SearchScope | null) => void;
-}) {
+};
+
+export function SearchDialog(props: SearchProps) {
+  return (
+    <Dialog open={props.open} onOpenChange={props.onOpenChange}>
+      <DialogContent
+        // Téléphone : plein écran, comme toutes les fenêtres (décision du 01/12/2026)
+        className="max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:w-screen max-sm:max-w-none max-sm:ring-0 max-sm:translate-x-0 max-sm:rounded-none max-sm:border-0 top-[12vh] translate-y-0 gap-0 p-0 sm:max-w-xl"
+        data-testid="search-dialog"
+      >
+        {/* Le contenu est recréé à chaque ouverture : saisie vide, historique relu */}
+        <SearchPanel {...props} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function SearchPanel({
+  onOpenChange,
+  scopes,
+  screens,
+  actions,
+  onSearch,
+}: SearchProps) {
   const t = useTranslations("ui.search");
+  const recentKey = useStorageKey(RECENT_KEY);
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<string | null>(null);
-  const [recent, setRecent] = useState<string[]>([]);
+  const [recent] = useState<string[]>(() => readRecent(recentKey));
   const [active, setActive] = useState(0);
-  const recentKey = useStorageKey(RECENT_KEY);
 
-  useEffect(() => {
-    if (open) {
-      setQuery("");
-      setScope(null);
-      setActive(0);
-      setRecent(readRecent(recentKey));
-    }
-  }, [open]);
 
   const scopeDef = scopes.find((s) => s.key === scope) ?? null;
   const close = () => onOpenChange(false);
@@ -154,12 +162,7 @@ export function SearchDialog({
   const current = Math.min(active, Math.max(flat.length - 1, 0));
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        // Téléphone : plein écran, comme toutes les fenêtres (décision du 01/12/2026)
-        className="max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:w-screen max-sm:max-w-none max-sm:ring-0 max-sm:translate-x-0 max-sm:rounded-none max-sm:border-0 top-[12vh] translate-y-0 gap-0 p-0 sm:max-w-xl"
-        data-testid="search-dialog"
-      >
+    <>
         <DialogHeader className="px-5 pt-5 pb-3">
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription className="sr-only">{t("description")}</DialogDescription>
@@ -254,7 +257,6 @@ export function SearchDialog({
             {query.trim() === "" && recent.length === 0 && actions.length === 0 && <p className="text-sm text-muted-foreground">{t("hint")}</p>}
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+    </>
   );
 }

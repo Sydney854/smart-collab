@@ -19,14 +19,19 @@ import { CATALOG } from "@/lib/modules";
 export function AppStoreScreen() {
   const t = useTranslations("store");
   const [live, setLive] = useState<StoreData | null | "error" | "forbidden" | undefined>(undefined);
-  const load = () => {
-    setLive(undefined);
-    // Maquette du lot 0 seulement en démonstration sans connexion ; connecté sans droit : accès refusé
+  // Maquette du lot 0 seulement en démonstration sans connexion ; connecté sans droit : accès refusé
+  const fetchStore = () =>
     Promise.all([loadStore(), storeIsDemo()])
       .then(([data, demo]) => setLive(data ?? (demo ? null : "forbidden")))
       .catch(() => setLive("error"));
+  const load = () => {
+    setLive(undefined);
+    void fetchStore();
   };
-  useEffect(load, []);
+  useEffect(() => {
+    void fetchStore();
+    // Chargement unique à l'ouverture de l'écran
+  }, []);
   // Chargement : cartes en squelettes (fiche core.apps, états)
   if (live === undefined)
     return (

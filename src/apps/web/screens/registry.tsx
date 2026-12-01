@@ -43,7 +43,10 @@ export function useScreens(): ScreenDef[] {
   const can = useCan();
   const installed = useInstalled();
   return useMemo(() => {
-    const planned = (key: keyof typeof PLANNED) => () => <PlannedScreen name={t(key)} lot={PLANNED[key]} />;
+    const planned = (key: keyof typeof PLANNED) =>
+      function Planned() {
+        return <PlannedScreen name={t(key)} lot={PLANNED[key]} />;
+      };
     const list: GatedScreen[] = [
       { key: "dashboard", label: t("dashboard"), description: d("dashboard"), icon: <LayoutDashboardIcon />, moduleIcon: "dashboard", render: () => <DashboardScreen /> },
       { key: "sales", label: t("sales"), description: d("sales"), icon: <ReceiptIcon />, moduleIcon: "sales", render: planned("sales"), app: "sales" },

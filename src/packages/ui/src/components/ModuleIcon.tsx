@@ -232,9 +232,9 @@ export function ModuleIcon({
       strokeLinecap: line || iconStyle === "trait" ? ("round" as const) : undefined,
       strokeLinejoin: paint.stroke || paint.style ? ("round" as const) : undefined,
     };
-    if (tag === "rect") return <rect {...(common as SVGProps<SVGRectElement>)} />;
-    if (tag === "circle") return <circle {...(common as SVGProps<SVGCircleElement>)} />;
-    return <path {...(common as SVGProps<SVGPathElement>)} />;
+    if (tag === "rect") return <rect key={i} {...(common as SVGProps<SVGRectElement>)} />;
+    if (tag === "circle") return <circle key={i} {...(common as SVGProps<SVGCircleElement>)} />;
+    return <path key={i} {...(common as SVGProps<SVGPathElement>)} />;
   });
 
   const defs = (extra?: Gradient) => (

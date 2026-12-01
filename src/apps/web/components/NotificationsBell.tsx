@@ -57,6 +57,7 @@ export function NotificationsBell() {
       .then(setItems)
       .catch(() => setItems([]));
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture du stockage du navigateur après l'affichage : évite un écart avec la page préparée par le serveur
     setRead(readIds(readKey));
     void refresh();
   }, [readKey]);

@@ -294,9 +294,10 @@ export function AppShell({
 
   const deskSize = () => ({ w: desktopRef.current?.clientWidth ?? window.innerWidth - 32, h: desktopRef.current?.clientHeight ?? window.innerHeight - 160 });
 
+  const current = state.current;
   useEffect(() => {
-    onScreenChange?.(state.current);
-  }, [state.current, onScreenChange]);
+    onScreenChange?.(current);
+  }, [current, onScreenChange]);
 
   function open(key: string) {
     if (!canOpen(state, key)) {

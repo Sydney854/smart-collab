@@ -118,7 +118,10 @@ function DashboardDemo() {
   const { periodDefault } = useAppearance();
   const [period, setPeriod] = useState<RangeValue>(() => ({ preset: periodDefault, ...presetRange(periodDefault) }));
   const periodKey = useStorageKey(PERIOD_KEY);
-  useEffect(() => setPeriod(readPeriod(periodKey, periodDefault)), [periodKey, periodDefault]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture du stockage du navigateur après l'affichage : évite un écart avec la page préparée par le serveur
+    setPeriod(readPeriod(periodKey, periodDefault));
+  }, [periodKey, periodDefault]);
   const changePeriod = (v: RangeValue) => {
     setPeriod(v);
     savePeriod(periodKey, v);

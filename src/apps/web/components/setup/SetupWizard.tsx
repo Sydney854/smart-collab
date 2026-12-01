@@ -82,7 +82,7 @@ export function SetupWizard({
   const [chosen, setChosen] = useState<Set<string>>(() => new Set(PRESETS[startDomain].filter((id) => appById(id)?.inPlan)));
   const [domainMsg, setDomainMsg] = useState("");
   const [modMsg, setModMsg] = useState("");
-  const [roles, setRoles] = useState<WizardRole[]>(initialRoles);
+  const [liveRoles, setLiveRoles] = useState<WizardRole[]>(initialRoles);
   const [people, setPeople] = useState<Person[]>([{ name: "", email: "", role: "" }]);
   const [phase, setPhase] = useState<"form" | "prep" | "fail" | "offline" | "done">("form");
   const [prepStep, setPrepStep] = useState(0);
@@ -93,10 +93,10 @@ export function SetupWizard({
 
   // Rôles du métier choisi (étape 4)
   useEffect(() => {
-    if (!domain) return;
-    if (mode === "demo") return setRoles(demoRoles(domain));
-    rolesFor(domain).then((r) => r.length && setRoles(r));
+    if (!domain || mode === "demo") return;
+    rolesFor(domain).then((r) => r.length && setLiveRoles(r));
   }, [domain, mode]);
+  const roles = mode === "demo" ? demoRoles(domain ?? "retail") : liveRoles;
   const roleCodes = roles.map((r) => r.code);
   const defaultRole = roles.find((r) => r.code !== "admin")?.code ?? "admin";
 
@@ -106,7 +106,10 @@ export function SetupWizard({
     let grew = true;
     while (grew) {
       grew = false;
-      for (const id of [...all]) for (const d of appById(id)?.dependsOn ?? []) if (!all.has(d)) (all.add(d), (grew = true));
+      for (const id of [...all]) for (const d of appById(id)?.dependsOn ?? []) if (!all.has(d)) {
+          all.add(d);
+          grew = true;
+        }
     }
     return all;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -206,7 +209,7 @@ export function SetupWizard({
     } else if (result.error === "configured") {
       router.replace("/");
     } else {
-      setErrorCode(`SC-INIT-${result.error === "forbidden" ? "403" : result.error === "invalid" ? "422" : "500"}-${Date.now().toString(36).slice(-5).toUpperCase()}`);
+      setErrorCode(errorRef(result.error));
       setPhase(navigator.onLine ? "fail" : "offline");
     }
   }
@@ -636,6 +639,12 @@ function SummaryBlock({ title, edit, editLabel, children }: { title: string; edi
       <div className="text-sm text-muted-foreground">{children}</div>
     </section>
   );
+}
+
+/** Référence courte d'un échec, à transmettre à l'assistance (aucune donnée personnelle) */
+function errorRef(error: string) {
+  const kind = error === "forbidden" ? "403" : error === "invalid" ? "422" : "500";
+  return `SC-INIT-${kind}-${Date.now().toString(36).slice(-5).toUpperCase()}`;
 }
 
 /** Rôles préréglés (démonstration sans connexion) : mêmes codes que la base (04_ROLES_DROITS.md) */

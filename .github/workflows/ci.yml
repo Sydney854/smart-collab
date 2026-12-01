@@ -35,6 +35,7 @@ jobs:
           cache-dependency-path: src/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
       - run: pnpm --filter @smart-collab/web exec playwright install --with-deps chromium

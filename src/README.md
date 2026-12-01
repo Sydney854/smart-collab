@@ -155,6 +155,12 @@ pnpm --filter @smart-collab/web start
 
 ### Tester
 
+Vérification du code (ESLint, règles recommandées de Next.js et de TypeScript ; lancée aussi par l'intégration continue) :
+
+```bash
+pnpm lint
+```
+
 Tests unitaires (jetons, montants, traductions, couleurs en dur) :
 
 ```bash

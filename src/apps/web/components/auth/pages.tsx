@@ -183,7 +183,7 @@ export function MfaSetupPage({ next, required }: { next: string; required: boole
       {!codes && enrolment?.qr && (
         <div className="flex flex-col items-center gap-3">
           {/* Image fournie par Supabase (données SVG) : pas de requête vers un autre site */}
-          {/* biome-ignore lint/performance/noImgElement: image en ligne (data:) */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- image en ligne (data:), rien à optimiser */}
           <img src={enrolment.qr} alt="" width={176} height={176} className="rounded-xl border bg-on-strong p-2" />
           <p className="text-xs text-muted-foreground">{t("mfaSecret")}</p>
           <code className="rounded bg-muted px-2 py-1 text-xs break-all select-all">{enrolment.secret}</code>
