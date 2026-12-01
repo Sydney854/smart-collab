@@ -20,6 +20,15 @@ begin
   begin perform public.complete_setup('{"legal_name":"Réseau Démo A","country":"FR","locale":"fr","business_domain":"multisite","sites":[{"name":"Siège","city":"Paris"}]}');
     assert false, 'Pays hors UEMOA accepté';
   exception when check_violation then null; end;
+  -- Liste des sites absente : refusée (appel direct de la base)
+  begin perform public.complete_setup('{"legal_name":"Réseau Démo A","country":"SN","locale":"fr","business_domain":"multisite"}');
+    assert false, 'Assistant sans liste de sites accepté';
+  exception when check_violation then null; end;
+  -- Identifiant légal trop long : refusé
+  begin perform public.complete_setup(jsonb_build_object('legal_name','Réseau Démo A','country','SN','locale','fr','business_domain','multisite',
+      'rccm', repeat('X', 61), 'sites', '[{"name":"Site","city":"Dakar"}]'::jsonb));
+    assert false, 'Identifiant trop long accepté';
+  exception when check_violation then null; end;
   -- Aucun site : refusé
   begin perform public.complete_setup('{"legal_name":"Réseau Démo A","country":"SN","locale":"fr","business_domain":"multisite","sites":[]}');
     assert false, 'Assistant sans site accepté';
@@ -87,6 +96,14 @@ do $$ begin
   assert (select count(*) from public.role_presets_for('multisite') where code = 'network_director') = 1, 'Rôles du métier illisibles';
 end $$;
 reset role;
+
+-- Création d'entreprise : entrées contrôlées
+do $$ begin
+  begin perform app.provision_tenant('X', 'multisite', 'business', 'admin@demo-c.test'); assert false, 'Nom trop court accepté';
+  exception when check_violation then null; end;
+  begin perform app.provision_tenant('Réseau Démo D', 'multisite', 'business', 'pas-une-adresse'); assert false, 'Adresse invalide acceptée';
+  exception when check_violation then null; end;
+end $$;
 
 -- Création d'entreprise par l'équipe Smart Collab : entreprise « à configurer », socle, rôles du métier, invitation de l'administrateur
 do $$

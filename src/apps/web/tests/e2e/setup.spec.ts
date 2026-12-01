@@ -97,8 +97,15 @@ test("assistant à 390 px, en anglais et en sombre : sans débordement, sans tex
   await open(page, { NEXT_LOCALE: "en", "sc-theme": "dark" });
   await expect(page.getByTestId("mobile-step")).toContainText("Step 1 of 5");
   await page.locator("#site0").fill("Plateau shop");
+  // Une colonne lisible sur téléphone : champs pleine largeur, bouton × à droite (contrôle de cohérence du 01/12)
+  const city = (await page.locator("#city0").boundingBox())!;
+  expect(city.width).toBeGreaterThan(250);
   await page.locator("#city0").fill("Abidjan");
   for (let i = 0; i < 4; i++) {
+    if (i === 3) {
+      const email = (await page.locator("#pemail0").boundingBox())!;
+      expect(email.width).toBeGreaterThan(250);
+    }
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(width).toBeLessThanOrEqual(390);
     const text = await page.getByTestId("setup-wizard").innerText();

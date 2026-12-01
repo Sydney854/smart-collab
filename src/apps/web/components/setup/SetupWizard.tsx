@@ -86,6 +86,8 @@ export function SetupWizard({
   const [prepStep, setPrepStep] = useState(0);
   const [links, setLinks] = useState<SetupLink[]>([]);
   const [copied, setCopied] = useState<number>(-1);
+  // Référence courte à transmettre à l'assistance en cas d'échec (aucune donnée personnelle)
+  const [errorCode, setErrorCode] = useState("");
 
   // Rôles du métier choisi (étape 4)
   useEffect(() => {
@@ -202,6 +204,7 @@ export function SetupWizard({
     } else if (result.error === "configured") {
       router.replace("/");
     } else {
+      setErrorCode(`SC-INIT-${result.error === "forbidden" ? "403" : result.error === "invalid" ? "422" : "500"}-${Date.now().toString(36).slice(-5).toUpperCase()}`);
       setPhase(navigator.onLine ? "fail" : "offline");
     }
   }
@@ -259,7 +262,7 @@ export function SetupWizard({
                 <Input id={`city${i}`} value={s.city} placeholder={t(`countries.${countryKey}.city`)} aria-invalid={!!e1[`city${i}`]} onChange={(e) => setSites(sites.map((x, j) => (j === i ? { ...x, city: e.target.value } : x)))} />
               ), e1[`city${i}`])}
             </div>
-            <Button type="button" variant="outline" size="icon" className="row-start-1 mt-6 sm:row-start-auto" disabled={i === 0} aria-label={t("sites.remove")} onClick={() => setSites(sites.filter((_, j) => j !== i))}>
+            <Button type="button" variant="outline" size="icon" className="col-start-2 row-start-1 mt-6 sm:col-start-auto sm:row-start-auto" disabled={i === 0} aria-label={t("sites.remove")} onClick={() => setSites(sites.filter((_, j) => j !== i))}>
               <XIcon />
             </Button>
           </div>
@@ -393,7 +396,12 @@ export function SetupWizard({
             <p className="font-semibold">{t("modules.selection")}</p>
             <p><span className="text-3xl font-bold tabular-nums" data-testid="setup-count">{installed.length}</span> <span className="text-sm text-muted-foreground">{t("modules.word", { count: installed.length })}</span></p>
             <ul className="flex flex-col gap-1.5 text-sm">
-              {installed.map((a) => <li key={a.id}>{name(a)}</li>)}
+              {installed.map((a) => (
+                <li key={a.id} className="flex items-center gap-2">
+                  {ICONS[a.id] ? <ModuleIcon module={ICONS[a.id] as ModuleIconKey} iconStyle={iconStyle} className="size-6 shrink-0" /> : <BlocksIcon className="size-5 shrink-0 text-gold-strong" aria-hidden />}
+                  {name(a)}
+                </li>
+              ))}
             </ul>
           </aside>
         )}
@@ -412,7 +420,7 @@ export function SetupWizard({
               {field(`pname${i}`, <>{t("users.name")} {opt}</>, <Input id={`pname${i}`} value={p.name} placeholder={t("users.namePlaceholder")} onChange={(e) => setPeople(people.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />)}
               <div className="col-start-1 sm:col-start-auto">
                 {field(`pemail${i}`, <>{t("users.email")} {req}</>, (
-                  <Input id={`pemail${i}`} type="email" value={p.email} placeholder="prenom@entreprise.ci" aria-invalid={!!err}
+                  <Input id={`pemail${i}`} type="email" value={p.email} placeholder={t("users.emailPlaceholder")} aria-invalid={!!err}
                     onBlur={() => setPeople(people.map((x, j) => (j === i ? { ...x, touched: true } : x)))}
                     onChange={(e) => setPeople(people.map((x, j) => (j === i ? { ...x, email: e.target.value } : x)))} />
                 ), err || undefined)}
@@ -424,7 +432,7 @@ export function SetupWizard({
                   </select>
                 ))}
               </div>
-              <Button type="button" variant="outline" size="icon" className="row-start-1 mt-6 sm:row-start-auto" aria-label={t("users.remove")} onClick={() => setPeople(people.length > 1 ? people.filter((_, j) => j !== i) : [{ name: "", email: "", role: "" }])}>
+              <Button type="button" variant="outline" size="icon" className="col-start-2 row-start-1 mt-6 sm:col-start-auto sm:row-start-auto" aria-label={t("users.remove")} onClick={() => setPeople(people.length > 1 ? people.filter((_, j) => j !== i) : [{ name: "", email: "", role: "" }])}>
                 <XIcon />
               </Button>
             </div>
@@ -490,6 +498,7 @@ export function SetupWizard({
         <span className="grid size-16 place-items-center rounded-2xl bg-red-l text-red"><AlertTriangleIcon className="size-8" aria-hidden /></span>
         <h2 className="text-xl font-semibold">{t("fail.title")}</h2>
         <p className="max-w-md text-muted-foreground">{t("fail.text")}</p>
+        <p className="text-xs text-muted-foreground" data-testid="setup-error-code">{t("fail.code", { code: errorCode })}</p>
         <div className="flex flex-wrap justify-center gap-2">
           <Button onClick={() => void finish()}>{t("retry")}</Button>
           <Button variant="outline" onClick={() => setPhase("form")}>{t("backToSummary")}</Button>

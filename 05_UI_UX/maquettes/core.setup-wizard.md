@@ -52,7 +52,7 @@ Aucune capture (écran propre à Smart Collab) : voir la maquette Smart Collab c
 
 ## Droits nécessaires
 
-- Administrateur de l'entreprise (premier compte) ; core.company.configure.
+- Administrateur de l'entreprise (premier compte) : droit core.settings.manage (« Modifier les paramètres »), vérifié par la base (décision du 01/12/2026).
 
 Modèle : rôle × module × action × périmètre (02_SPECIFICATIONS/04_ROLES_DROITS.md). Une action non autorisée est masquée, pas grisée.
 

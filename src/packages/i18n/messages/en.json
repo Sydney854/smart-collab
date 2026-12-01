@@ -862,7 +862,8 @@
       "role": "Role",
       "remove": "Remove this person",
       "add": "Add a person",
-      "linksNote": "Until the email tool is set up, invitation links will be shown once at the end so you can pass them on yourself. They are valid for 7 days."
+      "linksNote": "Until the email tool is set up, invitation links will be shown once at the end so you can pass them on yourself. They are valid for 7 days.",
+      "emailPlaceholder": "firstname@company.com"
     },
     "summary": {
       "title": "All set?",
@@ -883,7 +884,8 @@
     },
     "fail": {
       "title": "Setup could not finish",
-      "text": "Nothing was saved: you can retry without creating duplicates. Your answers are kept."
+      "text": "Nothing was saved: you can retry without creating duplicates. Your answers are kept.",
+      "code": "Reference for support: {code}"
     },
     "offline": {
       "title": "Connection needed to finish",

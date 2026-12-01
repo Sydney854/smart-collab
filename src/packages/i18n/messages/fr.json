@@ -862,7 +862,8 @@
       "role": "Rôle",
       "remove": "Retirer cette personne",
       "add": "Ajouter une personne",
-      "linksNote": "En attendant l'outil d'envoi d'e-mails, les liens d'invitation s'afficheront une seule fois à la fin, pour que vous les transmettiez vous-même. Ils sont valables 7 jours."
+      "linksNote": "En attendant l'outil d'envoi d'e-mails, les liens d'invitation s'afficheront une seule fois à la fin, pour que vous les transmettiez vous-même. Ils sont valables 7 jours.",
+      "emailPlaceholder": "prenom@entreprise.ci"
     },
     "summary": {
       "title": "Tout est prêt ?",
@@ -883,7 +884,8 @@
     },
     "fail": {
       "title": "La configuration n'a pas abouti",
-      "text": "Rien n'a été enregistré : vous pouvez réessayer sans risque de doublon. Vos réponses sont conservées."
+      "text": "Rien n'a été enregistré : vous pouvez réessayer sans risque de doublon. Vos réponses sont conservées.",
+      "code": "Référence à transmettre à l'assistance : {code}"
     },
     "offline": {
       "title": "Connexion nécessaire pour terminer",
