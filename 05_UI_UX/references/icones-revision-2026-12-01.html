@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Planche de révision des icônes, validée le 01/12/2026 (05_UI_UX/ICONES_MODULES.md, § 7). Ouvrir dans un navigateur. -->
+<title>Révision des icônes de modules</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work — planche de propositions d'icônes, à choisir comme sur un nuancier
+   IDEA un nuancier d'imprimeur : chaque module a sa bande, ses deux dessins, et ses six rendus
+   PICTURE les icônes elles-mêmes, en grand dans leur cadre, avec les icônes validées à côté pour comparer
+   COLOUR fond de l'application, or pour le choix, palette des modules (jetons du projet)
+   TYPE Inter, comme l'application
+   LAYOUT barre de réglages, rangée de référence, puis une bande par module (A | B | six styles) ; une colonne sur téléphone */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1220);--card:light-dark(#ffffff,#131c2e);--soft:light-dark(#eef2f8,#0f1727);--ink:light-dark(#16233a,#e8eef8);--muted:light-dark(#66758d,#97a7c0);--line:light-dark(#e1e7f0,#26324a);--gold:light-dark(#d9a441,#e0b154);--gold-ink:light-dark(#9a6a12,#ecc479);--gold-soft:light-dark(#d9a4411f,#e0b15426);--on-gold:#0c1e37;--green:light-dark(#0c8a5f,#3ecf98)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:24px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-size:clamp(26px,3.6vw,38px);line-height:1.08;letter-spacing:-.02em;margin:0}
+.lead{color:var(--muted);margin:4px 0 0;max-width:74ch}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctl>span{font-size:13px;font-weight:600;color:var(--muted)}
+.seg{display:inline-flex;background:var(--soft);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{font:500 13px "Inter",system-ui,sans-serif;border:0;background:transparent;color:var(--ink);padding:6px 10px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--on-gold);font-weight:600}
+button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.ref{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.ref h2,.mod h2{font-size:17px;margin:0}
+.refrow{display:flex;gap:18px;flex-wrap:wrap}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600;text-align:center;width:92px}
+.frame{width:var(--box);height:var(--box);border-radius:22%;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 8px #16233a12;display:grid;place-items:center}
+.frame.pill{border:0;background:transparent;box-shadow:none}
+.frame svg{width:var(--draw);height:var(--draw)}
+.frame.pill svg{width:var(--box);height:var(--box)}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.meta p{margin:0!important}.meta .chip{margin-top:0!important}
+.odoo{font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 8px;background:#7b5ac81f;color:light-dark(#5b3fa8,#c4b2f5);white-space:nowrap}
+.odoo.s{background:var(--soft);color:var(--muted)}
+.ph{flex-wrap:wrap}
+.ins{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 24px}
+.ins h2{grid-column:1/-1;margin:0;font-size:17px}
+.prop .big .frame{flex:none}
+.ins ul{margin:0;padding-left:18px;font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.ins b{color:var(--ink)}
+.meta p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.chip{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--muted)}
+.props{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.prop{border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;cursor:pointer;background:var(--card)}
+.prop:has(input:checked){border-color:var(--gold);background:var(--gold-soft)}
+.prop input{position:absolute;opacity:0;pointer-events:none}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ph b{font-size:14px}
+.ph .tick{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:var(--on-gold);font-size:12px}
+.prop:has(input:checked) .tick{background:var(--gold);border-color:var(--gold)}
+.prop .big{display:flex;gap:14px;align-items:center}
+.prop .idea{font-size:13px;color:var(--muted)}
+.six{display:flex;gap:8px;flex-wrap:wrap}
+.six .frame{--box:40px;--draw:28px}
+.six span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted)}
+.answer{border:1.5px solid var(--gold);border-radius:16px;padding:18px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.answer h2{margin:0;font-size:19px}
+.answer pre{margin:0;white-space:pre-wrap;font:15px/1.6 "Inter",system-ui,sans-serif;background:var(--soft);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.copy{align-self:flex-start;font:600 15px "Inter",system-ui,sans-serif;background:var(--gold);color:var(--on-gold);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.done{font-size:14px;color:var(--green);font-weight:600}
+
+@media(max-width:520px){.props{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<main class="band"><div class="wrap">
+  <header>
+    <h1>Révision des icônes de modules</h1>
+    <p class="lead">Toutes les icônes validées le 01/12 sont réunies en haut. Il ne reste que la Comptabilité : la variante 2 est retenue, et voici quatre façons de placer le poisson-scie ou une courbe boursière.</p>
+  </header>
+
+  <section class="ins" aria-labelledby="ins-t">
+    <h2 id="ins-t">Le poisson-scie, sans l'emblème de la BCEAO</h2>
+    <ul><li>Le poisson-scie des variantes 1 et 2 est une <b>silhouette dessinée pour Smart Collab</b> : ce n'est ni le logo de la BCEAO ni le dessin des pièces.</li><li>Il reste un symbole <b>très associé à la BCEAO</b> : avant de le retenir pour un produit vendu, il vaut mieux le faire vérifier (conseil juridique ou dépôt de marque).</li></ul>
+    <ul><li>Les variantes 3 et 4 (courbe qui monte) n'ont <b>aucun risque</b> de ce côté.</li><li>Ma préférence : <b>la variante 3</b>, la pièce avec la courbe boursière, lisible même en petit.</li></ul>
+  </section>
+
+  <div class="ctrls" role="group" aria-label="Réglages d'affichage">
+    <div class="ctl"><span>Style</span><div class="seg" id="segStyle"></div></div>
+    <div class="ctl"><span>Thème</span><div class="seg" id="segTheme"><button data-v="light">Clair</button><button data-v="dark">Sombre</button></div></div>
+    <div class="ctl"><span>Taille</span><div class="seg" id="segSize"><button data-v="56,40">Moyenne</button><button data-v="72,52">Grande</button><button data-v="88,64">Très grande</button></div></div>
+  </div>
+
+  <section class="ref" aria-labelledby="ref-t">
+    <h2 id="ref-t">Icônes validées le 01/12</h2>
+    <p style="margin:-4px 0 0;color:var(--muted);font-size:14px">CRM : variante 3, barres sorties du cadre et cadre agrandi autour du bonhomme. Studio : format d'origine avec le crayon. Caisse : variante 4. Stock : variante 3, pastille verte. Finance : variante 1.</p>
+    <div class="refrow" id="refrow"></div>
+  </section>
+
+  <div id="mods" style="display:flex;flex-direction:column;gap:14px"></div>
+
+  <section class="answer" aria-live="polite">
+    <h2>Votre réponse, prête à envoyer</h2>
+    <pre id="out"></pre>
+    <button class="copy" id="copy" type="button">Copier la réponse</button>
+    <span class="done" id="done" hidden></span>
+  </section>
+</div></main>
+
+<script>
+{
+  const P = { gold: "#d9a13b", coral: "#e2674a", teal: "#1e9e8f", blue: "#3478c6", orange: "#ee8a2a", green: "#2f9a5c", violet: "#7b5ac8", pink: "#d1508a", plum: "#a24e9a", sky: "#2a9fd6", indigo: "#4a5bd0" };
+  const STYLES = [["multi", "B · Multicolore"], ["bi", "A · Bicolore"], ["grad", "C · Dégradé"], ["duo", "D · Contour teinté"], ["pill", "E · Pastille"], ["trait", "Trait"]];
+  // Icônes validées (référence) : même grammaire de formes
+  const B = (o) => ({ ...o, "data-b": 1 });
+  P.navy = "#33467a"; P.sand = "#f0d49a";
+  const STOCK = [["path", { d: "M6 15 24 24V43L6 34Z" }, "p"], ["path", { d: "M24 24 42 15V34L24 43Z" }, "s"], ["path", { d: "M24 6 42 15 24 24 6 15Z" }, "t"], ["path", { d: "M15 10.5 33 19.5V25L29 27V21.5L11 12.5Z" }, "w"]];
+  const POS = [["rect", { x: 8, y: 11, width: 9, height: 12, rx: 1 }, "t"], ["rect", { x: 4, y: 20, width: 17, height: 13, rx: 4 }, "n"], ["rect", { x: 30, y: 22, width: 5, height: 11, rx: 1 }, "n"], ["path", B({ d: "M22 7.5 42.5 4a2 2 0 0 1 2.3 1.7l2.5 15.6a2 2 0 0 1-1.6 2.3L25.3 27a2 2 0 0 1-2.3-1.6L20.4 9.8A2 2 0 0 1 22 7.5Z" }), "s"], ["rect", B({ x: 2, y: 31, width: 44, height: 14, rx: 3.5 }), "p"], ["rect", { x: 7, y: 37, width: 12, height: 2.6, rx: 1.3 }, "w"], ["rect", { x: 29, y: 37, width: 12, height: 2.6, rx: 1.3 }, "w"], ["circle", { cx: 24, cy: 38.3, r: 2.3 }, "w"]];
+  // Toutes les icônes validées le 01/12
+  const REF = {
+    "Tiers": ["plum", ["plum", "gold", "teal"], [["rect", { x: 4, y: 12, width: 26, height: 30, rx: 4 }, "s"], ["rect", { x: 18, y: 6, width: 26, height: 30, rx: 4 }, "p"], ["circle", { cx: 31, cy: 16, r: 4.5 }, "w"], ["rect", { x: 24, y: 23, width: 14, height: 5, rx: 2.5 }, "w"], ["rect", { x: 9, y: 34, width: 10, height: 3.5, rx: 1.75 }, "t"]]],
+    "CRM & Clients": ["sky", ["sky", "gold", "teal"], [["rect", { x: 2, y: 4, width: 30, height: 40, rx: 6 }, "p"], ["circle", { cx: 17, cy: 16, r: 6.5 }, "w"], ["rect", { x: 8, y: 26, width: 18, height: 8, rx: 4 }, "w"], ["rect", { x: 34.5, y: 26, width: 5.5, height: 18, rx: 2 }, "s"], ["rect", { x: 41.5, y: 14, width: 5.5, height: 30, rx: 2 }, "t"]]],
+    "Transferts": ["teal", ["teal", "gold", "violet"], [["rect", { x: 4, y: 17, width: 14, height: 14, rx: 3 }, "s"], ["rect", { x: 30, y: 17, width: 14, height: 14, rx: 3 }, "t"], ["path", { d: "M14 6h17V2l8 7-8 7v-4H14Z" }, "p"], ["path", { d: "M34 42H17v4l-8-7 8-7v4h17Z" }, "n"]]],
+    "Studio": ["violet", ["violet", "gold", "teal"], [["rect", { x: 4, y: 4, width: 18, height: 18, rx: 4 }, "p"], ["rect", { x: 26, y: 4, width: 18, height: 10, rx: 3.5 }, "t"], ["rect", { x: 4, y: 26, width: 18, height: 18, rx: 4 }, "t"], ["path", { d: "M27 39 37 21l6 3.5-10 18L26 45Z" }, "s"], ["path", { d: "M37 21l2-3.5 6 3.5-2 3.5Z" }, "n"]]],
+    "Centre de contrôle": ["green", ["green", "gold", "teal"], [["path", { d: "M24 4 41 10v13c0 11-7 18-17 21C14 41 7 34 7 23V10Z" }, "p"], ["path", { d: "M16 24l6 6 11-12", fill: "none", "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" }, "w"], ["circle", { cx: 38, cy: 38, r: 6 }, "s"]]],
+    "Caisse": ["teal", ["teal", "navy", "gold"], POS],
+    "Stock": ["teal", ["teal", "blue", "gold"], [...STOCK, ["circle", B({ cx: 38, cy: 37, r: 9 }), "ok"], ["path", { d: "M34 37l3 3 5-6", fill: "none", "stroke-width": 2.8, "stroke-linecap": "round", "stroke-linejoin": "round" }, "w"]]],
+    "Finance": ["green", ["green", "indigo", "gold"], [["rect", { x: 9, y: 14, width: 6, height: 24, rx: 2 }, "p"], ["rect", { x: 21, y: 14, width: 6, height: 24, rx: 2 }, "p"], ["rect", { x: 33, y: 14, width: 6, height: 24, rx: 2 }, "p"], ["path", B({ d: "M24 3 45 16H3Z" }), "s"], ["rect", { x: 4, y: 38, width: 40, height: 6, rx: 2.5 }, "n"], ["circle", { cx: 24, cy: 11, r: 2.5 }, "w"]]],
+  };
+  /* Comptabilité : variante 2 retenue (pièce sur le coin du document) ; symbole de la pièce à choisir */
+  const SCALE = [["rect", { x: 9, y: 23, width: 30, height: 3, rx: 1.5 }, "n"], ["path", { d: "M14 24.5 9 35M14 24.5 19 35M34 24.5 29 35M34 24.5 39 35", fill: "none", "stroke-width": 1.8, "stroke-linecap": "round" }, "n"], ["path", B({ d: "M7 35h14a7 7 0 0 1-14 0Z" }), "t"], ["path", B({ d: "M27 35h14a7 7 0 0 1-14 0Z" }), "t"], ["path", { d: "M21.5 21h5l2 21h-9Z" }, "n"], ["rect", { x: 15, y: 42, width: 18, height: 3.5, rx: 1.75 }, "n"]];
+  const DOC = [["rect", B({ x: 3, y: 3, width: 26, height: 33, rx: 4 }), "p"], ["rect", { x: 8, y: 9, width: 12, height: 3, rx: 1.5 }, "w"], ["rect", { x: 8, y: 15, width: 15, height: 3, rx: 1.5 }, "w"]];
+  const MARK = (d, sw) => ["path", { d, transform: "translate(31 11)", fill: "none", "stroke-width": sw, "stroke-linecap": "round", "stroke-linejoin": "round" }, "w"];
+  const COIN = ["circle", B({ cx: 31, cy: 11, r: 9 }), "s"];
+  /* Poisson-scie : silhouette dessinée pour Smart Collab (ce n'est pas l'emblème de la BCEAO) ; courbe boursière */
+  const FISH = (x, y, k, role) => [["path", { d: "M-8.2 -2.8 -5.8 -.4C-3.5 -2.4.5 -2.6 3 -.9H8.2V.9H3C.5 2.6-3.5 2.4-5.8.4L-8.2 2.8ZM-2 -1.8 0 -3.8 1 -1.6Z", transform: `translate(${x} ${y}) scale(${k})` }, role], ["path", { d: "M4.2 -.9v-1.2M5.8 -.9v-1.2M7.4 -.9v-1.2M4.2 .9v1.2M5.8 .9v1.2M7.4 .9v1.2", transform: `translate(${x} ${y}) scale(${k})`, fill: "none", "stroke-width": .7, "stroke-linecap": "round" }, role]];
+  const CURVE = (x, y, k) => ["path", { d: "M-6 3.5-2.5 0 0 1.8 5.5-3.8M2.2-3.8h3.3v3.3", transform: `translate(${x} ${y}) scale(${k})`, fill: "none", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" }, "w"];
+  const MODS = [
+    { id: "compta", name: "Comptabilité SYSCOHADA", desc: "Variante 2 retenue (le signe en haut à droite). Quatre façons d'y placer le poisson-scie ou une courbe boursière.", lot: 7, color: "indigo", props: [
+      { badge: "Variante 1", idea: "Le poisson-scie posé dans un plateau de la balance ; le haut du document reste dégagé.", trio: ["indigo", "gold", "teal"], shapes: [...DOC, ...SCALE, ...FISH(34, 31.5, .85, "s")] },
+      { badge: "Variante 2", idea: "Le poisson-scie en haut à droite, dans la pièce or qui recouvre le coin du document.", trio: ["indigo", "gold", "teal"], shapes: [...DOC, ...SCALE, COIN, ...FISH(31, 11.5, 1, "w")] },
+      { badge: "Variante 3", idea: "En haut à droite, une courbe qui monte comme en bourse, dans la pièce or.", trio: ["indigo", "gold", "teal"], shapes: [...DOC, ...SCALE, COIN, CURVE(31, 11, .95)] },
+      { badge: "Variante 4", idea: "En haut à droite, un petit écran de cotation : une carte or avec la courbe qui monte.", trio: ["indigo", "gold", "teal"], shapes: [...DOC, ...SCALE, ["rect", B({ x: 20, y: 2, width: 26, height: 18, rx: 4 }), "s"], ["path", { d: "M24 15.5 29 10.5 32.5 13 41.5 5.5M37.5 5.5h4v4", fill: "none", "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round" }, "w"]] },
+    ] },
+  ];
+  let style = "multi", size = [72, 52];
+  const dark = () => { const a = document.documentElement.getAttribute("data-theme"); return a ? a === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+  const mix = (a, b, t) => { const h = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)); const A = h(a), B = h(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+  let gid = 0;
+  function svg(color, trio, shapes, st) {
+    const navy = dark() ? "#3b4e7e" : "#2b3a67", c = P[color], gold = "#d9a441";
+    const role = (r) => ({
+      multi: { p: P[trio[0]], s: P[trio[1]], t: P[trio[2]], n: navy, w: "#fff" },
+      grad: { p: P[trio[0]], s: P[trio[1]], t: P[trio[2]], n: navy, w: "#fff" },
+      bi: { p: c, s: navy, t: mix(c, "#ffffff", 0.35), n: navy, w: "#fff" },
+      duo: { p: c, s: c, t: c, n: c, w: "transparent" },
+      pill: { p: "#fff", s: mix("#ffffff", c, 0.18), t: "#fff", n: mix("#ffffff", c, 0.35), w: c },
+      trait: { p: gold, s: gold, t: gold, n: gold, w: "transparent" },
+    })[st][r];
+    let defs = "", body = "";
+    if (st === "pill") body += `<rect x="0" y="0" width="48" height="48" rx="11" fill="${c}"/>`;
+    const g = st === "pill" ? 'transform="translate(7 7) scale(.708)"' : "";
+    for (const [tag, a, r] of shapes) {
+      const attrs = Object.entries(a).filter(([k]) => k !== "fill" && k !== "data-b").map(([k, v]) => `${k}="${v}"`).join(" ");
+      const bl = a["data-b"] && (st === "multi" || st === "grad") ? ' style="mix-blend-mode:multiply"' : "";
+      const col = r === "ok" ? (st === "pill" ? "#ffffff" : "#1f9d55") : role(r), line = a.fill === "none";
+      if (st === "trait" || st === "duo") {
+        if (r === "w" && !line) continue;
+        const fill = st === "duo" && !line ? `${c}2e` : "none";
+        body += `<${tag} ${attrs} fill="${fill}" stroke="${st === "trait" ? gold : c}" stroke-width="${line ? a["stroke-width"] : 2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+      } else if (line) {
+        body += `<${tag} ${attrs} fill="none" stroke="${col}"/>`;
+      } else if (st === "grad" && r !== "w") {
+        const id = `g${gid++}`;
+        defs += `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(col, "#ffffff", 0.25)}"/><stop offset="1" stop-color="${col}"/></linearGradient>`;
+        body += `<${tag} ${attrs} fill="url(#${id})"${bl}/>`;
+      } else body += `<${tag} ${attrs} fill="${col}"${bl}/>`;
+    }
+    return `<svg viewBox="0 0 48 48" aria-hidden="true" style="isolation:isolate">${defs ? `<defs>${defs}</defs>` : ""}${st === "pill" ? body.replace(/^(<rect[^>]*\/>)/, "$1<g " + g + ">") + "</g>" : body}</svg>`;
+  }
+  const frame = (html, st) => `<span class="frame ${st === "pill" ? "pill" : ""}">${html}</span>`;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+
+  function render() {
+    document.documentElement.style.setProperty("--box", size[0] + "px");
+    document.documentElement.style.setProperty("--draw", size[1] + "px");
+    document.getElementById("segStyle").innerHTML = STYLES.map(([k, n]) => `<button data-v="${k}" aria-pressed="${k === style}">${n}</button>`).join("");
+    document.querySelectorAll("#segTheme button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "dark") === dark())));
+    document.querySelectorAll("#segSize button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === size.join(","))));
+    document.getElementById("refrow").innerHTML = Object.entries(REF).map(([n, [c, trio, sh]]) => `<div class="tile" style="width:112px">${frame(svg(c, trio, sh, style), style)}${esc(n)}</div>`).join("");
+    const chosen = {};
+    document.querySelectorAll("#mods input:checked").forEach((i) => (chosen[i.name] = i.value));
+    document.getElementById("mods").innerHTML = MODS.map((m) => `
+      <section class="mod" aria-labelledby="t-${m.id}">
+        <div class="meta"><h2 id="t-${m.id}">${esc(m.name)}</h2><p>${esc(m.desc)}</p><span class="chip">Écran construit au lot ${m.lot}</span></div>
+        <div class="props" role="radiogroup" aria-labelledby="t-${m.id}">
+          ${m.props.map((p, i) => {
+            const L = String(i + 1), on = (chosen[m.id] ?? "1") === L;
+            return `<label class="prop"><input type="radio" name="${m.id}" value="${L}" ${on ? "checked" : ""}>
+              <span class="ph"><b>Variante ${L}</b>${(() => { const t = (p.badge || '').replace(/^Variante \d( · )?/, ''); return t ? `<span class="odoo" style="background:var(--gold-soft);color:var(--gold-ink)">${esc(t)}</span>` : ''; })()}<span class="tick" style="margin-left:auto">✓</span></span>
+              <span class="big">${frame(svg(m.color, p.trio, p.shapes, style), style)}<span class="idea">${esc(p.idea)}</span></span>
+              <span class="six" aria-label="Les six styles">${STYLES.map(([k, n]) => `<span>${frame(svg(m.color, p.trio, p.shapes, k), k)}${esc(n.split(" · ").pop())}</span>`).join("")}</span>
+            </label>`;
+          }).join("")}
+        </div>
+      </section>`).join("");
+    answer();
+  }
+  function answer() {
+    const lines = MODS.map((m, i) => {
+      const v = document.querySelector(`input[name="${m.id}"]:checked`)?.value ?? "1";
+      return `${i + 2}. ${m.name}, signe en haut à droite : variante ${v}`;
+    });
+    document.getElementById("out").textContent = `Icônes des modules :\n1. Je confirme toutes les icônes validées du 01/12 (en haut de la page).\n${lines.join("\n")}\nStyle utilisé pour juger : ${STYLES.find(([k]) => k === style)[1]}.`;
+  }
+  document.addEventListener("click", (e) => {
+    const s = e.target.closest("#segStyle button"); if (s) { style = s.dataset.v; render(); }
+    const t = e.target.closest("#segTheme button"); if (t) { document.documentElement.setAttribute("data-theme", t.dataset.v); render(); }
+    const z = e.target.closest("#segSize button"); if (z) { size = z.dataset.v.split(",").map(Number); render(); }
+  });
+  document.addEventListener("change", (e) => { if (e.target.matches("#mods input")) answer(); });
+  const done = document.getElementById("done"), out = document.getElementById("out");
+  document.getElementById("copy").addEventListener("click", () => {
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(out); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done.textContent = "Texte sélectionné : copiez-le avec Ctrl + C."; done.hidden = false; };
+    try { navigator.clipboard.writeText(out.textContent).then(() => { done.textContent = "Copié. Collez-le dans la conversation."; done.hidden = false; }, fallback); } catch { fallback(); }
+  });
+  render();
+}
+</script>
