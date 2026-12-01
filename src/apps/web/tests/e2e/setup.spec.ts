@@ -77,7 +77,9 @@ test("assistant complet : entreprise et sites, métier, modules, équipe, récap
   await expect(done).toContainText("Bienvenue, Fatou");
   await expect(done.getByRole("button", { name: /Copier/ })).toHaveCount(2);
   await expect(done).toContainText("/invitation/demo1x7Kq");
-  await expect(page.getByTestId("open-dashboard")).toBeVisible();
+  // Jusqu'au tableau de bord (liste de contrôle du lot 1)
+  await page.getByTestId("open-dashboard").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Tableau de bord" })).toBeVisible();
 });
 
 test("assistant : « Plus tard » à l'étape 4 passe sans inviter personne", async ({ page }) => {
@@ -113,5 +115,11 @@ test("assistant à 390 px, en anglais et en sombre : sans débordement, sans tex
     await next(page);
   }
   await expect(page.getByTestId("setup-summary")).toBeVisible();
+  // Fin en anglais : préparation puis bienvenue
+  await next(page);
+  await expect(page.getByText("Preparing your workspace…")).toBeVisible();
+  await expect(page.getByTestId("setup-done")).toContainText("Welcome, Fatou");
+  await expect(page.getByTestId("open-dashboard")).toHaveText("Open my dashboard");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   expect(errors).toEqual([]);
 });

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { SetupWizard, type WizardApp } from "@/components/setup/SetupWizard";
 import { loadStore } from "@/lib/apps/actions";
 import { rolesFor } from "@/lib/setup/actions";
@@ -26,6 +26,7 @@ export default async function ConfigurationPage() {
   // Seul un administrateur (droit « Modifier les paramètres ») configure l'entreprise
   if (!((perms as string[] | null) ?? []).includes("core.settings.manage")) return <Waiting />;
   const store = await loadStore();
+  const locale = await getLocale();
   const plan = (tenant.plans as unknown as { name: { fr: string; en: string } } | null)?.name;
   return (
     <SetupWizard
@@ -36,7 +37,7 @@ export default async function ConfigurationPage() {
         country: tenant.country as string,
         locale: tenant.default_locale === "en" ? "en" : "fr",
         domain: tenant.business_domain as string,
-        planName: plan?.fr ?? (tenant.plan_id as string) ?? "",
+        planName: (locale === "en" ? plan?.en : plan?.fr) ?? (tenant.plan_id as string) ?? "",
       }}
       apps={(store?.apps ?? []) as WizardApp[]}
       initialRoles={await rolesFor(tenant.business_domain as string)}
