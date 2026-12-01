@@ -165,3 +165,20 @@ test("mode Liste : le menu reprend les icônes illustrées, au style choisi dans
   await open(page, "/", { "sc-icon-style": "trait" });
   await expect(page.getByRole("button", { name: "Tableau de bord", exact: true }).locator("svg[data-module=dashboard]")).toHaveAttribute("data-icon-style", "trait");
 });
+
+test("ancien réglage « Pastille » (retirée le 01/12/2026) : retour au Multicolore, sans erreur", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await open(page, "/", { "sc-layout": "mosaic", "sc-icon-style": "pill" });
+  await expect(page.locator("[data-tile=sales] svg[data-module=sales]")).toHaveAttribute("data-icon-style", "multi");
+  await page.goto("/?ecran=settings");
+  await expect(page.getByTestId("setting-style").getByRole("radio", { name: /B · Multicolore/ })).toHaveAttribute("aria-checked", "true");
+  expect(errors).toEqual([]);
+});
+
+test("la palette choisie s'applique aussi dans l'App Store", async ({ page }) => {
+  await open(page, "/?ecran=apps", { "sc-icon-palette": "lagune" });
+  const icons = page.locator("[data-app] svg[data-module]");
+  await expect(icons.first()).toBeVisible();
+  for (const p of await icons.evaluateAll((els) => els.map((e) => e.getAttribute("data-palette")))) expect(p).toBe("lagune");
+});
