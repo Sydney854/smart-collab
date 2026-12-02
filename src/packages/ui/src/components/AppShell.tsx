@@ -70,8 +70,8 @@ import { ScreenWindow } from "./workspace/ScreenWindow";
 import { type LayoutMode, MAX_OPEN, canOpen, initialWorkspace, workspaceReducer } from "./workspace/state";
 import { isTyping, screenForLetter, shortcutFor } from "./workspace/keyboard";
 
-/** Délai entre le relâchement d'Alt et l'ouverture de la fenêtre choisie (validé le 02/12/2026) */
-const SWITCH_DELAY_MS = 0; // immédiat (décision du 02/12/2026)
+/** Délai entre le relâchement d'Alt et l'ouverture de la fenêtre choisie : immédiat (décision du 02/12/2026, tour 2) */
+const SWITCH_DELAY_MS = 0;
 import { PreviewPicker, ShortcutsHelp, WindowSwitcher, WindowsOverview } from "./workspace/KeyboardOverlays";
 import { type LayoutKind, type LayoutSide, arrangeRects, layoutPlan } from "./workspace/layouts";
 import { LayoutHover } from "./workspace/LayoutMenu";

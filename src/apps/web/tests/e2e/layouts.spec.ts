@@ -227,4 +227,12 @@ test("Paramètres → Apparence → Fenêtres : voile de la vue et image d'arri�
   const ov = page.getByTestId("windows-overview");
   await expect(ov).toHaveAttribute("data-veil", "strong");
   expect(await ov.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("data:image/jpeg");
+  // Alt + N reprend la taille « Très grands » (320 px)
+  await page.keyboard.press("Escape");
+  await page.keyboard.down("Alt");
+  await page.keyboard.press("n");
+  const first = page.locator("[data-preview-window]").first();
+  await expect(first).toBeVisible();
+  expect(Math.round((await first.boundingBox())!.width)).toBe(320);
+  await page.keyboard.up("Alt");
 });
