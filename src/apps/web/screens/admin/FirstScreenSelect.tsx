@@ -1,6 +1,7 @@
 "use client";
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@smart-collab/ui/components/ui/select";
+import { useTranslations } from "next-intl";
 import { useScreens } from "@/screens/registry";
 
 const NONE = "__none__";
@@ -25,6 +26,8 @@ export function FirstScreenSelect({
   testId?: string;
 }) {
   const screens = useScreens().filter((s) => !s.hidden);
+  const tApps = useTranslations("apps");
+  const tFirst = useTranslations("firstScreen");
   // Écran réglé mais plus proposé (application retirée) : on le garde affiché pour ne pas le perdre en silence
   const known = !value || screens.some((s) => s.key === value);
   return (
@@ -39,7 +42,7 @@ export function FirstScreenSelect({
             {s.label}
           </SelectItem>
         ))}
-        {!known && value && <SelectItem value={value}>{value}</SelectItem>}
+        {!known && value && <SelectItem value={value}>{tApps.has(value) ? tApps(value) : tFirst("removed")}</SelectItem>}
       </SelectContent>
     </Select>
   );

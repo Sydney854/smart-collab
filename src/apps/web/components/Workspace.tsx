@@ -94,7 +94,7 @@ function WorkspaceInner({
   useEffect(() => {
     if (told.current || !start.skipped) return;
     told.current = true;
-    const name = (k: string) => screens.find((s) => s.key === k)?.label ?? (tApps.has(k) ? tApps(k) : tFirst("unknown"));
+    const name = (k: string) => screens.find((s) => s.key === k)?.label ?? (tApps.has(k) ? tApps(k) : tFirst("removed"));
     toast.info(tFirst("skipped", { screen: name(start.skipped), instead: name(start.key ?? "dashboard") }));
   }, [start, screens, tFirst, tApps]);
 

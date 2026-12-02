@@ -379,19 +379,21 @@ export function AppShell({
   const tk = useTranslations("ui.keys");
   const [helpOpen, setHelpOpen] = useState(false);
   const [overviewOpen, setOverviewOpen] = useState(false);
-  const live = useRef({ state, screens, open, isMobile });
+  const live = useRef({ state, screens, open, isMobile, overlay: false });
   useEffect(() => {
-    live.current = { state, screens, open, isMobile };
+    live.current = { state, screens, open, isMobile, overlay: helpOpen || overviewOpen };
   });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const { state: st, screens: all, open: openScreen, isMobile: phone } = live.current;
+      const { state: st, screens: all, open: openScreen, isMobile: phone, overlay } = live.current;
       if (phone || e.defaultPrevented) return;
       const action = shortcutFor(
         { key: e.key, code: e.code, altKey: e.altKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, altGraph: e.getModifierState?.("AltGraph") },
         isTyping(e.target),
       );
       if (!action) return;
+      // Aide ou vue des fenêtres ouverte : seules ces deux touches agissent (rien ne se ferme derrière)
+      if (overlay && action.type !== "overview" && action.type !== "help") return;
       e.preventDefault();
       const cur = st.current;
       const mosaic = st.mode === "mosaic";
@@ -404,7 +406,8 @@ export function AppShell({
           if (cur) dispatch({ type: "close", key: cur, fallback });
           break;
         case "maximize":
-          if (mosaic && cur) dispatch({ type: "toggleMaximize", key: cur });
+          if (!mosaic) toast.info(tk("listOnly"));
+          else if (cur) dispatch({ type: "toggleMaximize", key: cur });
           break;
         case "next": {
           const key = nextOpen(st.open.map((o) => o.key), cur);

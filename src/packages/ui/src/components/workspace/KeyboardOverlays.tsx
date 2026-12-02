@@ -5,7 +5,7 @@ import { type ReactNode, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
 
 const Kbd = ({ children }: { children: ReactNode }) => (
-  <kbd className="inline-flex h-6 items-center rounded-md border border-b-2 bg-muted px-1.5 text-xs font-semibold whitespace-nowrap">{children}</kbd>
+  <kbd className="inline-flex h-6 items-center rounded-md border border-b-2 bg-muted px-1.5 font-sans text-xs font-semibold whitespace-nowrap">{children}</kbd>
 );
 
 /** Aide des raccourcis (Alt + I), proposition B4 validée le 02/12/2026 */
@@ -104,12 +104,11 @@ function OverviewGrid({
           aria-activedescendant={`sc-ov-${sel}`}
           className="grid grid-cols-1 gap-3 outline-none sm:grid-cols-2"
           onKeyDown={(e) => {
-            if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+            // Deux colonnes : gauche / droite d'une case, haut / bas d'une ligne
+            const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 2, ArrowUp: -2 }[e.key];
+            if (step) {
               e.preventDefault();
-              setSel((i) => Math.min(i + 1, items.length - 1));
-            } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-              e.preventDefault();
-              setSel((i) => Math.max(i - 1, 0));
+              setSel((i) => Math.min(Math.max(i + step, 0), items.length - 1));
             } else if (e.key === "Enter" && !e.altKey) {
               e.preventDefault();
               onPick(items[sel].key);

@@ -59,7 +59,8 @@ export function PeopleScreen() {
   const roleName = (id: string) => label(data.roles.find((r) => r.id === id)?.name);
   // Écran que donnerait son profil (premier profil réglé, dans l'ordre des codes), sinon le Tableau de bord
   const profileFirst = (roleIds: string[]) => {
-    const key = data.roles.filter((r) => r.isActive && roleIds.includes(r.id) && r.firstScreen).sort((a, b) => a.code.localeCompare(b.code))[0]?.firstScreen ?? "dashboard";
+    const key = data.roles.filter((r) => r.isActive && roleIds.includes(r.id) && r.firstScreen).sort((a, b) => a.code.localeCompare(b.code))[0]?.firstScreen;
+    if (!key) return t("firstScreenLast");
     return screenLabels.find((s) => s.key === key)?.label ?? key;
   };
   const shown = data.members.filter((m) => filter === "all" || (filter === "active") === m.isActive);
@@ -317,8 +318,10 @@ export function PeopleScreen() {
             <Button
               onClick={async () => {
                 if (!editing) return;
-                const result = await apply(() => setMemberRoles(editing.userId, editRoles), t("saved"));
-                if (result.ok && editFirst !== (editing.firstScreen ?? "")) {
+                const firstChanged = editFirst !== (editing.firstScreen ?? "");
+                // Un seul message « Enregistré » à la fin
+                const result = await apply(() => setMemberRoles(editing.userId, editRoles), firstChanged ? undefined : t("saved"));
+                if (result.ok && firstChanged) {
                   const second = await apply(() => setMemberFirstScreen(editing.userId, editFirst), t("saved"));
                   if (!second.ok) return;
                 }

@@ -366,7 +366,7 @@
       "overviewEmpty": "Aucune fenêtre ouverte.",
       "minimized": "réduite",
       "noLetter": "Aucun écran ne commence par « {letter} ».",
-      "listOnly": "En mode Liste, les onglets ne se réduisent pas.",
+      "listOnly": "En mode Liste, les onglets ne se réduisent pas et ne s'agrandissent pas.",
       "enterKey": "Entrée"
     }
   },
@@ -770,7 +770,8 @@
     "firstScreenOf": "Première fenêtre du profil {name}",
     "firstScreenNone": "Rien de réglé (dernier écran ouvert)",
     "firstScreenAsProfile": "Comme son profil ({screen})",
-    "firstScreenHint": "L'écran qui s'ouvre seul après la connexion. S'il n'est pas disponible pour cette personne, le suivant prend le relais : son profil, puis son dernier écran, puis le Tableau de bord."
+    "firstScreenHint": "L'écran qui s'ouvre seul après la connexion. S'il n'est pas disponible pour cette personne, le suivant prend le relais : son profil, puis son dernier écran, puis le Tableau de bord.",
+    "firstScreenLast": "dernier écran ouvert"
   },
   "notifications": {
     "title": "Notifications",
@@ -1022,6 +1023,6 @@
   },
   "firstScreen": {
     "skipped": "L'écran « {screen} » n'est pas disponible : « {instead} » s'ouvre à la place.",
-    "unknown": "prévu"
+    "removed": "écran retiré"
   }
 }
