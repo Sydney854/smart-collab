@@ -38,6 +38,9 @@ h2{font-size:19px;margin:0}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
 .tabs .n{font-size:12px;background:var(--soft);border-radius:999px;padding:0 7px;margin-left:6px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.range{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px;font-weight:600}
+.range label{display:inline-flex;gap:6px;align-items:center}
+.range input{font:inherit;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:5px 8px;color-scheme:light dark}
 .seg{display:inline-flex;gap:3px;background:var(--soft);border-radius:10px;padding:3px}
 .seg button{font:600 13px system-ui,sans-serif;border:0;background:transparent;color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--gold);color:var(--on-gold)}
@@ -121,33 +124,25 @@ tr.open-row>td{background:var(--soft);padding:12px 14px}
 
 <div class="band"><div class="wrap">
   <header>
-    <h1>Journal d'audit : 4 maquettes</h1>
-    <p class="lead">Même écran, mêmes données fictives, quatre présentations. Choisissez une maquette, essayez les onglets, les filtres et les clics, puis cochez votre préférée en bas.</p>
+    <h1>Journal d'audit : maquette B retenue</h1>
+    <p class="lead">Fil du temps, avec les 4 compteurs en haut et un choix de dates « du … au ». Données fictives. Essayez les compteurs, les dates, les filtres et cliquez un événement pour l'ouvrir.</p>
   </header>
 
-  <div class="variants" id="variants">
-    <button aria-pressed="true" data-v="A"><span class="l">A</span><b>Tableau + détail</b><span>Une ligne par action, le détail à droite.</span></button>
-    <button aria-pressed="false" data-v="B"><span class="l">B</span><b>Fil du temps</b><span>Jour par jour, comme une conversation.</span></button>
-    <button aria-pressed="false" data-v="C"><span class="l">C</span><b>Chiffres + tableau dépliable</b><span>4 compteurs cliquables en haut, détail sous la ligne.</span></button>
-    <button aria-pressed="false" data-v="D"><span class="l">D</span><b>Par personne</b><span>Choisir une personne, voir tout ce qu'elle a fait.</span></button>
-  </div>
 
   <div class="win" role="region" aria-label="Aperçu de l'écran">
     <div class="tbar"><span>🛡</span>Paramètres · Sécurité · Journal d'audit<span class="dots">– ▢ ✕</span></div>
     <div class="screen">
       <div class="head">
         <div><h3>Journal d'audit</h3><p>Boutique Démo Cocody · réservé aux administrateurs</p></div>
-        <span class="lock">🔒 Ni modifiable, ni effaçable</span>
       </div>
       <div class="tabs" role="tablist" id="tabs">
         <button role="tab" aria-selected="true" data-tab="actions">Actions<span class="n" id="nA"></span></button>
         <button role="tab" aria-selected="false" data-tab="access">Connexions<span class="n" id="nC"></span></button>
       </div>
       <div class="filters">
-        <div class="seg" id="per">
-          <button aria-pressed="false" data-p="1">Aujourd'hui</button>
-          <button aria-pressed="true" data-p="7">7 jours</button>
-          <button aria-pressed="false" data-p="30">30 jours</button>
+        <div class="range" id="per" role="group" aria-label="Période">
+          <label>Du <input type="date" id="from"></label>
+          <label>au <input type="date" id="to"></label>
         </div>
         <select id="who" aria-label="Personne"><option value="">Toutes les personnes</option></select>
         <select id="kind" aria-label="Type"></select>
@@ -159,12 +154,6 @@ tr.open-row>td{background:var(--soft);padding:12px 14px}
 
   <h2>Questions</h2>
   <div class="qs">
-    <div class="q"><h3><span class="num">0</span>Quelle maquette ?</h3>
-      <label class="prop"><input type="radio" name="q0" value="A" checked><div><b>A · Tableau + détail<span class="tag">Recommandé</span></b><span>Le plus rapide à lire quand il y a beaucoup de lignes ; même présentation que les autres listes de Smart Collab.</span></div></label>
-      <label class="prop"><input type="radio" name="q0" value="B"><div><b>B · Fil du temps</b><span>Le plus simple à lire, moins dense.</span></div></label>
-      <label class="prop"><input type="radio" name="q0" value="C"><div><b>C · Chiffres + tableau dépliable</b><span>Voir d'un coup d'œil s'il y a des échecs.</span></div></label>
-      <label class="prop"><input type="radio" name="q0" value="D"><div><b>D · Par personne</b><span>Utile pour vérifier ce qu'a fait un employé.</span></div></label>
-    </div>
     <div class="q"><h3><span class="num">1</span>Où le trouver ?</h3>
       <label class="prop"><input type="radio" name="q1" checked><div><b>Paramètres → Sécurité → Journal d'audit<span class="tag">Recommandé</span></b><span>Sans nouvelle tuile.</span></div></label>
       <label class="prop"><input type="radio" name="q1"><div><b>Une tuile « Journal d'audit » à part</b></div></label>
@@ -182,7 +171,7 @@ tr.open-row>td{background:var(--soft);padding:12px 14px}
       <label class="prop"><input type="radio" name="q4" value="no"><div><b>Comme les autres lignes</b></div></label>
     </div>
   </div>
-  <p class="note">Données fictives. Les quatre maquettes existeront en français et en anglais, en thème jour et nuit ; rien n'est construit avant votre choix.</p>
+  <p class="note">Données fictives. L'écran existera en français et en anglais, en thème jour et nuit. Dans l'application, le choix des dates s'ouvre sur un petit calendrier.</p>
 </div></div>
 
 <script>
@@ -221,11 +210,14 @@ const hm=d=>d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
 const full=d=>d.toLocaleString("fr-FR",{dateStyle:"full",timeStyle:"short"});
 const bad=r=>["fail","locked"].includes(r.e);
 const hi=()=>document.querySelector("input[name=q4]:checked").value==="hi";
-let V="A",tab="actions",days=7,sel=0,open=-1,person="awa",kpi="";
+let V="B",tab="actions",sel=0,open=-1,person="awa",kpi="";
 const whoSel=document.getElementById("who"),kindSel=document.getElementById("kind"),q=document.getElementById("q"),view=document.getElementById("view");
 whoSel.innerHTML+=Object.entries(P).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join("");
 const setKinds=()=>{kindSel.innerHTML=tab==="actions"?`<option value="">Tous les types</option>`+Object.entries(KIND).map(([k,v])=>`<option value="${k}">${v}</option>`).join(""):`<option value="">Tous les événements</option><option value="fail">Échecs et blocages</option><option value="login">Connexions réussies</option>`};
-const inPer=r=>(now-r.t)/864e5<days;
+const fromI=document.getElementById("from"),toI=document.getElementById("to");
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+fromI.value=iso(new Date(now-6*864e5));toI.value=iso(now);fromI.max=toI.max=iso(now);
+const inPer=r=>{const a=fromI.value?new Date(fromI.value+"T00:00"):new Date(0),b=toI.value?new Date(toI.value+"T23:59:59"):now;return r.t>=a&&r.t<=b};
 const rows=(t=tab,ignoreWho=false)=>{const s=q.value.trim().toLowerCase(),w=ignoreWho?"":whoSel.value,k=kindSel.value;
   const src=t==="actions"?ACTIONS:ACCESS;
   return src.filter(r=>inPer(r)&&(!w||r.p===w)&&(t!==tab||!k||(t==="actions"?r.k===k:(k==="fail"?bad(r):r.e==="login")))&&(!s||JSON.stringify(r).toLowerCase().includes(s)||P[r.p][0].toLowerCase().includes(s)))};
@@ -233,7 +225,7 @@ const detailHTML=r=>r.e?`<dl class="kv"><dt>Quand</dt><dd>${full(r.t)}</dd><dt>P
   :`<dl class="kv"><dt>Quand</dt><dd>${full(r.t)}</dd><dt>Par</dt><dd>${esc(P[r.p][0])} (${esc(P[r.p][1])})</dd><dt>Sur quoi</dt><dd>${esc(r.obj)}</dd>${r.det?Object.entries(r.det).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join(""):""}${r.reason?`<dt>Motif</dt><dd>${esc(r.reason)}</dd>`:""}</dl>${r.old?`<div class="diff"><div class="old"><b>Avant</b>${esc(r.old)}</div><div class="new"><b>Après</b>${esc(r.nw)}</div></div>`:""}`;
 const badgeOf=r=>{const b=r.e?EB[r.e]:AB[r.a];return `<span class="badge ${b[0]}">${b[1]}</span>`};
 const titleOf=r=>r.e?(r.note||EB[r.e][1]):`${r.what} · <b>${esc(r.obj)}</b>`;
-const emptyMsg=`<div class="empty">Rien sur cette période. Essayez « 30 jours » ou retirez un filtre.</div>`;
+const emptyMsg=`<div class="empty">Rien sur cette période. Élargissez les dates ou retirez un filtre.</div>`;
 
 /* A — tableau + détail */
 const A=()=>{const list=rows();sel=Math.min(sel,Math.max(list.length-1,0));const r=list[sel];
@@ -244,11 +236,14 @@ const A=()=>{const list=rows();sel=Math.min(sel,Math.max(list.length-1,0));const
     <aside class="detail">${r?`<h4>${r.e?EB[r.e][1]:esc(r.what)}</h4>${detailHTML(r)}<p class="ro">🔒 Cette ligne ne peut être ni modifiée ni supprimée, même par un administrateur.</p>`:`<h4>Détail</h4><p class="ro">Choisissez une ligne.</p>`}</aside></div>`};
 
 /* B — fil du temps */
-const B=()=>{const list=rows();if(!list.length)return emptyMsg;let html="",last="";
+const KPIS=()=>{const k=[["act",ACTIONS.filter(inPer).length,"actions"],["fail",ACCESS.filter(r=>inPer(r)&&bad(r)).length,"échecs de connexion",true],["login",ACCESS.filter(r=>inPer(r)&&r.e==="login").length,"connexions réussies"],["people",new Set([...ACTIONS,...ACCESS].filter(inPer).map(r=>r.p)).size,"personnes actives"]];
+  return `<div class="kpis" style="margin-bottom:12px">${k.map(([id,n,l,w])=>`<button class="kpi ${w&&n?"warn":""}" data-k="${id}" aria-pressed="${kpi===id}"><b>${n}</b><span>${l}</span></button>`).join("")}</div>`};
+const B=()=>{let list=rows();if(kpi==="fail"&&tab==="access")list=list.filter(bad);if(kpi==="login"&&tab==="access")list=list.filter(r=>r.e==="login");
+  if(!list.length)return KPIS()+emptyMsg;let html="",last="";
   list.forEach((r,i)=>{const d=dayLabel(r.t);if(d!==last){if(last)html+="</div>";html+=`<div class="day">${d}</div><div class="tl">`;last=d}
     const col=r.e?EB[r.e][2]:AB[r.a][2];
     html+=`<div class="ev ${r.e&&bad(r)&&hi()?"fail":""}" style="--dot:${col}" data-i="${i}" aria-expanded="${i===open}" tabindex="0"><div class="top"><span class="t">${hm(r.t)}</span><b>${esc(P[r.p][0])}</b>${badgeOf(r)}<span>${titleOf(r)}</span></div><div class="more">${detailHTML(r)}</div></div>`});
-  return `<div id="vB">${html}</div></div><p class="ro">Cliquez un événement pour l'ouvrir. 🔒 Rien ne peut être modifié ni supprimé.</p>`};
+  return KPIS()+`<div id="vB">${html}</div></div><p class="ro">Cliquez un compteur pour filtrer, un événement pour l'ouvrir.</p>`};
 
 /* C — chiffres + tableau dépliable */
 const C=()=>{const acts=rows("actions",true).filter(r=>!kpi||kpi==="act"),acc=rows("access",true);
@@ -277,12 +272,9 @@ view.onclick=e=>{const k=e.target.closest("[data-k]");if(k){kpi=kpi===k.dataset.
 view.onkeydown=e=>{if(e.key==="Enter"&&e.target.matches(".ev")){e.target.click()}};
 const setTab=(t,redraw=true)=>{tab=t;sel=0;open=-1;document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===t));setKinds();if(redraw)draw()};
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{kpi="";setTab(b.dataset.tab)});
-document.getElementById("per").onclick=e=>{const b=e.target.closest("button");if(!b)return;days=+b.dataset.p;document.querySelectorAll("#per button").forEach(x=>x.setAttribute("aria-pressed",x===b));sel=0;open=-1;draw()};
+[fromI,toI].forEach(x=>x.onchange=()=>{if(fromI.value&&toI.value&&fromI.value>toI.value)(x===fromI?toI:fromI).value=x.value;sel=0;open=-1;draw()});
 [whoSel,kindSel].forEach(x=>x.onchange=()=>{sel=0;open=-1;draw()});q.oninput=()=>{sel=0;open=-1;draw()};
 document.querySelectorAll("input[name=q4]").forEach(x=>x.onchange=draw);
-const pickV=v=>{V=v;sel=0;open=-1;kpi="";document.querySelectorAll("#variants button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===v));const r=document.querySelector(`input[name=q0][value=${v}]`);if(r)r.checked=true;draw()};
-document.getElementById("variants").onclick=e=>{const b=e.target.closest("button");if(b)pickV(b.dataset.v)};
-document.querySelectorAll("input[name=q0]").forEach(x=>x.onchange=()=>pickV(x.value));
 setKinds();draw();
 }
 </script>
