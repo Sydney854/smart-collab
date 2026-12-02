@@ -347,6 +347,27 @@
       "q3": "3e trimestre",
       "q4": "4e trimestre",
       "lastYear": "Année dernière"
+    },
+    "keys": {
+      "helpTitle": "Raccourcis des fenêtres",
+      "helpHint": "Touches valables dans le bureau (mode Mosaïque) et dans les onglets (mode Liste). Rien ne se passe pendant que vous écrivez dans un champ.",
+      "minimize": "Réduire la fenêtre",
+      "close": "Fermer la fenêtre",
+      "closeAlt": "ou",
+      "maximize": "Agrandir / remettre la fenêtre",
+      "next": "Fenêtre suivante",
+      "overview": "Toutes les fenêtres ouvertes",
+      "help": "Afficher ces raccourcis",
+      "letter": "Aller à un écran",
+      "letterKey": "1re lettre",
+      "letterHint": "Rappuyez sur la lettre pour passer à l'écran suivant qui commence pareil.",
+      "overviewTitle": "Fenêtres ouvertes",
+      "overviewHint": "Flèches puis Entrée, ou cliquez. Échap pour revenir.",
+      "overviewEmpty": "Aucune fenêtre ouverte.",
+      "minimized": "réduite",
+      "noLetter": "Aucun écran ne commence par « {letter} ».",
+      "listOnly": "En mode Liste, les onglets ne se réduisent pas.",
+      "enterKey": "Entrée"
     }
   },
   "dashboard": {

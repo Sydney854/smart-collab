@@ -67,6 +67,8 @@ import { ModeSwitch } from "./workspace/ModeSwitch";
 import { MosaicTiles } from "./workspace/MosaicTiles";
 import { ScreenWindow } from "./workspace/ScreenWindow";
 import { type LayoutMode, MAX_OPEN, canOpen, initialWorkspace, workspaceReducer } from "./workspace/state";
+import { isTyping, nextOpen, screenForLetter, shortcutFor } from "./workspace/keyboard";
+import { ShortcutsHelp, WindowsOverview } from "./workspace/KeyboardOverlays";
 import { TabsBar } from "./workspace/TabsBar";
 import type { ScreenDef } from "./workspace/types";
 
@@ -373,6 +375,76 @@ export function AppShell({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+  // Fenêtres au clavier, proposition B4 validée le 02/12/2026 (workspace/keyboard.ts) ; pas sur téléphone
+  const tk = useTranslations("ui.keys");
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [overviewOpen, setOverviewOpen] = useState(false);
+  const live = useRef({ state, screens, open, isMobile });
+  useEffect(() => {
+    live.current = { state, screens, open, isMobile };
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const { state: st, screens: all, open: openScreen, isMobile: phone } = live.current;
+      if (phone || e.defaultPrevented) return;
+      const action = shortcutFor(
+        { key: e.key, code: e.code, altKey: e.altKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, altGraph: e.getModifierState?.("AltGraph") },
+        isTyping(e.target),
+      );
+      if (!action) return;
+      e.preventDefault();
+      const cur = st.current;
+      const mosaic = st.mode === "mosaic";
+      switch (action.type) {
+        case "minimize":
+          if (!mosaic) toast.info(tk("listOnly"));
+          else if (cur) dispatch({ type: "minimize", key: cur });
+          break;
+        case "close":
+          if (cur) dispatch({ type: "close", key: cur, fallback });
+          break;
+        case "maximize":
+          if (mosaic && cur) dispatch({ type: "toggleMaximize", key: cur });
+          break;
+        case "next": {
+          const key = nextOpen(st.open.map((o) => o.key), cur);
+          if (key) dispatch({ type: "focus", key });
+          break;
+        }
+        case "overview":
+          setHelpOpen(false);
+          setOverviewOpen((v) => !v);
+          break;
+        case "help":
+          setOverviewOpen(false);
+          setHelpOpen((v) => !v);
+          break;
+        case "letter": {
+          const key = screenForLetter(all.filter((s) => !s.hidden), action.letter, cur);
+          if (key) openScreen(key);
+          else toast.info(tk("noLetter", { letter: action.letter.toUpperCase() }));
+          break;
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [fallback, tk]);
+  const keyboardOverlays = (
+    <>
+      <ShortcutsHelp open={helpOpen} onOpenChange={setHelpOpen} />
+      <WindowsOverview
+        open={overviewOpen}
+        onOpenChange={setOverviewOpen}
+        current={state.current}
+        items={state.open.map((o) => ({ key: o.key, label: screen(o.key)?.label ?? o.key, icon: iconOf(o.key), minimized: state.mode === "mosaic" && o.minimized }))}
+        onPick={(key) => {
+          setOverviewOpen(false);
+          dispatch({ type: "focus", key });
+        }}
+      />
+    </>
+  );
   const visibleScreens = screens.filter((s) => !s.hidden);
   const searchDialog = (
     <SearchDialog
@@ -485,6 +557,7 @@ export function AppShell({
         {barPosition === "bottom" && minimizedBar}
       </div>
       {searchDialog}
+      {keyboardOverlays}
       </ShellSearchContext.Provider>
       </OpenScreenContext.Provider>
     );
@@ -538,6 +611,7 @@ export function AppShell({
       </SidebarInset>
     </SidebarProvider>
     {searchDialog}
+    {keyboardOverlays}
     </ShellSearchContext.Provider>
     </OpenScreenContext.Provider>
   );

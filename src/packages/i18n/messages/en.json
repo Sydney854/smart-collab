@@ -347,6 +347,27 @@
       "q3": "Q3",
       "q4": "Q4",
       "lastYear": "Last year"
+    },
+    "keys": {
+      "helpTitle": "Window shortcuts",
+      "helpHint": "Keys work on the desktop (Mosaic mode) and in the tabs (List mode). Nothing happens while you type in a field.",
+      "minimize": "Minimise the window",
+      "close": "Close the window",
+      "closeAlt": "or",
+      "maximize": "Maximise / restore the window",
+      "next": "Next window",
+      "overview": "All open windows",
+      "help": "Show these shortcuts",
+      "letter": "Go to a screen",
+      "letterKey": "first letter",
+      "letterHint": "Press the letter again to move to the next screen starting with it.",
+      "overviewTitle": "Open windows",
+      "overviewHint": "Arrows then Enter, or click. Esc to go back.",
+      "overviewEmpty": "No window open.",
+      "minimized": "minimised",
+      "noLetter": "No screen starts with “{letter}”.",
+      "listOnly": "In List mode, tabs cannot be minimised.",
+      "enterKey": "Enter"
     }
   },
   "dashboard": {
