@@ -72,8 +72,8 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
 
 <main class="band"><div class="wrap">
   <header>
-    <h1>Ventes, Achats et Paie, d'après vos images</h1>
-    <p class="lead">Ventes (chariot de cartons), Achats (sac, courbe et caddie) et Paie (cartes et pièces) redessinés d'après vos trois images, quatre variantes chacune. Les palettes sont réduites à Smart Collab, Éclat et Ivoire.</p>
+    <h1>Icônes des modules : les 23</h1>
+    <p class="lead">Ventes (variante 2), Achats (variante 1, sans contour blanc) et Paie (variante 4) sont validées et rangées avec les autres. Palettes : Smart Collab, Éclat et Ivoire. Les propositions de ce tour restent en bas pour mémoire.</p>
   </header>
 
   <section class="ins" aria-labelledby="ins-t">
@@ -270,8 +270,8 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
     : [["circle", { cx, cy, r: r + 1.6 }, "w"], ["circle", { cx, cy, r }, "ok"], L(`M${cx - r * 0.42} ${cy}l${r * 0.3} ${r * 0.3} ${r * 0.55}-${r * 0.55}`, 2.4, "w")];
   const BAG2 = (dx = 0) => [L(`M${13 + dx} 15v-3.5a5.5 5.5 0 0 1 11 0V15`, 2.6, "p"), ["path", { d: `M${7 + dx} 15h23l2 25.5a2 2 0 0 1-2 2.2H${7 + dx}a2 2 0 0 1-2-2.2Z` }, "p"],
     ["circle", { cx: 11.5 + dx, cy: 30, r: 1.7 }, "w"], ["circle", { cx: 17.5 + dx, cy: 37, r: 1.7 }, "w"], L(`M${11 + dx} 38 ${18 + dx} 29`, 1.6, "w")];
-  const UP = [L("M21 30l6.5-6.5 5 4.5 10-10", 3.6, "w"), L("M21 30l6.5-6.5 5 4.5 10-10", 2.4, "ok"), L("M37 17.5h5.5V23", 2.4, "ok")];
-  const CART = [L("M24.5 30.5h2.5l3 10.5h12", 4, "w"), ["path", { d: "M27.5 32h17l-2.6 7.5H29.6Z" }, "s"], L("M24.5 30.5h2.5l3 10.5h12", 2, "s"), ["circle", { cx: 31.5, cy: 44.5, r: 1.8 }, "s"], ["circle", { cx: 40, cy: 44.5, r: 1.8 }, "s"]];
+  const UP = [L("M21 30l6.5-6.5 5 4.5 10-10", 2.4, "ok"), L("M37 17.5h5.5V23", 2.4, "ok")];
+  const CART = [["path", { d: "M27.5 32h17l-2.6 7.5H29.6Z" }, "s"], L("M24.5 30.5h2.5l3 10.5h12", 2, "s"), ["circle", { cx: 31.5, cy: 44.5, r: 1.8 }, "s"], ["circle", { cx: 40, cy: 44.5, r: 1.8 }, "s"]];
   const CR = "rotate(-14 30 25)";
   const CARDS = (front = "p", back = "s") => [["rect", { x: 14, y: 14, width: 31, height: 20, rx: 3, transform: CR }, back], ["rect", { x: 14, y: 18, width: 31, height: 2.4, transform: CR }, "w"], ["rect", { x: 14, y: 22, width: 31, height: 2.4, transform: CR }, "w"],
     ["rect", { x: 3, y: 23, width: 30, height: 20, rx: 3.5 }, front], L("M8 28.5h4.5a1.8 1.8 0 0 1 1.8 1.8v.6a1.8 1.8 0 0 1-1.8 1.8H8a1.8 1.8 0 0 1-1.8-1.8v-.6A1.8 1.8 0 0 1 8 28.5Z", 1.6), L("M27 29.4a1.8 1.8 0 1 1 0 3.6a1.8 1.8 0 1 1 0-3.6", 1.6), ...[6.5, 13, 19.5, 26].map((x) => BAR(x, 37.5, 4, "w", 1.6))];
@@ -288,7 +288,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
       { badge: "Variante 1 · fidèle", idea: "Comme votre image : sac violet avec « % », courbe verte qui monte, caddie bleu devant.", trio: ["plum", "blue", "green"], shapes: [...BAG2(), ...UP, ...CART] },
       { badge: "Variante 2", idea: "Sans la courbe : le sac et le caddie.", trio: ["plum", "blue", "green"], shapes: [...BAG2(), ...CART] },
       { badge: "Variante 3", idea: "Sans le caddie : le sac et la courbe verte.", trio: ["plum", "blue", "green"], shapes: [...BAG2(), ...UP] },
-      { badge: "Variante 4", idea: "Le caddie bleu en grand, la courbe verte au-dessus.", trio: ["plum", "blue", "green"], shapes: [...UP.map((s) => [s[0], { ...s[1], transform: "translate(-16 -14)" }, s[2]]), ...CART.slice(1).map((s) => [s[0], { ...s[1], transform: "translate(-30 -40) scale(1.75)" }, s[2]])] },
+      { badge: "Variante 4", idea: "Le caddie bleu en grand, la courbe verte au-dessus.", trio: ["plum", "blue", "green"], shapes: [...UP.map((s) => [s[0], { ...s[1], transform: "translate(-16 -14)" }, s[2]]), ...CART.map((s) => [s[0], { ...s[1], transform: "translate(-30 -40) scale(1.75)" }, s[2]])] },
     ] },
     { id: "payroll", name: "Paie", fam: "Ressources humaines", color: "blue", desc: "D'après votre image 3 : deux cartes de paiement et deux pièces vertes. Pièces sans le poisson-scie (emblème de la BCEAO, écarté le 01/12).", props: [
       { badge: "Variante 1 · fidèle", idea: "Comme votre image : carte bleue devant une carte violette, deux pièces vertes marquées d'un anneau.", trio: ["blue", "plum", "green"], shapes: [...COIN(28, 12, 6.5), ...CARDS().slice(0, 3), ...COIN(11, 10, 7.5), ...CARDS().slice(3)] },
@@ -300,6 +300,9 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
 
   ALL["Présences"] = ["violet", ["violet", "orange", "teal"], [...RAYS, ...TRIO3, ...BADGE(38, 37, 7.5)]];
   ALL["RH"] = ["violet", ["violet", "orange", "teal"], [L("M12.0 41.2A21 21 0 1 1 44.9 25.8", 2.6, "p"), L("M43.0 32.9A21 21 0 0 1 16.8 43.7", 2.6, "n"), ...SMALL3()]];
+  ALL["Ventes"] = ["plum", ["plum", "blue", "green"], MODS[0].props[1].shapes];
+  ALL["Achats"] = ["plum", ["plum", "blue", "green"], MODS[1].props[0].shapes];
+  ALL["Paie"] = ["blue", ["blue", "plum", "green"], MODS[2].props[3].shapes];
   window.__ALL = ALL; window.__PALETTES = PALETTES; window.__MODS = () => MODS;
   let front = true;
   let style = "multi", size = [72, 52];

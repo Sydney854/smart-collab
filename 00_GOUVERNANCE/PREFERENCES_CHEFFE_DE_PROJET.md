@@ -79,6 +79,8 @@ Dernière mise à jour : 26/11/2026.
 | Icônes : préfère le style Odoo (grandes formes qui se superposent), donne des images de référence, demande 4 variantes avant de valider | Icônes des modules validées le 01/12 |
 | Dans une icône, la forme qui recouvre doit être nettement au premier plan (opaque) : elle refuse l'assombrissement là où deux formes se chevauchent | Horloge, avion, crayon, pièce, épingle « en avant-plan » (01/12) |
 | Elle corrige les icônes par commentaires sur la planche, forme par forme (couleur, avant / arrière) : toujours lire les commentaires avec sa réponse | Tours 1 à 4 des icônes (01/12) |
+| Pas de contour blanc autour des formes qui se superposent (courbe, caddie) : les formes se posent directement les unes sur les autres | Icône Achats (02/12) |
+| Elle fournit souvent ses propres images de référence pour une icône : les redessiner fidèlement d'abord (variante 1), puis proposer des simplifications | Présences, RH, Ventes, Achats, Paie (01–02/12) |
 
 ## 5. Ce qui la fait revenir en arrière
 
