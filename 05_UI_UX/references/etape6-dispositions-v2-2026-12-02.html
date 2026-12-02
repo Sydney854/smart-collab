@@ -1,0 +1,380 @@
+<title>Fenêtres, tour 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work — maquette à essayer avant de coder (étape 6, remarques du 02/12)
+   IDEA le bureau Smart Collab en Mosaïque : on dispose les fenêtres et on passe de l'une à l'autre comme sur ChromeOS / Windows
+   PICTURE le bureau avec 4 fenêtres réelles (contenu simplifié) ; menu de disposition, choix de l'autre côté, sélecteur Alt+N, vue Alt+Entrée
+   COLOUR jetons Smart Collab : fond clair, or pour le choix, bleu marine pour les barres de titre
+   TYPE police du système (Inter dans l'application)
+   LAYOUT propositions à cocher en haut, puis le bureau en grand ; une colonne sur téléphone */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1220);--card:light-dark(#fff,#131c2e);--soft:light-dark(#eef2f8,#0f1727);--ink:light-dark(#16233a,#e8eef8);--muted:light-dark(#5f6e86,#97a7c0);--line:light-dark(#e1e7f0,#26324a);--gold:light-dark(#d9a441,#e0b154);--gold-ink:light-dark(#8a5e0c,#ecc479);--gold-soft:light-dark(#d9a4411f,#e0b15426);--on-gold:#0c1e37;--navy:light-dark(#1e2a4a,#2c3c66);--desk:light-dark(#e7edf6,#0a1120)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:24px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0}
+h2{font-size:20px;margin:0}
+.lead,.note{color:var(--muted)}.lead{margin:6px 0 0;max-width:80ch}.note{font-size:14px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.props{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.prop{position:relative;border:2px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;cursor:pointer;background:var(--card);align-items:flex-start}
+.prop:has(input:checked){border-color:var(--gold);background:var(--gold-soft)}
+.prop input{margin-top:4px;accent-color:#d9a441}
+.prop b{display:block;font-size:15px}.prop span{font-size:13.5px;color:var(--muted)}
+.tag{font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:var(--gold-soft);color:var(--gold-ink);margin-left:6px}
+.seg{display:inline-flex;gap:4px;background:var(--soft);border-radius:10px;padding:3px;flex-wrap:wrap}
+.seg button{font:600 13px system-ui,sans-serif;border:0;background:transparent;color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--on-gold)}
+/* Bureau */
+.desk{position:relative;height:clamp(420px,58vw,620px);background:var(--desk);border:1px solid var(--line);border-radius:14px;overflow:hidden;outline:none}
+.desk:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tiles{position:absolute;inset:0 0 40px;display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap;opacity:.5;pointer-events:none}
+.tiles i{width:56px;height:56px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.win{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #16233a26;display:flex;flex-direction:column;overflow:hidden;transition:left .18s,top .18s,width .18s,height .18s}
+.win.act{box-shadow:0 0 0 2px var(--gold),0 10px 28px #16233a38}
+.bar{background:var(--navy);color:#fff;font-size:12.5px;font-weight:600;height:30px;padding:0 4px 0 8px;display:flex;gap:7px;align-items:center;flex:none;cursor:default}
+.win:not(.act) .bar{background:light-dark(#8a96ad,#3a4762)}
+.bar .ico{width:14px;height:14px;border-radius:4px;flex:none}
+.bar .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{all:unset;width:26px;height:24px;display:grid;place-items:center;border-radius:6px;cursor:pointer;font-size:14px;line-height:1}
+.bar button:hover,.bar button:focus-visible{background:#ffffff2e}
+.body{flex:1;overflow:hidden}
+.task{position:absolute;left:0;right:0;bottom:0;height:40px;background:var(--card);border-top:1px solid var(--line);display:flex;gap:6px;align-items:center;padding:0 8px;overflow-x:auto;z-index:900}
+.task button{font:500 12.5px system-ui,sans-serif;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;padding:4px 8px;white-space:nowrap;cursor:pointer;display:flex;gap:6px;align-items:center}
+.task button.act{border-color:var(--gold);background:var(--gold-soft)}
+.task button.min{border-style:dashed;color:var(--muted)}
+/* Contenu simplifié des écrans (servira d'aperçu) */
+.c{position:absolute;inset:0;padding:10px;display:flex;flex-direction:column;gap:7px;font-size:11px;color:var(--muted)}
+.c .h{height:9px;width:40%;border-radius:4px;background:var(--ink);opacity:.75}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.kpis i{height:34px;border-radius:7px;background:var(--soft);border:1px solid var(--line)}
+.chart{flex:1;display:flex;align-items:flex-end;gap:5px;padding:6px;border-radius:7px;background:var(--soft)}.chart i{flex:1;border-radius:3px 3px 0 0;background:#d9a441}
+.rows i{display:block;height:10px;border-radius:4px;background:var(--soft);margin-bottom:5px;border-left:4px solid #3478c6}
+.grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.grid i{border-radius:7px;background:var(--soft);border:1px solid var(--line)}
+.pos{flex:1;display:grid;grid-template-columns:1.4fr 1fr;gap:6px}.pos .k{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.pos .k i{border-radius:5px;background:var(--soft);border:1px solid var(--line)}.pos .tk{border-radius:7px;background:var(--soft);border:1px dashed var(--line)}
+/* Menu de disposition */
+.lay{position:absolute;z-index:1200;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px #16233a40;padding:10px;display:grid;grid-template-columns:repeat(2,112px);gap:8px}
+.lay .opt{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;font-weight:600;border-radius:10px;padding:6px}
+.lay .opt:hover,.lay .opt:focus-visible{background:var(--soft)}
+.pic{width:96px;height:58px;border:1.5px solid var(--line);border-radius:8px;position:relative;background:var(--soft)}
+.pic i{position:absolute;border-radius:4px;background:light-dark(#c8d0dc,#3a4762)}
+.pic i.z{cursor:pointer}.pic i.z:hover{background:var(--gold)}
+.lay h3{grid-column:1/-1;margin:0 0 2px;font-size:12px;color:var(--muted);font-weight:600}
+/* Choisir une fenêtre pour l'autre côté */
+.assist{position:absolute;z-index:1100;background:#16233acc;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px}
+.assist .cards{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.assist .msg{background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:13px;display:flex;gap:10px;align-items:center}
+.assist .msg button{all:unset;color:var(--gold-ink);font-weight:700;cursor:pointer}
+/* Aperçus (sélecteur Alt+N, vue Alt+Entrée, choix de l'autre côté) */
+.pv{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:5px;color:#fff}
+.pv .ttl{display:flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600}
+.pv .ttl .x{margin-left:auto;all:unset;cursor:pointer;width:20px;height:20px;display:grid;place-items:center;border-radius:5px}
+.pv .ttl .x:hover{background:#ffffff33}
+.pv .shot{position:relative;border-radius:9px;overflow:hidden;background:var(--card);border:2px solid transparent}
+.pv[aria-selected=true] .shot,.pv:hover .shot,.pv:focus-visible .shot{border-color:var(--gold);box-shadow:0 0 0 3px #d9a44166}
+.pv .scale{position:absolute;left:0;top:0;transform-origin:0 0}
+.switcher{position:absolute;inset:0;z-index:1300;display:grid;place-items:center;pointer-events:none}
+.switcher .strip{pointer-events:auto;background:#16233ae6;border-radius:16px;padding:14px;display:flex;gap:12px;max-width:94%;overflow-x:auto}
+.overview{position:absolute;inset:0;z-index:1300;background:rgba(255,255,255,var(--veil,.3));backdrop-filter:blur(var(--blur,6px));-webkit-backdrop-filter:blur(var(--blur,6px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px}
+.overview .g{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;max-width:100%}
+.overview .hint{color:#16233a;font-size:13px;background:#ffffffcc;border-radius:999px;padding:4px 12px}
+.overview .pv{color:#16233a}.overview .pv .ttl{background:#ffffffd9;border-radius:8px;padding:3px 6px}
+.maxbar{position:absolute;top:8px;right:10px;z-index:1150;display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:0 6px 16px #16233a26}
+.maxbar button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold-ink);font-weight:700}
+.bubble{position:absolute;z-index:1250;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px #16233a40;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;max-width:300px}
+.bubble .acts{display:flex;flex-wrap:wrap;gap:6px}.bubble button{font:600 12.5px system-ui,sans-serif;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;padding:5px 9px;cursor:pointer}.bubble button.main{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.log{font-size:13.5px;color:var(--muted);min-height:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.keys{display:flex;flex-wrap:wrap;gap:6px}.keys button{font:600 13px system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;background:var(--card);color:var(--ink);border-radius:8px;padding:5px 9px;cursor:pointer}
+kbd{font:600 12.5px system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--soft)}
+.answer{border:1.5px solid var(--gold);border-radius:16px;padding:18px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.answer pre{margin:0;white-space:pre-wrap;font:15px/1.6 system-ui,sans-serif;background:var(--soft);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.copy{align-self:flex-start;font:600 15px system-ui,sans-serif;background:var(--gold);color:var(--on-gold);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.done{font-size:14px;color:light-dark(#0c8a5f,#3ecf98);font-weight:600}
+@media(prefers-reduced-motion:reduce){.win{transition:none}}
+</style>
+
+<main class="band"><div class="wrap">
+  <header>
+    <h1>Fenêtres, tour 2 : vos 5 remarques</h1>
+    <p class="lead">À essayer avant de coder. Les fenêtres s'ouvrent maintenant <b>au centre</b>. Ouvrez-en d'autres avec « Ouvrir une fenêtre » pour voir la <b>disposition intelligente</b>. Survolez <b>▢</b> pour les dispositions ; une fenêtre en plein écran a sa petite barre en haut à droite, dont l'icône <b>⤡ remettre en fenêtre</b> propose aussi les dispositions. Gardez <kbd>Alt</kbd> + <kbd>N</kbd> ; <kbd>Alt</kbd>+<kbd>Entrée</kbd> pour toutes les fenêtres.</p>
+  </header>
+
+  <section class="card" aria-labelledby="t1">
+    <h2 id="t1">1. Disposition intelligente quand des fenêtres sont ouvertes</h2>
+    <p class="note">Une fenêtre seule : grande, au centre. Deux : côte à côte. Trois : une grande à gauche, deux l'une sur l'autre à droite. Quatre : en carré. Cinq ou six : trois colonnes sur deux rangées. Choisissez quand cela se fait :</p>
+    <div class="props" id="smart" role="radiogroup" aria-label="Disposition intelligente">
+      <label class="prop"><input type="radio" name="smart" value="auto"><div><b>Automatique</b><span>À chaque ouverture, fermeture ou réduction, les fenêtres se réorganisent seules.</span></div></label>
+      <label class="prop"><input type="radio" name="smart" value="ask" checked><div><b>Proposée à l'ouverture<span class="tag">Ma préférence</span></b><span>Quand une fenêtre s'ouvre alors que d'autres sont là, une bulle propose : « Côte à côte avec … », « Organiser toutes les fenêtres » ou « Laisser au centre ».</span></div></label>
+      <label class="prop"><input type="radio" name="smart" value="button"><div><b>Sur demande</b><span>Un bouton « Organiser » dans la barre du bas, et <kbd>Alt</kbd>+<kbd>O</kbd>. Rien ne bouge tout seul.</span></div></label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="t2">
+    <h2 id="t2">2. Vues pour changer de fenêtre</h2>
+    <div class="row"><span class="note">Alt + N, taille des aperçus :</span>
+      <div class="seg" id="pvSize" role="group" aria-label="Taille des aperçus"><button data-v="260" aria-pressed="true">Grands · ma préférence</button><button data-v="320">Très grands</button></div></div>
+    <div class="row"><span class="note">Alt + Entrée, voile :</span>
+      <div class="seg" id="veil" role="group" aria-label="Voile de la vue"><button data-v="light" aria-pressed="true">Blanc léger et flou · ma préférence</button><button data-v="strong">Blanc plus marqué</button><button data-v="clear">Presque transparent</button></div></div>
+    <div class="row"><span class="note">Délai après Alt relâché : 0,15 s (validé).</span></div>
+    <div class="props" id="layOpts" hidden><input type="checkbox" value="side" checked><input type="checkbox" value="assist" checked><input type="checkbox" value="quarter" checked></div>
+  </section>
+
+  <div class="desk" id="desk" tabindex="0" aria-label="Bureau de démonstration : cliquez ici puis utilisez le clavier">
+    <div class="tiles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="row">
+    <span class="log" id="log" aria-live="polite">Cliquez dans le bureau, puis essayez. Sans clavier : boutons ci-contre.</span>
+    <span class="keys"><button id="kOpen">Ouvrir une fenêtre</button><button id="kN">Alt+N (une fois)</button><button id="kAll">Alt+Entrée</button><button id="kReset">Recommencer</button></span>
+  </div>
+
+  <section class="answer" aria-live="polite">
+    <h2>Votre réponse, prête à envoyer</h2>
+    <pre id="out"></pre>
+    <button class="copy" id="copy" type="button">Copier la réponse</button>
+    <span class="done" id="done" hidden></span>
+  </section>
+</div></main>
+
+<script>
+{
+  const W0 = [
+    { k: "dash", t: "Tableau de bord", c: "#d9a441" },
+    { k: "sales", t: "Ventes", c: "#a24e9a" },
+    { k: "stock", t: "Stock", c: "#1e9e8f" },
+    { k: "pos", t: "Caisse", c: "#3478c6" },
+    { k: "buy", t: "Achats", c: "#2f9a5c" },
+    { k: "fin", t: "Finance", c: "#7b5ac8" },
+  ];
+  let bubble = null;
+  const smart = () => document.querySelector("input[name=smart]:checked").value;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const desk = $("desk");
+  let wins = [], z = 1, act = null, menu = null, assist = null, sw = null, ov = false, hoverT = null, releaseT = null;
+  const say = (t) => ($("log").textContent = t);
+  const opts = () => new Set([...document.querySelectorAll("#layOpts input[value]:checked")].map((i) => i.value));
+  const delay = () => 150; // validé le 02/12
+  const pvW = () => +document.querySelector("#pvSize [aria-pressed=true]").dataset.v;
+  const W = () => desk.clientWidth, H = () => desk.clientHeight - 40;
+
+  function content(k) {
+    if (k === "dash") return `<div class="c"><div class="h"></div><div class="kpis"><i></i><i></i><i></i></div><div class="chart">${[40, 65, 50, 80, 60, 90, 72].map((h) => `<i style="height:${h}%"></i>`).join("")}</div></div>`;
+    if (k === "sales") return `<div class="c"><div class="h"></div><div class="rows">${Array.from({ length: 9 }, (_, i) => `<i style="width:${92 - (i % 3) * 12}%"></i>`).join("")}</div></div>`;
+    if (k === "buy") return `<div class="c"><div class="h"></div><div class="rows">${Array.from({ length: 6 }, (_, i) => `<i style="width:${70 + (i % 2) * 20}%;border-left-color:#2f9a5c"></i>`).join("")}</div></div>`;
+    if (k === "fin") return `<div class="c"><div class="h"></div><div class="kpis"><i></i><i></i><i></i></div><div class="chart">${[70, 55, 62, 48, 75, 66, 80].map((h) => `<i style="height:${h}%;background:#7b5ac8"></i>`).join("")}</div></div>`;
+    if (k === "stock") return `<div class="c"><div class="h"></div><div class="grid">${"<i></i>".repeat(12)}</div></div>`;
+    return `<div class="c"><div class="h"></div><div class="pos"><div class="k">${"<i></i>".repeat(12)}</div><div class="tk"></div></div></div>`;
+  }
+  /* Ouverture au centre : taille moyenne, petit décalage en cascade autour du centre */
+  function centered(i) {
+    const w = W(), h = H(), ww = Math.round(w * 0.62), hh = Math.round(h * 0.74), off = (i % 4) * 26 - 39;
+    return { x: Math.round((w - ww) / 2) + off, y: Math.max(6, Math.round((h - hh) / 2) + off), w: ww, h: hh, max: false };
+  }
+  function reset() {
+    wins = []; z = 0; act = null; menu = assist = sw = bubble = null; ov = false;
+    openWin("dash", true); openWin("sales", true);
+    say("Deux fenêtres ouvertes au centre. Ouvrez-en d'autres pour voir la disposition intelligente.");
+  }
+  /* Disposition intelligente selon le nombre de fenêtres visibles */
+  function arrange() {
+    const list = visible().sort((a, b) => b.z - a.z), n = list.length;
+    const cells = n === 1 ? [{ x: .1, y: .04, w: .8, h: .92 }]
+      : n === 2 ? [{ x: 0, y: 0, w: .5, h: 1 }, { x: .5, y: 0, w: .5, h: 1 }]
+      : n === 3 ? [{ x: 0, y: 0, w: .5, h: 1 }, { x: .5, y: 0, w: .5, h: .5 }, { x: .5, y: .5, w: .5, h: .5 }]
+      : n === 4 ? [0, 1, 2, 3].map((q) => ({ x: (q % 2) * .5, y: Math.floor(q / 2) * .5, w: .5, h: .5 }))
+      : [0, 1, 2, 3, 4, 5].map((q) => ({ x: (q % 3) / 3, y: Math.floor(q / 3) * .5, w: 1 / 3, h: .5 }));
+    const w = W(), h = H();
+    list.forEach((x, i) => Object.assign(x, { x: Math.round(cells[i].x * w), y: Math.round(cells[i].y * h), w: Math.round(cells[i].w * w), h: Math.round(cells[i].h * h), max: false }));
+  }
+  function openWin(k, quiet) {
+    const ex = win(k);
+    if (ex) { front(k); return draw(); }
+    if (wins.length >= 6) return say("6 fenêtres au plus : fermez-en une pour en ouvrir une autre.");
+    const others = visible().length;
+    wins.push({ ...W0.find((x) => x.k === k), min: false, ...centered(wins.length), z: 0 });
+    front(k); bubble = null;
+    if (!quiet && others > 0) {
+      if (smart() === "auto") { arrange(); say(`« ${win(k).t} » ouverte : fenêtres réorganisées automatiquement.`); }
+      else if (smart() === "ask") { const prev = visible().filter((x) => x.k !== k).sort((a, b) => b.z - a.z)[0]; bubble = { k, prev: prev.k }; say(`« ${win(k).t} » ouverte au centre : choisissez dans la bulle.`); }
+      else say(`« ${win(k).t} » ouverte au centre. Bouton « Organiser » ou Alt+O pour ranger.`);
+    }
+    draw();
+  }
+  const win = (k) => wins.find((x) => x.k === k);
+  const front = (k) => { const x = win(k); x.min = false; x.z = ++z; act = k; };
+  const visible = () => wins.filter((x) => !x.min);
+
+  /* Dispositions : rectangles en part du bureau */
+  const L = {
+    full: () => [{ x: 0, y: 0, w: 1, h: 1 }],
+    split: (side) => [side === "R" ? { x: .5, y: 0, w: .5, h: 1 } : { x: 0, y: 0, w: .5, h: 1 }],
+    part: (side) => [side === "R" ? { x: 1 / 3, y: 0, w: 2 / 3, h: 1 } : { x: 0, y: 0, w: 2 / 3, h: 1 }],
+    float: () => [{ x: .6, y: .56, w: .38, h: .42 }],
+    center: () => [{ x: .2, y: .08, w: .6, h: .8 }],
+  };
+  function place(k, r) { const x = win(k), w = W(), h = H(); Object.assign(x, { x: Math.round(r.x * w), y: Math.round(r.y * h), w: Math.round(r.w * w), h: Math.round(r.h * h), max: false }); front(k); }
+  function apply(k, type, side) {
+    menu = null;
+    if (type === "quarter") { const q = [{ x: 0, y: 0 }, { x: .5, y: 0 }, { x: 0, y: .5 }, { x: .5, y: .5 }][side]; place(k, { ...q, w: .5, h: .5 }); return finish(k, "un quart d'écran"); }
+    if (type === "three") { place(k, { x: side / 3, y: 0, w: 1 / 3, h: 1 }); return finish(k, "une colonne sur trois"); }
+    bubble = null;
+    if (type === "full") { const x = win(k); x.max = true; front(k); return finish(k, "plein écran (sa petite barre est en haut à droite)"); }
+    if (type === "float") { const back = visible().filter((x) => x.k !== k).sort((a, b) => b.z - a.z)[0]; if (back) { back.max = true; front(back.k); } place(k, L.float()[0]); return finish(k, back ? `petite, en bas à droite, par-dessus « ${back.t} » en plein écran` : "petite, en bas à droite"); }
+    const r = L[type](side)[0]; place(k, r);
+    const name = { full: "plein écran", split: `la moitié ${side === "R" ? "droite" : "gauche"}`, part: `les deux tiers ${side === "R" ? "à droite" : "à gauche"}`, float: "", center: "centrée" }[type];
+    if ((type === "split" || type === "part") && opts().has("assist") && wins.filter((x) => x.k !== k && !x.min).length + wins.filter((x) => x.min).length > 0) {
+      const other = type === "split" ? (side === "R" ? { x: 0, y: 0, w: .5, h: 1 } : { x: .5, y: 0, w: .5, h: 1 }) : side === "R" ? { x: 0, y: 0, w: 1 / 3, h: 1 } : { x: 2 / 3, y: 0, w: 1 / 3, h: 1 };
+      assist = { k, r: other }; say(`« ${win(k).t} » : ${name}. Choisissez une fenêtre pour l'autre côté.`); return draw();
+    }
+    finish(k, name);
+  }
+  function finish(k, name) { say(`« ${win(k).t} » : ${name}.`); draw(); }
+
+  function layMenu(k, btn) {
+    const o = opts(), side = o.has("side");
+    const pic = (zones, type, label) => `<div class="opt" role="group" aria-label="${esc(label)}"><span class="pic">${zones.map((zn, i) => `<i class="${zn.z ? "z" : ""}" ${zn.z ? `role="button" tabindex="0" aria-label="${esc(label)}${zn.lbl ? " " + zn.lbl : ""}" data-lay="${type}" data-side="${zn.s}"` : ""} style="left:${zn.x}%;top:${zn.y}%;width:${zn.w}%;height:${zn.h}%"></i>`).join("")}</span>${esc(label)}</div>`;
+    const half = (type, w) => side
+      ? [{ x: 4, y: 6, w: w - 6, h: 88, z: 1, s: "L", lbl: "à gauche" }, { x: w + 2, y: 6, w: 94 - w, h: 88, z: 1, s: "R", lbl: "à droite" }]
+      : [{ x: 4, y: 6, w: w - 6, h: 88, z: 1, s: "L" }, { x: w + 2, y: 6, w: 94 - w, h: 88 }];
+    let html = `<h3>Disposition de « ${esc(win(k).t)} »</h3>`;
+    html += pic(half("split", 50), "split", "Diviser");
+    html += pic(half("part", 64), "part", "Partiel");
+    html += pic([{ x: 4, y: 6, w: 92, h: 88, z: 1, s: "" }], "full", "Plein écran");
+    html += pic([{ x: 4, y: 6, w: 92, h: 88 }, { x: 58, y: 52, w: 38, h: 42, z: 1, s: "" }], "float", "Superposer");
+    if (o.has("quarter")) html += pic([0, 1, 2, 3].map((i) => ({ x: 4 + (i % 2) * 47, y: 6 + Math.floor(i / 2) * 46, w: 45, h: 42, z: 1, s: i, lbl: ["en haut à gauche", "en haut à droite", "en bas à gauche", "en bas à droite"][i] })), "quarter", "Quart d'écran");
+    if (o.has("three")) html += pic([0, 1, 2].map((i) => ({ x: 4 + i * 31, y: 6, w: 29, h: 88, z: 1, s: i, lbl: ["à gauche", "au milieu", "à droite"][i] })), "three", "Trois colonnes");
+    if (o.has("center")) html += pic([{ x: 22, y: 12, w: 56, h: 76, z: 1, s: "" }], "center", "Centrée");
+    const r = btn.getBoundingClientRect(), d = desk.getBoundingClientRect();
+    menu = { k, html, x: Math.min(Math.max(r.right - d.left - 250, 6), W() - 256), y: r.bottom - d.top + 6 };
+    draw();
+  }
+
+  function preview(x, i, wPx, sel, withClose) {
+    // Même format pour tous les aperçus (16:10) : le contenu est réduit pour tenir dans la carte
+    const VW = 400, VH = 250, ratio = wPx / VW, hPx = Math.round(VH * ratio);
+    return `<div class="pv" role="option" aria-selected="${sel}" tabindex="-1" data-pick="${x.k}" style="width:${wPx}px"><span class="ttl"><span class="ico" style="width:13px;height:13px;border-radius:4px;background:${x.c}"></span>${esc(x.t)}${x.min ? ' <span style="opacity:.7;font-weight:400">· réduite</span>' : ""}${withClose ? `<button class="x" data-close="${x.k}" aria-label="Fermer ${esc(x.t)}">✕</button>` : ""}</span><span class="shot" style="height:${hPx}px"><span class="scale" style="width:${VW}px;height:${VH}px;transform:scale(${ratio})">${content(x.k)}</span></span></div>`;
+  }
+
+  function draw() {
+    let html = `<div class="tiles" aria-hidden="true">${"<i></i>".repeat(6)}</div>`;
+    html += wins.filter((x) => !x.min).map((x) => x.max ? `<div class="win${x.k === act ? " act" : ""}" data-w="${x.k}" style="left:0;top:0;width:${W()}px;height:${H()}px;z-index:${x.z};border-radius:0">
+      <div class="body" style="position:relative">${content(x.k)}</div></div>` : `<div class="win${x.k === act ? " act" : ""}" data-w="${x.k}" style="left:${x.x}px;top:${x.y}px;width:${x.w}px;height:${x.h}px;z-index:${x.z}">
+      <div class="bar" data-drag="${x.k}"><span class="ico" style="background:${x.c}"></span><span class="t">${esc(x.t)}</span>
+      <button data-min="${x.k}" aria-label="Réduire ${esc(x.t)}">–</button><button data-lay-btn="${x.k}" aria-label="Disposition de ${esc(x.t)}" aria-haspopup="true">▢</button><button data-close="${x.k}" aria-label="Fermer ${esc(x.t)}">✕</button></div>
+      <div class="body" style="position:relative">${content(x.k)}</div></div>`).join("");
+    const top = visible().sort((a, b) => b.z - a.z)[0];
+    if (top && top.max) html += `<div class="maxbar" role="toolbar" aria-label="Fenêtre agrandie"><button data-restore="${top.k}" data-lay-btn="${top.k}" aria-label="Remettre « ${esc(top.t)} » en fenêtre (survol : dispositions)" title="Remettre en fenêtre — survolez pour les dispositions">⤡</button><button data-close="${top.k}" aria-label="Fermer ${esc(top.t)}">✕</button></div>`;
+    if (bubble && win(bubble.k) && win(bubble.prev)) { const x = win(bubble.k); html += `<div class="bubble" style="left:${Math.min(x.x + 12, W() - 312)}px;top:${Math.max(8, x.y + 40)}px" role="dialog" aria-label="Disposition proposée"><b>Disposer « ${esc(x.t)} » ?</b><div class="acts"><button class="main" data-bub="pair">Côte à côte avec « ${esc(win(bubble.prev).t)} »</button><button data-bub="all">Organiser toutes les fenêtres</button><button data-bub="keep">Laisser au centre</button></div></div>`; }
+    html += `<div class="task">${smart() === "button" ? '<button data-arrange style="border-color:var(--gold);background:var(--gold-soft)">▦ Organiser</button>' : ""}${wins.map((x) => `<button data-task="${x.k}" class="${x.min ? "min" : ""} ${x.k === act && !x.min ? "act" : ""}"><span class="ico" style="width:10px;height:10px;border-radius:3px;background:${x.c}"></span>${esc(x.t)}</button>`).join("") || '<span class="note">Aucune fenêtre ouverte.</span>'}</div>`;
+    if (assist) {
+      const w = W(), h = H(), r = assist.r, others = wins.filter((x) => x.k !== assist.k);
+      const cw = Math.max(110, Math.min(200, Math.round((r.w * w - 60) / Math.min(2, others.length || 1))));
+      html += `<div class="assist" style="left:${Math.round(r.x * w) + 6}px;top:${Math.round(r.y * h) + 6}px;width:${Math.round(r.w * w) - 12}px;height:${Math.round(r.h * h) - 12}px"><div class="cards" role="listbox" aria-label="Choisissez une fenêtre pour ce côté">${others.map((x, i) => preview(x, i, cw, false, false)).join("")}</div><div class="msg">Choisissez une fenêtre pour ce côté <button data-assist-skip>Ignorer</button></div></div>`;
+    }
+    if (menu) html += `<div class="lay" role="menu" style="left:${menu.x}px;top:${menu.y}px" data-menu>${menu.html}</div>`;
+    if (sw) {
+      const list = wins, cw = Math.min(pvW(), Math.floor((W() - 60) / Math.max(list.length, 1)) - 12);
+      html += `<div class="switcher" aria-live="polite"><div class="strip" role="listbox" aria-label="Fenêtres ouvertes">${list.map((x, i) => preview(x, i, cw, i === sw.i, false)).join("")}</div></div>`;
+    }
+    if (ov) {
+      const n = wins.length, rows = n > 3 ? 2 : 1, perRow = Math.ceil(Math.max(n, 1) / rows);
+      const cw = Math.max(120, Math.min(340, Math.floor((W() - 80) / perRow) - 16, Math.floor(((H() - 90) / rows - 34) / 0.625)));
+      const v = document.querySelector("#veil [aria-pressed=true]").dataset.v, vv = { light: [.3, 6], strong: [.55, 10], clear: [.12, 3] }[v];
+      html += `<div class="overview" style="--veil:${vv[0]};--blur:${vv[1]}px"><div class="g" role="listbox" aria-label="Toutes les fenêtres">${wins.map((x, i) => preview(x, i, cw, x.k === act, true)).join("") || '<span class="hint">Aucune fenêtre ouverte.</span>'}</div><span class="hint">Cliquez une fenêtre pour l'ouvrir, ✕ pour la fermer, Échap pour revenir.</span></div>`;
+    }
+    desk.innerHTML = html;
+  }
+
+  /* Survol de ▢ : menu après un court délai (comme sur ChromeOS) */
+  desk.addEventListener("pointerover", (e) => {
+    const b = e.target.closest("[data-lay-btn]");
+    if (b && !menu) { clearTimeout(hoverT); hoverT = setTimeout(() => layMenu(b.dataset.layBtn, b), 350); }
+  });
+  desk.addEventListener("pointerout", (e) => { if (e.target.closest("[data-lay-btn]")) clearTimeout(hoverT); });
+  desk.addEventListener("pointerleave", () => { clearTimeout(hoverT); });
+
+  desk.addEventListener("click", (e) => {
+    const t = e.target;
+    const bb = t.closest("[data-bub]");
+    if (bb) { const { k, prev } = bubble; bubble = null; if (bb.dataset.bub === "pair") { place(prev, { x: 0, y: 0, w: .5, h: 1 }); place(k, { x: .5, y: 0, w: .5, h: 1 }); say(`« ${win(k).t} » côte à côte avec « ${win(prev).t} ».`); } else if (bb.dataset.bub === "all") { arrange(); say("Toutes les fenêtres organisées."); } else say("Laissée au centre."); return draw(); }
+    if (t.closest("[data-arrange]")) { arrange(); say("Fenêtres organisées."); return draw(); }
+    const rs = t.closest("[data-restore]");
+    if (rs) { clearTimeout(hoverT); menu = null; const x = win(rs.dataset.restore); x.max = false; Object.assign(x, centered(0)); front(x.k); say(`« ${x.t} » remise en fenêtre, au centre.`); return draw(); }
+    const zbtn = t.closest("[data-lay]");
+    if (zbtn) { const s = zbtn.dataset.side; return apply(menu.k, zbtn.dataset.lay, s === "" ? undefined : isNaN(+s) ? s : +s); }
+    if (t.closest("[data-menu]")) return;
+    const close = t.closest("[data-close]");
+    if (close) { const k = close.dataset.close; wins = wins.filter((x) => x.k !== k); bubble = null; if (smart() === "auto" && visible().length) arrange(); if (act === k) act = visible().sort((a, b) => b.z - a.z)[0]?.k ?? null; menu = null; if (assist && assist.k === k) assist = null; say("Fenêtre fermée."); return draw(); }
+    const pick = t.closest("[data-pick]");
+    if (pick && assist) { place(pick.dataset.pick, assist.r); const a = win(assist.k).t; assist = null; say(`« ${win(pick.dataset.pick).t} » placée à côté de « ${a} ».`); return draw(); }
+    if (pick && ov) { ov = false; front(pick.dataset.pick); say(`${win(act).t} devant.`); return draw(); }
+    if (t.closest("[data-assist-skip]")) { assist = null; say("Autre côté laissé libre."); return draw(); }
+    const lb = t.closest("[data-lay-btn]");
+    if (lb) { clearTimeout(hoverT); return menu ? ((menu = null), draw()) : layMenu(lb.dataset.layBtn, lb); }
+    const mn = t.closest("[data-min]");
+    if (mn) { win(mn.dataset.min).min = true; if (smart() === "auto" && visible().length) arrange(); act = visible().sort((a, b) => b.z - a.z)[0]?.k ?? null; say("Fenêtre réduite dans la barre du bas."); return draw(); }
+    const tk = t.closest("[data-task]");
+    if (tk) { const x = win(tk.dataset.task); if (x.k === act && !x.min) { x.min = true; act = visible().sort((a, b) => b.z - a.z)[0]?.k ?? null; } else front(x.k); return draw(); }
+    const w = t.closest("[data-w]");
+    if (w) { if (w.dataset.w !== act) { front(w.dataset.w); draw(); } }
+    if (menu) { menu = null; draw(); }
+  });
+
+  /* Déplacer une fenêtre par sa barre */
+  desk.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest("[data-drag]");
+    if (!b || e.target.closest("button")) return;
+    const x = win(b.dataset.drag); front(x.k); draw();
+    const sx = e.clientX, sy = e.clientY, ox = x.x, oy = x.y;
+    const mv = (ev) => { x.x = Math.round(ox + ev.clientX - sx); x.y = Math.max(0, Math.round(oy + ev.clientY - sy)); const el = desk.querySelector(`[data-w="${x.k}"]`); if (el) { el.style.transition = "none"; el.style.left = x.x + "px"; el.style.top = x.y + "px"; } };
+    const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); draw(); };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+  });
+
+  /* Alt maintenu + N : sélection fenêtre par fenêtre ; relâcher Alt : ouverture après un court délai */
+  function step() {
+    if (!wins.length) return say("Aucune fenêtre ouverte.");
+    clearTimeout(releaseT);
+    const order = [...wins].sort((a, b) => b.z - a.z);  // la plus récente d'abord, comme Alt+Tab
+    if (!sw) { sw = { order, i: 0 }; }
+    const cur = sw.order[(sw.order.indexOf(sw.order[sw.i]) + 1) % sw.order.length];
+    sw.i = wins.indexOf(cur);
+    say(`Sélection : ${cur.t}. Relâchez Alt pour l'ouvrir.`);
+    draw();
+  }
+  function release() {
+    if (!sw) return;
+    const x = wins[sw.i];
+    releaseT = setTimeout(() => { sw = null; front(x.k); say(`${x.t} ouverte (${delay() ? delay() / 1000 + " s" : "immédiat"}).`); draw(); }, delay());
+  }
+  desk.addEventListener("keydown", (e) => {
+    if (e.altKey && (e.key === "n" || e.key === "N")) { e.preventDefault(); return step(); }
+    if (e.altKey && e.key === "Enter") { e.preventDefault(); ov = !ov; sw = null; return draw(); }
+    if (e.altKey && (e.key === "o" || e.key === "O")) { e.preventDefault(); arrange(); say("Fenêtres organisées (Alt+O)."); return draw(); }
+    if (e.key === "Escape") { if (sw) { sw = null; say("Annulé : on reste sur la même fenêtre."); } ov = false; menu = null; assist = null; draw(); }
+  });
+  desk.addEventListener("keyup", (e) => { if (e.key === "Alt" || e.key === "AltGraph") release(); });
+  desk.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.altKey) { const z = e.target.closest && e.target.closest("[data-lay]"); if (z) z.click(); } });
+
+  $("kN").addEventListener("click", () => { step(); clearTimeout(releaseT); releaseT = setTimeout(release, 900); });
+  $("kAll").addEventListener("click", () => { ov = !ov; sw = null; draw(); desk.focus(); });
+  $("kReset").addEventListener("click", reset);
+  $("kOpen").addEventListener("click", () => { const next = W0.find((x) => !win(x.k)); if (!next) return say("Les 6 écrans sont ouverts."); openWin(next.k); desk.focus(); });
+
+  function answer() {
+    const sm = { auto: "automatique (à chaque ouverture, fermeture ou réduction)", ask: "proposée à l'ouverture (côte à côte, organiser tout, laisser au centre)", button: "sur demande (bouton Organiser et Alt+O)" }[smart()];
+    const veil = { light: "blanc léger et flou", strong: "blanc plus marqué", clear: "presque transparent" }[document.querySelector("#veil [aria-pressed=true]").dataset.v];
+    $("out").textContent = `Fenêtres, tour 2 :\n1. Les fenêtres s'ouvrent au centre : je valide.\n2. Disposition intelligente : ${sm}.\n3. Alt + N : aperçus ${pvW() === 260 ? "grands" : "très grands"}.\n4. Alt + Entrée : voile ${veil}.\n5. Fenêtre agrandie : l'icône « remettre en fenêtre » propose aussi les dispositions au survol : je valide.\n6. Corrections éventuelles : …`;
+  }
+  document.addEventListener("change", (e) => { if (e.target.name === "smart") { bubble = null; draw(); answer(); } });
+  for (const id of ["veil", "pvSize"]) $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $(id).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); answer(); draw(); });
+  const done = $("done"), out = $("out");
+  $("copy").addEventListener("click", () => {
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(out); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done.textContent = "Texte sélectionné : copiez-le avec Ctrl + C."; done.hidden = false; };
+    try { navigator.clipboard.writeText(out.textContent).then(() => { done.textContent = "Copié. Collez-le dans la conversation."; done.hidden = false; }, fallback); } catch { fallback(); }
+  });
+  new ResizeObserver(() => { if (!wins.length) reset(); }).observe(desk);
+  reset(); answer();
+}
+</script>
