@@ -40,7 +40,7 @@ begin
     insert into public.subscriptions (tenant_id, plan_id, starts_on, ends_on, amount) values (t, 'business', '2026-01-01', '2027-01-01', 1200000);
     insert into public.app_installations (tenant_id, app_id, status, installed_version) values (t, 'core', 'installed', '1.0.0') on conflict do nothing;
     insert into public.roles (tenant_id, code, name) values (t, 'admin', '{"fr":"Administrateur","en":"Administrator"}') returning id into r;
-    insert into public.role_permissions (tenant_id, role_id, permission) values (t, r, 'core.settings.manage'), (t, r, 'core.audit.view'), (t, r, 'core.users.view'), (t, r, 'core.roles.view');
+    insert into public.role_permissions (tenant_id, role_id, permission) values (t, r, 'core.settings.manage'), (t, r, 'core.audit.view'), (t, r, 'core.users.view'), (t, r, 'core.roles.view'), (t, r, 'core.apps.view');
     insert into public.user_roles (tenant_id, user_id, role_id) values (t, u, r);
     insert into public.field_masks (tenant_id, role_id, entity, field) values (t, r, 'product', 'cost_price');
     insert into public.config_items (tenant_id, app_id, kind, code) values (t, 'core', 'theme', 'default') returning id into c;
@@ -49,7 +49,9 @@ begin
     insert into public.sites (tenant_id, name, city) values (t, 'Site fixture', 'Abidjan');
     insert into public.audit_log (tenant_id, user_id, action, entity, entity_id) values (t, u, 'install', 'app', 'core');
     insert into public.access_log (tenant_id, email, event) values (t, 'x@demo.test', 'login');
-    insert into public.event_outbox (tenant_id, type, payload) values (t, 'core.app.installed', '{}');
+    insert into public.event_outbox (tenant_id, type, payload, processed_at) values (t, 'core.app.installed', '{}', now()) returning id into k;
+    insert into public.event_deliveries (event_id, tenant_id, app_id) values (k, t, 'core');
+    insert into public.bridge_installations (tenant_id, bridge_id, status, archived_at) values (t, 'pos_crm', 'archived', now());
     insert into public.delete_requests (tenant_id, entity, entity_id, reason, requested_by) values (t, 'doc', '1', 'Erreur de saisie', u);
     insert into public.devices (tenant_id, label, number_prefix) values (t, 'Caisse 1', 'C1') returning id into d;
     k := gen_random_uuid();
