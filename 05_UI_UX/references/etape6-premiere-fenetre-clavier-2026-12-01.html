@@ -2,7 +2,6 @@
 <!-- Maquette de l'étape 6 du lot 1 (01/12/2026), à valider avant de coder. Ouvrir dans un navigateur. -->
 <title>Étape 6 du lot 1</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* VOICE work — maquette à essayer avant de coder, comme les planches précédentes
    IDEA un poste de travail Smart Collab : on se connecte en tant que quelqu'un, et on pilote les fenêtres au clavier
@@ -154,8 +153,9 @@ ul.plain b{color:var(--ink)}
     <div><h2 id="p2">2. Les fenêtres au clavier</h2>
     <p class="note">Choisissez une façon de faire, cliquez dans le bureau, puis utilisez votre clavier (ou cliquez sur les touches à droite).</p></div>
     <div class="props" role="radiogroup" aria-label="Façon de piloter les fenêtres" id="pB">
-      <label class="prop"><input type="radio" name="B" value="1" checked><span class="ph"><b>B1 · Touche Fenêtre, puis une touche</b><span class="reco">Ma préférence</span><span class="tick">✓</span></span><p><kbd>Alt</kbd>+<kbd>W</kbd> puis <kbd>1</kbd>…<kbd>6</kbd>, <kbd>R</kbd> réduire, <kbd>A</kbd> agrandir, <kbd>F</kbd> fermer. Aucun conflit avec le navigateur ; un petit badge rappelle les touches.</p></label>
+      <label class="prop"><input type="radio" name="B" value="1"><span class="ph"><b>B1 · Touche Fenêtre, puis une touche</b><span class="tick">✓</span></span><p><kbd>Alt</kbd>+<kbd>W</kbd> puis <kbd>1</kbd>…<kbd>6</kbd>, <kbd>R</kbd> réduire, <kbd>A</kbd> agrandir, <kbd>F</kbd> fermer. Aucun conflit avec le navigateur ; un petit badge rappelle les touches.</p></label>
       <label class="prop"><input type="radio" name="B" value="2"><span class="ph"><b>B2 · Raccourcis directs</b><span class="tick">✓</span></span><p><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>6</kbd>, <kbd>Alt</kbd>+<kbd>Maj</kbd>+lettre. Plus rapide, mais <span class="warn">Alt+chiffre change d'onglet dans Firefox et sous Linux</span>.</p></label>
+      <label class="prop"><input type="radio" name="B" value="4" checked><span class="ph"><b>B4 · Vos raccourcis : Alt + une touche</b><span class="reco">Vos commentaires</span><span class="tick">✓</span></span><p><kbd>Alt</kbd>+<kbd>R</kbd> réduire, <kbd>Alt</kbd>+<kbd>F</kbd> fermer, <kbd>Alt</kbd>+<kbd>A</kbd> agrandir, <kbd>Alt</kbd>+<kbd>N</kbd> fenêtre suivante, <kbd>Alt</kbd>+<kbd>Entrée</kbd> toutes les fenêtres, <kbd>Alt</kbd>+<kbd>I</kbd> les raccourcis, <kbd>Alt Gr</kbd>+<b>1re lettre</b> d'une fenêtre. <span class="warn">Voir les 3 limites ci-dessous.</span></p></label>
       <label class="prop"><input type="radio" name="B" value="3"><span class="ph"><b>B3 · Tout depuis la recherche</b><span class="tick">✓</span></span><p><kbd>Ctrl</kbd>+<kbd>K</kbd> (existe déjà), puis on tape « fermer », « réduire » ou le nom d'une fenêtre. Rien à apprendre, mais plus lent.</p></label>
     </div>
 
@@ -169,6 +169,7 @@ ul.plain b{color:var(--ink)}
         <header><b>Les touches</b> de la proposition choisie</header>
         <div class="body"><div class="keys" id="keys"></div>
           <ul class="plain">
+            <li id="b4limits"><b>B4, 3 limites du navigateur et du clavier :</b> ① <b>Alt+Tab</b> appartient à Windows : aucune page ne peut le reprendre, d'où <kbd>Alt</kbd>+<kbd>N</kbd> (« suivante ») ; <kbd>Alt</kbd>+<kbd>→</kbd> ferait « page précédente / suivante » du navigateur. ② <b>Alt+F</b> ouvre le menu de Chrome et d'Edge sous Windows : on vérifiera pendant le codage si l'application peut le garder ; sinon, repli sur <kbd>Alt</kbd>+<kbd>X</kbd>. ③ <b>Alt Gr</b> sert à taper € @ # sur un clavier français : les raccourcis Alt Gr sont désactivés pendant la saisie dans un champ. Deux fenêtres qui commencent par la même lettre (Stock, Studio, Sites) : on rappuie sur la lettre pour passer à la suivante. Sur Mac, Alt Gr = Option.</li>
             <li><b>Mode Liste</b> : les mêmes touches passent d'un onglet à l'autre et les ferment.</li>
             <li><b>Téléphone</b> : pas concerné (pas de clavier, une fenêtre à la fois).</li>
             <li><kbd>Ctrl</kbd>+<kbd>W</kbd> et <kbd>Ctrl</kbd>+<kbd>Tab</kbd> restent au navigateur : aucune page ne peut les reprendre.</li>
@@ -242,8 +243,8 @@ ul.plain b{color:var(--ink)}
 
   /* ---- Bureau ---- */
   const W0 = [["dash", "Tableau de bord"], ["sales", "Ventes"], ["stock", "Stock"], ["pos", "Caisse"]];
-  let wins, z, act, armed = false, armTimer, pal = null, help = false;
-  function reset() { wins = W0.map(([k, t]) => ({ k, t, min: false, max: false })); z = wins.map((w) => w.k); act = "pos"; armed = false; pal = null; help = false; drawDesk(); say("Quatre fenêtres ouvertes. La Caisse est devant."); }
+  let wins, z, act, armed = false, armTimer, pal = null, help = false, ov = false, ovI = 0;
+  function reset() { wins = W0.map(([k, t]) => ({ k, t, min: false, max: false })); z = wins.map((w) => w.k); act = "pos"; armed = false; pal = null; help = false; ov = false; drawDesk(); say("Quatre fenêtres ouvertes. La Caisse est devant."); }
   const say = (t) => ($("log").textContent = t);
   const w = (k) => wins.find((x) => x.k === k);
   const front = (k) => { z = z.filter((x) => x !== k).concat(k); act = k; };
@@ -254,11 +255,14 @@ ul.plain b{color:var(--ink)}
     min() { const x = w(act); if (!x || x.min) return; x.min = true; act = topVisible(); say(`Fenêtre « ${x.t} » réduite dans la barre du bas.`); },
     max() { const x = w(act); if (!x) return; x.max = !x.max; say(`Fenêtre « ${x.t} » ${x.max ? "agrandie" : "remise à sa taille"}.`); },
     close() { const x = w(act); if (!x) return; wins = wins.filter((y) => y !== x); z = z.filter((k) => k !== x.k); act = topVisible(); say(`Fenêtre « ${x.t} » fermée.`); },
+    all() { ov = !ov; ovI = Math.max(0, wins.findIndex((x) => x.k === act)); say(ov ? "Toutes les fenêtres : flèches puis Entrée, ou cliquez (Échap pour revenir)." : "Vue d'ensemble fermée."); },
+    letter(c) { const L = wins.filter((x) => fold(x.t).startsWith(c)); if (!L.length) return say(`Aucune fenêtre ouverte ne commence par « ${c.toUpperCase()} ».`); const i = L.findIndex((x) => x.k === act); const x = L[(i + 1) % L.length]; x.min = false; front(x.k); say(`Alt Gr+${c.toUpperCase()} : ${x.t} devant${L.length > 1 ? " (rappuyez pour la suivante)" : ""}.`); },
     help() { help = !help; say(help ? "Aide des touches ouverte (même touche pour la fermer)." : "Aide fermée."); },
   };
   const KEYS = {
     1: [["Aller à la fenêtre 1 à 6", ["Alt", "W", "puis 1…6"], () => ACT.go(2)], ["Fenêtre suivante / précédente", ["Alt", "W", "puis → / ←"], () => ACT.next(1)], ["Réduire", ["Alt", "W", "puis R"], () => ACT.min()], ["Agrandir / remettre", ["Alt", "W", "puis A"], () => ACT.max()], ["Fermer", ["Alt", "W", "puis F"], () => ACT.close()], ["Aide des touches", ["Alt", "W", "puis ?"], () => ACT.help()]],
     2: [["Aller à la fenêtre 1 à 6", ["Alt", "1…6"], () => ACT.go(2)], ["Fenêtre suivante / précédente", ["Alt", "Maj", "→ / ←"], () => ACT.next(1)], ["Réduire", ["Alt", "Maj", "R"], () => ACT.min()], ["Agrandir / remettre", ["Alt", "Maj", "A"], () => ACT.max()], ["Fermer", ["Alt", "Maj", "F"], () => ACT.close()], ["Aide des touches", ["Alt", "Maj", "?"], () => ACT.help()]],
+    4: [["Réduire", ["Alt", "R"], () => ACT.min()], ["Fermer", ["Alt", "F"], () => ACT.close()], ["Agrandir / remettre", ["Alt", "A"], () => ACT.max()], ["Fenêtre suivante", ["Alt", "N"], () => ACT.next(1)], ["Toutes les fenêtres", ["Alt", "Entrée"], () => ACT.all()], ["Les raccourcis", ["Alt", "I"], () => ACT.help()], ["Aller à une fenêtre", ["Alt Gr", "1re lettre"], () => ACT.letter("v")]],
     3: [["Ouvrir la recherche", ["Ctrl", "K"], () => openPal()], ["Puis taper, par exemple", ["« caisse »"], () => openPal("caisse")], ["", ["« réduire »"], () => openPal("réduire")], ["", ["« fermer »"], () => openPal("fermer")], ["", ["« suivante »"], () => openPal("suivante")]],
   };
   function drawKeys() {
@@ -278,6 +282,7 @@ ul.plain b{color:var(--ink)}
     html += `<div class="task">${wins.length ? wins.map((x, i) => `<button type="button" data-w="${x.k}" class="${x.min ? "min" : ""} ${x.k === act ? "act" : ""}">${i + 1} · ${esc(x.t)}</button>`).join("") : '<span class="note">Aucune fenêtre ouverte.</span>'}</div>`;
     if (armed) html += `<div class="badge">Fenêtre : 1–6 · R · A · F · ← → · ?</div>`;
     if (pal) { const L = palList(); pal.i = Math.min(pal.i, Math.max(L.length - 1, 0)); html += `<div class="pal"><input id="palIn" value="${esc(pal.q)}" aria-label="Rechercher une action" placeholder="Que voulez-vous faire ?">${L.map((c, i) => `<div class="${i === pal.i ? "on" : ""}">${esc(c.t)}</div>`).join("") || '<div class="note">Aucune action.</div>'}</div>`; }
+    if (ov) html += `<div class="pal" style="top:6%;left:6%;right:6%;width:auto;transform:none;z-index:50;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${wins.map((x, i) => `<button type="button" data-ov="${i}" style="text-align:left;padding:14px;border-radius:10px;border:2px solid ${i === ovI ? "var(--gold)" : "var(--line)"};background:var(--card);font:inherit;cursor:pointer"><b>${esc(x.t)}</b><br><span class="note">Alt Gr + ${esc(x.t[0])}${x.min ? " · réduite" : ""}</span></button>`).join("") || '<div class="note">Aucune fenêtre ouverte.</div>'}</div>`;
     if (help) html += `<div class="help"><h3>Touches des fenêtres</h3>${KEYS[B()].map(([t, ks]) => `<div class="krow"><span>${esc(t)}</span><span>${ks.map((k) => `<kbd>${esc(k)}</kbd>`).join(" ")}</span></div>`).join("")}</div>`;
     $("desk").innerHTML = html;
   }
@@ -290,7 +295,17 @@ ul.plain b{color:var(--ink)}
       return;
     }
     let done = true;
-    if (b === "1") {
+    if (b === "4") {
+      const typing = e.target.matches && e.target.matches("input, textarea, [contenteditable]");
+      const altGr = e.getModifierState && e.getModifierState("AltGraph") || (e.ctrlKey && e.altKey);
+      if (ov) {
+        if (k === "ArrowRight" || k === "ArrowDown") ovI = Math.min(ovI + 1, wins.length - 1); else if (k === "ArrowLeft" || k === "ArrowUp") ovI = Math.max(ovI - 1, 0);
+        else if (k === "Enter" && !e.altKey) { const x = wins[ovI]; ov = false; if (x) { x.min = false; front(x.k); say(`${x.t} devant.`); } } else if (k === "Escape" || (e.altKey && k === "Enter")) ACT.all(); else done = false;
+      } else if (altGr && !typing && /^[a-z]$/i.test(e.code.replace("Key", ""))) ACT.letter(e.code.replace("Key", "").toLowerCase());
+      else if (e.altKey && !e.ctrlKey && !typing) {
+        if (lk === "r") ACT.min(); else if (lk === "f") ACT.close(); else if (lk === "a") ACT.max(); else if (lk === "n") ACT.next(1); else if (k === "Enter") ACT.all(); else if (lk === "i") ACT.help(); else done = false;
+      } else if (k === "Escape" && help) ACT.help(); else done = false;
+    } else if (b === "1") {
       if (armed) {
         clearTimeout(armTimer); armed = false;
         if (/^[1-6]$/.test(k)) ACT.go(+k); else if (k === "ArrowRight") ACT.next(1); else if (k === "ArrowLeft") ACT.next(-1);
@@ -312,7 +327,7 @@ ul.plain b{color:var(--ink)}
 
   function answer() {
     const nA = { 1: "A1, par profil seulement", 2: "A2, par profil et ajustable par personne", 3: "A3, chacun dans Mon profil" }[A()];
-    const nB = { 1: "B1, Alt+W puis une touche", 2: "B2, raccourcis directs", 3: "B3, tout depuis la recherche" }[B()];
+    const nB = { 1: "B1, Alt+W puis une touche", 2: "B2, raccourcis directs", 3: "B3, tout depuis la recherche", 4: "B4, mes raccourcis Alt + une touche (Alt+N pour la suivante, Alt Gr + 1re lettre, repli Alt+X si Alt+F est pris par le navigateur)" }[B()];
     $("out").textContent = `Étape 6 :\n1. Première fenêtre : ${nA}.\n2. Fenêtres au clavier : ${nB}.\n3. Corrections éventuelles : …`;
   }
 
@@ -322,11 +337,11 @@ ul.plain b{color:var(--ink)}
     else if (e.target.id === "who") { editing = e.target.value; drawPerson(); login(); }
     else if (e.target.id === "case") login();
     else if (e.target.name === "A") { drawPerson(); login(); answer(); }
-    else if (e.target.name === "B") { armed = false; pal = null; help = false; drawKeys(); drawDesk(); answer(); say("Façon de faire changée : cliquez dans le bureau pour essayer."); }
+    else if (e.target.name === "B") { armed = false; pal = null; help = false; ov = false; drawKeys(); drawDesk(); answer(); say("Façon de faire changée : cliquez dans le bureau pour essayer."); }
   });
   $("desk").addEventListener("keydown", key);
   $("desk").addEventListener("input", (e) => { if (e.target.id === "palIn") { pal.q = e.target.value; pal.i = 0; const v = pal.q; drawDesk(); const i = $("palIn"); i.focus(); i.setSelectionRange(v.length, v.length); } });
-  $("desk").addEventListener("click", (e) => { const t = e.target.closest("[data-w]"); if (t) { const x = w(t.dataset.w); if (x.k === act && !x.min) ACT.min(); else { x.min = false; front(x.k); say(`Fenêtre « ${x.t} » devant.`); } drawDesk(); } if (!e.target.closest(".pal")) $("desk").focus(); });
+  $("desk").addEventListener("click", (e) => { const o = e.target.closest("[data-ov]"); if (o) { const x = wins[+o.dataset.ov]; ov = false; x.min = false; front(x.k); say(`${x.t} devant.`); drawDesk(); $("desk").focus(); return; } const t = e.target.closest("[data-w]"); if (t) { const x = w(t.dataset.w); if (x.k === act && !x.min) ACT.min(); else { x.min = false; front(x.k); say(`Fenêtre « ${x.t} » devant.`); } drawDesk(); } if (!e.target.closest(".pal")) $("desk").focus(); });
   $("keys").addEventListener("click", (e) => { const t = e.target.closest("[data-k]"); if (!t) return; KEYS[B()][+t.dataset.k][2](); if (!pal) drawDesk(); });
   $("reset").addEventListener("click", reset);
   const done = $("done"), out = $("out");
