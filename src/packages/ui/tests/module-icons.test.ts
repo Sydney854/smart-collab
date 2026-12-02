@@ -61,7 +61,9 @@ describe("icônes illustrées des modules", () => {
     // Pastille retirée (01/12/2026) : un ancien réglage revient au style par défaut ; palettes : liste fermée
     expect(isIconStyle("pill")).toBe(false);
     expect(readAppearance((n) => ({ "sc-icon-style": "pill", "sc-icon-palette": "lagune" })[n]).iconStyle).toBe("multi");
-    expect(readAppearance((n) => ({ "sc-icon-palette": "lagune" })[n]).iconPalette).toBe("lagune");
+    expect(readAppearance((n) => ({ "sc-icon-palette": "eclat" })[n]).iconPalette).toBe("eclat");
+    // Palettes retirées le 02/12/2026 : retour à Smart Collab
+    for (const gone of ["lagune", "marine-or", "kente"]) expect(readAppearance((n) => ({ "sc-icon-palette": gone })[n]).iconPalette).toBe("smart");
     expect(readAppearance((n) => ({ "sc-icon-palette": "__proto__" })[n]).iconPalette).toBe("smart");
     // Barre de période (30/11/2026) : valeurs inconnues ignorées ; le raccourci par défaut fait partie de la liste
     const cookies: Record<string, string> = { "sc-period-shortcuts": "today,inconnu,q1", "sc-period-default": "thisYear", "sc-week-start": "sunday" };
@@ -80,6 +82,6 @@ describe("icônes illustrées des modules", () => {
     }
     expect(paletteColors("smart")).toEqual(MODULE_PALETTE);
     const def = MODULE_ICONS.reports as ModuleIconDef;
-    expect(paintFor(def, "p", "multi", "light", false, "g", [], paletteColors("lagune"))?.fill).toBe(ICON_PALETTES.lagune.red);
+    expect(paintFor(def, "p", "multi", "light", false, "g", [], paletteColors("eclat"))?.fill).toBe(ICON_PALETTES.eclat.red);
   });
 });

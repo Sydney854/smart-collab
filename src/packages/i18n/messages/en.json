@@ -472,21 +472,13 @@
         "name": "Smart Collab",
         "hint": "The original colours (default)"
       },
-      "marine-or": {
-        "name": "Navy & Gold",
-        "hint": "Navy blue, gold, light blue and sand"
-      },
-      "ivoire": {
-        "name": "Ivory",
-        "hint": "Orange and green, deep navy"
-      },
       "eclat": {
         "name": "Radiance",
         "hint": "Orange, violet, turquoise and blue"
       },
-      "lagune": {
-        "name": "Lagoon",
-        "hint": "Turquoise, coral, midnight blue and sand"
+      "ivoire": {
+        "name": "Ivory",
+        "hint": "Orange and green, deep navy"
       }
     },
     "iconSize": "Module icon size",

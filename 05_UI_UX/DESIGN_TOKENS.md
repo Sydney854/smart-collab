@@ -95,7 +95,7 @@ Utilisées **uniquement** par les icônes illustrées des tuiles de modules (`IC
 | `module-green` | `#2f9a5c` | | `module-navy` | `#33467a` |
 | `module-sand` | `#f0d49a` | | `module-red` | `#d63c3c` |
 
-**Palettes de marque** (Paramètres → Apparence, 01/12/2026) : `smart` (ces couleurs, par défaut), `marine-or`, `ivoire`, `eclat`, `lagune`. Chaque palette redonne une teinte à chaque couleur ci-dessus ; valeurs exactes dans `05_UI_UX/references/icones-modules-valides.json` (`palettes`) et `ICON_PALETTES` dans `tokens.ts`. La coche verte (`#1f9d55`) et les encres ne changent pas.
+**Palettes de marque** (Paramètres → Apparence, 01/12/2026) : `smart` (ces couleurs, par défaut), `eclat`, `ivoire` (trois palettes depuis le 02/12/2026). Chaque palette redonne une teinte à chaque couleur ci-dessus ; valeurs exactes dans `05_UI_UX/references/icones-modules-valides.json` (`palettes`) et `ICON_PALETTES` dans `tokens.ts`. La coche verte (`#1f9d55`) et les encres ne changent pas.
 
 Encres des icônes :
 

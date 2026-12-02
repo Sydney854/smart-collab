@@ -270,11 +270,9 @@ export const ICON_INKS: Record<ThemeMode, { navy: string; navyMulti: string; whi
  */
 export const ICON_PALETTES = {
   smart: {  },
-  "marine-or": { gold: "#d9a13b", coral: "#e0b25a", teal: "#3f6fb5", blue: "#33467a", orange: "#c98a2b", green: "#5b8def", violet: "#2b3a67", pink: "#e8c27a", plum: "#4a5c93", sky: "#5b8def", indigo: "#33467a", navy: "#22305a", sand: "#f0d49a", red: "#b8862e" },
-  ivoire: { gold: "#f7a21b", coral: "#f77f00", teal: "#009e60", blue: "#12213f", orange: "#f77f00", green: "#009e60", violet: "#0b6e4f", pink: "#f9a03f", plum: "#12213f", sky: "#00b377", indigo: "#12213f", navy: "#12213f", sand: "#fad7a0", red: "#e4572e" },
   // Éclat : couleurs des icônes Présences et RH fournies par la cheffe de projet (remplace Kente, 01/12/2026)
   eclat: { gold: "#f7a21b", coral: "#f57c2a", teal: "#17b5a5", blue: "#1e88e5", orange: "#f59e0b", green: "#14b8a6", violet: "#9c27b0", pink: "#d63aaf", plum: "#7b1fa2", sky: "#29b6f6", indigo: "#5e35b1", navy: "#4a148c", sand: "#ffd08a", red: "#e53935" },
-  lagune: { gold: "#f5c48a", coral: "#f07c6c", teal: "#0e9aa7", blue: "#1e3a5f", orange: "#f07c6c", green: "#0e9aa7", violet: "#1e3a5f", pink: "#f49b8e", plum: "#2e5a87", sky: "#38bdf8", indigo: "#1e3a5f", navy: "#1e3a5f", sand: "#f5e1b8", red: "#e5484d" },
+  ivoire: { gold: "#f7a21b", coral: "#f77f00", teal: "#009e60", blue: "#12213f", orange: "#f77f00", green: "#009e60", violet: "#0b6e4f", pink: "#f9a03f", plum: "#12213f", sky: "#00b377", indigo: "#12213f", navy: "#12213f", sand: "#fad7a0", red: "#e4572e" },
 } as const satisfies Record<string, Partial<Record<ModuleColor, string>>>;
 export type IconPalette = keyof typeof ICON_PALETTES;
 /** Couleurs des icônes pour une palette (les couleurs non redéfinies gardent leur teinte d'origine) */

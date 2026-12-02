@@ -19,7 +19,7 @@ Référence visuelle seulement : la maquette Smart Collab reprend la disposition
 ## Zones de l'écran
 
 - Carte « Apparence » dans les Paramètres (les autres rubriques : Société `core.company`, Utilisateurs `core.users`, Profils `core.roles`, Sécurité `core.settings-security`).
-- **Mes réglages** : style des icônes de modules (5 choix avec aperçu de 3 icônes), palette des icônes (5 choix avec aperçu de 6 icônes), taille (4 choix avec aperçu), thème et couleur principale (repris de la palette de l'en-tête ; ajout par rapport à `ICONES_MODULES.md` § 5).
+- **Mes réglages** : style des icônes de modules (5 choix avec aperçu de 3 icônes), palette des icônes (3 choix avec aperçu de 6 icônes), taille (4 choix avec aperçu), thème et couleur principale (repris de la palette de l'en-tête ; ajout par rapport à `ICONES_MODULES.md` § 5).
 - **Valeurs de l'entreprise** (bloc visible seulement avec core.company.configure) : style d'icône par défaut pour les nouveaux utilisateurs, présentation de l'assistant (proposition 1 ou 2).
 
 ## Champs et filtres
@@ -27,7 +27,7 @@ Référence visuelle seulement : la maquette Smart Collab reprend la disposition
 | Champ | Type | Obligatoire | Précisions |
 |---|---|---|---|
 | Style des icônes | choix | oui | Trait, A à D (Pastille retirée le 01/12/2026) ; par défaut B · Multicolore (valeur par défaut fixée par l'entreprise) |
-| Palette des icônes | choix | oui | Smart Collab (par défaut), Marine & Or, Ivoire, Éclat (couleurs des icônes Présences et RH, remplace Kente), Lagune ; aperçu en Multicolore quand le style est Trait. Textes fr / en : « Palette des icônes » / « Icon palette » |
+| Palette des icônes | choix | oui | Smart Collab (par défaut), Éclat, Ivoire (trois palettes, décision du 02/12/2026) ; aperçu en Multicolore quand le style est Trait. Textes fr / en : « Palette des icônes » / « Icon palette » |
 | Taille des icônes | choix | oui | Petite 44, Moyenne 56, Grande 72 (par défaut), Très grande 88 px |
 | Présentation de l'assistant | choix | oui | Proposition 1 (par défaut) ou 2 ; réglage de l'entreprise |
 

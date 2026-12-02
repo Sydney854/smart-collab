@@ -472,21 +472,13 @@
         "name": "Smart Collab",
         "hint": "Les couleurs d'origine (par défaut)"
       },
-      "marine-or": {
-        "name": "Marine & Or",
-        "hint": "Bleu marine, or, bleu clair et sable"
-      },
-      "ivoire": {
-        "name": "Ivoire",
-        "hint": "Orange et vert, bleu marine profond"
-      },
       "eclat": {
         "name": "Éclat",
         "hint": "Orange, violet, turquoise et bleu"
       },
-      "lagune": {
-        "name": "Lagune",
-        "hint": "Turquoise, corail, bleu nuit et sable"
+      "ivoire": {
+        "name": "Ivoire",
+        "hint": "Orange et vert, bleu marine profond"
       }
     },
     "iconSize": "Taille des icônes de modules",

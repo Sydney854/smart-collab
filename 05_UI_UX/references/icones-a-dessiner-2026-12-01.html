@@ -72,14 +72,14 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
 
 <main class="band"><div class="wrap">
   <header>
-    <h1>Achats et Ventes, d'après vos images</h1>
-    <p class="lead">Achats (poignée de main) et Ventes (sac et étiquette « % ») redessinés d'après vos deux images, quatre variantes chacune. Présences (variante 4) et RH (variante 1) sont validées et rangées avec les autres plus bas ; la palette Éclat remplace Kente.</p>
+    <h1>Ventes, Achats et Paie, d'après vos images</h1>
+    <p class="lead">Ventes (chariot de cartons), Achats (sac, courbe et caddie) et Paie (cartes et pièces) redessinés d'après vos trois images, quatre variantes chacune. Les palettes sont réduites à Smart Collab, Éclat et Ivoire.</p>
   </header>
 
   <section class="ins" aria-labelledby="ins-t">
     <h2 id="ins-t">À savoir</h2>
-    <ul><li>Vos images ont un <b>fond carré à bandes</b> (turquoise, marine, violet) : c'est proche de la Pastille retirée. Les variantes 1 et 4 le gardent, les variantes 2 et 3 dessinent l'objet seul, comme les 23 autres icônes.</li><li>Avec un fond, l'icône ressort plus que ses voisines dans la mosaïque.</li></ul>
-    <ul><li>Ma préférence : <b>variante 2</b> pour les deux, pour rester cohérent avec les autres icônes ; <b>variante 1</b> si vous voulez l'aspect exact de vos images.</li><li>Les couleurs suivent les palettes et le style choisi (Dégradé compris).</li></ul>
+    <ul><li><b>Paie</b> : les pièces de votre image portent le poisson-scie, emblème de la BCEAO, écarté le 01/12 (risque de laisser croire à un agrément). Les pièces sont dessinées sans lui : un anneau ou un « F ».</li><li>Vos images ont beaucoup de petits détails : en petite taille, les variantes simplifiées restent plus lisibles.</li></ul>
+    <ul><li>Ma préférence : <b>Ventes 2</b> (cartons pleins), <b>Achats 1</b> (fidèle), <b>Paie 1</b> (fidèle, sans emblème).</li><li>Les couleurs (violet, bleu, vert) suivent les palettes et le style choisi.</li></ul>
   </section>
 
   <div class="ctrls" role="group" aria-label="Réglages d'affichage">
@@ -249,10 +249,8 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
   const BASE = { ...P };
   const PALETTES = [
     { id: "smart", name: "Smart Collab", note: "Les couleurs actuelles, pour comparer.", p: {} },
-    { id: "marine-or", name: "Marine & Or", note: "Les couleurs de Smart Collab : bleu marine, or, bleu clair et sable.", p: { gold: "#d9a13b", coral: "#e0b25a", teal: "#3f6fb5", blue: "#33467a", orange: "#c98a2b", green: "#5b8def", violet: "#2b3a67", pink: "#e8c27a", plum: "#4a5c93", sky: "#5b8def", indigo: "#33467a", navy: "#22305a", sand: "#f0d49a", red: "#b8862e" } },
     { id: "ivoire", name: "Ivoire", note: "Orange et vert du pays, avec un bleu marine profond.", p: { gold: "#f7a21b", coral: "#f77f00", teal: "#009e60", blue: "#12213f", orange: "#f77f00", green: "#009e60", violet: "#0b6e4f", pink: "#f9a03f", plum: "#12213f", sky: "#00b377", indigo: "#12213f", navy: "#12213f", sand: "#fad7a0", red: "#e4572e" } },
     { id: "eclat", name: "Éclat", note: "Orange, violet, turquoise et bleu, comme vos icônes Présences et RH (remplace Kente).", p: { gold: "#f7a21b", coral: "#f57c2a", teal: "#17b5a5", blue: "#1e88e5", orange: "#f59e0b", green: "#14b8a6", violet: "#9c27b0", pink: "#d63aaf", plum: "#7b1fa2", sky: "#29b6f6", indigo: "#5e35b1", navy: "#4a148c", sand: "#ffd08a", red: "#e53935" } },
-    { id: "lagune", name: "Lagune", note: "Turquoise, corail, bleu nuit et sable : plus frais.", p: { gold: "#f5c48a", coral: "#f07c6c", teal: "#0e9aa7", blue: "#1e3a5f", orange: "#f07c6c", green: "#0e9aa7", violet: "#1e3a5f", pink: "#f49b8e", plum: "#2e5a87", sky: "#38bdf8", indigo: "#1e3a5f", navy: "#1e3a5f", sand: "#f5e1b8", red: "#e5484d" } },
   ];
   /* Présences et RH redessinées d'après vos images (01/12) */
   const PERS = (cx, cy, r, bw, by, role, b = false) => [["circle", (b ? B : (o) => o)({ cx, cy, r }), role], ["path", (b ? B : (o) => o)({ d: `M${cx - bw} ${by}a${bw} ${bw} 0 0 1 ${2 * bw} 0Z` }), role]];
@@ -261,33 +259,42 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
   const BADGE = (cx, cy, r) => [["circle", { cx, cy, r: r + 2 }, "w"], ["circle", { cx, cy, r }, "p"], L(`M${cx - r * 0.45} ${cy}l${r * 0.3} ${r * 0.3} ${r * 0.55}-${r * 0.6}`, 2.6)];
   const CLOCKB = (cx, cy, r) => [["circle", { cx, cy, r: r + 2 }, "w"], ["circle", { cx, cy, r }, "p"], L(`M${cx} ${cy - r * 0.55}v${r * 0.55}l${r * 0.4} ${r * 0.3}`, 2.4)];
   const SMALL3 = (dy = 0) => [...PERS(13, 20 + dy, 4.5, 7.5, 35 + dy, "s"), ...PERS(35, 20 + dy, 4.5, 7.5, 35 + dy, "t"), ...PERS(24, 16 + dy, 6, 10, 35 + dy, "p")];
-  /* Achats (poignée de main) et Ventes (sac et étiquette), d'après vos images */
-  const TILE = (bands = true) => [["rect", { x: 2, y: 2, width: 44, height: 44, rx: 10 }, "p"], ...(bands ? [["rect", { x: 2, y: 2, width: 44, height: 14, rx: 10 }, "s"], ["rect", { x: 2, y: 11, width: 44, height: 9 }, "n"]] : [])];
-  const HS = "translate(6 10.5) scale(1.5)";
-  const HAND_L = ["M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3", "M3 4h8", "m11 17 2 2a1 1 0 1 0 3-3"];
-  const HAND_R = ["m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4", "m21 3 1 11h-2"];
-  const SHAKE = (l = "w", r = "w") => [...HAND_L.map((d) => L(d, 2, l, { transform: HS })), ...HAND_R.map((d) => L(d, 2, r, { transform: HS }))];
-  const SHRAYS = (role = "w", y = 3.5) => [L(`M24 ${y}v4`, 2.4, role), L(`M17 ${y + 2}l2 3`, 2.4, role), L(`M31 ${y + 2}l-2 3`, 2.4, role)];
-  const BAG = (role = "w", h = "w", dy = 0) => [L(`M18 ${18 + dy}v-3.5a6 6 0 0 1 12 0v3.5`, 3, h), ["path", { d: `M10 ${18 + dy}h28l-2.4 22a2.5 2.5 0 0 1-2.5 2.2H14.9a2.5 2.5 0 0 1-2.5-2.2Z` }, role]];
-  const TG = "translate(35 31) rotate(-30) scale(1.2)";
-  const PCT = "translate(34 31.5)";
-  const TAG = (role = "p", outline = true) => [
-    ...(outline ? [["path", { d: "M-8.5 -8.5h8.5l7.5 8.5-7.5 8.5h-8.5a2.5 2.5 0 0 1-2.5-2.5V-6a2.5 2.5 0 0 1 2.5-2.5Z", transform: TG }, "w"]] : []),
-    ["path", { d: "M-7 -7h7l6 7-6 7h-7a2 2 0 0 1-2-2V-5a2 2 0 0 1 2-2Z", transform: TG }, role],
-    ["circle", { cx: -3, cy: -3, r: 1.6, transform: PCT }, "w"], ["circle", { cx: 3, cy: 3, r: 1.6, transform: PCT }, "w"], L("M-3.5 4.5 3.5-4.5", 1.6, "w", { transform: PCT }),
-  ];
+  /* Ventes (chariot et cartons), Achats (sac, courbe, caddie), Paie (cartes et pièces) : d'après vos images (02/12) */
+  const ARROWS = (role = "s", w = 2.6) => [L("M12.9 41.8A21 21 0 0 1 16.8 4.3", w, role), L("M12.5 3.1L16.8 4.3L14.2 8", w, role), L("M26.9 3.2A21 21 0 0 1 39.6 38.1", w, role), L("M44 37L39.6 38.1L40.2 33.6", w, role)];
+  const BOXES = (role = "p", line = false) => [[21, 22], [28.5, 22], [24.75, 13.5]].flatMap(([x, y]) => line
+    ? [L(`M${x} ${y}h7v8h-7Z`, 1.8, role), L(`M${x + 2.5} ${y}v2.5h2v-2.5`, 1.4, role)]
+    : [["rect", { x, y, width: 7, height: 8, rx: 1 }, role], ["rect", { x: x + 2.5, y, width: 2, height: 2.6 }, "w"]]);
+  const TRUCK = (role = "p", w = 2.2) => [L("M11 13h3.5a2.5 2.5 0 0 1 2.5 2.5V31", w, role), L("M20.5 32.5H36", w, role), L("M17 29.5a3 3 0 1 1 0 6a3 3 0 1 1 0-6", w, role)];
+  const OKB = (cx, cy, r, ring = false) => ring
+    ? [["circle", { cx, cy, r: r + 1.6 }, "w"], L(`M${cx} ${cy - r}a${r} ${r} 0 1 1 0 ${2 * r}a${r} ${r} 0 1 1 0-${2 * r}`, 2.2, "ok"), L(`M${cx - r * 0.42} ${cy}l${r * 0.3} ${r * 0.3} ${r * 0.55}-${r * 0.55}`, 2.2, "ok")]
+    : [["circle", { cx, cy, r: r + 1.6 }, "w"], ["circle", { cx, cy, r }, "ok"], L(`M${cx - r * 0.42} ${cy}l${r * 0.3} ${r * 0.3} ${r * 0.55}-${r * 0.55}`, 2.4, "w")];
+  const BAG2 = (dx = 0) => [L(`M${13 + dx} 15v-3.5a5.5 5.5 0 0 1 11 0V15`, 2.6, "p"), ["path", { d: `M${7 + dx} 15h23l2 25.5a2 2 0 0 1-2 2.2H${7 + dx}a2 2 0 0 1-2-2.2Z` }, "p"],
+    ["circle", { cx: 11.5 + dx, cy: 30, r: 1.7 }, "w"], ["circle", { cx: 17.5 + dx, cy: 37, r: 1.7 }, "w"], L(`M${11 + dx} 38 ${18 + dx} 29`, 1.6, "w")];
+  const UP = [L("M21 30l6.5-6.5 5 4.5 10-10", 3.6, "w"), L("M21 30l6.5-6.5 5 4.5 10-10", 2.4, "ok"), L("M37 17.5h5.5V23", 2.4, "ok")];
+  const CART = [L("M24.5 30.5h2.5l3 10.5h12", 4, "w"), ["path", { d: "M27.5 32h17l-2.6 7.5H29.6Z" }, "s"], L("M24.5 30.5h2.5l3 10.5h12", 2, "s"), ["circle", { cx: 31.5, cy: 44.5, r: 1.8 }, "s"], ["circle", { cx: 40, cy: 44.5, r: 1.8 }, "s"]];
+  const CR = "rotate(-14 30 25)";
+  const CARDS = (front = "p", back = "s") => [["rect", { x: 14, y: 14, width: 31, height: 20, rx: 3, transform: CR }, back], ["rect", { x: 14, y: 18, width: 31, height: 2.4, transform: CR }, "w"], ["rect", { x: 14, y: 22, width: 31, height: 2.4, transform: CR }, "w"],
+    ["rect", { x: 3, y: 23, width: 30, height: 20, rx: 3.5 }, front], L("M8 28.5h4.5a1.8 1.8 0 0 1 1.8 1.8v.6a1.8 1.8 0 0 1-1.8 1.8H8a1.8 1.8 0 0 1-1.8-1.8v-.6A1.8 1.8 0 0 1 8 28.5Z", 1.6), L("M27 29.4a1.8 1.8 0 1 1 0 3.6a1.8 1.8 0 1 1 0-3.6", 1.6), ...[6.5, 13, 19.5, 26].map((x) => BAR(x, 37.5, 4, "w", 1.6))];
+  const COIN = (cx, cy, r, mark = "ring") => [["circle", { cx, cy, r }, "t"], mark === "ring" ? L(`M${cx} ${cy - r * 0.6}a${r * 0.6} ${r * 0.6} 0 1 1 0 ${r * 1.2}a${r * 0.6} ${r * 0.6} 0 1 1 0-${r * 1.2}`, 1.4) : L(`M${cx - 1.2} ${cy + 3}v-6h3.5M${cx - 1.2} ${cy}h2.8`, 1.6)];
+  const GROW = (arr, t = "translate(-5 -3.5) scale(1.2)") => arr.map((sh) => [sh[0], { ...sh[1], transform: t }, sh[2]]);
   const MODS = [
-    { id: "purchase", name: "Achats", fam: "Supply Chain", color: "plum", desc: "D'après votre image 1 : une poignée de main et des rayons, sur un fond violet à bandes turquoise et marine.", props: [
-      { badge: "Variante 1 · fidèle", idea: "Comme votre image : fond violet, bandes turquoise et marine en haut, poignée de main et rayons blancs.", trio: ["plum", "teal", "navy"], shapes: [...TILE(), ...SHRAYS("w", 4), ...SHAKE()] },
-      { badge: "Variante 2", idea: "Sans fond : les deux mains en deux couleurs, rayons marine.", trio: ["plum", "teal", "navy"], shapes: [...SHRAYS("n", 2), ...SHAKE("s", "p").map((s) => [s[0], { ...s[1], "stroke-width": 2.4 }, s[2]])] },
-      { badge: "Variante 3", idea: "La poignée de main blanche dans un rond violet.", trio: ["plum", "teal", "navy"], shapes: [["circle", { cx: 24, cy: 24, r: 22 }, "p"], ...SHRAYS("w", 5), ...SHAKE()] },
-      { badge: "Variante 4", idea: "Fond violet uni, sans bandes : plus sobre en petit.", trio: ["plum", "teal", "navy"], shapes: [...TILE(false), ...SHRAYS("w", 4), ...SHAKE()] },
+    { id: "sales", name: "Ventes", fam: "Ventes", color: "plum", desc: "D'après votre image 1 : un chariot de cartons, deux flèches qui tournent et une pastille verte cochée.", props: [
+      { badge: "Variante 1 · fidèle", idea: "Comme votre image, tout en traits : flèches bleues, chariot et cartons violets, pastille verte.", trio: ["plum", "blue", "green"], shapes: [...ARROWS(), ...GROW([...TRUCK(), ...BOXES("p", true)]), ...OKB(35, 39, 6.5, true)] },
+      { badge: "Variante 2", idea: "Cartons pleins, plus lisibles en petit ; flèches et chariot en traits, pastille verte pleine.", trio: ["plum", "blue", "green"], shapes: [...ARROWS(), ...GROW([...TRUCK("n"), ...BOXES("p")]), ...OKB(35, 39, 6.5)] },
+      { badge: "Variante 3", idea: "Sans les flèches : chariot, cartons et pastille plus grands.", trio: ["plum", "blue", "green"], shapes: [...TRUCK("n", 2.6).map((s) => [s[0], { ...s[1], transform: "translate(-6 -4) scale(1.25)" }, s[2]]), ...BOXES("p").map((s) => [s[0], { ...s[1], transform: "translate(-6 -4) scale(1.25)" }, s[2]]), ...OKB(36, 38, 7.5)] },
+      { badge: "Variante 4", idea: "Les flèches et les cartons seuls (le cycle de la vente), pastille verte.", trio: ["plum", "blue", "green"], shapes: [...ARROWS(), ...GROW(BOXES("p"), "translate(-15.5 -6) scale(1.5)"), ...OKB(35, 39, 6.5)] },
     ] },
-    { id: "sales", name: "Ventes", fam: "Ventes", color: "plum", desc: "D'après votre image 2 : un sac de courses blanc et une étiquette « % » violette.", props: [
-      { badge: "Variante 1 · fidèle", idea: "Comme votre image : fond violet à bandes turquoise et marine, sac blanc, étiquette violette bordée de blanc.", trio: ["plum", "teal", "navy"], shapes: [...TILE(), ...BAG("w", "w", 2), ...TAG()] },
-      { badge: "Variante 2", idea: "Sans fond : sac violet, anse marine, étiquette turquoise.", trio: ["plum", "teal", "navy"], shapes: [...BAG("p", "n"), ...TAG("s")] },
-      { badge: "Variante 3", idea: "Sac turquoise et étiquette violette, l'étiquette au premier plan.", trio: ["plum", "teal", "navy"], shapes: [...BAG("s", "n"), ...TAG("p")] },
-      { badge: "Variante 4", idea: "Fond violet uni, sans bandes, sac blanc et étiquette.", trio: ["plum", "teal", "navy"], shapes: [...TILE(false), ...BAG("w", "w", 2), ...TAG()] },
+    { id: "purchase", name: "Achats", fam: "Supply Chain", color: "plum", desc: "D'après votre image 2 : un sac « % », une courbe verte qui monte et un caddie bleu.", props: [
+      { badge: "Variante 1 · fidèle", idea: "Comme votre image : sac violet avec « % », courbe verte qui monte, caddie bleu devant.", trio: ["plum", "blue", "green"], shapes: [...BAG2(), ...UP, ...CART] },
+      { badge: "Variante 2", idea: "Sans la courbe : le sac et le caddie.", trio: ["plum", "blue", "green"], shapes: [...BAG2(), ...CART] },
+      { badge: "Variante 3", idea: "Sans le caddie : le sac et la courbe verte.", trio: ["plum", "blue", "green"], shapes: [...BAG2(), ...UP] },
+      { badge: "Variante 4", idea: "Le caddie bleu en grand, la courbe verte au-dessus.", trio: ["plum", "blue", "green"], shapes: [...UP.map((s) => [s[0], { ...s[1], transform: "translate(-16 -14)" }, s[2]]), ...CART.slice(1).map((s) => [s[0], { ...s[1], transform: "translate(-30 -40) scale(1.75)" }, s[2]])] },
+    ] },
+    { id: "payroll", name: "Paie", fam: "Ressources humaines", color: "blue", desc: "D'après votre image 3 : deux cartes de paiement et deux pièces vertes. Pièces sans le poisson-scie (emblème de la BCEAO, écarté le 01/12).", props: [
+      { badge: "Variante 1 · fidèle", idea: "Comme votre image : carte bleue devant une carte violette, deux pièces vertes marquées d'un anneau.", trio: ["blue", "plum", "green"], shapes: [...COIN(28, 12, 6.5), ...CARDS().slice(0, 3), ...COIN(11, 10, 7.5), ...CARDS().slice(3)] },
+      { badge: "Variante 2", idea: "Pièces marquées d'un « F » (franc).", trio: ["blue", "plum", "green"], shapes: [...COIN(28, 12, 6.5, "F"), ...CARDS().slice(0, 3), ...COIN(11, 10, 7.5, "F"), ...CARDS().slice(3)] },
+      { badge: "Variante 3", idea: "Une seule pièce, plus grande, au-dessus des cartes.", trio: ["blue", "plum", "green"], shapes: [...CARDS().slice(0, 3), ...COIN(12, 11, 9), ...CARDS().slice(3)] },
+      { badge: "Variante 4", idea: "Les deux cartes et une pastille verte cochée : la paie est versée.", trio: ["blue", "plum", "green"], shapes: [...CARDS(), ...OKB(38, 38, 7)] },
     ] },
   ];
 
@@ -372,7 +379,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
     const lines = MODS.map((m, i) => `${i + 1}. ${m.name} : variante ${document.querySelector(`input[name="${m.id}"]:checked`)?.value ?? "1"}`);
     const v = document.querySelector("#pals input:checked")?.value ?? "smart";
     const n = PALETTES.find((x) => x.id === v).name;
-    document.getElementById("out").textContent = `Achats et Ventes :\n${lines.join("\n")}\n3. Ma palette préférée : ${n}.\n4. Corrections éventuelles : …\nStyle utilisé pour juger : ${STYLES.find(([k]) => k === style)[1]}.`;
+    document.getElementById("out").textContent = `Ventes, Achats et Paie :\n${lines.join("\n")}\n3. Ma palette préférée : ${n}.\n4. Corrections éventuelles : …\nStyle utilisé pour juger : ${STYLES.find(([k]) => k === style)[1]}.`;
   }
   document.addEventListener("click", (e) => {
     const s = e.target.closest("#segStyle button"); if (s) { style = s.dataset.v; render(); }

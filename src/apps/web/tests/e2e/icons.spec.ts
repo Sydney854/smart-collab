@@ -36,13 +36,13 @@ test("Paramètres → Apparence : le style choisi s'applique aux tuiles et reste
 test("Paramètres → Apparence : la palette choisie s'applique aux tuiles et reste après rechargement", async ({ page }) => {
   await open(page, "/?ecran=settings");
   const group = page.getByTestId("setting-palette");
-  await expect(group.getByRole("radio")).toHaveCount(5);
+  await expect(group.getByRole("radio")).toHaveCount(3);
   await expect(group.getByRole("radio", { name: /Smart Collab/ })).toHaveAttribute("aria-checked", "true");
-  await group.getByRole("radio", { name: /Lagune/ }).click();
-  await expect(group.getByRole("radio", { name: /Lagune/ })).toHaveAttribute("aria-checked", "true");
+  await group.getByRole("radio", { name: /Éclat/ }).click();
+  await expect(group.getByRole("radio", { name: /Éclat/ })).toHaveAttribute("aria-checked", "true");
   await page.context().addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
   await page.goto("/");
-  await expect(page.locator("[data-tile=sales] svg[data-module=sales]")).toHaveAttribute("data-palette", "lagune");
+  await expect(page.locator("[data-tile=sales] svg[data-module=sales]")).toHaveAttribute("data-palette", "eclat");
 });
 
 test("Paramètres → Apparence : la taille change les tuiles ; sur téléphone elle reste Moyenne", async ({ page, isMobile }) => {
@@ -177,8 +177,8 @@ test("ancien réglage « Pastille » (retirée le 01/12/2026) : retour au Multic
 });
 
 test("la palette choisie s'applique aussi dans l'App Store", async ({ page }) => {
-  await open(page, "/?ecran=apps", { "sc-icon-palette": "lagune" });
+  await open(page, "/?ecran=apps", { "sc-icon-palette": "eclat" });
   const icons = page.locator("[data-app] svg[data-module]");
   await expect(icons.first()).toBeVisible();
-  for (const p of await icons.evaluateAll((els) => els.map((e) => e.getAttribute("data-palette")))) expect(p).toBe("lagune");
+  for (const p of await icons.evaluateAll((els) => els.map((e) => e.getAttribute("data-palette")))) expect(p).toBe("eclat");
 });

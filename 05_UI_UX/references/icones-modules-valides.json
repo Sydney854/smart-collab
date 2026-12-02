@@ -1768,44 +1768,6 @@
       "nom": "Smart Collab",
       "couleurs": {}
     },
-    "marine-or": {
-      "nom": "Marine & Or",
-      "couleurs": {
-        "gold": "#D9A13B",
-        "coral": "#E0B25A",
-        "teal": "#3F6FB5",
-        "blue": "#33467A",
-        "orange": "#C98A2B",
-        "green": "#5B8DEF",
-        "violet": "#2B3A67",
-        "pink": "#E8C27A",
-        "plum": "#4A5C93",
-        "sky": "#5B8DEF",
-        "indigo": "#33467A",
-        "navy": "#22305A",
-        "sand": "#F0D49A",
-        "red": "#B8862E"
-      }
-    },
-    "ivoire": {
-      "nom": "Ivoire",
-      "couleurs": {
-        "gold": "#F7A21B",
-        "coral": "#F77F00",
-        "teal": "#009E60",
-        "blue": "#12213F",
-        "orange": "#F77F00",
-        "green": "#009E60",
-        "violet": "#0B6E4F",
-        "pink": "#F9A03F",
-        "plum": "#12213F",
-        "sky": "#00B377",
-        "indigo": "#12213F",
-        "navy": "#12213F",
-        "sand": "#FAD7A0",
-        "red": "#E4572E"
-      }
-    },
     "eclat": {
       "nom": "Éclat",
       "couleurs": {
@@ -1825,23 +1787,23 @@
         "red": "#E53935"
       }
     },
-    "lagune": {
-      "nom": "Lagune",
+    "ivoire": {
+      "nom": "Ivoire",
       "couleurs": {
-        "gold": "#F5C48A",
-        "coral": "#F07C6C",
-        "teal": "#0E9AA7",
-        "blue": "#1E3A5F",
-        "orange": "#F07C6C",
-        "green": "#0E9AA7",
-        "violet": "#1E3A5F",
-        "pink": "#F49B8E",
-        "plum": "#2E5A87",
-        "sky": "#38BDF8",
-        "indigo": "#1E3A5F",
-        "navy": "#1E3A5F",
-        "sand": "#F5E1B8",
-        "red": "#E5484D"
+        "gold": "#F7A21B",
+        "coral": "#F77F00",
+        "teal": "#009E60",
+        "blue": "#12213F",
+        "orange": "#F77F00",
+        "green": "#009E60",
+        "violet": "#0B6E4F",
+        "pink": "#F9A03F",
+        "plum": "#12213F",
+        "sky": "#00B377",
+        "indigo": "#12213F",
+        "navy": "#12213F",
+        "sand": "#FAD7A0",
+        "red": "#E4572E"
       }
     }
   },
