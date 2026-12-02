@@ -150,6 +150,124 @@
       "formes": [
         {
           "balise": "path",
+          "role": "p",
+          "attributs": {
+            "d": "M13 15v-3.5a5.5 5.5 0 0 1 11 0V15",
+            "fill": "none",
+            "stroke-width": 2.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "p",
+          "attributs": {
+            "d": "M7 15h23l2 25.5a2 2 0 0 1-2 2.2H7a2 2 0 0 1-2-2.2Z"
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "w",
+          "attributs": {
+            "cx": 11.5,
+            "cy": 30,
+            "r": 1.7
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "w",
+          "attributs": {
+            "cx": 17.5,
+            "cy": 37,
+            "r": 1.7
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M11 38 18 29",
+            "fill": "none",
+            "stroke-width": 1.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "ok",
+          "attributs": {
+            "d": "M21 30l6.5-6.5 5 4.5 10-10",
+            "fill": "none",
+            "stroke-width": 2.4,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "ok",
+          "attributs": {
+            "d": "M37 17.5h5.5V23",
+            "fill": "none",
+            "stroke-width": 2.4,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "s",
+          "attributs": {
+            "d": "M27.5 32h17l-2.6 7.5H29.6Z"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "s",
+          "attributs": {
+            "d": "M24.5 30.5h2.5l3 10.5h12",
+            "fill": "none",
+            "stroke-width": 2,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "s",
+          "attributs": {
+            "cx": 31.5,
+            "cy": 44.5,
+            "r": 1.8
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "s",
+          "attributs": {
+            "cx": 40,
+            "cy": 44.5,
+            "r": 1.8
+          }
+        }
+      ]
+    },
+    {
+      "id": "purchase",
+      "nom": "Achats",
+      "validee_le": "2026-12-02",
+      "couleur_module": "plum",
+      "trio": [
+        "plum",
+        "blue",
+        "green"
+      ],
+      "formes": [
+        {
+          "balise": "path",
           "role": "s",
           "attributs": {
             "d": "M12.9 41.8A21 21 0 0 1 16.8 4.3",
@@ -324,124 +442,6 @@
             "stroke-width": 2.4,
             "stroke-linecap": "round",
             "stroke-linejoin": "round"
-          }
-        }
-      ]
-    },
-    {
-      "id": "purchase",
-      "nom": "Achats",
-      "validee_le": "2026-12-02",
-      "couleur_module": "plum",
-      "trio": [
-        "plum",
-        "blue",
-        "green"
-      ],
-      "formes": [
-        {
-          "balise": "path",
-          "role": "p",
-          "attributs": {
-            "d": "M13 15v-3.5a5.5 5.5 0 0 1 11 0V15",
-            "fill": "none",
-            "stroke-width": 2.6,
-            "stroke-linecap": "round",
-            "stroke-linejoin": "round"
-          }
-        },
-        {
-          "balise": "path",
-          "role": "p",
-          "attributs": {
-            "d": "M7 15h23l2 25.5a2 2 0 0 1-2 2.2H7a2 2 0 0 1-2-2.2Z"
-          }
-        },
-        {
-          "balise": "circle",
-          "role": "w",
-          "attributs": {
-            "cx": 11.5,
-            "cy": 30,
-            "r": 1.7
-          }
-        },
-        {
-          "balise": "circle",
-          "role": "w",
-          "attributs": {
-            "cx": 17.5,
-            "cy": 37,
-            "r": 1.7
-          }
-        },
-        {
-          "balise": "path",
-          "role": "w",
-          "attributs": {
-            "d": "M11 38 18 29",
-            "fill": "none",
-            "stroke-width": 1.6,
-            "stroke-linecap": "round",
-            "stroke-linejoin": "round"
-          }
-        },
-        {
-          "balise": "path",
-          "role": "ok",
-          "attributs": {
-            "d": "M21 30l6.5-6.5 5 4.5 10-10",
-            "fill": "none",
-            "stroke-width": 2.4,
-            "stroke-linecap": "round",
-            "stroke-linejoin": "round"
-          }
-        },
-        {
-          "balise": "path",
-          "role": "ok",
-          "attributs": {
-            "d": "M37 17.5h5.5V23",
-            "fill": "none",
-            "stroke-width": 2.4,
-            "stroke-linecap": "round",
-            "stroke-linejoin": "round"
-          }
-        },
-        {
-          "balise": "path",
-          "role": "s",
-          "attributs": {
-            "d": "M27.5 32h17l-2.6 7.5H29.6Z"
-          }
-        },
-        {
-          "balise": "path",
-          "role": "s",
-          "attributs": {
-            "d": "M24.5 30.5h2.5l3 10.5h12",
-            "fill": "none",
-            "stroke-width": 2,
-            "stroke-linecap": "round",
-            "stroke-linejoin": "round"
-          }
-        },
-        {
-          "balise": "circle",
-          "role": "s",
-          "attributs": {
-            "cx": 31.5,
-            "cy": 44.5,
-            "r": 1.8
-          }
-        },
-        {
-          "balise": "circle",
-          "role": "s",
-          "attributs": {
-            "cx": 40,
-            "cy": 44.5,
-            "r": 1.8
           }
         }
       ]

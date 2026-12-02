@@ -60,6 +60,24 @@ export const MODULE_ICONS = {
     color: "plum",
     trio: ["plum", "blue", "green"],
     shapes: [
+      ["path", { d: "M13 15v-3.5a5.5 5.5 0 0 1 11 0V15", stroke: "line", strokeWidth: 2.6 }, "p"],
+      ["path", { d: "M7 15h23l2 25.5a2 2 0 0 1-2 2.2H7a2 2 0 0 1-2-2.2Z" }, "p"],
+      ["circle", { cx: 11.5, cy: 30, r: 1.7 }, "w"],
+      ["circle", { cx: 17.5, cy: 37, r: 1.7 }, "w"],
+      ["path", { d: "M11 38 18 29", stroke: "line", strokeWidth: 1.6 }, "w"],
+      ["path", { d: "M21 30l6.5-6.5 5 4.5 10-10", stroke: "line", strokeWidth: 2.4 }, "ok"],
+      ["path", { d: "M37 17.5h5.5V23", stroke: "line", strokeWidth: 2.4 }, "ok"],
+      ["path", { d: "M27.5 32h17l-2.6 7.5H29.6Z" }, "s"],
+      ["path", { d: "M24.5 30.5h2.5l3 10.5h12", stroke: "line", strokeWidth: 2 }, "s"],
+      ["circle", { cx: 31.5, cy: 44.5, r: 1.8 }, "s"],
+      ["circle", { cx: 40, cy: 44.5, r: 1.8 }, "s"],
+    ],
+  },
+  // Achats — validé le 2026-12-02
+  purchases: {
+    color: "plum",
+    trio: ["plum", "blue", "green"],
+    shapes: [
       ["path", { d: "M12.9 41.8A21 21 0 0 1 16.8 4.3", stroke: "line", strokeWidth: 2.6 }, "s"],
       ["path", { d: "M12.5 3.1L16.8 4.3L14.2 8", stroke: "line", strokeWidth: 2.6 }, "s"],
       ["path", { d: "M26.9 3.2A21 21 0 0 1 39.6 38.1", stroke: "line", strokeWidth: 2.6 }, "s"],
@@ -76,24 +94,6 @@ export const MODULE_ICONS = {
       ["circle", { cx: 35, cy: 39, r: 8.1 }, "w"],
       ["circle", { cx: 35, cy: 39, r: 6.5 }, "ok"],
       ["path", { d: "M32.27 39l1.95 1.95 3.575-3.575", stroke: "line", strokeWidth: 2.4 }, "w"],
-    ],
-  },
-  // Achats — validé le 2026-12-02
-  purchases: {
-    color: "plum",
-    trio: ["plum", "blue", "green"],
-    shapes: [
-      ["path", { d: "M13 15v-3.5a5.5 5.5 0 0 1 11 0V15", stroke: "line", strokeWidth: 2.6 }, "p"],
-      ["path", { d: "M7 15h23l2 25.5a2 2 0 0 1-2 2.2H7a2 2 0 0 1-2-2.2Z" }, "p"],
-      ["circle", { cx: 11.5, cy: 30, r: 1.7 }, "w"],
-      ["circle", { cx: 17.5, cy: 37, r: 1.7 }, "w"],
-      ["path", { d: "M11 38 18 29", stroke: "line", strokeWidth: 1.6 }, "w"],
-      ["path", { d: "M21 30l6.5-6.5 5 4.5 10-10", stroke: "line", strokeWidth: 2.4 }, "ok"],
-      ["path", { d: "M37 17.5h5.5V23", stroke: "line", strokeWidth: 2.4 }, "ok"],
-      ["path", { d: "M27.5 32h17l-2.6 7.5H29.6Z" }, "s"],
-      ["path", { d: "M24.5 30.5h2.5l3 10.5h12", stroke: "line", strokeWidth: 2 }, "s"],
-      ["circle", { cx: 31.5, cy: 44.5, r: 1.8 }, "s"],
-      ["circle", { cx: 40, cy: 44.5, r: 1.8 }, "s"],
     ],
   },
   // RH / Employés — validé le 2026-12-01
