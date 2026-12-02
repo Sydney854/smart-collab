@@ -40,10 +40,16 @@ begin
 end $$;
 
 -- Échec d'un abonné : relance espacée, autres événements non bloqués, mis de côté après 10 échecs, jamais supprimé
+-- (réaction remplacée le temps du test : elle échoue pour « core.app.test_fail » ; la transaction est annulée à la fin)
+create or replace function app.handle_event(p_app text, e public.event_outbox) returns void
+language plpgsql volatile security definer set search_path = '' as $f$
+begin
+  if e.type = 'core.app.test_fail' then raise exception 'Échec simulé pour %', p_app; end if;
+end $f$;
 do $$
 declare ev uuid; ok uuid;
 begin
-  insert into public.event_outbox (tenant_id, type, payload) values ('aaaaaaaa-0000-0000-0000-000000000001', 'test.fail', '{}') returning id into ev;
+  insert into public.event_outbox (tenant_id, type, payload) values ('aaaaaaaa-0000-0000-0000-000000000001', 'core.app.test_fail', '{}') returning id into ev;
   insert into public.event_outbox (tenant_id, type, payload) values ('aaaaaaaa-0000-0000-0000-000000000001', 'inventory.stock.moved', '{}') returning id into ok;
   perform app.process_outbox(10);
   assert (select attempts from public.event_outbox where id = ev) = 1, 'Échec non compté';
@@ -71,20 +77,24 @@ do $$ begin
   perform public.install_app('crm');
   assert (select status from public.bridge_installations where bridge_id = 'pos_crm') = 'active', 'Pont non réactivé';
   -- Rejouer un événement mis de côté (administrateur)
-  perform public.replay_event((select id from public.event_outbox where type = 'test.fail'));
-  assert (select parked_at from public.event_outbox where type = 'test.fail') is null, 'Événement non remis en file';
+  perform public.replay_event((select id from public.event_outbox where type = 'core.app.test_fail'));
+  assert (select parked_at from public.event_outbox where type = 'core.app.test_fail') is null, 'Événement non remis en file';
 end $$;
 reset role;
 do $$ begin
   assert exists (select 1 from public.audit_log where entity = 'bridge' and entity_id = 'pos_crm' and action = 'install'), 'Pont non tracé';
   assert exists (select 1 from public.audit_log where entity = 'event' and action = 'replay'), 'Relance non tracée';
 end $$;
+select set_config('sc.event_a', (select id::text from public.event_outbox where type = 'core.app.test_fail'), true);
+update public.event_outbox set parked_at = now() where type = 'core.app.test_fail';
 select set_config('request.jwt.claims', '{"sub":"b2000000-0000-0000-0000-000000000002","tenant_id":"bbbbbbbb-0000-0000-0000-000000000002","role":"authenticated"}', true);
 set local role authenticated;
 do $$ begin
+  assert (select count(*) from public.event_deliveries) > 0, 'B ne voit pas ses propres livraisons';
+  assert (select count(*) from public.bridge_installations) > 0, 'B ne voit pas ses propres ponts';
   assert (select count(*) from public.event_deliveries where tenant_id <> 'bbbbbbbb-0000-0000-0000-000000000002') = 0, 'B voit les livraisons de A';
   assert (select count(*) from public.bridge_installations where tenant_id <> 'bbbbbbbb-0000-0000-0000-000000000002') = 0, 'B voit les ponts de A';
-  begin perform public.replay_event((select id from public.event_outbox limit 1)); assert false, 'B rejoue un événement de A';
+  begin perform public.replay_event(current_setting('sc.event_a')::uuid); assert false, 'B rejoue un événement de A';
   exception when no_data_found or insufficient_privilege then null; end;
 end $$;
 reset role;

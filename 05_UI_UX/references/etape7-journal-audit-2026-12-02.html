@@ -1,0 +1,218 @@
+<title>Journal d'audit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work — maquette à essayer avant de coder (lot 1, étape 7.2)
+   IDEA un registre officiel : chaque ligne est datée, signée, et ne peut plus être effacée
+   PICTURE l'écran réel dans une fenêtre Smart Collab : onglets Actions / Connexions, filtres, registre, détail avant → après
+   COLOUR jetons Smart Collab : fond clair, or pour la sélection, bleu marine pour la barre de titre, rouge pour les échecs
+   TYPE police du système (Inter dans l'application)
+   LAYOUT l'écran en grand en haut, les questions à cocher dessous ; cartes à la place du tableau sur téléphone */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1220);--card:light-dark(#fff,#131c2e);--soft:light-dark(#eef2f8,#0f1727);--ink:light-dark(#16233a,#e8eef8);--muted:light-dark(#5f6e86,#97a7c0);--line:light-dark(#e1e7f0,#26324a);--gold:light-dark(#d9a441,#e0b154);--gold-ink:light-dark(#8a5e0c,#ecc479);--gold-soft:light-dark(#d9a4411f,#e0b15426);--on-gold:#0c1e37;--navy:light-dark(#1e2a4a,#2c3c66);--red:light-dark(#c2410c,#f08a5d);--red-soft:light-dark(#c2410c14,#f08a5d1f);--ok:light-dark(#1f8a5b,#4cc38a);--blue:light-dark(#2563eb,#7aa2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:24px 56px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0}
+h2{font-size:19px;margin:0}
+.lead{color:var(--muted);margin:6px 0 0;max-width:82ch}
+/* Fenêtre */
+.win{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #16233a1f}
+.tbar{background:var(--navy);color:#fff;height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;font-weight:600;font-size:14px}
+.tbar .dots{margin-left:auto;display:flex;gap:10px;opacity:.85}
+.screen{padding:16px;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between}
+.head h3{margin:0;font-size:22px;letter-spacing:-.01em}
+.head p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.lock{display:inline-flex;gap:6px;align-items:center;font-size:13px;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs button{font:600 14px system-ui,sans-serif;border:0;background:none;color:var(--muted);padding:8px 12px;border-bottom:2px solid transparent;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
+.tabs .n{font-size:12px;background:var(--soft);border-radius:999px;padding:0 7px;margin-left:6px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;gap:3px;background:var(--soft);border-radius:10px;padding:3px}
+.seg button{font:600 13px system-ui,sans-serif;border:0;background:transparent;color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--on-gold)}
+select,input[type=search]{font:14px system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 10px;height:36px}
+input[type=search]{min-width:200px;flex:1}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:12.5px;color:var(--muted);font-weight:600;text-align:left;padding:9px 10px;background:var(--soft);white-space:nowrap}
+td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--soft)}
+tbody tr[aria-selected=true]{background:var(--gold-soft);box-shadow:inset 3px 0 0 var(--gold)}
+.when{white-space:nowrap;font-variant-numeric:tabular-nums}
+.when small{display:block;color:var(--muted);font-size:12px}
+.who{white-space:nowrap}
+.who small{display:block;color:var(--muted);font-size:12px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.b-install{background:light-dark(#1f8a5b1a,#4cc38a26);color:var(--ok)}
+.b-uninstall{background:var(--red-soft);color:var(--red)}
+.b-update{background:light-dark(#2563eb14,#7aa2ff26);color:var(--blue)}
+.b-create{background:var(--gold-soft);color:var(--gold-ink)}
+.b-fail{background:var(--red-soft);color:var(--red)}
+.b-login{background:var(--soft);color:var(--ink)}
+tr.fail td{background:var(--red-soft)}
+.obj{color:var(--muted);font-size:13px}
+/* Détail */
+.detail{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--card);position:sticky;top:12px}
+.detail h4{margin:0;font-size:16px}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 10px;font-size:14px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}
+.diff{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.diff div{border-radius:9px;padding:8px 10px;font-size:13.5px}
+.diff .old{background:var(--red-soft)}.diff .new{background:light-dark(#1f8a5b14,#4cc38a1f)}
+.diff b{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.ro{font-size:12.5px;color:var(--muted)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted)}
+/* Téléphone : cartes */
+@media(max-width:640px){
+ .scroll{border:0}
+ table,tbody,tr,td{display:block}thead{display:none}
+ tbody tr{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:6px}
+ td{border:0;padding:4px 8px}
+ .detail{position:static}
+}
+/* Questions */
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.q h3{margin:0;font-size:15.5px}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--navy);color:#fff;font-size:12.5px;font-weight:700;margin-right:6px}
+.prop{border:2px solid var(--line);border-radius:11px;padding:8px 10px;display:flex;gap:9px;cursor:pointer;align-items:flex-start}
+.prop:has(input:checked){border-color:var(--gold);background:var(--gold-soft)}
+.prop input{margin-top:4px;accent-color:#d9a441}
+.prop b{display:block;font-size:14.5px}.prop span{font-size:13px;color:var(--muted)}
+.tag{font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:var(--gold-soft);color:var(--gold-ink);margin-left:6px;white-space:nowrap}
+.note{font-size:13.5px;color:var(--muted);margin:0}
+</style>
+
+<div class="band"><div class="wrap">
+  <header>
+    <h1>Journal d'audit</h1>
+    <p class="lead">Qui a fait quoi, et quand : installations, rôles et droits, invitations, réglages de l'entreprise, et toutes les connexions. Cliquez une ligne pour voir le détail ; essayez les onglets et les filtres. Les questions sont en bas, avec mes recommandations déjà cochées.</p>
+  </header>
+
+  <div class="win" role="region" aria-label="Aperçu de l'écran">
+    <div class="tbar"><span>🛡</span>Paramètres · Sécurité · Journal d'audit<span class="dots">– ▢ ✕</span></div>
+    <div class="screen">
+      <div class="head">
+        <div><h3>Journal d'audit</h3><p>Boutique Démo Cocody · réservé aux administrateurs</p></div>
+        <span class="lock">🔒 Ni modifiable, ni effaçable</span>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="actions">Actions<span class="n" id="nA"></span></button>
+        <button role="tab" aria-selected="false" data-tab="access">Connexions<span class="n" id="nC"></span></button>
+      </div>
+      <div class="filters">
+        <div class="seg" id="per">
+          <button aria-pressed="false" data-p="1">Aujourd'hui</button>
+          <button aria-pressed="true" data-p="7">7 jours</button>
+          <button aria-pressed="false" data-p="30">30 jours</button>
+        </div>
+        <select id="who" aria-label="Personne"><option value="">Toutes les personnes</option></select>
+        <select id="kind" aria-label="Type"></select>
+        <input type="search" id="q" placeholder="Rechercher (application, rôle, adresse e-mail…)" aria-label="Rechercher">
+      </div>
+      <div class="grid">
+        <div>
+          <div class="scroll"><table>
+            <thead id="th"></thead>
+            <tbody id="tb"></tbody>
+          </table></div>
+          <div class="foot"><span id="count"></span><span>Les plus récentes en premier · 50 par page</span></div>
+        </div>
+        <aside class="detail" id="det" aria-live="polite"></aside>
+      </div>
+    </div>
+  </div>
+
+  <h2>Questions</h2>
+  <div class="qs">
+    <div class="q"><h3><span class="num">1</span>Où le trouver ?</h3>
+      <label class="prop"><input type="radio" name="q1" checked><div><b>Paramètres → Sécurité → Journal d'audit<span class="tag">Recommandé</span></b><span>À côté des réglages de connexion, sans nouvelle tuile.</span></div></label>
+      <label class="prop"><input type="radio" name="q1"><div><b>Une tuile « Journal d'audit » à part</b><span>Plus visible, mais une tuile de plus dans la mosaïque.</span></div></label>
+    </div>
+    <div class="q"><h3><span class="num">2</span>Qui peut le voir ?</h3>
+      <label class="prop"><input type="radio" name="q2" checked><div><b>Administrateur seulement<span class="tag">Recommandé</span></b><span>Droit « Voir le journal d'audit », que l'administrateur peut donner à un autre profil.</span></div></label>
+      <label class="prop"><input type="radio" name="q2"><div><b>Administrateur et Gérant, d'office</b></div></label>
+    </div>
+    <div class="q"><h3><span class="num">3</span>Export Excel et impression</h3>
+      <label class="prop"><input type="radio" name="q3" checked><div><b>Plus tard, avec le Centre de contrôle (lot 6)<span class="tag">Recommandé</span></b><span>Un seul système d'export pour tous les journaux.</span></div></label>
+      <label class="prop"><input type="radio" name="q3"><div><b>Dès maintenant</b><span>Bouton Excel sur cet écran.</span></div></label>
+    </div>
+    <div class="q"><h3><span class="num">4</span>Connexions échouées</h3>
+      <label class="prop"><input type="radio" name="q4" checked><div><b>Surlignées en orange, avec l'adresse et l'appareil<span class="tag">Recommandé</span></b><span>Repérer d'un coup d'œil des essais de mots de passe.</span></div></label>
+      <label class="prop"><input type="radio" name="q4"><div><b>Comme les autres lignes</b></div></label>
+    </div>
+  </div>
+  <p class="note">Données fictives. Rien n'est construit tant que vous n'avez pas validé ; ce qui sera construit est ce que vous voyez au-dessus, en français et en anglais, en thème jour et nuit.</p>
+</div></div>
+
+<script>
+{
+const now=new Date(2026,11,2,16,20);
+const ago=(d,h,m)=>new Date(now-((d*24+h)*60+m)*60000);
+const P={awa:["Awa Koné","Administratrice"],koffi:["Koffi Yao","Gérant"],mariam:["Mariam Diallo","Caissière"],sys:["Smart Collab","automatique"]};
+const ACTIONS=[
+ {t:ago(0,0,12),p:"awa",a:"install",k:"apps",what:"Application installée",obj:"CRM & Clients",det:{"Demandée":"CRM & Clients","Pont activé":"Point de vente ↔ CRM"}},
+ {t:ago(0,0,12),p:"sys",a:"install",k:"apps",what:"Pont activé",obj:"Point de vente ↔ CRM",det:{"Effet":"Historique du client mis à jour à chaque ticket"}},
+ {t:ago(0,1,40),p:"awa",a:"update",k:"roles",what:"Droit modifié",obj:"Profil Caissier · Remises",old:"Non",nw:"Oui"},
+ {t:ago(0,3,5),p:"koffi",a:"create",k:"people",what:"Invitation envoyée",obj:"seydou.traore@demo.test",det:{"Profil":"Magasinier","Expire le":"09/12/2026"}},
+ {t:ago(1,2,0),p:"awa",a:"update",k:"people",what:"Profils d'une personne",obj:"Mariam Diallo",old:"Vendeuse",nw:"Caissière"},
+ {t:ago(1,5,30),p:"awa",a:"uninstall",k:"apps",what:"Application désinstallée",obj:"Transferts & Sites",det:{"Données":"gardées (archivées)"},reason:"Un seul site pour l'instant"},
+ {t:ago(2,1,15),p:"awa",a:"update",k:"company",what:"Réglage de l'entreprise",obj:"Première fenêtre du Caissier",old:"Tableau de bord",nw:"Point de vente"},
+ {t:ago(3,0,45),p:"koffi",a:"update",k:"roles",what:"Masque de champ",obj:"Prix d'achat · Caissier",old:"Visible",nw:"Masqué"},
+ {t:ago(5,4,0),p:"awa",a:"create",k:"roles",what:"Profil créé",obj:"Magasinier",det:{"Copié de":"Vendeur"}},
+ {t:ago(12,2,0),p:"awa",a:"install",k:"apps",what:"Application installée",obj:"Point de vente",det:{"Installées avec":"Tiers, Produits & Inventaire, Finance"}},
+];
+const ACCESS=[
+ {t:ago(0,0,25),p:"awa",e:"login",ip:"102.67.12.4",dev:"Chrome · Windows"},
+ {t:ago(0,2,10),p:"mariam",e:"fail",ip:"41.207.88.19",dev:"Safari · iPhone",note:"Mot de passe incorrect"},
+ {t:ago(0,2,9),p:"mariam",e:"fail",ip:"41.207.88.19",dev:"Safari · iPhone",note:"Mot de passe incorrect"},
+ {t:ago(0,2,7),p:"mariam",e:"login",ip:"41.207.88.19",dev:"Safari · iPhone"},
+ {t:ago(0,6,0),p:"koffi",e:"logout",ip:"102.67.12.9",dev:"Edge · Windows"},
+ {t:ago(1,1,0),p:"koffi",e:"login",ip:"102.67.12.9",dev:"Edge · Windows"},
+ {t:ago(4,3,0),p:"mariam",e:"locked",ip:"196.47.3.200",dev:"Chrome · Android",note:"5 échecs : compte bloqué 15 min"},
+];
+const KIND={apps:"Applications",roles:"Rôles et droits",people:"Personnes et invitations",company:"Entreprise"};
+const ABADGE={install:["b-install","Installation"],uninstall:["b-uninstall","Désinstallation"],update:["b-update","Modification"],create:["b-create","Création"]};
+const EBADGE={login:["b-login","Connexion"],logout:["b-login","Déconnexion"],fail:["b-fail","Échec"],locked:["b-fail","Compte bloqué"]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=d=>{const t=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});const day=Math.floor((now-d)/864e5);return `${day===0?"Aujourd'hui":day===1?"Hier":d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})}<small>${t}</small>`};
+let tab="actions",days=7,sel=0;
+const whoSel=document.getElementById("who"),kindSel=document.getElementById("kind"),q=document.getElementById("q");
+whoSel.innerHTML+=Object.entries(P).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join("");
+const setKinds=()=>{kindSel.innerHTML=tab==="actions"?`<option value="">Tous les types</option>`+Object.entries(KIND).map(([k,v])=>`<option value="${k}">${v}</option>`).join(""):`<option value="">Tous les événements</option><option value="fail">Échecs et blocages</option><option value="login">Connexions réussies</option>`};
+const rows=()=>{const s=q.value.trim().toLowerCase(),w=whoSel.value,k=kindSel.value;
+  const src=tab==="actions"?ACTIONS:ACCESS;
+  return src.filter(r=>(now-r.t)/864e5<days&&(!w||r.p===w)&&(!k||(tab==="actions"?r.k===k:(k==="fail"?["fail","locked"].includes(r.e):r.e==="login")))&&(!s||JSON.stringify(r).toLowerCase().includes(s)||P[r.p][0].toLowerCase().includes(s)))};
+const th=document.getElementById("th"),tb=document.getElementById("tb"),det=document.getElementById("det");
+const draw=()=>{const list=rows();sel=Math.min(sel,Math.max(list.length-1,0));
+  document.getElementById("nA").textContent=ACTIONS.filter(r=>(now-r.t)/864e5<days).length;
+  document.getElementById("nC").textContent=ACCESS.filter(r=>(now-r.t)/864e5<days).length;
+  th.innerHTML=tab==="actions"?"<tr><th>Quand</th><th>Personne</th><th>Action</th><th>Sur quoi</th></tr>":"<tr><th>Quand</th><th>Personne</th><th>Événement</th><th>Adresse · appareil</th></tr>";
+  tb.innerHTML=list.length?list.map((r,i)=>{const who=`<td class="who">${esc(P[r.p][0])}<small>${esc(P[r.p][1])}</small></td>`;
+    if(tab==="actions"){const b=ABADGE[r.a];return `<tr data-i="${i}" aria-selected="${i===sel}"><td class="when">${fmt(r.t)}</td>${who}<td><span class="badge ${b[0]}">${b[1]}</span><div>${esc(r.what)}</div></td><td><b>${esc(r.obj)}</b><div class="obj">${KIND[r.k]}</div></td></tr>`}
+    const b=EBADGE[r.e],bad=["fail","locked"].includes(r.e)&&document.querySelector("input[name=q4]:checked")===document.querySelectorAll("input[name=q4]")[0];
+    return `<tr data-i="${i}" class="${bad?"fail":""}" aria-selected="${i===sel}"><td class="when">${fmt(r.t)}</td>${who}<td><span class="badge ${b[0]}">${b[1]}</span>${r.note?`<div class="obj">${esc(r.note)}</div>`:""}</td><td>${esc(r.ip)}<div class="obj">${esc(r.dev)}</div></td></tr>`}).join(""):`<tr><td colspan="4" class="empty">Rien sur cette période. Essayez « 30 jours » ou retirez un filtre.</td></tr>`;
+  document.getElementById("count").textContent=`${list.length} ligne${list.length>1?"s":""}`;
+  const r=list[sel];
+  if(!r){det.innerHTML=`<h4>Détail</h4><p class="ro">Choisissez une ligne.</p>`;return}
+  const when=r.t.toLocaleString("fr-FR",{dateStyle:"full",timeStyle:"short"});
+  if(tab==="actions"){
+    det.innerHTML=`<h4>${esc(r.what)}</h4><dl class="kv"><dt>Quand</dt><dd>${when}</dd><dt>Par</dt><dd>${esc(P[r.p][0])} (${esc(P[r.p][1])})</dd><dt>Sur quoi</dt><dd>${esc(r.obj)}</dd>${r.det?Object.entries(r.det).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join(""):""}${r.reason?`<dt>Motif</dt><dd>${esc(r.reason)}</dd>`:""}</dl>${r.old?`<div class="diff"><div class="old"><b>Avant</b>${esc(r.old)}</div><div class="new"><b>Après</b>${esc(r.nw)}</div></div>`:""}<p class="ro">🔒 Cette ligne ne peut être ni modifiée ni supprimée, même par un administrateur.</p>`;
+  } else {
+    det.innerHTML=`<h4>${EBADGE[r.e][1]}</h4><dl class="kv"><dt>Quand</dt><dd>${when}</dd><dt>Personne</dt><dd>${esc(P[r.p][0])}</dd><dt>Adresse</dt><dd>${esc(r.ip)}</dd><dt>Appareil</dt><dd>${esc(r.dev)}</dd>${r.note?`<dt>Détail</dt><dd>${esc(r.note)}</dd>`:""}</dl><p class="ro">🔒 Ni modifiable, ni effaçable.</p>`;
+  }};
+tb.onclick=e=>{const tr=e.target.closest("tr[data-i]");if(tr){sel=+tr.dataset.i;draw()}};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;sel=0;document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));setKinds();draw()});
+document.getElementById("per").onclick=e=>{const b=e.target.closest("button");if(!b)return;days=+b.dataset.p;document.querySelectorAll("#per button").forEach(x=>x.setAttribute("aria-pressed",x===b));sel=0;draw()};
+[whoSel,kindSel].forEach(x=>x.onchange=()=>{sel=0;draw()});q.oninput=()=>{sel=0;draw()};
+document.querySelectorAll("input[name=q4]").forEach(x=>x.onchange=draw);
+setKinds();draw();
+}
+</script>
