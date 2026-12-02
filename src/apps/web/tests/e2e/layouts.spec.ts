@@ -113,3 +113,44 @@ test("au clavier : flèche bas ouvre les dispositions, Entrée choisit ; l'autre
   const d = await desk(page);
   expect(Math.abs((await win(page, "sales").boundingBox())!.x - d.x)).toBeLessThan(6);
 });
+
+test("Partiel à gauche (deux tiers) puis Plein écran depuis le menu", async ({ page }) => {
+  await twoWindows(page);
+  await (await layoutMenu(page, "stock")).getByRole("menuitem", { name: "Partiel · à gauche" }).click();
+  const d = await desk(page);
+  const s = (await win(page, "stock").boundingBox())!;
+  expect(Math.abs(s.width - (d.width * 2) / 3)).toBeLessThan(6);
+  await expect(page.getByTestId("layout-assist")).toBeVisible();
+  await page.getByRole("button", { name: "Ignorer" }).click();
+  await (await layoutMenu(page, "stock")).getByRole("menuitem", { name: "Plein écran" }).click();
+  await expect(reduced(page, "stock")).toHaveAttribute("data-maximized", "true");
+});
+
+test("en anglais et en sombre : dispositions, autre côté et Alt + N sans texte français ni erreur", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.context().addCookies([
+    { name: "NEXT_LOCALE", value: "en", url: "http://localhost:3100" },
+    { name: "sc-theme", value: "dark", url: "http://localhost:3100" },
+  ]);
+  await page.context().addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
+  await page.goto("/");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.locator('[data-tile="sales"]').click();
+  await page.keyboard.press("Control+Alt+d"); // « Dashboard », par-dessus « Sales »
+  await expect(page.locator("[data-window]")).toHaveCount(2);
+  const front = page.locator("[data-window][data-active=true]");
+  await front.getByRole("button", { name: /^Maximi[sz]e/ }).hover();
+  const menu = page.getByTestId("layout-menu");
+  await expect(menu).toContainText("Split");
+  await expect(menu).not.toContainText(/Diviser|Plein écran/);
+  await menu.getByRole("menuitem", { name: "Split · left" }).click();
+  await expect(page.getByTestId("layout-assist")).toContainText("Choose a window for this side");
+  await page.keyboard.press("Escape");
+  await page.keyboard.down("Alt");
+  await page.keyboard.press("n");
+  await expect(page.getByTestId("window-switcher")).toBeVisible();
+  await page.keyboard.up("Alt");
+  expect(errors).toEqual([]);
+});
