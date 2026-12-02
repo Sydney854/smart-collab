@@ -51,8 +51,8 @@ alter table public.event_outbox
   add column next_attempt_at timestamptz not null default now(),
   add column last_error      text,
   add column parked_at       timestamptz;          -- mis de côté après trop d'échecs (gardé, jamais supprimé)
-drop index if exists public.event_outbox_pending_idx;
-create index event_outbox_pending_idx on public.event_outbox (next_attempt_at) where processed_at is null and parked_at is null;
+-- Index des événements à traiter (l'ancien index sur occurred_at reste, sans gêne)
+create index event_outbox_retry_idx on public.event_outbox (next_attempt_at) where processed_at is null and parked_at is null;
 
 -- Une ligne par application qui a reçu l'événement (preuve de livraison, rejouable sans doublon)
 create table public.event_deliveries (
