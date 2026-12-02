@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
 import type { LayoutKind, LayoutSide } from "./layouts";
 
 type Zone = { x: number; y: number; w: number; h: number; side?: LayoutSide; label?: string };
@@ -9,8 +10,18 @@ type Zone = { x: number; y: number; w: number; h: number; side?: LayoutSide; lab
  * Menu des dispositions (survol du bouton agrandir), validé le 02/12/2026 :
  * chaque dessin est cliquable par zone (côté gauche ou droit, quart voulu).
  */
-export function LayoutMenu({ title, onPick }: { title: string; onPick: (kind: LayoutKind, side?: LayoutSide) => void }) {
+export function LayoutMenu({ title, onPick, focusFirst }: { title: string; onPick: (kind: LayoutKind, side?: LayoutSide) => void; focusFirst?: boolean }) {
   const t = useTranslations("ui.layout");
+  const ref = useRef<HTMLDivElement>(null);
+  // Ouvert au clavier (flèche bas sur le bouton agrandir) : le focus va sur la première zone
+  useEffect(() => {
+    if (focusFirst) ref.current?.querySelector<HTMLButtonElement>("[role=menuitem]")?.focus();
+  }, [focusFirst]);
+  const move = (step: number) => {
+    const all = [...(ref.current?.querySelectorAll<HTMLButtonElement>("[role=menuitem]") ?? [])];
+    const i = all.indexOf(document.activeElement as HTMLButtonElement);
+    all[(i + step + all.length) % all.length]?.focus();
+  };
   const items: { kind: LayoutKind; zones: Zone[]; inert?: Zone[] }[] = [
     { kind: "split", zones: [{ x: 4, y: 6, w: 44, h: 88, side: "L", label: t("left") }, { x: 52, y: 6, w: 44, h: 88, side: "R", label: t("right") }] },
     { kind: "part", zones: [{ x: 4, y: 6, w: 58, h: 88, side: "L", label: t("left") }, { x: 66, y: 6, w: 30, h: 88, side: "R", label: t("right") }] },
@@ -23,7 +34,16 @@ export function LayoutMenu({ title, onPick }: { title: string; onPick: (kind: La
   ];
   return (
     <div
+      ref={ref}
       role="menu"
+      // Flèches : zone suivante ou précédente, dans l'ordre des dessins
+      onKeyDown={(e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (step) {
+          e.preventDefault();
+          move(step);
+        }
+      }}
       aria-label={t("title", { name: title })}
       data-testid="layout-menu"
       className="absolute top-full right-0 z-[10001] mt-1 grid w-max grid-cols-2 gap-1.5 rounded-xl border bg-card p-2.5 text-card-foreground shadow-lg"

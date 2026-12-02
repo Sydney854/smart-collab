@@ -178,3 +178,39 @@ export function WindowSwitcher({ items, selected }: { items: OverviewItem[]; sel
     </div>
   );
 }
+
+/** Choix d'une fenêtre par aperçu (autre côté de Diviser / Partiel) : flèches puis Entrée, Échap pour ignorer */
+export function PreviewPicker({ items, width, label, onPick, onCancel }: { items: OverviewItem[]; width: number; label: string; onPick: (key: string) => void; onCancel: () => void }) {
+  const [sel, setSel] = useState(0);
+  const cur = Math.min(sel, Math.max(items.length - 1, 0));
+  return (
+    <div
+      role="listbox"
+      aria-label={label}
+      tabIndex={0}
+      // biome-ignore lint/a11y/noAutofocus: la zone apparaît juste après le choix de la disposition, on choisit tout de suite
+      autoFocus
+      aria-activedescendant={`sc-pick-${cur}`}
+      className="flex max-h-[75%] flex-wrap justify-center gap-4 overflow-auto rounded-lg p-1 outline-none focus-visible:ring-2 focus-visible:ring-on-nav/60"
+      onKeyDown={(e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (step) {
+          e.preventDefault();
+          setSel(Math.min(Math.max(cur + step, 0), items.length - 1));
+        } else if (e.key === "Enter" && items[cur]) {
+          e.preventDefault();
+          onPick(items[cur].key);
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          onCancel();
+        }
+      }}
+    >
+      {items.map((it, i) => (
+        <WindowPreview key={it.key} id={`sc-pick-${i}`} windowKey={it.key} label={it.label} icon={it.icon} width={width} selected={i === cur} note={it.minimized ? undefined : undefined} onHover={() => setSel(i)} onPick={() => onPick(it.key)}>
+          {it.content}
+        </WindowPreview>
+      ))}
+    </div>
+  );
+}

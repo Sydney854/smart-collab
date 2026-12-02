@@ -91,3 +91,25 @@ test("Alt+Entrée : aperçus en grand, ✕ ferme une fenêtre depuis la vue", as
   await expect(ov.locator("[data-preview-window]")).toHaveCount(1);
   await expect(reduced(page, "sales")).toHaveCount(0);
 });
+
+test("au clavier : flèche bas ouvre les dispositions, Entrée choisit ; l'autre côté se choisit aux flèches, Échap ignore", async ({ page }) => {
+  await twoWindows(page);
+  await win(page, "stock").getByRole("button", { name: /^Agrandir/ }).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: "Diviser · à gauche" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  const assist = page.getByTestId("layout-assist");
+  await expect(assist).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(assist).toHaveCount(0);
+  // De nouveau, puis Entrée sur l'aperçu sélectionné (Ventes)
+  await win(page, "stock").getByRole("button", { name: /^Agrandir/ }).focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowRight"); // Diviser · à droite
+  await page.keyboard.press("Enter");
+  await expect(assist.getByRole("listbox")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(assist).toHaveCount(0);
+  const d = await desk(page);
+  expect(Math.abs((await win(page, "sales").boundingBox())!.x - d.x)).toBeLessThan(6);
+});

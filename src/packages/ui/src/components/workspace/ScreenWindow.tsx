@@ -45,6 +45,7 @@ function TitleBar({
   const t = useTranslations("ui.window");
   // Menu des dispositions : s'ouvre après un court survol du bouton agrandir (comme ChromeOS), se ferme en le quittant
   const [menu, setMenu] = useState(false);
+  const [byKeyboard, setByKeyboard] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const later = (open: boolean, ms: number) => {
@@ -74,8 +75,16 @@ function TitleBar({
       {!fullScreen && (
         <span
           className="relative"
-          onPointerEnter={() => onLayout && later(true, 350)}
-          onPointerLeave={() => later(false, 250)}
+          onPointerEnter={() => {
+            if (!onLayout) return;
+            setByKeyboard(false);
+            later(true, 350);
+          }}
+          onPointerLeave={() => !byKeyboard && later(false, 250)}
+          // Le focus quitte le bouton et le menu : le menu se ferme
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setMenu(false);
+          }}
         >
           <Button
             variant="ghost"
@@ -92,6 +101,7 @@ function TitleBar({
             onKeyDown={(e) => {
               if (onLayout && e.key === "ArrowDown") {
                 e.preventDefault();
+                setByKeyboard(true);
                 setMenu(true);
               }
             }}
@@ -101,6 +111,7 @@ function TitleBar({
           {menu && onLayout && (
             <LayoutMenu
               title={title}
+              focusFirst={byKeyboard}
               onPick={(kind, side) => {
                 setMenu(false);
                 onLayout(kind, side);

@@ -71,9 +71,8 @@ import { isTyping, screenForLetter, shortcutFor } from "./workspace/keyboard";
 
 /** Délai entre le relâchement d'Alt et l'ouverture de la fenêtre choisie (validé le 02/12/2026) */
 const SWITCH_DELAY_MS = 150;
-import { ShortcutsHelp, WindowSwitcher, WindowsOverview } from "./workspace/KeyboardOverlays";
+import { PreviewPicker, ShortcutsHelp, WindowSwitcher, WindowsOverview } from "./workspace/KeyboardOverlays";
 import { type LayoutKind, type LayoutSide, layoutPlan } from "./workspace/layouts";
-import { WindowPreview } from "./workspace/WindowPreview";
 import type { Rect } from "./workspace/state";
 import { TabsBar } from "./workspace/TabsBar";
 import type { ScreenDef } from "./workspace/types";
@@ -339,6 +338,19 @@ export function AppShell({
     dispatch({ type: "focus", key });
     if (plan.other && others.length) setAssist({ key, rect: plan.other, behind: false, deskW: deskSize().w });
   }
+  // Échap ferme « Choisissez une fenêtre pour ce côté », où que soit le focus ; le focus va sur les aperçus
+  useEffect(() => {
+    if (!assist) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAssist(null);
+    };
+    window.addEventListener("keydown", onKey);
+    const id = requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-testid=layout-assist] [role=listbox]")?.focus());
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      cancelAnimationFrame(id);
+    };
+  }, [assist]);
   function pickForAssist(other: string) {
     if (!assist) return;
     if (assist.behind) {
@@ -426,17 +438,18 @@ export function AppShell({
   const [overviewW, setOverviewW] = useState(320);
   // Alt maintenu + N : fenêtres de la plus récente à la plus ancienne ; relâcher Alt ouvre la sélection après 0,15 s (02/12/2026)
   const [switcher, setSwitcher] = useState<{ order: string[]; i: number } | null>(null);
+  const switchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const live = useRef({ state, screens, open, isMobile, overlay: false, switcher });
   useEffect(() => {
     live.current = { state, screens, open, isMobile, overlay: helpOpen || overviewOpen, switcher };
   });
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
     const onUp = (e: KeyboardEvent) => {
       const sw = live.current.switcher;
       if (!sw || (e.key !== "Alt" && e.key !== "AltGraph")) return;
       const key = sw.order[sw.i];
-      timer = setTimeout(() => {
+      clearTimeout(switchTimer.current);
+      switchTimer.current = setTimeout(() => {
         setSwitcher(null);
         dispatch({ type: "focus", key });
       }, SWITCH_DELAY_MS);
@@ -450,7 +463,7 @@ export function AppShell({
     window.addEventListener("keyup", onUp);
     window.addEventListener("keydown", onEsc);
     return () => {
-      clearTimeout(timer);
+      clearTimeout(switchTimer.current);
       window.removeEventListener("keyup", onUp);
       window.removeEventListener("keydown", onEsc);
     };
@@ -482,6 +495,8 @@ export function AppShell({
           else if (cur) dispatch({ type: "toggleMaximize", key: cur });
           break;
         case "next": {
+          // Réappui pendant le court délai d'ouverture : on reste dans le sélecteur
+          clearTimeout(switchTimer.current);
           const sw = live.current.switcher;
           if (sw) setSwitcher({ ...sw, i: (sw.i + 1) % sw.order.length });
           else {
@@ -633,19 +648,16 @@ export function AppShell({
             return (
               <div
                 data-testid="layout-assist"
-                className="absolute z-[9000] flex flex-col items-center justify-center gap-4 rounded-xl bg-foreground/75 p-4 backdrop-blur-sm"
+                className="absolute z-[9000] flex flex-col items-center justify-center gap-4 rounded-xl bg-nav-1/85 p-4 text-on-nav backdrop-blur-sm"
                 style={r ? { left: r.x + 6, top: r.y + 6, width: r.w - 12, height: r.h - 12 } : { inset: 6 }}
               >
-                <div role="listbox" aria-label={tl(assist.behind ? "assistBehind" : "assist")} className="flex max-h-[75%] flex-wrap justify-center gap-4 overflow-auto">
-                  {others.map((o) => {
-                    const sc = screen(o.key);
-                    return sc ? (
-                      <WindowPreview key={o.key} windowKey={o.key} label={sc.label} icon={iconOf(o.key)} width={cardW} selected={false} onPick={() => pickForAssist(o.key)}>
-                        {sc.render()}
-                      </WindowPreview>
-                    ) : null;
-                  })}
-                </div>
+                <PreviewPicker
+                  items={previewItems(others.map((o) => o.key))}
+                  width={cardW}
+                  label={tl(assist.behind ? "assistBehind" : "assist")}
+                  onPick={pickForAssist}
+                  onCancel={() => setAssist(null)}
+                />
                 <div className="flex items-center gap-3 rounded-full bg-card px-4 py-1.5 text-sm text-card-foreground shadow">
                   {tl(assist.behind ? "assistBehind" : "assist")}
                   <button type="button" className="font-semibold text-gold-strong hover:underline" onClick={() => setAssist(null)}>

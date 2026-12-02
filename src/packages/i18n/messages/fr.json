@@ -362,7 +362,7 @@
       "letterKey": "1re lettre",
       "letterHint": "Rappuyez sur la lettre pour passer à l'écran suivant qui commence pareil.",
       "overviewTitle": "Fenêtres ouvertes",
-      "overviewHint": "Flèches puis Entrée, ou cliquez. Échap pour revenir.",
+      "overviewHint": "Flèches puis Entrée, ou cliquez. ✕ pour fermer une fenêtre, Échap pour revenir.",
       "overviewEmpty": "Aucune fenêtre ouverte.",
       "minimized": "réduite",
       "noLetter": "Aucun écran ne commence par « {letter} ».",

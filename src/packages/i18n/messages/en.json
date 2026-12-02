@@ -362,7 +362,7 @@
       "letterKey": "first letter",
       "letterHint": "Press the letter again to move to the next screen starting with it.",
       "overviewTitle": "Open windows",
-      "overviewHint": "Arrows then Enter, or click. Esc to go back.",
+      "overviewHint": "Arrows then Enter, or click. ✕ to close a window, Esc to go back.",
       "overviewEmpty": "No window open.",
       "minimized": "minimised",
       "noLetter": "No screen starts with “{letter}”.",
