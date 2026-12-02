@@ -76,13 +76,10 @@ export function isWizardLayout(value: unknown): value is WizardLayout {
   return typeof value === "string" && (WIZARD_LAYOUTS as readonly string[]).includes(value);
 }
 
-/** Fenêtres (Paramètres → Apparence, décision du 02/12/2026) */
-export const WINDOW_ARRANGES = ["ask", "auto"] as const;
-export type WindowArrange = (typeof WINDOW_ARRANGES)[number];
-export const SWITCHER_SIZES = ["l", "xl"] as const;
-export type SwitcherSize = (typeof SWITCHER_SIZES)[number];
-/** Largeur des aperçus d'Alt + N, en pixels */
-export const SWITCHER_WIDTHS: Record<SwitcherSize, number> = { l: 260, xl: 320 };
+/**
+ * Fenêtres (Paramètres → Apparence, décisions du 02/12/2026) : disposition intelligente toujours automatique,
+ * aperçus d'Alt + N à la même taille que la vue Alt + Entrée ; seul le voile (et l'image) se règle.
+ */
 /**
  * Image d'arrière-plan relue sur l'appareil : seule une image JPEG ou PNG encodée dans la valeur est acceptée
  * (jamais une adresse Internet, pour qu'aucun site extérieur ne soit appelé), sinon rien.
@@ -97,8 +94,6 @@ const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T => type
 
 export type Appearance = {
   iconStyle: IconStyle;
-  windowArrange: WindowArrange;
-  switcherSize: SwitcherSize;
   overviewVeil: OverviewVeil;
   iconPalette: IconPalette;
   iconSize: IconSize;
@@ -114,8 +109,6 @@ export type Appearance = {
 export function readAppearance(get: (name: string) => string | undefined, companyDefaultStyle: IconStyle = DEFAULT_ICON_STYLE): Appearance {
   const style = get(APPEARANCE_COOKIES.iconStyle);
   const palette = get(APPEARANCE_COOKIES.iconPalette);
-  const arrange = get(APPEARANCE_COOKIES.windowArrange);
-  const sw = get(APPEARANCE_COOKIES.switcherSize);
   const veil = get(APPEARANCE_COOKIES.overviewVeil);
   const size = get(APPEARANCE_COOKIES.iconSize);
   const wizard = get(APPEARANCE_COOKIES.wizardLayout);
@@ -131,8 +124,6 @@ export function readAppearance(get: (name: string) => string | undefined, compan
     barPosition: isBarPosition(bar) ? bar : DEFAULT_BAR_POSITION,
     iconStyle: isIconStyle(style) ? style : companyDefaultStyle,
     iconPalette: isIconPalette(palette) ? palette : DEFAULT_ICON_PALETTE,
-    windowArrange: oneOf(WINDOW_ARRANGES, arrange) ? arrange : "ask",
-    switcherSize: oneOf(SWITCHER_SIZES, sw) ? sw : "l",
     overviewVeil: oneOf(OVERVIEW_VEILS, veil) ? veil : "clear",
     iconSize: isIconSize(size) ? size : DEFAULT_ICON_SIZE,
     wizardLayout: isWizardLayout(wizard) ? wizard : DEFAULT_WIZARD_LAYOUT,
@@ -142,8 +133,6 @@ export function readAppearance(get: (name: string) => string | undefined, compan
 export const APPEARANCE_COOKIES = {
   iconStyle: "sc-icon-style",
   iconPalette: "sc-icon-palette",
-  windowArrange: "sc-window-arrange",
-  switcherSize: "sc-switcher-size",
   overviewVeil: "sc-overview-veil",
   iconSize: "sc-icon-size",
   wizardLayout: "sc-wizard",

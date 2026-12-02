@@ -384,11 +384,7 @@
       "q3": "bottom right",
       "assist": "Choose a window for this side",
       "assistBehind": "Choose the full-screen window behind",
-      "skip": "Skip",
-      "bubbleTitle": "Arrange “{name}”?",
-      "bubblePair": "Side by side with “{name}”",
-      "bubbleAll": "Arrange all windows",
-      "bubbleKeep": "Keep in the centre"
+      "skip": "Skip"
     }
   },
   "dashboard": {
@@ -560,23 +556,7 @@
     },
     "windows": {
       "title": "Windows",
-      "hint": "Mosaic mode, on a computer: how windows arrange themselves, and the views to switch between them.",
-      "arrange": "Smart layout",
-      "arranges": {
-        "ask": {
-          "name": "Suggested on opening",
-          "hint": "A bubble offers: side by side, arrange all windows or keep in the centre."
-        },
-        "auto": {
-          "name": "Automatic",
-          "hint": "Windows arrange themselves each time one opens, closes or is minimised."
-        }
-      },
-      "switcher": "Alt + N previews",
-      "sizes": {
-        "l": "Large",
-        "xl": "Extra large"
-      },
+      "hint": "Mosaic mode, on a computer: windows arrange themselves each time one is opened, closed or minimised. Here, the look of the all-windows view.",
       "veil": "All windows view (Alt + Enter)",
       "veils": {
         "clear": "Almost transparent",

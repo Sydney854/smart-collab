@@ -45,7 +45,6 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
-import { Button } from "./ui/button";
 import { Separator } from "./ui/separator";
 import {
   Sidebar,
@@ -75,7 +74,7 @@ const SWITCH_DELAY_MS = 0;
 import { PreviewPicker, ShortcutsHelp, WindowSwitcher, WindowsOverview } from "./workspace/KeyboardOverlays";
 import { type LayoutKind, type LayoutSide, arrangeRects, layoutPlan } from "./workspace/layouts";
 import { LayoutHover } from "./workspace/LayoutMenu";
-import { SWITCHER_WIDTHS, safeBgImage } from "../icon-settings";
+import { safeBgImage } from "../icon-settings";
 import type { Rect } from "./workspace/state";
 import { TabsBar } from "./workspace/TabsBar";
 import type { ScreenDef } from "./workspace/types";
@@ -323,8 +322,6 @@ export function AppShell({
     const plan = layoutPlan(kind, side, deskSize());
     const win = state.open.find((o) => o.key === key);
     setAssist(null);
-    // Une disposition choisie remplace la proposition de la bulle
-    setBubble(null);
     if (plan.maximize) {
       if (!win?.maximized) dispatch({ type: "toggleMaximize", key });
       dispatch({ type: "focus", key });
@@ -389,49 +386,29 @@ export function AppShell({
   }));
 
   // Barre des écrans ouverts : en haut ou en bas selon Paramètres → Apparence (décision du 28/11/2026)
-  const { barPosition, windowArrange, switcherSize, overviewVeil } = useAppearance();
+  const { barPosition, overviewVeil } = useAppearance();
   // Image d'arrière-plan de la vue Alt + Entrée : choisie dans Paramètres, retenue sur cet appareil (par personne)
   const overviewBgKey = useStorageKey("sc-overview-bg");
   const [overviewImg, setOverviewImg] = useState<string | null>(null);
 
-  // Disposition intelligente (02/12/2026) : automatique, ou proposée par une bulle à l'ouverture d'une fenêtre
-  const [bubble, setBubble] = useState<{ key: string; prev: string; deskW: number } | null>(null);
-  // Bulle : la fenêtre précédente à gauche, la nouvelle à droite
-  function pairBubble() {
-    if (!bubble) return;
-    const half = layoutPlan("split", "L", deskSize());
-    dispatch({ type: "place", key: bubble.prev, rect: { ...half.rect, maximized: false, snapped: true } });
-    dispatch({ type: "place", key: bubble.key, rect: { ...half.other, maximized: false, snapped: true } });
-    dispatch({ type: "focus", key: bubble.key });
-    setBubble(null);
-  }
+  // Disposition intelligente, toujours automatique (décision du 02/12/2026, tour 3) :
+  // à chaque ouverture, fermeture ou réduction, les fenêtres visibles se rangent seules, la plus récente d'abord
   function arrangeAll() {
     const list = state.open.filter((o) => !o.minimized).sort((a, b) => b.z - a.z);
     const rects = arrangeRects(list.length, deskSize());
     list.forEach((o, i) => dispatch({ type: "place", key: o.key, rect: { ...rects[i], maximized: false, snapped: true } }));
-    setBubble(null);
   }
   const visibleSig = state.mode === "mosaic" && !isMobile ? state.open.filter((o) => !o.minimized).map((o) => o.key).join("|") : "";
-  const seen = useRef<{ visible: string[]; open: string[] }>({ visible: [], open: [] });
+  const seen = useRef<string[]>([]);
   useEffect(() => {
     const prev = seen.current;
     const now = visibleSig ? visibleSig.split("|") : [];
-    const openKeys = state.open.map((o) => o.key);
-    seen.current = { visible: now, open: openKeys };
-    if (!visibleSig && now.length === 0 && prev.visible.length === 0) return;
-    const added = now.filter((k) => !prev.visible.includes(k));
-    const removed = prev.visible.filter((k) => !now.includes(k));
+    seen.current = now;
+    const added = now.filter((k) => !prev.includes(k));
+    const removed = prev.filter((k) => !now.includes(k));
     if (added.length === 0 && removed.length === 0) return;
-    if (windowArrange === "auto") {
-      if (now.length >= 2 || (removed.length > 0 && now.length === 1)) arrangeAll();
-      return;
-    }
-    // Proposée : seulement pour une fenêtre qui vient d'être ouverte, quand d'autres sont déjà là
-    const fresh = added.filter((k) => !prev.open.includes(k));
-    if (fresh.length === 1 && now.length >= 2) {
-      const other = state.open.filter((o) => !o.minimized && o.key !== fresh[0]).sort((a, b) => b.z - a.z)[0];
-      if (other) setBubble({ key: fresh[0], prev: other.key, deskW: deskSize().w });
-    } else if (removed.length > 0) setBubble(null);
+    // Une seule fenêtre ouverte reste grande au centre ; dès qu'il y en a deux, ou qu'il en reste une après une fermeture, on range
+    if (now.length >= 2 || (removed.length > 0 && now.length === 1)) arrangeAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- réagit seulement aux fenêtres visibles
   }, [visibleSig]);
   // Mode Liste : un seul écran ouvert → pas de barre ; l'écran affiché vient en premier
@@ -485,6 +462,13 @@ export function AppShell({
   const [helpOpen, setHelpOpen] = useState(false);
   const [overviewOpen, setOverviewOpen] = useState(false);
   const [overviewW, setOverviewW] = useState(320);
+  // Taille des aperçus (Alt + Entrée et Alt + N, la même) : 3 par rangée au plus, pour tenir dans l'écran
+  const previewWidth = (count: number) => {
+    const n = Math.max(count, 1);
+    const perRow = Math.min(3, n);
+    const rows = Math.ceil(n / perRow);
+    return Math.max(180, Math.min(420, Math.floor((window.innerWidth - 120) / perRow) - 24, Math.floor(((window.innerHeight - 160) / rows - 40) / 0.625)));
+  };
   // Alt maintenu + N : fenêtres de la plus récente à la plus ancienne ; relâcher Alt ouvre la sélection après 0,15 s (02/12/2026)
   const [switcher, setSwitcher] = useState<{ order: string[]; i: number } | null>(null);
   const switchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -546,26 +530,21 @@ export function AppShell({
         case "next": {
           // Réappui pendant le court délai d'ouverture : on reste dans le sélecteur
           clearTimeout(switchTimer.current);
-          // La bulle « Disposer ? » ne reste pas par-dessus le sélecteur
-          setBubble(null);
           const sw = live.current.switcher;
           if (sw) setSwitcher({ ...sw, i: (sw.i + 1) % sw.order.length });
           else {
             const order = [...st.open].sort((a, b) => b.z - a.z).map((o) => o.key);
             // Si la fenêtre courante n'est pas la plus récente (bureau), on part de la plus récente
             const start = order[0] === cur ? 1 : 0;
+            // Aperçus à la même taille que la vue Alt + Entrée (décision du 02/12/2026, tour 3)
+            setOverviewW(previewWidth(order.length));
             if (order.length > 0) setSwitcher({ order, i: start % order.length });
           }
           break;
         }
         case "overview": {
           setHelpOpen(false);
-          setBubble(null);
-          // Taille des aperçus : 3 par rangée au plus, pour tenir dans l'écran
-          const n = Math.max(st.open.length, 1);
-          const perRow = Math.min(3, n);
-          const rows = Math.ceil(n / perRow);
-          setOverviewW(Math.max(180, Math.min(420, Math.floor((window.innerWidth - 120) / perRow) - 24, Math.floor(((window.innerHeight - 160) / rows - 40) / 0.625))));
+          setOverviewW(previewWidth(st.open.length));
           try {
             setOverviewImg(safeBgImage(window.localStorage.getItem(overviewBgKey)));
           } catch {
@@ -612,7 +591,7 @@ export function AppShell({
         }}
         onClose={(key) => dispatch({ type: "close", key, fallback })}
       />
-      {switcher && <WindowSwitcher items={previewItems(switcher.order)} selected={switcher.order[switcher.i]} width={SWITCHER_WIDTHS[switcherSize]} />}
+      {switcher && <WindowSwitcher items={previewItems(switcher.order)} selected={switcher.order[switcher.i]} width={overviewW} />}
     </>
   );
   const visibleScreens = screens.filter((s) => !s.hidden);
@@ -727,24 +706,6 @@ export function AppShell({
             );
           })()}
           {/* Disposition proposée à l'ouverture d'une fenêtre (Paramètres → Apparence : « Proposée ») */}
-          {/* Jamais par-dessus la recherche, l'aide, les vues Alt + N / Alt + Entrée ou le choix de l'autre côté */}
-          {bubble && !isMobile && !searchOpen && !helpOpen && !overviewOpen && !switcher && !assist && (() => {
-            const w = state.open.find((o) => o.key === bubble.key);
-            const other = screen(bubble.prev);
-            if (!w || !other || w.minimized) return null;
-            return (
-              <div role="dialog" aria-label={tl("bubbleTitle", { name: screen(bubble.key)?.label ?? "" })} data-testid="arrange-bubble"
-                className="absolute z-[9500] flex max-w-xs flex-col gap-2 rounded-xl border bg-card p-3 text-sm text-card-foreground shadow-lg"
-                style={{ left: Math.max(8, Math.min(w.x + 12, bubble.deskW - 336)), top: Math.max(8, w.y + 48) }}>
-                <p className="font-semibold">{tl("bubbleTitle", { name: screen(bubble.key)?.label ?? "" })}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  <Button size="sm" onClick={pairBubble}>{tl("bubblePair", { name: other.label })}</Button>
-                  <Button size="sm" variant="outline" onClick={arrangeAll}>{tl("bubbleAll")}</Button>
-                  <Button size="sm" variant="ghost" onClick={() => setBubble(null)}>{tl("bubbleKeep")}</Button>
-                </div>
-              </div>
-            );
-          })()}
           {/* Fenêtre agrandie : petite barre d'outils sous le profil (accueil, replier, fenêtre surgissante, fermer) */}
           {maximizedTop && (
             <div

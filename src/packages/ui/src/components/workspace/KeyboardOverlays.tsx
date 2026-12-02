@@ -184,11 +184,13 @@ const VEILS = {
 } as const;
 
 /** Sélecteur Alt maintenu + N : aperçus des fenêtres, une par une ; relâcher Alt ouvre la fenêtre choisie */
-export function WindowSwitcher({ items, selected, width = 260 }: { items: OverviewItem[]; selected: string; width?: number }) {
+export function WindowSwitcher({ items, selected, width = 320 }: { items: OverviewItem[]; selected: string; width?: number }) {
   const t = useTranslations("ui.keys");
+  // Même taille et même rangement que la vue Alt + Entrée : 3 aperçus par rangée au plus
+  const perRow = Math.min(3, Math.max(items.length, 1));
   return (
     <div className="pointer-events-none fixed inset-0 z-[10050] grid place-items-center p-4" data-testid="window-switcher">
-      <div role="listbox" aria-label={t("overviewTitle")} className="flex max-w-full gap-4 overflow-x-auto rounded-2xl bg-nav-1/90 p-4 shadow-2xl ring-1 ring-on-nav/15">
+      <div role="listbox" aria-label={t("overviewTitle")} className="flex max-w-full flex-wrap justify-center gap-6 rounded-2xl bg-nav-1/90 p-4 shadow-2xl ring-1 ring-on-nav/15" style={{ width: perRow * width + (perRow - 1) * 24 + 32 }}>
         {items.map((it) => (
           <WindowPreview plain key={it.key} windowKey={it.key} label={it.label} icon={it.icon} width={width} selected={it.key === selected} note={it.minimized ? t("minimized") : undefined} onPick={() => {}}>
             {it.content}

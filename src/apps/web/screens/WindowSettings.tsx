@@ -3,10 +3,6 @@
 import {
   OVERVIEW_VEILS,
   type OverviewVeil,
-  SWITCHER_SIZES,
-  type SwitcherSize,
-  WINDOW_ARRANGES,
-  type WindowArrange,
   safeBgImage,
   useAppearance,
   useStorageKey,
@@ -49,7 +45,7 @@ function shrink(file: File): Promise<string> {
  */
 export function WindowSettings({ Choice }: { Choice: (p: { checked: boolean; onSelect: () => void; label: string; hint?: string; children?: ReactNode }) => ReactNode }) {
   const t = useTranslations("settings");
-  const { windowArrange, switcherSize, overviewVeil, set } = useAppearance();
+  const { overviewVeil, set } = useAppearance();
   const bgKey = useStorageKey("sc-overview-bg");
   const [bg, setBg] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -77,24 +73,6 @@ export function WindowSettings({ Choice }: { Choice: (p: { checked: boolean; onS
       <div>
         <h2 id="set-windows" className="font-semibold">{t("windows.title")}</h2>
         <p className="text-sm text-muted-foreground">{t("windows.hint")}</p>
-      </div>
-
-      <div>
-        <h3 id="set-arrange" className="mb-2 text-sm font-semibold">{t("windows.arrange")}</h3>
-        <div role="radiogroup" aria-labelledby="set-arrange" className="grid grid-cols-1 gap-3 @xl:grid-cols-2" data-testid="setting-arrange">
-          {WINDOW_ARRANGES.map((v: WindowArrange) => (
-            <Choice key={v} checked={windowArrange === v} onSelect={() => set("windowArrange", v)} label={t(`windows.arranges.${v}.name`)} hint={t(`windows.arranges.${v}.hint`)} />
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h3 id="set-switcher" className="mb-2 text-sm font-semibold">{t("windows.switcher")}</h3>
-        <div role="radiogroup" aria-labelledby="set-switcher" className="grid grid-cols-2 gap-3 @xl:max-w-md" data-testid="setting-switcher">
-          {SWITCHER_SIZES.map((v: SwitcherSize) => (
-            <Choice key={v} checked={switcherSize === v} onSelect={() => set("switcherSize", v)} label={t(`windows.sizes.${v}`)} />
-          ))}
-        </div>
       </div>
 
       <div>

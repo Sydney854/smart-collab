@@ -127,7 +127,7 @@ test("Mosaïque : une tuile ouvre une fenêtre qu'on réduit, restaure, agrandit
   await expect(page.getByTestId("minimized-bar")).toHaveCount(0);
 });
 
-test("Mosaïque : ouverture en grande fenêtre au centre, puis décalée autour du centre, au premier plan", async ({ page, isMobile }) => {
+test("Mosaïque : ouverture en grande fenêtre au centre, puis côte à côte dès la 2e, au premier plan", async ({ page, isMobile }) => {
   test.skip(isMobile, "Sur téléphone, les fenêtres sont en plein écran");
   await page.context().addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
   await open(page);
@@ -141,19 +141,16 @@ test("Mosaïque : ouverture en grande fenêtre au centre, puis décalée autour 
   expect(a.width / desk.width).toBeLessThan(0.72);
   expect(a.height / desk.height).toBeGreaterThan(0.78);
   expect(a.height / desk.height).toBeLessThan(0.82);
-  // On revient au bureau pour ouvrir une 2e fenêtre : elle se place en décalé, au-dessus
+  // On revient au bureau pour ouvrir une 2e fenêtre ; dès qu'il y en a deux visibles, elles se rangent côte à côte
+  // (disposition intelligente toujours automatique, décision du 02/12/2026)
   await win(page, "sales").getByRole("button", { name: "Réduire Ventes" }).click();
   await tile(page, "stock").click();
   await restore(page, "sales");
-  const b = (await win(page, "stock").boundingBox())!;
-  const a2 = (await win(page, "sales").boundingBox())!;
-  expect(Math.abs(a2.x - a.x)).toBeLessThan(2);
-  expect(b.x - a.x).toBeGreaterThan(10);
-  expect(b.y - a.y).toBeGreaterThan(10);
-  // Superposition : la fenêtre restaurée passe devant ; un clic sur l'autre la remet devant
+  await expect.poll(async () => Math.round(((await win(page, "stock").boundingBox())!.width / desk.width) * 100)).toBe(50);
+  await expect.poll(async () => Math.round(((await win(page, "sales").boundingBox())!.width / desk.width) * 100)).toBe(50);
+  // La fenêtre restaurée passe devant ; un clic sur l'autre la remet devant
   await expect(win(page, "sales")).toHaveAttribute("data-active", "true");
-  // Le coin bas-droit de « Stock » dépasse de « Ventes » (décalage de cascade) : on clique dessus
-  await page.mouse.click(b.x + b.width - 10, b.y + b.height - 10);
+  await win(page, "stock").click({ position: { x: 40, y: 120 } });
   await expect(win(page, "stock")).toHaveAttribute("data-active", "true");
   await expect(win(page, "sales")).toHaveAttribute("data-active", "false");
 });
