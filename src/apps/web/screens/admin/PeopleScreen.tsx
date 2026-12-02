@@ -310,6 +310,7 @@ export function PeopleScreen() {
               noneLabel={t("firstScreenAsProfile", { screen: profileFirst(editRoles) })}
               ariaLabel={t("firstScreen")}
               testId="first-screen-person"
+              permissions={editRoles.some((id) => data.roles.find((r) => r.id === id)?.code === "admin") ? "all" : [...new Set(data.roles.filter((r) => editRoles.includes(r.id)).flatMap((r) => r.permissions))]}
               onChange={setEditFirst}
             />
             <span className="text-xs font-normal text-muted-foreground">{t("firstScreenHint")}</span>

@@ -9,7 +9,7 @@ insert into public.role_permissions (tenant_id, role_id, permission)
 insert into public.roles (tenant_id, code, name) values ('aaaaaaaa-0000-0000-0000-000000000001', 'cashier', '{"fr":"Caissier","en":"Cashier"}');
 do $$ begin
   assert (select first_screen from public.roles where code = 'cashier' and tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001') = 'pos', 'Caissier sans Caisse proposée';
-  assert (select first_screen from public.roles where code = 'admin' and tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001') is null, 'Administrateur avec un écran imposé';
+  assert (select first_screen from public.roles where code = 'admin' and tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001') = 'dashboard', 'Administrateur sans Tableau de bord proposé';
 end $$;
 
 select set_config('request.jwt.claims', '{"sub":"a1000000-0000-0000-0000-000000000001","tenant_id":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated","email":"alice@demo-a.test"}', true);
@@ -18,9 +18,9 @@ do $$
 declare admin_role uuid := (select id from public.roles where code = 'admin' and tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001');
 declare p record;
 begin
-  -- Rien de réglé : ni choix personnel ni choix de profil
+  -- Au départ : pas de choix personnel ; le profil Administrateur propose le Tableau de bord
   select * into p from public.my_first_screens();
-  assert p.person is null and cardinality(p.roles) = 0, 'Choix inattendu au départ';
+  assert p.person is null and p.roles = array['dashboard'], 'Choix inattendu au départ';
 
   -- Profil : Ventes ; personne : Stock (prioritaire, l'application lit d'abord « person »)
   perform public.set_role_first_screen(admin_role, 'sales');
@@ -63,9 +63,9 @@ set local role authenticated;
 do $$
 declare p record;
 begin
-  -- Elle lit seulement ses propres choix (aucun ici), pas ceux de l'administratrice
+  -- Elle lit seulement ses propres choix (aucun choix personnel), pas ceux de l'administratrice (« stock » effacé, « sales » sur le profil admin)
   select * into p from public.my_first_screens();
-  assert p.person is null and cardinality(p.roles) = 0, 'Choix d''une autre personne visibles';
+  assert p.person is null and not ('sales' = any(p.roles)), 'Choix d''une autre personne visibles';
   begin perform public.set_member_first_screen('c3000000-0000-0000-0000-000000000003', 'pos'); assert false, 'Sans droit : accepté';
   exception when insufficient_privilege then null; end;
   begin perform public.set_role_first_screen((select id from public.roles where code = 'admin' and tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001'), 'pos');

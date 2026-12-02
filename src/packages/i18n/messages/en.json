@@ -720,7 +720,7 @@
     "expires": "Expires on {date}",
     "cancel": "Cancel invitation",
     "cancelled": "Invitation cancelled",
-    "editRoles": "Edit roles",
+    "editRoles": "Roles and first window",
     "deactivate": "Deactivate",
     "reactivate": "Reactivate",
     "reason": "Reason",

@@ -2,7 +2,7 @@
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@smart-collab/ui/components/ui/select";
 import { useTranslations } from "next-intl";
-import { useScreens } from "@/screens/registry";
+import { SCREEN_NEEDS, useScreens } from "@/screens/registry";
 
 const NONE = "__none__";
 
@@ -17,6 +17,7 @@ export function FirstScreenSelect({
   ariaLabel,
   disabled,
   testId,
+  permissions,
 }: {
   value: string | null;
   onChange: (screen: string) => void;
@@ -24,8 +25,10 @@ export function FirstScreenSelect({
   ariaLabel: string;
   disabled?: boolean;
   testId?: string;
+  /** Droits du ou des profils : seuls les écrans permis sont proposés (maquette validée) ; « all » pour l'administrateur */
+  permissions: string[] | "all";
 }) {
-  const screens = useScreens().filter((s) => !s.hidden);
+  const screens = useScreens().filter((s) => !s.hidden && (permissions === "all" || !SCREEN_NEEDS[s.key] || permissions.includes(SCREEN_NEEDS[s.key])));
   const tApps = useTranslations("apps");
   const tFirst = useTranslations("firstScreen");
   // Écran réglé mais plus proposé (application retirée) : on le garde affiché pour ne pas le perdre en silence

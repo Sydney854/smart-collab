@@ -211,6 +211,7 @@ export function RolesScreen() {
                   noneLabel={t("firstScreenNone")}
                   ariaLabel={t("firstScreenOf", { name: label(r.name) })}
                   testId={`first-screen-${r.code}`}
+                  permissions={r.code === "admin" ? "all" : r.permissions}
                   onChange={(v) => apply(() => setRoleFirstScreen(r.id, v), t("saved"))}
                 />
               </label>

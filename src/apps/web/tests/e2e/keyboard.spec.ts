@@ -85,3 +85,23 @@ test("Mode Liste : Alt+N passe d'un onglet à l'autre, Alt+F ferme ; rien pendan
   await page.keyboard.press("Control+Alt+s");
   await expect(tab(page, "stock")).toHaveCount(0);
 });
+
+test("aide et vue des fenêtres en anglais et en sombre : aucun texte français, aucune erreur", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await open(page, { "sc-layout": "mosaic", NEXT_LOCALE: "en", "sc-theme": "dark" });
+  await page.keyboard.press("Control+Alt+s");
+  await page.keyboard.press("Alt+i");
+  const help = page.getByTestId("shortcuts-help");
+  await expect(help).toContainText("Window shortcuts");
+  await expect(help).not.toContainText(/Réduire|Fermer|Entrée/);
+  // Pendant l'aide, Alt+F ne ferme rien derrière
+  await page.keyboard.press("Alt+f");
+  await expect(page.locator("[data-window]")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Alt+Enter");
+  await expect(page.getByTestId("windows-overview")).toContainText("Open windows");
+  await page.keyboard.press("Escape");
+  expect(errors).toEqual([]);
+});

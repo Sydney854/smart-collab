@@ -37,6 +37,9 @@ const PLANNED = { sales: 5, stock: 2, purchases: 4, pos: 3, finance: 7 } as cons
  */
 type GatedScreen = ScreenDef & { needs?: string };
 
+/** Droit nécessaire pour voir un écran (sert aussi à proposer la première fenêtre d'un profil) */
+export const SCREEN_NEEDS: Record<string, string> = { apps: "core.apps.view", settings: "core.settings.view", people: "core.users.view", roles: "core.roles.view" };
+
 export function useScreens(): ScreenDef[] {
   const t = useTranslations("apps");
   const d = useTranslations("screens.descriptions");

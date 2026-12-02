@@ -205,6 +205,12 @@ Aucun au lot 0 (pas de connexion). L'utilisatrice affichée « Awa Koné, Admini
 - Nouveau module : ajouter son dessin dans `MODULE_ICONS` (géométrie 48 × 48 + rôles + couleur + trio), puis `moduleIcon` dans `apps/web/screens/registry.tsx`.
 - App Store (`?ecran=apps`) et assistant (`?ecran=setup`) : maquettes du lot 0, données fictives (`apps/web/lib/modules.ts`) ; la version réelle arrive au lot 1.
 
+### Première fenêtre et fenêtres au clavier (étape 6)
+
+- **Première fenêtre après la connexion** : choix de la personne (Collaborateurs → « Rôles et première fenêtre »), sinon celui de son profil (Paramètres → Profils et droits), sinon le dernier écran ouvert sur cet appareil, sinon le Tableau de bord (en Mosaïque sans rien de réglé : le bureau des tuiles). Un écran retiré ou interdit est sauté avec un message. Une adresse `?ecran=` l'emporte. Base : `supabase/migrations/20261202000100_premiere_fenetre.sql` ; logique : `apps/web/lib/first-screen.ts`.
+- **Raccourcis (ordinateur)** : Alt+R réduire, Alt+F ou Alt+X fermer, Alt+A agrandir, Alt+N fenêtre suivante, Alt+Entrée toutes les fenêtres, Alt+I les raccourcis, Alt Gr (Ctrl+Alt) + 1re lettre pour ouvrir un écran. Rien pendant la saisie dans un champ. Code : `packages/ui/src/components/workspace/keyboard.ts`.
+- Tests : `apps/web/tests/e2e/keyboard.spec.ts`, `first-screen.spec.ts`, `packages/ui/tests/keyboard.test.ts`, `apps/web/tests/unit/first-screen.test.ts`, `supabase/tests/98_premiere_fenetre.sql`.
+
 ### Ajouter un composant shadcn/ui
 
 ```bash
