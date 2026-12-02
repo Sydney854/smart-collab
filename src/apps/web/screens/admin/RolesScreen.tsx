@@ -12,7 +12,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@smart-collab/ui/compo
 import { PencilIcon, PlusIcon, ShieldCheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { type Role, createRole, renameRole, saveRoleChanges, setRoleActive } from "@/lib/admin/actions";
+import { type Role, createRole, renameRole, saveRoleChanges, setRoleActive, setRoleFirstScreen } from "@/lib/admin/actions";
+import { FirstScreenSelect } from "./FirstScreenSelect";
 import { useCan } from "@/lib/permissions";
 import { useAdminData, useLabel } from "./useAdminData";
 
@@ -200,6 +201,20 @@ export function RolesScreen() {
             <p className="text-sm text-muted-foreground">
               {t("rightsCount", { count: r.code === "admin" ? data.permissions.length : r.permissions.length })} · {t("membersCount", { count: membersOf(r) })}
             </p>
+            {/* Première fenêtre après la connexion (étape 6, décision A2) */}
+            {r.isActive && (
+              <label className="mt-1 flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+                {t("firstScreen")}
+                <FirstScreenSelect
+                  value={r.firstScreen}
+                  disabled={!editable}
+                  noneLabel={t("firstScreenNone")}
+                  ariaLabel={t("firstScreenOf", { name: label(r.name) })}
+                  testId={`first-screen-${r.code}`}
+                  onChange={(v) => apply(() => setRoleFirstScreen(r.id, v), t("saved"))}
+                />
+              </label>
+            )}
             {editable && r.code !== "admin" && (
               <Button
                 size="sm"

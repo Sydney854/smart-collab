@@ -36,7 +36,7 @@ Référence visuelle seulement : la maquette Smart Collab reprend la disposition
 - **Se connecter** : vérifie l'e-mail et le mot de passe (Supabase Auth). Si la double authentification est active → `core.two-factor` ; tant que le second facteur n'est pas validé, **la base refuse toute lecture et toute écriture**, pour tout compte qui l'a activée. Un **administrateur ou l'éditeur sans double authentification** est envoyé vers son activation avant tout autre écran, assistant compris : le serveur et la base refusent toute action tant que le second facteur n'est pas validé dans la session (SEC-MO-04). Sinon → dernier écran ouvert, ou l'assistant de première configuration si l'entreprise n'est pas encore configurée. Connexions réussies et échouées inscrites au journal des accès (ENF-TRA-02).
 - **Protection contre les robots** : contrôle anti-robot (captcha de Supabase Auth) après 3 échecs depuis un même appareil ou une même adresse réseau ; limitation du nombre de tentatives par adresse réseau et par compte, appliquée par le serveur (SEC-MO-04, SEC-MO-07).
 - **Mot de passe oublié ?** → `core.forgot-password`.
-- Après connexion : la **première fenêtre** définie sur le compte (`core.users`), sinon le dernier écran ouvert.
+- Après connexion : la **première fenêtre** (décision A2 du 02/12/2026) — choix fait pour la personne (`core.users`), sinon celui de son profil (`core.roles`), sinon le dernier écran ouvert sur cet appareil, sinon le Tableau de bord (en Mosaïque : le bureau des tuiles). Un écran retiré ou interdit est sauté, avec le message « L'écran … n'est pas disponible : … s'ouvre à la place ». Une adresse `?ecran=` l'emporte.
 - **FR / EN** : change la langue de l'écran (cookie), sans recharger le formulaire.
 
 ## États

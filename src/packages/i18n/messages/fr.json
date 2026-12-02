@@ -765,7 +765,12 @@
     "appGroup": "Socle",
     "inactiveProfile": "désactivé",
     "renameNamed": "Renommer {name}",
-    "noPeople": "Personne ne correspond à ce filtre."
+    "noPeople": "Personne ne correspond à ce filtre.",
+    "firstScreen": "Première fenêtre",
+    "firstScreenOf": "Première fenêtre du profil {name}",
+    "firstScreenNone": "Rien de réglé (dernier écran ouvert)",
+    "firstScreenAsProfile": "Comme son profil ({screen})",
+    "firstScreenHint": "L'écran qui s'ouvre seul après la connexion. S'il n'est pas disponible pour cette personne, le suivant prend le relais : son profil, puis son dernier écran, puis le Tableau de bord."
   },
   "notifications": {
     "title": "Notifications",
@@ -1014,5 +1019,9 @@
         "city": "Bissau"
       }
     }
+  },
+  "firstScreen": {
+    "skipped": "L'écran « {screen} » n'est pas disponible : « {instead} » s'ouvre à la place.",
+    "unknown": "prévu"
   }
 }

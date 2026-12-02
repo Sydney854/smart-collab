@@ -14,7 +14,9 @@ import { CopyIcon, MailPlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-import { type Member, cancelInvitation, inviteMember, setMemberActive, setMemberRoles } from "@/lib/admin/actions";
+import { type Member, cancelInvitation, inviteMember, setMemberActive, setMemberFirstScreen, setMemberRoles } from "@/lib/admin/actions";
+import { FirstScreenSelect } from "./FirstScreenSelect";
+import { useScreens } from "@/screens/registry";
 import { useCan } from "@/lib/permissions";
 import { useAdminData, useLabel } from "./useAdminData";
 
@@ -35,6 +37,8 @@ export function PeopleScreen() {
   const [form, setForm] = useState({ email: "", fullName: "", roleId: "", locale: "fr" as "fr" | "en" });
   const [editing, setEditing] = useState<Member>();
   const [editRoles, setEditRoles] = useState<string[]>([]);
+  const [editFirst, setEditFirst] = useState("");
+  const screenLabels = useScreens();
   const [deactivating, setDeactivating] = useState<Member>();
   const [filter, setFilter] = useState<"all" | "active" | "inactive">("all");
 
@@ -53,6 +57,11 @@ export function PeopleScreen() {
       </div>
     );
   const roleName = (id: string) => label(data.roles.find((r) => r.id === id)?.name);
+  // Écran que donnerait son profil (premier profil réglé, dans l'ordre des codes), sinon le Tableau de bord
+  const profileFirst = (roleIds: string[]) => {
+    const key = data.roles.filter((r) => r.isActive && roleIds.includes(r.id) && r.firstScreen).sort((a, b) => a.code.localeCompare(b.code))[0]?.firstScreen ?? "dashboard";
+    return screenLabels.find((s) => s.key === key)?.label ?? key;
+  };
   const shown = data.members.filter((m) => filter === "all" || (filter === "active") === m.isActive);
   const actions = (m: Member) =>
     can("core.users.manage") && (
@@ -63,6 +72,7 @@ export function PeopleScreen() {
           onClick={() => {
             setEditing(m);
             setEditRoles(m.roleIds);
+            setEditFirst(m.firstScreen ?? "");
           }}
         >
           {t("editRoles")}
@@ -291,11 +301,27 @@ export function PeopleScreen() {
                 </li>
               ))}
           </ul>
+          {/* Première fenêtre de la personne (étape 6, décision A2) : « comme son profil » par défaut */}
+          <label className="flex flex-col gap-1.5 text-sm font-medium">
+            {t("firstScreen")}
+            <FirstScreenSelect
+              value={editFirst || null}
+              noneLabel={t("firstScreenAsProfile", { screen: profileFirst(editRoles) })}
+              ariaLabel={t("firstScreen")}
+              testId="first-screen-person"
+              onChange={setEditFirst}
+            />
+            <span className="text-xs font-normal text-muted-foreground">{t("firstScreenHint")}</span>
+          </label>
           <DialogFooter>
             <Button
               onClick={async () => {
                 if (!editing) return;
                 const result = await apply(() => setMemberRoles(editing.userId, editRoles), t("saved"));
+                if (result.ok && editFirst !== (editing.firstScreen ?? "")) {
+                  const second = await apply(() => setMemberFirstScreen(editing.userId, editFirst), t("saved"));
+                  if (!second.ok) return;
+                }
                 if (result.ok) setEditing(undefined);
               }}
             >

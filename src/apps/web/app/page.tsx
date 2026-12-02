@@ -2,6 +2,7 @@ import { isLayoutMode } from "@smart-collab/ui/workspace";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Workspace } from "@/components/Workspace";
+import { LAST_SCREEN_COOKIE, lastScreenFor } from "@/lib/first-screen";
 import { LAYOUT_COOKIE } from "@/lib/preferences";
 import { authConfigured, demoWithoutAuth } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -17,12 +18,15 @@ async function currentAccount() {
     supabase.from("users").select("full_name, email").eq("id", claims.sub).maybeSingle(),
     supabase.from("tenants").select("legal_name, business_domain, configured_at, created_at").eq("id", claims.tenant_id).maybeSingle(),
   ]);
-  const [{ data: perms }, { data: installs }, { count: companies }] = await Promise.all([
+  const [{ data: perms }, { data: installs }, { count: companies }, { data: firsts }] = await Promise.all([
     supabase.rpc("my_permissions"),
     supabase.from("app_installations").select("app_id").eq("tenant_id", claims.tenant_id).eq("status", "installed"),
     // Entreprises de la personne : « Changer d'entreprise » n'apparaît que s'il y en a plusieurs
     supabase.from("memberships").select("tenant_id", { count: "exact", head: true }).eq("user_id", claims.sub).eq("is_active", true),
+    // Première fenêtre (étape 6) : choix fait pour la personne, puis ceux de ses profils
+    supabase.rpc("my_first_screens").maybeSingle(),
   ]);
+  const first = firsts as { person: string | null; roles: string[] | null } | null;
   return {
     permissions: (perms as string[] | null) ?? [],
     installedApps: (installs ?? []).map((i) => i.app_id as string),
@@ -37,6 +41,7 @@ async function currentAccount() {
     simpleHome: Boolean(company?.configured_at && company.configured_at !== company.created_at),
     // Portée du stockage de l'appareil (identifiants techniques, pas de nom ni d'e-mail)
     scope: `${claims.sub}:${claims.tenant_id}`,
+    firstScreens: { person: first?.person ?? null, roles: first?.roles ?? [] },
   };
 }
 
@@ -55,6 +60,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       installedApps={account ? account.installedApps : demoWithoutAuth ? "all" : []}
       initialMode={isLayoutMode(layout) ? layout : "list"}
       initialScreen={ecran}
+      // Sans écran dans l'adresse : première fenêtre de la personne (étape 6), sinon son dernier écran sur cet appareil
+      firstScreens={ecran ? undefined : (account?.firstScreens ?? { person: null, roles: [] })}
+      lastScreen={lastScreenFor(store.get(LAST_SCREEN_COOKIE)?.value, account?.scope ?? "demo")}
       // Menu latéral ouvert ou réduit : mémorisé par shadcn/ui dans le cookie « sidebar_state »
       sidebarOpen={store.get("sidebar_state")?.value !== "false"}
     />

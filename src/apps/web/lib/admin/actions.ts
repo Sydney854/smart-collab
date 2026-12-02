@@ -11,8 +11,8 @@ import { createClient } from "@/lib/supabase/server";
  */
 
 export type Label = { fr: string; en: string };
-export type Role = { id: string; code: string; name: Label; isActive: boolean; permissions: string[]; masks: string[] };
-export type Member = { userId: string; name: string; email: string; isActive: boolean; roleIds: string[]; isMe: boolean };
+export type Role = { id: string; code: string; name: Label; isActive: boolean; permissions: string[]; masks: string[]; firstScreen: string | null };
+export type Member = { userId: string; name: string; email: string; isActive: boolean; roleIds: string[]; isMe: boolean; firstScreen: string | null };
 export type Invitation = { id: string; email: string; fullName: string; roleId: string; expiresAt: string };
 export type Permission = { code: string; appId: string; action: string; label: Label };
 export type SensitiveField = { key: string; label: Label };
@@ -49,6 +49,7 @@ function fail(error: { code?: string; message?: string } | null): ActionResult {
     if (m.includes("invitations en attente")) return { ok: false, error: "pendingInvites" };
     if (m.includes("administrateur actif")) return { ok: false, error: "lastAdmin" };
     if (m.includes("Nom obligatoire")) return { ok: false, error: "invalid" };
+    if (m.includes("Écran inconnu")) return { ok: false, error: "invalid" };
     return { ok: false, error: "reason" };
   }
   if (error.code === "P0002") return { ok: false, error: "invalid" };
@@ -66,9 +67,9 @@ export async function loadAdminData(): Promise<AdminData | null> {
   const myPerms = (mine as string[] | null) ?? [];
   if (!myPerms.includes("core.users.view") && !myPerms.includes("core.roles.view")) return null;
   const [members, userRoles, roles, perms, masks, invitations, catalog, fields] = await Promise.all([
-    supabase.from("memberships").select("user_id, is_active, users(full_name, email)").eq("tenant_id", tenant),
+    supabase.from("memberships").select("user_id, is_active, first_screen, users(full_name, email)").eq("tenant_id", tenant),
     supabase.from("user_roles").select("user_id, role_id").eq("tenant_id", tenant),
-    supabase.from("roles").select("id, code, name, is_active").eq("tenant_id", tenant).order("code"),
+    supabase.from("roles").select("id, code, name, is_active, first_screen").eq("tenant_id", tenant).order("code"),
     supabase.from("role_permissions").select("role_id, permission").eq("tenant_id", tenant),
     supabase.from("field_masks").select("role_id, entity, field").eq("tenant_id", tenant),
     supabase.from("invitations").select("id, email, full_name, role_id, expires_at").eq("tenant_id", tenant).eq("status", "pending"),
@@ -80,7 +81,7 @@ export async function loadAdminData(): Promise<AdminData | null> {
     members: (members.data ?? [])
       .map((m) => {
         const u = m.users as unknown as { full_name: string; email: string } | null;
-        return { userId: m.user_id as string, name: u?.full_name ?? "", email: u?.email ?? "", isActive: m.is_active as boolean, roleIds: rolesOf(m.user_id as string), isMe: m.user_id === me };
+        return { userId: m.user_id as string, name: u?.full_name ?? "", email: u?.email ?? "", isActive: m.is_active as boolean, roleIds: rolesOf(m.user_id as string), isMe: m.user_id === me, firstScreen: (m.first_screen as string | null) ?? null };
       })
       .sort((a, b) => a.name.localeCompare(b.name)),
     roles: (roles.data ?? []).map((r) => ({
@@ -88,6 +89,7 @@ export async function loadAdminData(): Promise<AdminData | null> {
       code: r.code as string,
       name: r.name as Label,
       isActive: r.is_active as boolean,
+      firstScreen: (r.first_screen as string | null) ?? null,
       permissions: (perms.data ?? []).filter((p) => p.role_id === r.id).map((p) => p.permission as string),
       masks: (masks.data ?? []).filter((m) => m.role_id === r.id).map((m) => `${m.entity}.${m.field}`),
     })),
@@ -196,4 +198,21 @@ export async function saveRoleChanges(changes: { roleId: string; kind: "permissi
     done += 1;
   }
   return { ok: true, done };
+}
+
+/** Première fenêtre après la connexion (étape 6, décision A2) : clé d'écran, ou rien (on passe à l'étape suivante) */
+const screenKey = z.union([z.literal(""), z.string().regex(/^[a-z][a-z0-9-]{0,39}$/)]);
+
+export async function setRoleFirstScreen(roleId: string, screen: string): Promise<ActionResult> {
+  if (!uuid.safeParse(roleId).success || !screenKey.safeParse(screen).success) return { ok: false, error: "invalid" };
+  const { supabase } = await context();
+  const { error } = await supabase.rpc("set_role_first_screen", { p_role: roleId, p_screen: screen });
+  return fail(error);
+}
+
+export async function setMemberFirstScreen(userId: string, screen: string): Promise<ActionResult> {
+  if (!uuid.safeParse(userId).success || !screenKey.safeParse(screen).success) return { ok: false, error: "invalid" };
+  const { supabase } = await context();
+  const { error } = await supabase.rpc("set_member_first_screen", { p_user: userId, p_screen: screen });
+  return fail(error);
 }

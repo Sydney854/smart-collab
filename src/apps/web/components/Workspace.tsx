@@ -4,7 +4,8 @@ import { AppShell, type LayoutMode, StorageScopeContext, clearRecentSearches } f
 import { PackageIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import { type FirstScreenChoices, LAST_SCREEN_COOKIE, pickFirstScreen } from "@/lib/first-screen";
 import { signOut } from "@/lib/auth/actions";
 import { type InstalledApps, InstalledAppsContext, type Permissions, PermissionsContext } from "@/lib/permissions";
 import { toast } from "sonner";
@@ -35,6 +36,8 @@ export function Workspace({
   account,
   permissions,
   installedApps,
+  firstScreens,
+  lastScreen = null,
 }: {
   initialMode: LayoutMode;
   initialScreen?: string;
@@ -42,12 +45,15 @@ export function Workspace({
   account: Account | null;
   permissions: Permissions;
   installedApps: InstalledApps;
+  /** Première fenêtre (étape 6) : absent quand l'adresse désigne déjà un écran */
+  firstScreens?: FirstScreenChoices;
+  lastScreen?: string | null;
 }) {
   return (
     <PermissionsContext.Provider value={permissions}>
       <InstalledAppsContext.Provider value={installedApps}>
         <StorageScopeContext.Provider value={account?.scope ?? "demo"}>
-          <WorkspaceInner initialMode={initialMode} initialScreen={initialScreen} sidebarOpen={sidebarOpen} account={account} />
+          <WorkspaceInner initialMode={initialMode} initialScreen={initialScreen} sidebarOpen={sidebarOpen} account={account} firstScreens={firstScreens} lastScreen={lastScreen} />
         </StorageScopeContext.Provider>
       </InstalledAppsContext.Provider>
     </PermissionsContext.Provider>
@@ -59,7 +65,9 @@ function WorkspaceInner({
   initialScreen,
   sidebarOpen,
   account,
-}: { initialMode: LayoutMode; initialScreen?: string; sidebarOpen: boolean; account: Account | null }) {
+  firstScreens,
+  lastScreen,
+}: { initialMode: LayoutMode; initialScreen?: string; sidebarOpen: boolean; account: Account | null; firstScreens?: FirstScreenChoices; lastScreen: string | null }) {
   const router = useRouter();
   const tAuth = useTranslations("auth");
   const t = useTranslations("dashboard");
@@ -71,6 +79,24 @@ function WorkspaceInner({
     shortcuts: screens.filter((s) => !s.hidden && s.app).map((s) => ({ key: s.key, label: s.label, moduleIcon: s.moduleIcon })),
   };
   const tSearch = useTranslations("search");
+  const tFirst = useTranslations("firstScreen");
+  const tApps = useTranslations("apps");
+
+  // Première fenêtre (étape 6) : parmi les écrans permis et installés ; un écran réglé mais indisponible est signalé une fois
+  const [start] = useStateOnce(() => {
+    if (!firstScreens) return { key: initialScreen, skipped: null as string | null };
+    const visible = screens.filter((s) => !s.hidden).map((s) => s.key);
+    const pick = pickFirstScreen(firstScreens, lastScreen, visible);
+    // Mosaïque sans rien de réglé : pas de fenêtre, le bureau des tuiles est l'accueil (décision du 28/11/2026)
+    return initialMode === "mosaic" && pick.byDefault && !pick.skipped ? { key: undefined, skipped: null } : pick;
+  });
+  const told = useRef(false);
+  useEffect(() => {
+    if (told.current || !start.skipped) return;
+    told.current = true;
+    const name = (k: string) => screens.find((s) => s.key === k)?.label ?? (tApps.has(k) ? tApps(k) : tFirst("unknown"));
+    toast.info(tFirst("skipped", { screen: name(start.skipped), instead: name(start.key ?? "dashboard") }));
+  }, [start, screens, tFirst, tApps]);
 
   // L'adresse suit l'écran courant (/?ecran=…), sans recharger la page
   const syncUrl = useCallback((key: string | null) => {
@@ -78,14 +104,17 @@ function WorkspaceInner({
     if (key) url.searchParams.set("ecran", key);
     else url.searchParams.delete("ecran");
     window.history.replaceState(window.history.state, "", url);
-  }, []);
+    // Dernier écran ouvert, pour la prochaine connexion sur cet appareil (personne et entreprise) ;
+    // bureau vide (Mosaïque, tout replié) : on le retrouve vide
+    writeCookie(LAST_SCREEN_COOKIE, `${account?.scope ?? "demo"}|${key ?? ""}`);
+  }, [account?.scope]);
 
   return (
     <AccountContext.Provider value={accountInfo}>
     <AppShell
       screens={screens}
       initialMode={initialMode}
-      initialScreen={initialScreen}
+      initialScreen={start.key}
       defaultSidebarOpen={sidebarOpen}
       company={
         account
@@ -125,4 +154,13 @@ function WorkspaceInner({
     />
     </AccountContext.Provider>
   );
+}
+
+/** Valeur calculée une seule fois au premier affichage (la première fenêtre ne change plus ensuite) */
+function useStateOnce<T>(init: () => T): [T] {
+  const ref = useRef<{ v: T } | null>(null);
+  // eslint-disable-next-line react-hooks/refs -- calcul unique et stable, lu pendant l'affichage
+  if (!ref.current) ref.current = { v: init() };
+  // eslint-disable-next-line react-hooks/refs -- idem
+  return [ref.current.v];
 }

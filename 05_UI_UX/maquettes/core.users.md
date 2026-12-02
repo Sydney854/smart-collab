@@ -131,5 +131,5 @@ Signalé sans recopier les valeurs ; à traiter dans 02_SPECIFICATIONS/07_MOTEUR
 
 - Construit : tableau Nom / Rôles / Statut (cartes sur téléphone), filtres **Tous / Actifs / Désactivés**, Modifier les rôles (bouton Enregistrer), Désactiver avec motif, Réactiver, Inviter (lien à copier tant que l'outil d'e-mail n'est pas choisi), invitations en cours (Annuler).
 - Les droits ne se règlent plus personne par personne : ils se règlent **par profil** dans `core.roles` (Enregistrer / Annuler les modifications, décision G4).
-- Attributs du prototype écartés ou déplacés (décision G1) : « super-opérateur » écarté ; « consultation seule » → profil **Lecture seule** ; « première fenêtre » à l'étape 6 ; « multi-session » dans Paramètres → Sécurité.
+- Attributs du prototype écartés ou déplacés (décision G1) : « super-opérateur » écarté ; « consultation seule » → profil **Lecture seule** ; « première fenêtre » à l'étape 6 (faite le 02/12/2026 : choix « Comme son profil » par défaut, dans la fenêtre « Modifier les rôles ») ; « multi-session » dans Paramètres → Sécurité.
 - Ouvert depuis **Paramètres** (Liste et Mosaïque, décision G5).
