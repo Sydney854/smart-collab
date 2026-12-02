@@ -54,7 +54,7 @@ export function WindowPreview({
       onMouseEnter={onHover}
       onClick={onPick}
       onKeyDown={(e) => e.key === "Enter" && onPick()}
-      className="group flex cursor-pointer flex-col gap-1.5 text-on-nav"
+      className="group flex cursor-pointer flex-col gap-1.5"
       style={{ width }}
     >
       <span className={`flex items-center gap-2 rounded-md px-2 py-0.5 text-sm font-semibold [&_svg]:size-4 ${plain ? "" : "bg-card/90 text-foreground shadow-sm"}`}>

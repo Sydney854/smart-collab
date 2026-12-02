@@ -230,5 +230,8 @@ test("Alt + N : aperçus à la même taille que la vue Alt + Entrée", async ({ 
   await expect(swCard).toBeVisible();
   // Même taille, au pixel près (arrondis du navigateur)
   expect(Math.abs(Math.round((await swCard.boundingBox())!.width) - big)).toBeLessThanOrEqual(6);
+  // Les deux aperçus côte à côte, sur une seule rangée
+  const cards = page.getByTestId("window-switcher").locator("[data-preview-window]");
+  expect(Math.abs((await cards.nth(0).boundingBox())!.y - (await cards.nth(1).boundingBox())!.y)).toBeLessThan(2);
   await page.keyboard.up("Alt");
 });
