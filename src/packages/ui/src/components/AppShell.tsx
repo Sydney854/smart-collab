@@ -67,8 +67,14 @@ import { ModeSwitch } from "./workspace/ModeSwitch";
 import { MosaicTiles } from "./workspace/MosaicTiles";
 import { ScreenWindow } from "./workspace/ScreenWindow";
 import { type LayoutMode, MAX_OPEN, canOpen, initialWorkspace, workspaceReducer } from "./workspace/state";
-import { isTyping, nextOpen, screenForLetter, shortcutFor } from "./workspace/keyboard";
-import { ShortcutsHelp, WindowsOverview } from "./workspace/KeyboardOverlays";
+import { isTyping, screenForLetter, shortcutFor } from "./workspace/keyboard";
+
+/** Délai entre le relâchement d'Alt et l'ouverture de la fenêtre choisie (validé le 02/12/2026) */
+const SWITCH_DELAY_MS = 150;
+import { ShortcutsHelp, WindowSwitcher, WindowsOverview } from "./workspace/KeyboardOverlays";
+import { type LayoutKind, type LayoutSide, layoutPlan } from "./workspace/layouts";
+import { WindowPreview } from "./workspace/WindowPreview";
+import type { Rect } from "./workspace/state";
 import { TabsBar } from "./workspace/TabsBar";
 import type { ScreenDef } from "./workspace/types";
 
@@ -309,6 +315,43 @@ export function AppShell({
     dispatch({ type: "open", key, desk: deskSize() });
   }
 
+  // Dispositions (menu du bouton agrandir, 02/12/2026) ; après Diviser ou Partiel, on choisit la fenêtre de l'autre côté
+  const [assist, setAssist] = useState<{ key: string; rect: Rect | null; behind: boolean; deskW: number } | null>(null);
+  function layout(key: string, kind: LayoutKind, side?: LayoutSide) {
+    const plan = layoutPlan(kind, side, deskSize());
+    const win = state.open.find((o) => o.key === key);
+    setAssist(null);
+    if (plan.maximize) {
+      if (!win?.maximized) dispatch({ type: "toggleMaximize", key });
+      dispatch({ type: "focus", key });
+      return;
+    }
+    const others = state.open.filter((o) => o.key !== key);
+    if (plan.behind) {
+      // Superposer : la fenêtre la plus récente passe en plein écran derrière ; celle-ci, petite, en bas à droite par-dessus
+      const back = others.filter((o) => !o.minimized).sort((a, b) => b.z - a.z)[0];
+      if (back) {
+        dispatch({ type: "place", key: back.key, rect: { maximized: true } });
+        dispatch({ type: "focus", key: back.key });
+      } else if (others.length) setAssist({ key, rect: null, behind: true, deskW: deskSize().w });
+    }
+    dispatch({ type: "place", key, rect: { ...plan.rect, maximized: false, snapped: true } });
+    dispatch({ type: "focus", key });
+    if (plan.other && others.length) setAssist({ key, rect: plan.other, behind: false, deskW: deskSize().w });
+  }
+  function pickForAssist(other: string) {
+    if (!assist) return;
+    if (assist.behind) {
+      dispatch({ type: "place", key: other, rect: { maximized: true } });
+      dispatch({ type: "focus", key: other });
+      dispatch({ type: "focus", key: assist.key });
+    } else {
+      dispatch({ type: "place", key: other, rect: { ...assist.rect, maximized: false, snapped: true } });
+      dispatch({ type: "focus", key: other });
+    }
+    setAssist(null);
+  }
+
   function setMode(mode: LayoutMode) {
     dispatch({ type: "setMode", mode, desk: deskSize(), fallback });
     onModeChange?.(mode);
@@ -339,6 +382,7 @@ export function AppShell({
           onClose={(key) => dispatch({ type: "close", key, fallback })}
         />;
   const twin = useTranslations("ui.window");
+  const tl = useTranslations("ui.layout");
   // Fenêtre agrandie au premier plan (ordinateur) : sa barre d'outils s'affiche sous le profil
   const topOpen = state.mode === "mosaic" && !isMobile ? state.open.find((o) => o.key === state.current && !o.minimized && o.maximized) : undefined;
   const maximizedTop = topOpen?.key ?? null;
@@ -379,10 +423,38 @@ export function AppShell({
   const tk = useTranslations("ui.keys");
   const [helpOpen, setHelpOpen] = useState(false);
   const [overviewOpen, setOverviewOpen] = useState(false);
-  const live = useRef({ state, screens, open, isMobile, overlay: false });
+  const [overviewW, setOverviewW] = useState(320);
+  // Alt maintenu + N : fenêtres de la plus récente à la plus ancienne ; relâcher Alt ouvre la sélection après 0,15 s (02/12/2026)
+  const [switcher, setSwitcher] = useState<{ order: string[]; i: number } | null>(null);
+  const live = useRef({ state, screens, open, isMobile, overlay: false, switcher });
   useEffect(() => {
-    live.current = { state, screens, open, isMobile, overlay: helpOpen || overviewOpen };
+    live.current = { state, screens, open, isMobile, overlay: helpOpen || overviewOpen, switcher };
   });
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onUp = (e: KeyboardEvent) => {
+      const sw = live.current.switcher;
+      if (!sw || (e.key !== "Alt" && e.key !== "AltGraph")) return;
+      const key = sw.order[sw.i];
+      timer = setTimeout(() => {
+        setSwitcher(null);
+        dispatch({ type: "focus", key });
+      }, SWITCH_DELAY_MS);
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && live.current.switcher) {
+        e.preventDefault();
+        setSwitcher(null);
+      }
+    };
+    window.addEventListener("keyup", onUp);
+    window.addEventListener("keydown", onEsc);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("keyup", onUp);
+      window.removeEventListener("keydown", onEsc);
+    };
+  }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const { state: st, screens: all, open: openScreen, isMobile: phone, overlay } = live.current;
@@ -410,14 +482,26 @@ export function AppShell({
           else if (cur) dispatch({ type: "toggleMaximize", key: cur });
           break;
         case "next": {
-          const key = nextOpen(st.open.map((o) => o.key), cur);
-          if (key) dispatch({ type: "focus", key });
+          const sw = live.current.switcher;
+          if (sw) setSwitcher({ ...sw, i: (sw.i + 1) % sw.order.length });
+          else {
+            const order = [...st.open].sort((a, b) => b.z - a.z).map((o) => o.key);
+            // Si la fenêtre courante n'est pas la plus récente (bureau), on part de la plus récente
+            const start = order[0] === cur ? 1 : 0;
+            if (order.length > 0) setSwitcher({ order, i: start % order.length });
+          }
           break;
         }
-        case "overview":
+        case "overview": {
           setHelpOpen(false);
+          // Taille des aperçus : 3 par rangée au plus, pour tenir dans l'écran
+          const n = Math.max(st.open.length, 1);
+          const perRow = Math.min(3, n);
+          const rows = Math.ceil(n / perRow);
+          setOverviewW(Math.max(180, Math.min(420, Math.floor((window.innerWidth - 120) / perRow) - 24, Math.floor(((window.innerHeight - 160) / rows - 40) / 0.625))));
           setOverviewOpen((v) => !v);
           break;
+        }
         case "help":
           setOverviewOpen(false);
           setHelpOpen((v) => !v);
@@ -433,6 +517,12 @@ export function AppShell({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [fallback, tk]);
+  // Aperçus : le vrai contenu de chaque écran ouvert, réduit (seulement quand une vue est affichée)
+  const previewItems = (order?: string[]) =>
+    (order ?? state.open.map((o) => o.key))
+      .map((k) => state.open.find((o) => o.key === k))
+      .filter((o) => o !== undefined)
+      .map((o) => ({ key: o.key, label: screen(o.key)?.label ?? o.key, icon: iconOf(o.key), minimized: state.mode === "mosaic" && o.minimized, content: screen(o.key)?.render() }));
   const keyboardOverlays = (
     <>
       <ShortcutsHelp open={helpOpen} onOpenChange={setHelpOpen} />
@@ -440,12 +530,15 @@ export function AppShell({
         open={overviewOpen}
         onOpenChange={setOverviewOpen}
         current={state.current}
-        items={state.open.map((o) => ({ key: o.key, label: screen(o.key)?.label ?? o.key, icon: iconOf(o.key), minimized: state.mode === "mosaic" && o.minimized }))}
+        items={overviewOpen ? previewItems() : []}
+        cardWidth={overviewW}
         onPick={(key) => {
           setOverviewOpen(false);
           dispatch({ type: "focus", key });
         }}
+        onClose={(key) => dispatch({ type: "close", key, fallback })}
       />
+      {switcher && <WindowSwitcher items={previewItems(switcher.order)} selected={switcher.order[switcher.i]} />}
     </>
   );
   const visibleScreens = screens.filter((s) => !s.hidden);
@@ -525,11 +618,43 @@ export function AppShell({
                 onToggleMaximize={() => dispatch({ type: "toggleMaximize", key: o.key })}
                 onClose={() => dispatch({ type: "close", key: o.key, fallback })}
                 onPlace={(rect) => dispatch({ type: "place", key: o.key, rect })}
+                onLayout={(kind, side) => layout(o.key, kind, side)}
               >
                 {s.render()}
               </ScreenWindow>
             );
           })}
+          {/* Choisir la fenêtre de l'autre côté (Diviser, Partiel) ou celle en plein écran derrière (Superposer) */}
+          {assist && !isMobile && (() => {
+            const others = state.open.filter((o) => o.key !== assist.key);
+            const r = assist.rect;
+            const boxW = r ? r.w : assist.deskW;
+            const cardW = Math.max(120, Math.min(240, Math.floor((boxW - 64) / Math.min(2, Math.max(others.length, 1))) - 12));
+            return (
+              <div
+                data-testid="layout-assist"
+                className="absolute z-[9000] flex flex-col items-center justify-center gap-4 rounded-xl bg-foreground/75 p-4 backdrop-blur-sm"
+                style={r ? { left: r.x + 6, top: r.y + 6, width: r.w - 12, height: r.h - 12 } : { inset: 6 }}
+              >
+                <div role="listbox" aria-label={tl(assist.behind ? "assistBehind" : "assist")} className="flex max-h-[75%] flex-wrap justify-center gap-4 overflow-auto">
+                  {others.map((o) => {
+                    const sc = screen(o.key);
+                    return sc ? (
+                      <WindowPreview key={o.key} windowKey={o.key} label={sc.label} icon={iconOf(o.key)} width={cardW} selected={false} onPick={() => pickForAssist(o.key)}>
+                        {sc.render()}
+                      </WindowPreview>
+                    ) : null;
+                  })}
+                </div>
+                <div className="flex items-center gap-3 rounded-full bg-card px-4 py-1.5 text-sm text-card-foreground shadow">
+                  {tl(assist.behind ? "assistBehind" : "assist")}
+                  <button type="button" className="font-semibold text-gold-strong hover:underline" onClick={() => setAssist(null)}>
+                    {tl("skip")}
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
           {/* Fenêtre agrandie : petite barre d'outils sous le profil (accueil, replier, fenêtre surgissante, fermer) */}
           {maximizedTop && (
             <div

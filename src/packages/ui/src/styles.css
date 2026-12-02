@@ -74,6 +74,9 @@
   --color-ink-2: var(--sc-ink-2);
   --color-faint: var(--sc-faint);
   --color-nav-2: var(--sc-nav-2);
+  /* Vues des fenêtres (Alt + N, Alt + Entrée, autre côté) : fond marine sombre et texte blanc */
+  --color-nav-1: var(--sc-nav-1);
+  --color-on-nav: var(--sc-nav-text-active);
   --color-blue: var(--sc-blue);
   --color-blue-l: var(--sc-blue-l);
   --color-green: var(--sc-green);

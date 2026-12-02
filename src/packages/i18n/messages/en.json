@@ -368,6 +368,23 @@
       "noLetter": "No screen starts with “{letter}”.",
       "listOnly": "In List mode, tabs cannot be minimised or maximised.",
       "enterKey": "Enter"
+    },
+    "layout": {
+      "title": "Layout of “{name}”",
+      "split": "Split",
+      "part": "Partial",
+      "full": "Full screen",
+      "float": "Overlay",
+      "quarter": "Quarter",
+      "left": "left",
+      "right": "right",
+      "q0": "top left",
+      "q1": "top right",
+      "q2": "bottom left",
+      "q3": "bottom right",
+      "assist": "Choose a window for this side",
+      "assistBehind": "Choose the full-screen window behind",
+      "skip": "Skip"
     }
   },
   "dashboard": {

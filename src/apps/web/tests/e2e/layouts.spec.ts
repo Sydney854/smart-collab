@@ -1,0 +1,93 @@
+import { type Page, expect, test } from "@playwright/test";
+
+/** Dispositions des fenêtres et changement de fenêtre avec aperçus (validés le 02/12/2026) — ordinateur seulement. */
+
+test.beforeEach(async ({ context, isMobile }) => {
+  test.skip(isMobile, "Téléphone : une fenêtre à la fois, en plein écran");
+  await context.clearCookies();
+});
+
+async function twoWindows(page: Page) {
+  await page.context().addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
+  await page.goto("/");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.locator('[data-tile="sales"]').click();
+  await page.keyboard.press("Control+Alt+s"); // Stock, par-dessus Ventes
+  await expect(page.locator('[data-window="stock"]')).toBeVisible();
+}
+const win = (page: Page, key: string) => page.locator(`[data-window="${key}"]`);
+const reduced = (page: Page, key: string) => page.locator(`[data-minimized-window="${key}"]`);
+async function layoutMenu(page: Page, key: string) {
+  await win(page, key).getByRole("button", { name: /^Agrandir/ }).hover();
+  const menu = page.getByTestId("layout-menu");
+  await expect(menu).toBeVisible();
+  return menu;
+}
+const desk = async (page: Page) => (await page.getByRole("main", { name: "Bureau" }).boundingBox())!;
+
+test("survol du bouton agrandir : les 5 dispositions ; Diviser à gauche puis choix de l'autre côté", async ({ page }) => {
+  await twoWindows(page);
+  const menu = await layoutMenu(page, "stock");
+  for (const name of ["Diviser", "Partiel", "Plein écran", "Superposer", "Quart d'écran"]) await expect(menu).toContainText(name);
+  await menu.getByRole("menuitem", { name: "Diviser · à gauche" }).click();
+
+  const d = await desk(page);
+  const s = (await win(page, "stock").boundingBox())!;
+  expect(Math.abs(s.x - d.x)).toBeLessThan(4);
+  expect(Math.abs(s.width - d.width / 2)).toBeLessThan(6);
+
+  // L'autre côté : « Choisissez une fenêtre pour ce côté », avec l'aperçu de Ventes
+  const assist = page.getByTestId("layout-assist");
+  await expect(assist).toContainText("Choisissez une fenêtre pour ce côté");
+  await assist.locator('[data-preview-window="sales"]').click();
+  await expect(assist).toHaveCount(0);
+  const v = (await win(page, "sales").boundingBox())!;
+  expect(Math.abs(v.x - (d.x + d.width / 2))).toBeLessThan(6);
+});
+
+test("Superposer : l'autre fenêtre en plein écran, celle-ci petite en bas à droite par-dessus", async ({ page }) => {
+  await twoWindows(page);
+  await (await layoutMenu(page, "stock")).getByRole("menuitem", { name: "Superposer" }).click();
+  await expect(reduced(page, "sales")).toHaveAttribute("data-maximized", "true");
+  const d = await desk(page);
+  const s = (await win(page, "stock").boundingBox())!;
+  expect(s.x).toBeGreaterThan(d.x + d.width / 2);
+  expect(s.y).toBeGreaterThan(d.y + d.height / 2);
+  await expect(reduced(page, "stock")).toHaveAttribute("data-state", "front");
+});
+
+test("Quart d'écran : en haut à droite, la moitié de la largeur et de la hauteur", async ({ page }) => {
+  await twoWindows(page);
+  await (await layoutMenu(page, "stock")).getByRole("menuitem", { name: "Quart d'écran · en haut à droite" }).click();
+  const d = await desk(page);
+  const s = (await win(page, "stock").boundingBox())!;
+  expect(Math.abs(s.width - d.width / 2)).toBeLessThan(6);
+  expect(Math.abs(s.height - d.height / 2)).toBeLessThan(6);
+  expect(Math.abs(s.x - (d.x + d.width / 2))).toBeLessThan(6);
+});
+
+test("Alt maintenu + N : aperçus une par une ; relâcher Alt ouvre la fenêtre choisie", async ({ page }) => {
+  await twoWindows(page);
+  await page.keyboard.down("Alt");
+  await page.keyboard.press("n");
+  const sw = page.getByTestId("window-switcher");
+  await expect(sw.locator("[data-preview-window]")).toHaveCount(2);
+  await expect(sw.locator('[data-preview-window="sales"]')).toHaveAttribute("aria-selected", "true");
+  // Encore N : retour sur Stock ; puis encore : Ventes
+  await page.keyboard.press("n");
+  await expect(sw.locator('[data-preview-window="stock"]')).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("n");
+  await page.keyboard.up("Alt");
+  await expect(sw).toHaveCount(0);
+  await expect(reduced(page, "sales")).toHaveAttribute("data-state", "front");
+});
+
+test("Alt+Entrée : aperçus en grand, ✕ ferme une fenêtre depuis la vue", async ({ page }) => {
+  await twoWindows(page);
+  await page.keyboard.press("Alt+Enter");
+  const ov = page.getByTestId("windows-overview");
+  await expect(ov.locator("[data-preview-window]")).toHaveCount(2);
+  await ov.getByRole("button", { name: "Fermer Ventes" }).click();
+  await expect(ov.locator("[data-preview-window]")).toHaveCount(1);
+  await expect(reduced(page, "sales")).toHaveCount(0);
+});

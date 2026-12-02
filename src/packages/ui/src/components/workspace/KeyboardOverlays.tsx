@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
+import { WindowPreview } from "./WindowPreview";
 
 const Kbd = ({ children }: { children: ReactNode }) => (
   <kbd className="inline-flex h-6 items-center rounded-md border border-b-2 bg-muted px-1.5 font-sans text-xs font-semibold whitespace-nowrap">{children}</kbd>
@@ -41,28 +42,40 @@ export function ShortcutsHelp({ open, onOpenChange }: { open: boolean; onOpenCha
   );
 }
 
-export type OverviewItem = { key: string; label: string; icon: ReactNode; minimized: boolean };
+export type OverviewItem = { key: string; label: string; icon: ReactNode; minimized: boolean; content: ReactNode };
 
-/** Toutes les fenêtres ouvertes (Alt + Entrée), comme la vue des tâches de Windows */
+/**
+ * Toutes les fenêtres ouvertes (Alt + Entrée), comme la vue des tâches de Windows (02/12/2026) :
+ * bureau assombri, aperçu en grand du contenu de chaque fenêtre, ✕ pour fermer, flèches puis Entrée, Échap pour revenir.
+ */
 export function WindowsOverview({
   open,
   onOpenChange,
   items,
   current,
   onPick,
+  onClose,
+  cardWidth,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   items: OverviewItem[];
   current: string | null;
   onPick: (key: string) => void;
+  onClose: (key: string) => void;
+  cardWidth: number;
 }) {
   const t = useTranslations("ui.keys");
+  const tw = useTranslations("ui.window");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl" data-testid="windows-overview">
-        {/* Recréé à chaque ouverture : la sélection part de l'écran courant */}
-        <OverviewGrid items={items} current={current} onPick={onPick} title={t("overviewTitle")} hint={t("overviewHint")} empty={t("overviewEmpty")} minimizedLabel={t("minimized")} />
+      <DialogContent
+        showCloseButton={false}
+        className="top-0 left-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col items-center justify-center gap-6 rounded-none border-0 bg-nav-1/85 p-8 text-on-nav ring-0 sm:max-w-none"
+        data-testid="windows-overview"
+      >
+        <OverviewGrid items={items} current={current} onPick={onPick} onClose={onClose} cardWidth={cardWidth} closeLabel={(name) => tw("close", { name })}
+          title={t("overviewTitle")} hint={t("overviewHint")} empty={t("overviewEmpty")} minimizedLabel={t("minimized")} />
       </DialogContent>
     </Dialog>
   );
@@ -72,6 +85,9 @@ function OverviewGrid({
   items,
   current,
   onPick,
+  onClose,
+  cardWidth,
+  closeLabel,
   title,
   hint,
   empty,
@@ -80,20 +96,26 @@ function OverviewGrid({
   items: OverviewItem[];
   current: string | null;
   onPick: (key: string) => void;
+  onClose: (key: string) => void;
+  cardWidth: number;
+  closeLabel: (name: string) => string;
   title: string;
   hint: string;
   empty: string;
   minimizedLabel: string;
 }) {
+  // Recréé à chaque ouverture : la sélection part de l'écran courant
   const [sel, setSel] = useState(() => Math.max(0, items.findIndex((i) => i.key === current)));
+  const perRow = Math.min(3, Math.max(items.length, 1));
+  const cur = Math.min(sel, Math.max(items.length - 1, 0));
   return (
     <>
-      <DialogHeader>
+      <DialogHeader className="sr-only">
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{hint}</DialogDescription>
       </DialogHeader>
       {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{empty}</p>
+        <p className="text-sm text-on-nav/80">{empty}</p>
       ) : (
         <div
           role="listbox"
@@ -101,42 +123,58 @@ function OverviewGrid({
           tabIndex={0}
           // biome-ignore lint/a11y/noAutofocus: la vue s'ouvre au clavier, on choisit tout de suite
           autoFocus
-          aria-activedescendant={`sc-ov-${sel}`}
-          className="grid grid-cols-1 gap-3 outline-none sm:grid-cols-2"
+          aria-activedescendant={`sc-ov-${cur}`}
+          className="flex max-h-[85dvh] max-w-full flex-wrap justify-center gap-6 overflow-auto p-2 outline-none"
           onKeyDown={(e) => {
-            // Deux colonnes : gauche / droite d'une case, haut / bas d'une ligne
-            const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 2, ArrowUp: -2 }[e.key];
+            // Gauche / droite d'une fenêtre, haut / bas d'une rangée
+            const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: perRow, ArrowUp: -perRow }[e.key];
             if (step) {
               e.preventDefault();
-              setSel((i) => Math.min(Math.max(i + step, 0), items.length - 1));
+              setSel(Math.min(Math.max(cur + step, 0), items.length - 1));
             } else if (e.key === "Enter" && !e.altKey) {
               e.preventDefault();
-              onPick(items[sel].key);
+              onPick(items[cur].key);
             }
           }}
         >
           {items.map((it, i) => (
-            <div
+            <WindowPreview
               key={it.key}
               id={`sc-ov-${i}`}
-              role="option"
-              aria-selected={i === sel}
-              tabIndex={-1}
-              data-window={it.key}
-              onMouseEnter={() => setSel(i)}
-              onClick={() => onPick(it.key)}
-              onKeyDown={(e) => e.key === "Enter" && onPick(it.key)}
-              className="flex cursor-pointer items-center gap-3 rounded-xl border-2 bg-card p-4 aria-selected:border-primary aria-selected:bg-primary/5 [&_svg]:size-6"
+              windowKey={it.key}
+              label={it.label}
+              icon={it.icon}
+              width={cardWidth}
+              selected={i === cur}
+              note={it.minimized ? minimizedLabel : undefined}
+              onHover={() => setSel(i)}
+              onPick={() => onPick(it.key)}
+              closeLabel={closeLabel(it.label)}
+              onClose={() => onClose(it.key)}
             >
-              {it.icon}
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold">{it.label}</span>
-                {it.minimized && <span className="text-xs text-muted-foreground">{minimizedLabel}</span>}
-              </span>
-            </div>
+              {it.content}
+            </WindowPreview>
           ))}
         </div>
       )}
+      <p className="text-sm text-on-nav/80">{hint}</p>
     </>
+  );
+}
+
+/** Sélecteur Alt maintenu + N : aperçus des fenêtres, une par une ; relâcher Alt ouvre la fenêtre choisie */
+export function WindowSwitcher({ items, selected }: { items: OverviewItem[]; selected: string }) {
+  const t = useTranslations("ui.keys");
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[10050] grid place-items-center p-4" data-testid="window-switcher">
+      <div role="listbox" aria-label={t("overviewTitle")} className="flex max-w-full gap-4 overflow-x-auto rounded-2xl bg-nav-1/90 p-4 shadow-2xl ring-1 ring-on-nav/15">
+        {items.map((it) => (
+          <WindowPreview key={it.key} windowKey={it.key} label={it.label} icon={it.icon} width={200} selected={it.key === selected} note={it.minimized ? t("minimized") : undefined} onPick={() => {}}>
+            {it.content}
+          </WindowPreview>
+        ))}
+      </div>
+      <span className="sr-only" aria-live="polite">{items.find((i) => i.key === selected)?.label}</span>
+    </div>
   );
 }

@@ -368,6 +368,23 @@
       "noLetter": "Aucun écran ne commence par « {letter} ».",
       "listOnly": "En mode Liste, les onglets ne se réduisent pas et ne s'agrandissent pas.",
       "enterKey": "Entrée"
+    },
+    "layout": {
+      "title": "Disposition de « {name} »",
+      "split": "Diviser",
+      "part": "Partiel",
+      "full": "Plein écran",
+      "float": "Superposer",
+      "quarter": "Quart d'écran",
+      "left": "à gauche",
+      "right": "à droite",
+      "q0": "en haut à gauche",
+      "q1": "en haut à droite",
+      "q2": "en bas à gauche",
+      "q3": "en bas à droite",
+      "assist": "Choisissez une fenêtre pour ce côté",
+      "assistBehind": "Choisissez la fenêtre en plein écran derrière",
+      "skip": "Ignorer"
     }
   },
   "dashboard": {

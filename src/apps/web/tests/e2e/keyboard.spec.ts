@@ -49,7 +49,7 @@ test("Alt+Entrée montre toutes les fenêtres ; flèche puis Entrée en choisit 
   await page.keyboard.press("Alt+Enter");
   const ov = page.getByTestId("windows-overview");
   await expect(ov).toBeVisible();
-  await expect(ov.locator("[data-window]")).toHaveCount(2);
+  await expect(ov.locator("[data-preview-window]")).toHaveCount(2);
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("Enter");
   await expect(ov).toHaveCount(0);

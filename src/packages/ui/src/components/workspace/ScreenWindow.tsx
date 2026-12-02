@@ -6,7 +6,12 @@ import { type PointerEvent as ReactPointerEvent, type ReactNode, useEffect, useR
 import { Rnd } from "react-rnd";
 import { Button } from "../ui/button";
 import { ScreenContainerContext } from "./context";
-import { MIN_WINDOW, type OpenScreen, type Rect, clampRect } from "./state";
+import { LayoutMenu } from "./LayoutMenu";
+import type { LayoutKind, LayoutSide } from "./layouts";
+import { MIN_WINDOW, type OpenScreen, type Placement, type Rect, clampRect } from "./state";
+
+/** Taille minimale d'une fenêtre placée par une disposition (Quart d'écran, Superposer…) */
+const MIN_SNAPPED = { w: 240, h: 180 };
 
 type WindowProps = {
   win: OpenScreen;
@@ -19,7 +24,9 @@ type WindowProps = {
   onMinimize: () => void;
   onToggleMaximize: () => void;
   onClose: () => void;
-  onPlace: (rect: Partial<Rect>) => void;
+  onPlace: (rect: Placement) => void;
+  /** Dispositions au survol du bouton agrandir (ordinateur) */
+  onLayout?: (kind: LayoutKind, side?: LayoutSide) => void;
   children: ReactNode;
 };
 
@@ -33,11 +40,26 @@ function TitleBar({
   onToggleMaximize,
   onClose,
   onDragStart,
+  onLayout,
 }: Omit<WindowProps, "win" | "onFocus" | "onPlace" | "children"> & { maximized: boolean; onDragStart?: (e: ReactPointerEvent<HTMLDivElement>) => void }) {
   const t = useTranslations("ui.window");
+  // Menu des dispositions : s'ouvre après un court survol du bouton agrandir (comme ChromeOS), se ferme en le quittant
+  const [menu, setMenu] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const later = (open: boolean, ms: number) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setMenu(open), ms);
+  };
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menu]);
   return (
     <div
-      className="sc-window-handle flex h-10 shrink-0 cursor-default items-center gap-2 border-b bg-muted px-3 select-none data-[active=true]:bg-card"
+      className="sc-window-handle flex h-10 shrink-0 cursor-default items-center gap-2 rounded-t-xl border-b bg-muted px-3 select-none data-[active=true]:bg-card"
       data-active={active}
       onDoubleClick={fullScreen ? undefined : onToggleMaximize}
       onPointerDown={onDragStart}
@@ -50,14 +72,42 @@ function TitleBar({
         <MinusIcon />
       </Button>
       {!fullScreen && (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={maximized ? t("restore", { name: title }) : t("maximize", { name: title })}
-          onClick={onToggleMaximize}
+        <span
+          className="relative"
+          onPointerEnter={() => onLayout && later(true, 350)}
+          onPointerLeave={() => later(false, 250)}
         >
-          {maximized ? <Minimize2Icon /> : <Maximize2Icon />}
-        </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={maximized ? t("restore", { name: title }) : t("maximize", { name: title })}
+            aria-haspopup={onLayout ? "menu" : undefined}
+            aria-expanded={onLayout ? menu : undefined}
+            onClick={() => {
+              clearTimeout(timer.current);
+              setMenu(false);
+              onToggleMaximize();
+            }}
+            // Au clavier : flèche bas ouvre les dispositions
+            onKeyDown={(e) => {
+              if (onLayout && e.key === "ArrowDown") {
+                e.preventDefault();
+                setMenu(true);
+              }
+            }}
+          >
+            {maximized ? <Minimize2Icon /> : <Maximize2Icon />}
+          </Button>
+          {menu && onLayout && (
+            <LayoutMenu
+              title={title}
+              onPick={(kind, side) => {
+                setMenu(false);
+                onLayout(kind, side);
+              }}
+            />
+          )}
+        </span>
       )}
       <Button variant="ghost" size="icon-sm" aria-label={t("close", { name: title })} onClick={onClose}>
         <XIcon />
@@ -76,7 +126,7 @@ const DRAG_THRESHOLD = 3;
  * saute à la place du contour. Échap annule. Les fenêtres peuvent dépasser les bords du bureau,
  * mais leur barre de titre reste attrapable (clampRect).
  */
-export function ScreenWindow({ win, title, icon, active, fullScreen, onFocus, onMinimize, onToggleMaximize, onClose, onPlace, children }: WindowProps) {
+export function ScreenWindow({ win, title, icon, active, fullScreen, onFocus, onMinimize, onToggleMaximize, onClose, onPlace, onLayout, children }: WindowProps) {
   const [outline, setOutline] = useState<Rect | null>(null);
   const drag = useRef<{ startX: number; startY: number; moved: boolean; desk: { w: number; h: number } } | null>(null);
   const anchorRef = useRef<HTMLSpanElement>(null);
@@ -148,7 +198,7 @@ export function ScreenWindow({ win, title, icon, active, fullScreen, onFocus, on
       data-window={win.key}
       data-active={active}
       data-maximized={win.maximized}
-      className="flex size-full flex-col overflow-hidden rounded-xl border bg-background shadow-lg data-[active=true]:ring-2 data-[active=true]:ring-primary/40 data-[maximized=true]:rounded-none data-[maximized=true]:border-0 data-[maximized=true]:shadow-none data-[maximized=true]:ring-0"
+      className="flex size-full flex-col rounded-xl border bg-background shadow-lg data-[active=true]:ring-2 data-[active=true]:ring-primary/40 data-[maximized=true]:rounded-none data-[maximized=true]:border-0 data-[maximized=true]:shadow-none data-[maximized=true]:ring-0"
       onPointerDownCapture={onFocus}
     >
       {!bare && <TitleBar
@@ -161,8 +211,9 @@ export function ScreenWindow({ win, title, icon, active, fullScreen, onFocus, on
         onToggleMaximize={onToggleMaximize}
         onClose={onClose}
         onDragStart={startDrag}
+        onLayout={onLayout}
       />}
-      <div className={`@container min-h-0 flex-1 overflow-auto ${bare ? "p-4 md:p-6 md:pr-16" : "p-4"}`}>
+      <div className={`@container min-h-0 flex-1 overflow-auto rounded-b-xl ${bare ? "p-4 md:p-6 md:pr-16" : "p-4"}`}>
         <ScreenContainerContext.Provider value="window">{children}</ScreenContainerContext.Provider>
       </div>
     </section>
@@ -182,8 +233,8 @@ export function ScreenWindow({ win, title, icon, active, fullScreen, onFocus, on
       <span ref={anchorRef} hidden />
       <Rnd
         disableDragging
-        minWidth={MIN_WINDOW.w}
-        minHeight={MIN_WINDOW.h}
+        minWidth={win.snapped ? MIN_SNAPPED.w : MIN_WINDOW.w}
+        minHeight={win.snapped ? MIN_SNAPPED.h : MIN_WINDOW.h}
         position={win.maximized ? { x: 0, y: 0 } : { x: win.x, y: win.y }}
         size={win.maximized ? { width: "100%", height: "100%" } : { width: win.w, height: win.h }}
         enableResizing={!win.maximized}
@@ -196,7 +247,7 @@ export function ScreenWindow({ win, title, icon, active, fullScreen, onFocus, on
           const top = Math.min(0, pos.y);
           const desktop = anchorRef.current?.parentElement;
           const desk = { w: desktop?.clientWidth ?? window.innerWidth, h: desktop?.clientHeight ?? window.innerHeight };
-          const r = clampRect({ x: pos.x, y: pos.y - top, w: ref.offsetWidth, h: Math.max(MIN_WINDOW.h, ref.offsetHeight + top) }, desk);
+          const r = clampRect({ x: pos.x, y: pos.y - top, w: ref.offsetWidth, h: Math.max(win.snapped ? MIN_SNAPPED.h : MIN_WINDOW.h, ref.offsetHeight + top) }, desk);
           onPlace(r);
         }}
       >

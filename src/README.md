@@ -209,7 +209,9 @@ Aucun au lot 0 (pas de connexion). L'utilisatrice affichée « Awa Koné, Admini
 
 - **Première fenêtre après la connexion** : choix de la personne (Collaborateurs → « Rôles et première fenêtre »), sinon celui de son profil (Paramètres → Profils et droits), sinon le dernier écran ouvert sur cet appareil, sinon le Tableau de bord (en Mosaïque sans rien de réglé : le bureau des tuiles). Un écran retiré ou interdit est sauté avec un message. Une adresse `?ecran=` l'emporte. Base : `supabase/migrations/20261202000100_premiere_fenetre.sql` ; logique : `apps/web/lib/first-screen.ts`.
 - **Raccourcis (ordinateur)** : Alt+R réduire, Alt+F ou Alt+X fermer, Alt+A agrandir, Alt+N fenêtre suivante, Alt+Entrée toutes les fenêtres, Alt+I les raccourcis, Alt Gr (Ctrl+Alt) + 1re lettre pour ouvrir un écran. Rien pendant la saisie dans un champ. Code : `packages/ui/src/components/workspace/keyboard.ts`.
-- Tests : `apps/web/tests/e2e/keyboard.spec.ts`, `first-screen.spec.ts`, `packages/ui/tests/keyboard.test.ts`, `apps/web/tests/unit/first-screen.test.ts`, `supabase/tests/98_premiere_fenetre.sql`.
+- **Dispositions (Mosaïque, ordinateur)** : survol du bouton agrandir → Diviser, Partiel, Plein écran, Superposer (une fenêtre en plein écran, l'autre petite en bas à droite), Quart d'écran ; après Diviser ou Partiel, « Choisissez une fenêtre pour ce côté » avec aperçus. Code : `packages/ui/src/components/workspace/layouts.ts`, `LayoutMenu.tsx`.
+- **Changer de fenêtre** : Alt maintenu + N affiche l'aperçu des fenêtres, une par une ; relâcher Alt ouvre la fenêtre choisie après 0,15 s. Alt + Entrée : toutes les fenêtres en grand, avec aperçu et ✕. Code : `WindowPreview.tsx`, `KeyboardOverlays.tsx`.
+- Tests : `apps/web/tests/e2e/keyboard.spec.ts`, `first-screen.spec.ts`, `layouts.spec.ts`, `packages/ui/tests/keyboard.test.ts`, `apps/web/tests/unit/first-screen.test.ts`, `supabase/tests/98_premiere_fenetre.sql`.
 
 ### Ajouter un composant shadcn/ui
 

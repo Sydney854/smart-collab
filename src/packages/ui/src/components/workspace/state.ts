@@ -15,7 +15,9 @@ export function isLayoutMode(value: unknown): value is LayoutMode {
 }
 
 export type Rect = { x: number; y: number; w: number; h: number };
-export type OpenScreen = Rect & { key: string; minimized: boolean; maximized: boolean; z: number };
+/** snapped : placée par une disposition (Diviser, Partiel, Quart…) ; elle peut alors être plus petite que la taille minimale */
+export type OpenScreen = Rect & { key: string; minimized: boolean; maximized: boolean; z: number; snapped?: boolean };
+export type Placement = Partial<Rect & { snapped: boolean; maximized: boolean }>;
 export type WorkspaceState = { mode: LayoutMode; open: OpenScreen[]; current: string | null; zTop: number };
 
 export type WorkspaceAction =
@@ -25,7 +27,7 @@ export type WorkspaceAction =
   | { type: "minimize"; key: string }
   | { type: "minimizeAll" }
   | { type: "toggleMaximize"; key: string }
-  | { type: "place"; key: string; rect: Partial<Rect> }
+  | { type: "place"; key: string; rect: Placement }
   | { type: "setMode"; mode: LayoutMode; desk: { w: number; h: number }; fallback: string };
 
 /** Taille minimale d'une fenêtre : en dessous, le contenu des écrans ne s'affiche plus correctement (décision du 26/11/2026). */
