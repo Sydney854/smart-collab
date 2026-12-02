@@ -49,6 +49,8 @@ begin
   -- Écriture directe : interdite (seules les fonctions contrôlées modifient)
   begin update public.roles set first_screen = 'pos' where id = admin_role; assert not found, 'Écriture directe acceptée';
   exception when insufficient_privilege then null; end;
+  begin update public.memberships set first_screen = 'pos' where user_id = 'a1000000-0000-0000-0000-000000000001'; assert not found, 'Écriture directe acceptée';
+  exception when insufficient_privilege then null; end;
 
   -- Chaque changement est journalisé
   assert (select count(*) from public.audit_log where entity in ('role', 'membership') and new_value ? 'first_screen') = 3, 'Journal incomplet';
@@ -58,7 +60,12 @@ reset role;
 -- Sans le droit : refusé (Carla, comptable, dans l'entreprise A)
 select set_config('request.jwt.claims', '{"sub":"c3000000-0000-0000-0000-000000000003","tenant_id":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated","email":"carla@cabinet.test"}', true);
 set local role authenticated;
-do $$ begin
+do $$
+declare p record;
+begin
+  -- Elle lit seulement ses propres choix (aucun ici), pas ceux de l'administratrice
+  select * into p from public.my_first_screens();
+  assert p.person is null and cardinality(p.roles) = 0, 'Choix d''une autre personne visibles';
   begin perform public.set_member_first_screen('c3000000-0000-0000-0000-000000000003', 'pos'); assert false, 'Sans droit : accepté';
   exception when insufficient_privilege then null; end;
   begin perform public.set_role_first_screen((select id from public.roles where code = 'admin' and tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001'), 'pos');
