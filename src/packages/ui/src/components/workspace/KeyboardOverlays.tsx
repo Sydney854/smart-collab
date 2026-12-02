@@ -56,7 +56,12 @@ export function WindowsOverview({
   onPick,
   onClose,
   cardWidth,
+  veil = "clear",
+  image,
 }: {
+  /** Voile : presque transparent (par défaut), léger ou plus marqué ; image d'arrière-plan facultative (02/12/2026) */
+  veil?: "clear" | "light" | "strong";
+  image?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   items: OverviewItem[];
@@ -71,7 +76,10 @@ export function WindowsOverview({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="top-0 left-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col items-center justify-center gap-6 rounded-none border-0 bg-nav-1/85 p-8 text-on-nav ring-0 sm:max-w-none"
+        overlayClassName="bg-transparent supports-backdrop-filter:backdrop-blur-none"
+        className={`top-0 left-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col items-center justify-center gap-6 rounded-none border-0 bg-cover bg-center p-8 text-foreground ring-0 sm:max-w-none ${VEILS[veil]}`}
+        style={image ? { backgroundImage: `url("${image.replace(/"/g, "")}")` } : undefined}
+        data-veil={veil}
         data-testid="windows-overview"
       >
         <OverviewGrid items={items} current={current} onPick={onPick} onClose={onClose} cardWidth={cardWidth} closeLabel={(name) => tw("close", { name })}
@@ -115,7 +123,7 @@ function OverviewGrid({
         <DialogDescription>{hint}</DialogDescription>
       </DialogHeader>
       {items.length === 0 ? (
-        <p className="text-sm text-on-nav/80">{empty}</p>
+        <p className="rounded-full bg-card/90 px-3 py-1 text-sm text-foreground shadow-sm">{empty}</p>
       ) : (
         <div
           role="listbox"
@@ -157,19 +165,26 @@ function OverviewGrid({
           ))}
         </div>
       )}
-      <p className="text-sm text-on-nav/80">{hint}</p>
+      <p className="rounded-full bg-card/90 px-3 py-1 text-sm text-foreground shadow-sm">{hint}</p>
     </>
   );
 }
 
+/** Voile blanc flou de la vue Alt + Entrée (on devine les fenêtres derrière) */
+const VEILS = {
+  clear: "bg-card/10 backdrop-blur-[3px]",
+  light: "bg-card/30 backdrop-blur-md",
+  strong: "bg-card/55 backdrop-blur-lg",
+} as const;
+
 /** Sélecteur Alt maintenu + N : aperçus des fenêtres, une par une ; relâcher Alt ouvre la fenêtre choisie */
-export function WindowSwitcher({ items, selected }: { items: OverviewItem[]; selected: string }) {
+export function WindowSwitcher({ items, selected, width = 260 }: { items: OverviewItem[]; selected: string; width?: number }) {
   const t = useTranslations("ui.keys");
   return (
     <div className="pointer-events-none fixed inset-0 z-[10050] grid place-items-center p-4" data-testid="window-switcher">
       <div role="listbox" aria-label={t("overviewTitle")} className="flex max-w-full gap-4 overflow-x-auto rounded-2xl bg-nav-1/90 p-4 shadow-2xl ring-1 ring-on-nav/15">
         {items.map((it) => (
-          <WindowPreview key={it.key} windowKey={it.key} label={it.label} icon={it.icon} width={200} selected={it.key === selected} note={it.minimized ? t("minimized") : undefined} onPick={() => {}}>
+          <WindowPreview key={it.key} windowKey={it.key} label={it.label} icon={it.icon} width={width} selected={it.key === selected} note={it.minimized ? t("minimized") : undefined} onPick={() => {}}>
             {it.content}
           </WindowPreview>
         ))}

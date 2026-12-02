@@ -154,3 +154,61 @@ test("en anglais et en sombre : dispositions, autre côté et Alt + N sans texte
   await page.keyboard.up("Alt");
   expect(errors).toEqual([]);
 });
+
+test("disposition proposée (par défaut) : une bulle à l'ouverture, « Côte à côte » range les deux fenêtres", async ({ page }) => {
+  await twoWindows(page);
+  const bubble = page.getByTestId("arrange-bubble");
+  await expect(bubble).toContainText("Côte à côte avec « Ventes »");
+  await bubble.getByRole("button", { name: /Côte à côte/ }).click();
+  await expect(bubble).toHaveCount(0);
+  const d = await desk(page);
+  expect(Math.abs((await win(page, "sales").boundingBox())!.x - d.x)).toBeLessThan(6);
+  expect(Math.abs((await win(page, "stock").boundingBox())!.x - (d.x + d.width / 2))).toBeLessThan(6);
+});
+
+test("disposition automatique (Paramètres) : les fenêtres se rangent seules, sans bulle", async ({ page }) => {
+  await page.context().addCookies([{ name: "sc-window-arrange", value: "auto", url: "http://localhost:3100" }]);
+  await twoWindows(page);
+  await expect(page.getByTestId("arrange-bubble")).toHaveCount(0);
+  const d = await desk(page);
+  await expect.poll(async () => Math.round(((await win(page, "stock").boundingBox())!.width / d.width) * 100)).toBe(50);
+  // Une 3e fenêtre : une grande à gauche, deux à droite
+  await page.keyboard.press("Control+Alt+p"); // Paramètres
+  await expect.poll(async () => Math.round(((await win(page, "settings").boundingBox())!.height / d.height) * 100)).toBe(100);
+});
+
+test("fenêtre agrandie : « remettre en fenêtre » propose aussi les dispositions au survol", async ({ page }) => {
+  await twoWindows(page);
+  await page.getByTestId("arrange-bubble").getByRole("button", { name: "Laisser au centre" }).click();
+  await (await layoutMenu(page, "stock")).getByRole("menuitem", { name: "Plein écran" }).click();
+  const tools = page.getByTestId("maximized-tools");
+  await tools.getByRole("button", { name: /Remettre « Stock » en fenêtre/ }).hover();
+  const menu = page.getByTestId("layout-menu");
+  await expect(menu).toBeVisible();
+  await menu.getByRole("menuitem", { name: "Diviser · à droite" }).click();
+  await expect(reduced(page, "stock")).not.toHaveAttribute("data-maximized", "true");
+  await expect(page.getByTestId("layout-assist")).toBeVisible();
+});
+
+test("Paramètres → Apparence → Fenêtres : voile de la vue et image d'arrière-plan", async ({ page }) => {
+  await page.goto("/?ecran=settings");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  const s = page.getByTestId("setting-windows");
+  await expect(s.getByTestId("setting-veil").getByRole("radio", { name: "Presque transparent" })).toHaveAttribute("aria-checked", "true");
+  await s.getByTestId("setting-veil").getByRole("radio", { name: "Voile plus marqué" }).click();
+  await s.getByTestId("setting-switcher").getByRole("radio", { name: "Très grands" }).click();
+  // Une petite image PNG (1 × 1) choisie sur l'ordinateur
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
+  await s.getByTestId("veil-image-input").setInputFiles({ name: "fond.png", mimeType: "image/png", buffer: png });
+  await expect(s.getByRole("button", { name: "Retirer l'image" })).toBeVisible();
+  // La vue Alt + Entrée reprend le voile et l'image
+  await page.context().addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
+  await page.goto("/");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  // Le dernier écran (Paramètres) se rouvre en fenêtre : on ouvre Ventes au clavier
+  await page.keyboard.press("Control+Alt+v");
+  await page.keyboard.press("Alt+Enter");
+  const ov = page.getByTestId("windows-overview");
+  await expect(ov).toHaveAttribute("data-veil", "strong");
+  expect(await ov.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("data:image/jpeg");
+});

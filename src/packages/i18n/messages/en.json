@@ -384,7 +384,11 @@
       "q3": "bottom right",
       "assist": "Choose a window for this side",
       "assistBehind": "Choose the full-screen window behind",
-      "skip": "Skip"
+      "skip": "Skip",
+      "bubbleTitle": "Arrange “{name}”?",
+      "bubblePair": "Side by side with “{name}”",
+      "bubbleAll": "Arrange all windows",
+      "bubbleKeep": "Keep in the centre"
     }
   },
   "dashboard": {
@@ -553,6 +557,39 @@
     "weekStarts": {
       "monday": "Monday",
       "sunday": "Sunday"
+    },
+    "windows": {
+      "title": "Windows",
+      "hint": "Mosaic mode, on a computer: how windows arrange themselves, and the views to switch between them.",
+      "arrange": "Smart layout",
+      "arranges": {
+        "ask": {
+          "name": "Suggested on opening",
+          "hint": "A bubble offers: side by side, arrange all windows or keep in the centre."
+        },
+        "auto": {
+          "name": "Automatic",
+          "hint": "Windows arrange themselves each time one opens, closes or is minimised."
+        }
+      },
+      "switcher": "Alt + N previews",
+      "sizes": {
+        "l": "Large",
+        "xl": "Extra large"
+      },
+      "veil": "All windows view (Alt + Enter)",
+      "veils": {
+        "clear": "Almost transparent",
+        "light": "Light blurred veil",
+        "strong": "Stronger veil"
+      },
+      "image": "Add a background image",
+      "changeImage": "Change image",
+      "removeImage": "Remove image",
+      "imageHint": "PNG, JPEG or WebP. The image is reduced and kept on this device only; it never leaves your computer.",
+      "saved": "Saved",
+      "tooBig": "Image too large for this device: choose a smaller one.",
+      "badImage": "This file is not a readable image."
     }
   },
   "store": {

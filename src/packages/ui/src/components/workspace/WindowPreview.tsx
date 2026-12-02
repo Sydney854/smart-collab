@@ -54,7 +54,7 @@ export function WindowPreview({
       className="group flex cursor-pointer flex-col gap-1.5 text-on-nav"
       style={{ width }}
     >
-      <span className="flex items-center gap-2 text-sm font-semibold [&_svg]:size-4">
+      <span className="flex items-center gap-2 rounded-md bg-card/90 px-2 py-0.5 text-sm font-semibold text-foreground shadow-sm [&_svg]:size-4">
         {icon}
         <span className="min-w-0 flex-1 truncate">{label}</span>
         {note && <span className="shrink-0 text-xs font-normal opacity-75">{note}</span>}
@@ -66,7 +66,7 @@ export function WindowPreview({
               e.stopPropagation();
               onClose();
             }}
-            className="grid size-6 shrink-0 place-items-center rounded-md outline-none hover:bg-on-nav/20 focus-visible:ring-2 focus-visible:ring-on-nav"
+            className="grid size-6 shrink-0 place-items-center rounded-md outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
           >
             <XIcon className="!size-3.5" />
           </button>

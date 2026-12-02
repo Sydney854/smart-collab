@@ -384,7 +384,11 @@
       "q3": "en bas à droite",
       "assist": "Choisissez une fenêtre pour ce côté",
       "assistBehind": "Choisissez la fenêtre en plein écran derrière",
-      "skip": "Ignorer"
+      "skip": "Ignorer",
+      "bubbleTitle": "Disposer « {name} » ?",
+      "bubblePair": "Côte à côte avec « {name} »",
+      "bubbleAll": "Organiser toutes les fenêtres",
+      "bubbleKeep": "Laisser au centre"
     }
   },
   "dashboard": {
@@ -553,6 +557,39 @@
     "weekStarts": {
       "monday": "Lundi",
       "sunday": "Dimanche"
+    },
+    "windows": {
+      "title": "Fenêtres",
+      "hint": "Mode Mosaïque, sur ordinateur : comment les fenêtres se rangent, et les vues pour passer de l'une à l'autre.",
+      "arrange": "Disposition intelligente",
+      "arranges": {
+        "ask": {
+          "name": "Proposée à l'ouverture",
+          "hint": "Une bulle propose : côte à côte, organiser toutes les fenêtres ou laisser au centre."
+        },
+        "auto": {
+          "name": "Automatique",
+          "hint": "Les fenêtres se rangent seules à chaque ouverture, fermeture ou réduction."
+        }
+      },
+      "switcher": "Aperçus d'Alt + N",
+      "sizes": {
+        "l": "Grands",
+        "xl": "Très grands"
+      },
+      "veil": "Vue de toutes les fenêtres (Alt + Entrée)",
+      "veils": {
+        "clear": "Presque transparent",
+        "light": "Voile léger et flou",
+        "strong": "Voile plus marqué"
+      },
+      "image": "Ajouter une image d'arrière-plan",
+      "changeImage": "Changer l'image",
+      "removeImage": "Retirer l'image",
+      "imageHint": "PNG, JPEG ou WebP. L'image est réduite et retenue sur cet appareil seulement ; elle ne quitte pas votre ordinateur.",
+      "saved": "Enregistré",
+      "tooBig": "Image trop lourde pour cet appareil : choisissez-en une plus petite.",
+      "badImage": "Ce fichier n'est pas une image lisible."
     }
   },
   "store": {

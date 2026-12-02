@@ -50,15 +50,16 @@ describe("cadre à 2 modes", () => {
     expect(s.current).toBeNull();
   });
 
-  it("ouverture (vidéo du 26/11) : grande fenêtre 70 % × 80 % en haut à gauche, puis en cascade", () => {
+  it("ouverture : grande fenêtre 70 % × 80 %, au centre (02/12/2026), les suivantes décalées autour du centre", () => {
     const first = cascadeRect(0, desk);
     expect(first.w).toBe(Math.round(desk.w * 0.7));
     expect(first.h).toBe(Math.round(desk.h * 0.8));
-    expect(first.x).toBeLessThan(40);
-    expect(first.y).toBeLessThan(40);
+    // Centre de la fenêtre proche du centre du bureau
+    expect(Math.abs(first.x + first.w / 2 - desk.w / 2)).toBeLessThanOrEqual(CASCADE_STEP.x);
+    expect(Math.abs(first.y + first.h / 2 - desk.h / 2)).toBeLessThanOrEqual(CASCADE_STEP.y);
     const second = cascadeRect(1, desk);
-    expect(second.x - first.x).toBe(CASCADE_STEP.x);
-    expect(second.y - first.y).toBe(CASCADE_STEP.y);
+    expect(second.x - first.x).toBeGreaterThan(10);
+    expect(second.y - first.y).toBeGreaterThan(10);
   });
 
   it("superposition : une fenêtre peut dépasser les bords, mais sa barre de titre reste attrapable", () => {

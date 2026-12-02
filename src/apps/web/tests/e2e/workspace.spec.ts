@@ -127,15 +127,16 @@ test("Mosaïque : une tuile ouvre une fenêtre qu'on réduit, restaure, agrandit
   await expect(page.getByTestId("minimized-bar")).toHaveCount(0);
 });
 
-test("Mosaïque : ouverture en grande fenêtre en haut à gauche, puis en cascade au premier plan", async ({ page, isMobile }) => {
+test("Mosaïque : ouverture en grande fenêtre au centre, puis décalée autour du centre, au premier plan", async ({ page, isMobile }) => {
   test.skip(isMobile, "Sur téléphone, les fenêtres sont en plein écran");
   await page.context().addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
   await open(page);
   const desk = (await page.locator("main").boundingBox())!;
   await tile(page, "sales").click();
   const a = (await win(page, "sales").boundingBox())!;
-  expect(a.x - desk.x).toBeLessThan(40);
-  expect(a.y - desk.y).toBeLessThan(40);
+  // Au centre du bureau (décision du 02/12/2026)
+  expect(Math.abs(a.x + a.width / 2 - (desk.x + desk.width / 2))).toBeLessThan(40);
+  expect(Math.abs(a.y + a.height / 2 - (desk.y + desk.height / 2))).toBeLessThan(40);
   expect(a.width / desk.width).toBeGreaterThan(0.68);
   expect(a.width / desk.width).toBeLessThan(0.72);
   expect(a.height / desk.height).toBeGreaterThan(0.78);
@@ -147,8 +148,8 @@ test("Mosaïque : ouverture en grande fenêtre en haut à gauche, puis en cascad
   const b = (await win(page, "stock").boundingBox())!;
   const a2 = (await win(page, "sales").boundingBox())!;
   expect(Math.abs(a2.x - a.x)).toBeLessThan(2);
-  expect(b.x - a.x).toBeGreaterThan(20);
-  expect(b.y - a.y).toBeGreaterThan(20);
+  expect(b.x - a.x).toBeGreaterThan(10);
+  expect(b.y - a.y).toBeGreaterThan(10);
   // Superposition : la fenêtre restaurée passe devant ; un clic sur l'autre la remet devant
   await expect(win(page, "sales")).toHaveAttribute("data-active", "true");
   // Le coin bas-droit de « Stock » dépasse de « Ventes » (décalage de cascade) : on clique dessus

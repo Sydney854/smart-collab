@@ -18,6 +18,9 @@ export type AppearanceValue = Appearance & { set: <K extends keyof Appearance>(k
 export const AppearanceContext = createContext<AppearanceValue>({
   iconStyle: DEFAULT_ICON_STYLE,
   iconPalette: DEFAULT_ICON_PALETTE,
+  windowArrange: "ask",
+  switcherSize: "l",
+  overviewVeil: "clear",
   iconSize: DEFAULT_ICON_SIZE,
   wizardLayout: DEFAULT_WIZARD_LAYOUT,
   barPosition: DEFAULT_BAR_POSITION,

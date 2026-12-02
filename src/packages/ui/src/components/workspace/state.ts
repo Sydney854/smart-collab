@@ -49,14 +49,15 @@ export function clampRect(rect: Rect, desk: { w: number; h: number }): Rect {
 }
 
 /**
- * Position d'une nouvelle fenêtre : grande (70 % × 80 % du bureau), posée en haut à gauche,
- * chaque nouvelle fenêtre décalée en cascade vers le bas et la droite.
+ * Position d'une nouvelle fenêtre : grande (70 % × 80 % du bureau), **au centre** du bureau (décision du 02/12/2026),
+ * les suivantes légèrement décalées en cascade autour du centre.
  */
 export function cascadeRect(index: number, desk: { w: number; h: number }): Rect {
   const w = Math.max(MIN_WINDOW.w, Math.round(desk.w * WINDOW_SHARE.w));
   const h = Math.max(MIN_WINDOW.h, Math.round(desk.h * WINDOW_SHARE.h));
-  const i = index % MAX_OPEN;
-  return clampRect({ x: 16 + CASCADE_STEP.x * i, y: 12 + CASCADE_STEP.y * i, w, h }, desk);
+  const i = index % 4;
+  const off = (i - 1.5) * 0.6; // −0,9 … +0,9 pas, autour du centre
+  return clampRect({ x: Math.round((desk.w - w) / 2 + CASCADE_STEP.x * off), y: Math.max(0, Math.round((desk.h - h) / 2 + CASCADE_STEP.y * off)), w, h }, desk);
 }
 
 /** L'écran peut-il être ouvert ? (déjà ouvert, ou moins de MAX_OPEN éléments) */

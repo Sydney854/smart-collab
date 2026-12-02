@@ -32,6 +32,7 @@ import { useCan } from "@/lib/permissions";
 import { useTranslations } from "next-intl";
 import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
 import { type ReactNode, useState } from "react";
+import { WindowSettings } from "./WindowSettings";
 
 const PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "pos", "stock", "purchases", "finance"];
 /** Aperçu des palettes : des icônes qui couvrent la plupart des couleurs */
@@ -190,6 +191,8 @@ export function SettingsScreen() {
               ))}
             </div>
           </section>
+
+          <WindowSettings Choice={Choice} />
 
           <section aria-labelledby="set-period" data-testid="setting-period" className="flex flex-col gap-4">
             <div>

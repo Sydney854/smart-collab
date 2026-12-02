@@ -51,6 +51,9 @@ describe("icônes illustrées des modules", () => {
     expect(readAppearance(() => "toString")).toEqual({
       iconStyle: "multi",
       iconPalette: "smart",
+      windowArrange: "ask",
+      switcherSize: "l",
+      overviewVeil: "clear",
       iconSize: "l",
       wizardLayout: "1",
       barPosition: "bottom",

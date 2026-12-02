@@ -31,7 +31,7 @@ import { useScTheme } from "../context";
 import { ACCENT_PRESETS, type AccentPreset } from "../tokens";
 import { useIsMobile } from "../hooks/use-mobile";
 import { ModuleIcon } from "./ModuleIcon";
-import { type SearchAction, SearchDialog, type SearchScope, ShellSearchContext } from "./SearchDialog";
+import { type SearchAction, SearchDialog, type SearchScope, ShellSearchContext, useStorageKey } from "./SearchDialog";
 import { Avatar, AvatarFallback } from "./ui/avatar";
 import {
   DropdownMenu,
@@ -45,6 +45,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
+import { Button } from "./ui/button";
 import { Separator } from "./ui/separator";
 import {
   Sidebar,
@@ -70,9 +71,11 @@ import { type LayoutMode, MAX_OPEN, canOpen, initialWorkspace, workspaceReducer 
 import { isTyping, screenForLetter, shortcutFor } from "./workspace/keyboard";
 
 /** Délai entre le relâchement d'Alt et l'ouverture de la fenêtre choisie (validé le 02/12/2026) */
-const SWITCH_DELAY_MS = 150;
+const SWITCH_DELAY_MS = 0; // immédiat (décision du 02/12/2026)
 import { PreviewPicker, ShortcutsHelp, WindowSwitcher, WindowsOverview } from "./workspace/KeyboardOverlays";
-import { type LayoutKind, type LayoutSide, layoutPlan } from "./workspace/layouts";
+import { type LayoutKind, type LayoutSide, arrangeRects, layoutPlan } from "./workspace/layouts";
+import { LayoutHover } from "./workspace/LayoutMenu";
+import { SWITCHER_WIDTHS } from "../icon-settings";
 import type { Rect } from "./workspace/state";
 import { TabsBar } from "./workspace/TabsBar";
 import type { ScreenDef } from "./workspace/types";
@@ -384,7 +387,51 @@ export function AppShell({
   }));
 
   // Barre des écrans ouverts : en haut ou en bas selon Paramètres → Apparence (décision du 28/11/2026)
-  const { barPosition } = useAppearance();
+  const { barPosition, windowArrange, switcherSize, overviewVeil } = useAppearance();
+  // Image d'arrière-plan de la vue Alt + Entrée : choisie dans Paramètres, retenue sur cet appareil (par personne)
+  const overviewBgKey = useStorageKey("sc-overview-bg");
+  const [overviewImg, setOverviewImg] = useState<string | null>(null);
+
+  // Disposition intelligente (02/12/2026) : automatique, ou proposée par une bulle à l'ouverture d'une fenêtre
+  const [bubble, setBubble] = useState<{ key: string; prev: string } | null>(null);
+  // Bulle : la fenêtre précédente à gauche, la nouvelle à droite
+  function pairBubble() {
+    if (!bubble) return;
+    const half = layoutPlan("split", "L", deskSize());
+    dispatch({ type: "place", key: bubble.prev, rect: { ...half.rect, maximized: false, snapped: true } });
+    dispatch({ type: "place", key: bubble.key, rect: { ...half.other, maximized: false, snapped: true } });
+    dispatch({ type: "focus", key: bubble.key });
+    setBubble(null);
+  }
+  function arrangeAll() {
+    const list = state.open.filter((o) => !o.minimized).sort((a, b) => b.z - a.z);
+    const rects = arrangeRects(list.length, deskSize());
+    list.forEach((o, i) => dispatch({ type: "place", key: o.key, rect: { ...rects[i], maximized: false, snapped: true } }));
+    setBubble(null);
+  }
+  const visibleSig = state.mode === "mosaic" && !isMobile ? state.open.filter((o) => !o.minimized).map((o) => o.key).join("|") : "";
+  const seen = useRef<{ visible: string[]; open: string[] }>({ visible: [], open: [] });
+  useEffect(() => {
+    const prev = seen.current;
+    const now = visibleSig ? visibleSig.split("|") : [];
+    const openKeys = state.open.map((o) => o.key);
+    seen.current = { visible: now, open: openKeys };
+    if (!visibleSig && now.length === 0 && prev.visible.length === 0) return;
+    const added = now.filter((k) => !prev.visible.includes(k));
+    const removed = prev.visible.filter((k) => !now.includes(k));
+    if (added.length === 0 && removed.length === 0) return;
+    if (windowArrange === "auto") {
+      if (now.length >= 2 || (removed.length > 0 && now.length === 1)) arrangeAll();
+      return;
+    }
+    // Proposée : seulement pour une fenêtre qui vient d'être ouverte, quand d'autres sont déjà là
+    const fresh = added.filter((k) => !prev.open.includes(k));
+    if (fresh.length === 1 && now.length >= 2) {
+      const other = state.open.filter((o) => !o.minimized && o.key !== fresh[0]).sort((a, b) => b.z - a.z)[0];
+      if (other) setBubble({ key: fresh[0], prev: other.key });
+    } else if (removed.includes(bubble?.key ?? "")) setBubble(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- réagit seulement aux fenêtres visibles
+  }, [visibleSig]);
   // Mode Liste : un seul écran ouvert → pas de barre ; l'écran affiché vient en premier
   const openScreensBar = tabs.length > 1 && <TabsBar
           position={barPosition}
@@ -497,6 +544,8 @@ export function AppShell({
         case "next": {
           // Réappui pendant le court délai d'ouverture : on reste dans le sélecteur
           clearTimeout(switchTimer.current);
+          // La bulle « Disposer ? » ne reste pas par-dessus le sélecteur
+          setBubble(null);
           const sw = live.current.switcher;
           if (sw) setSwitcher({ ...sw, i: (sw.i + 1) % sw.order.length });
           else {
@@ -509,11 +558,17 @@ export function AppShell({
         }
         case "overview": {
           setHelpOpen(false);
+          setBubble(null);
           // Taille des aperçus : 3 par rangée au plus, pour tenir dans l'écran
           const n = Math.max(st.open.length, 1);
           const perRow = Math.min(3, n);
           const rows = Math.ceil(n / perRow);
           setOverviewW(Math.max(180, Math.min(420, Math.floor((window.innerWidth - 120) / perRow) - 24, Math.floor(((window.innerHeight - 160) / rows - 40) / 0.625))));
+          try {
+            setOverviewImg(window.localStorage.getItem(overviewBgKey));
+          } catch {
+            setOverviewImg(null);
+          }
           setOverviewOpen((v) => !v);
           break;
         }
@@ -531,7 +586,7 @@ export function AppShell({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [fallback, tk]);
+  }, [fallback, tk, overviewBgKey]);
   // Aperçus : le vrai contenu de chaque écran ouvert, réduit (seulement quand une vue est affichée)
   const previewItems = (order?: string[]) =>
     (order ?? state.open.map((o) => o.key))
@@ -547,13 +602,15 @@ export function AppShell({
         current={state.current}
         items={overviewOpen ? previewItems() : []}
         cardWidth={overviewW}
+        veil={overviewVeil}
+        image={overviewImg}
         onPick={(key) => {
           setOverviewOpen(false);
           dispatch({ type: "focus", key });
         }}
         onClose={(key) => dispatch({ type: "close", key, fallback })}
       />
-      {switcher && <WindowSwitcher items={previewItems(switcher.order)} selected={switcher.order[switcher.i]} />}
+      {switcher && <WindowSwitcher items={previewItems(switcher.order)} selected={switcher.order[switcher.i]} width={SWITCHER_WIDTHS[switcherSize]} />}
     </>
   );
   const visibleScreens = screens.filter((s) => !s.hidden);
@@ -667,6 +724,24 @@ export function AppShell({
               </div>
             );
           })()}
+          {/* Disposition proposée à l'ouverture d'une fenêtre (Paramètres → Apparence : « Proposée ») */}
+          {bubble && !isMobile && (() => {
+            const w = state.open.find((o) => o.key === bubble.key);
+            const other = screen(bubble.prev);
+            if (!w || !other || w.minimized) return null;
+            return (
+              <div role="dialog" aria-label={tl("bubbleTitle", { name: screen(bubble.key)?.label ?? "" })} data-testid="arrange-bubble"
+                className="absolute z-[9500] flex max-w-xs flex-col gap-2 rounded-xl border bg-card p-3 text-sm text-card-foreground shadow-lg"
+                style={{ left: Math.max(8, w.x + 12), top: Math.max(8, w.y + 48) }}>
+                <p className="font-semibold">{tl("bubbleTitle", { name: screen(bubble.key)?.label ?? "" })}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  <Button size="sm" onClick={pairBubble}>{tl("bubblePair", { name: other.label })}</Button>
+                  <Button size="sm" variant="outline" onClick={arrangeAll}>{tl("bubbleAll")}</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setBubble(null)}>{tl("bubbleKeep")}</Button>
+                </div>
+              </div>
+            );
+          })()}
           {/* Fenêtre agrandie : petite barre d'outils sous le profil (accueil, replier, fenêtre surgissante, fermer) */}
           {maximizedTop && (
             <div
@@ -683,10 +758,12 @@ export function AppShell({
                 className="grid size-8 place-items-center rounded-full bg-amber-l text-amber outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring">
                 <MinusIcon className="size-4" />
               </button>
-              <button type="button" title={twin("float", { name: maximizedLabel })} aria-label={twin("float", { name: maximizedLabel })} onClick={() => dispatch({ type: "toggleMaximize", key: maximizedTop })}
-                className="grid size-8 place-items-center rounded-full bg-blue-l text-blue outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring">
-                <PictureInPicture2Icon className="size-4" />
-              </button>
+              <LayoutHover title={maximizedLabel} placement="left" onPick={(kind, side) => layout(maximizedTop, kind, side)}>
+                <button type="button" title={twin("float", { name: maximizedLabel })} aria-label={twin("float", { name: maximizedLabel })} aria-haspopup="menu" onClick={() => dispatch({ type: "toggleMaximize", key: maximizedTop })}
+                  className="grid size-8 place-items-center rounded-full bg-blue-l text-blue outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring">
+                  <PictureInPicture2Icon className="size-4" />
+                </button>
+              </LayoutHover>
               <button type="button" title={twin("close", { name: maximizedLabel })} aria-label={twin("close", { name: maximizedLabel })} onClick={() => dispatch({ type: "close", key: maximizedTop, fallback })}
                 className="grid size-8 place-items-center rounded-full bg-red-l text-red outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring">
                 <XIcon className="size-4" />

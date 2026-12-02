@@ -59,3 +59,21 @@ export function layoutPlan(
     }
   }
 }
+
+/**
+ * Disposition intelligente (02/12/2026), selon le nombre de fenêtres visibles, la plus récente d'abord :
+ * 1 grande au centre · 2 côte à côte · 3 = une à gauche + deux à droite · 4 en carré · 5–6 en 3 colonnes × 2 rangées.
+ */
+export function arrangeRects(n: number, desk: { w: number; h: number }): Rect[] {
+  const cells: Share[] =
+    n <= 1
+      ? [{ x: 0.1, y: 0.04, w: 0.8, h: 0.92 }]
+      : n === 2
+        ? [{ x: 0, y: 0, w: 0.5, h: 1 }, { x: 0.5, y: 0, w: 0.5, h: 1 }]
+        : n === 3
+          ? [{ x: 0, y: 0, w: 0.5, h: 1 }, { x: 0.5, y: 0, w: 0.5, h: 0.5 }, { x: 0.5, y: 0.5, w: 0.5, h: 0.5 }]
+          : n === 4
+            ? [0, 1, 2, 3].map((q) => ({ x: (q % 2) * 0.5, y: Math.floor(q / 2) * 0.5, w: 0.5, h: 0.5 }))
+            : [0, 1, 2, 3, 4, 5].map((q) => ({ x: (q % 3) / 3, y: Math.floor(q / 3) * 0.5, w: 1 / 3, h: 0.5 }));
+  return cells.slice(0, Math.max(n, 1)).map((c) => toPx(c, desk));
+}
