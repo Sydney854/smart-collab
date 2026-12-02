@@ -473,11 +473,11 @@
         "hint": "The original colours (default)"
       },
       "eclat": {
-        "name": "Radiance",
+        "name": "Éclat",
         "hint": "Orange, violet, turquoise and blue"
       },
       "ivoire": {
-        "name": "Ivory",
+        "name": "Ivoire",
         "hint": "Orange and green, deep navy"
       }
     },

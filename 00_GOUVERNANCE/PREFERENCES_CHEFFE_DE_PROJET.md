@@ -80,6 +80,8 @@ Dernière mise à jour : 26/11/2026.
 | Dans une icône, la forme qui recouvre doit être nettement au premier plan (opaque) : elle refuse l'assombrissement là où deux formes se chevauchent | Horloge, avion, crayon, pièce, épingle « en avant-plan » (01/12) |
 | Elle corrige les icônes par commentaires sur la planche, forme par forme (couleur, avant / arrière) : toujours lire les commentaires avec sa réponse | Tours 1 à 4 des icônes (01/12) |
 | Pas de contour blanc autour des formes qui se superposent (courbe, caddie) : les formes se posent directement les unes sur les autres | Icône Achats (02/12) |
+| Les noms de marque (palettes) ne se traduisent pas : mêmes noms en français et en anglais | Éclat, Ivoire (02/12) |
+| Ses goûts personnels ne deviennent pas des valeurs par défaut pour les clients : défaut = identité Smart Collab, réglable par l'entreprise puis par la personne | Palette par défaut (02/12) |
 | Elle fournit souvent ses propres images de référence pour une icône : les redessiner fidèlement d'abord (variante 1), puis proposer des simplifications | Présences, RH, Ventes, Achats, Paie (01–02/12) |
 
 ## 5. Ce qui la fait revenir en arrière
