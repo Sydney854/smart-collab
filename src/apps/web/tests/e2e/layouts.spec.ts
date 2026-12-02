@@ -166,6 +166,22 @@ test("disposition proposée (par défaut) : une bulle à l'ouverture, « Côte �
   expect(Math.abs((await win(page, "stock").boundingBox())!.x - (d.x + d.width / 2))).toBeLessThan(6);
 });
 
+test("la bulle se ferme si l'autre fenêtre est fermée, et ne passe pas par-dessus Alt + Entrée", async ({ page }) => {
+  await twoWindows(page);
+  const bubble = page.getByTestId("arrange-bubble");
+  await expect(bubble).toBeVisible();
+  // Fermer « Ventes », proposée comme voisine : la bulle disparaît
+  // (Ventes est sous Stock : on déclenche directement son bouton de fermeture)
+  await win(page, "sales").getByRole("button", { name: "Fermer Ventes" }).dispatchEvent("click");
+  await expect(bubble).toHaveCount(0);
+  // Rouvrir Ventes : nouvelle bulle, fermée dès l'ouverture de la vue Alt + Entrée
+  await page.keyboard.press("Control+Alt+v");
+  await expect(bubble).toBeVisible();
+  await page.keyboard.press("Alt+Enter");
+  await expect(page.getByTestId("windows-overview")).toBeVisible();
+  await expect(bubble).toHaveCount(0);
+});
+
 test("disposition automatique (Paramètres) : les fenêtres se rangent seules, sans bulle", async ({ page }) => {
   await page.context().addCookies([{ name: "sc-window-arrange", value: "auto", url: "http://localhost:3100" }]);
   await twoWindows(page);

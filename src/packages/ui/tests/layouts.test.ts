@@ -22,3 +22,13 @@ describe("disposition intelligente (02/12/2026)", () => {
     expect(layoutPlan("split", "R", desk).other).toEqual({ x: 0, y: 0, w: 600, h: 800 });
   });
 });
+
+describe("image d'arrière-plan de la vue Alt + Entrée", () => {
+  it("n'accepte qu'une image encodée, jamais une adresse Internet", async () => {
+    const { safeBgImage } = await import("../src/icon-settings");
+    expect(safeBgImage("data:image/jpeg;base64,AAAA")).toBe("data:image/jpeg;base64,AAAA");
+    expect(safeBgImage("https://exemple.com/pisteur.png")).toBeNull();
+    expect(safeBgImage('data:image/jpeg;base64,AA") , url(https://x')).toBeNull();
+    expect(safeBgImage(null)).toBeNull();
+  });
+});

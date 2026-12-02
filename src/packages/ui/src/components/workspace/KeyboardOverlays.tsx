@@ -78,7 +78,8 @@ export function WindowsOverview({
         showCloseButton={false}
         overlayClassName="bg-transparent supports-backdrop-filter:backdrop-blur-none"
         className={`top-0 left-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col items-center justify-center gap-6 rounded-none border-0 bg-cover bg-center p-8 text-foreground ring-0 sm:max-w-none ${VEILS[veil]}`}
-        style={image ? { backgroundImage: `url("${image.replace(/"/g, "")}")` } : undefined}
+        // Le voile choisi reste posé par-dessus l'image d'arrière-plan
+        style={image ? { backgroundImage: `linear-gradient(${VEIL_TINT[veil]}, ${VEIL_TINT[veil]}), url("${image.replace(/"/g, "")}")` } : undefined}
         data-veil={veil}
         data-testid="windows-overview"
       >
@@ -171,10 +172,15 @@ function OverviewGrid({
 }
 
 /** Voile blanc flou de la vue Alt + Entrée (on devine les fenêtres derrière) */
+const VEIL_TINT = {
+  clear: "color-mix(in oklab, var(--color-card) 10%, transparent)",
+  light: "color-mix(in oklab, var(--color-card) 30%, transparent)",
+  strong: "color-mix(in oklab, var(--color-card) 55%, transparent)",
+};
 const VEILS = {
   clear: "bg-card/10 backdrop-blur-[3px]",
-  light: "bg-card/30 backdrop-blur-md",
-  strong: "bg-card/55 backdrop-blur-lg",
+  light: "bg-card/30 backdrop-blur-[6px]",
+  strong: "bg-card/55 backdrop-blur-[10px]",
 } as const;
 
 /** Sélecteur Alt maintenu + N : aperçus des fenêtres, une par une ; relâcher Alt ouvre la fenêtre choisie */
@@ -184,7 +190,7 @@ export function WindowSwitcher({ items, selected, width = 260 }: { items: Overvi
     <div className="pointer-events-none fixed inset-0 z-[10050] grid place-items-center p-4" data-testid="window-switcher">
       <div role="listbox" aria-label={t("overviewTitle")} className="flex max-w-full gap-4 overflow-x-auto rounded-2xl bg-nav-1/90 p-4 shadow-2xl ring-1 ring-on-nav/15">
         {items.map((it) => (
-          <WindowPreview key={it.key} windowKey={it.key} label={it.label} icon={it.icon} width={width} selected={it.key === selected} note={it.minimized ? t("minimized") : undefined} onPick={() => {}}>
+          <WindowPreview plain key={it.key} windowKey={it.key} label={it.label} icon={it.icon} width={width} selected={it.key === selected} note={it.minimized ? t("minimized") : undefined} onPick={() => {}}>
             {it.content}
           </WindowPreview>
         ))}
@@ -222,7 +228,7 @@ export function PreviewPicker({ items, width, label, onPick, onCancel }: { items
       }}
     >
       {items.map((it, i) => (
-        <WindowPreview key={it.key} id={`sc-pick-${i}`} windowKey={it.key} label={it.label} icon={it.icon} width={width} selected={i === cur} note={it.minimized ? undefined : undefined} onHover={() => setSel(i)} onPick={() => onPick(it.key)}>
+        <WindowPreview plain key={it.key} id={`sc-pick-${i}`} windowKey={it.key} label={it.label} icon={it.icon} width={width} selected={i === cur} note={it.minimized ? undefined : undefined} onHover={() => setSel(i)} onPick={() => onPick(it.key)}>
           {it.content}
         </WindowPreview>
       ))}

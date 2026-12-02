@@ -7,6 +7,7 @@ import {
   type SwitcherSize,
   WINDOW_ARRANGES,
   type WindowArrange,
+  safeBgImage,
   useAppearance,
   useStorageKey,
 } from "@smart-collab/ui";
@@ -16,8 +17,9 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-/** Largeur maximale de l'image d'arrière-plan enregistrée (réduite pour tenir sur l'appareil) */
+/** Taille maximale de l'image d'arrière-plan enregistrée (réduite pour tenir sur l'appareil) */
 const MAX_BG_WIDTH = 1920;
+const MAX_BG_HEIGHT = 1200;
 
 /** Réduit l'image choisie et la retourne en JPEG (data URL) ; rien n'est envoyé sur Internet */
 function shrink(file: File): Promise<string> {
@@ -25,7 +27,7 @@ function shrink(file: File): Promise<string> {
     const img = new Image();
     const url = URL.createObjectURL(file);
     img.onload = () => {
-      const scale = Math.min(1, MAX_BG_WIDTH / img.width);
+      const scale = Math.min(1, MAX_BG_WIDTH / img.width, MAX_BG_HEIGHT / img.height);
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(img.width * scale);
       canvas.height = Math.round(img.height * scale);
@@ -54,7 +56,7 @@ export function WindowSettings({ Choice }: { Choice: (p: { checked: boolean; onS
   useEffect(() => {
     try {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture du stockage de l'appareil après l'affichage
-      setBg(window.localStorage.getItem(bgKey));
+      setBg(safeBgImage(window.localStorage.getItem(bgKey)));
     } catch {
       setBg(null);
     }

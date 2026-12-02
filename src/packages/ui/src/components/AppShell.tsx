@@ -75,7 +75,7 @@ const SWITCH_DELAY_MS = 0; // immédiat (décision du 02/12/2026)
 import { PreviewPicker, ShortcutsHelp, WindowSwitcher, WindowsOverview } from "./workspace/KeyboardOverlays";
 import { type LayoutKind, type LayoutSide, arrangeRects, layoutPlan } from "./workspace/layouts";
 import { LayoutHover } from "./workspace/LayoutMenu";
-import { SWITCHER_WIDTHS } from "../icon-settings";
+import { SWITCHER_WIDTHS, safeBgImage } from "../icon-settings";
 import type { Rect } from "./workspace/state";
 import { TabsBar } from "./workspace/TabsBar";
 import type { ScreenDef } from "./workspace/types";
@@ -323,6 +323,8 @@ export function AppShell({
     const plan = layoutPlan(kind, side, deskSize());
     const win = state.open.find((o) => o.key === key);
     setAssist(null);
+    // Une disposition choisie remplace la proposition de la bulle
+    setBubble(null);
     if (plan.maximize) {
       if (!win?.maximized) dispatch({ type: "toggleMaximize", key });
       dispatch({ type: "focus", key });
@@ -393,7 +395,7 @@ export function AppShell({
   const [overviewImg, setOverviewImg] = useState<string | null>(null);
 
   // Disposition intelligente (02/12/2026) : automatique, ou proposée par une bulle à l'ouverture d'une fenêtre
-  const [bubble, setBubble] = useState<{ key: string; prev: string } | null>(null);
+  const [bubble, setBubble] = useState<{ key: string; prev: string; deskW: number } | null>(null);
   // Bulle : la fenêtre précédente à gauche, la nouvelle à droite
   function pairBubble() {
     if (!bubble) return;
@@ -428,8 +430,8 @@ export function AppShell({
     const fresh = added.filter((k) => !prev.open.includes(k));
     if (fresh.length === 1 && now.length >= 2) {
       const other = state.open.filter((o) => !o.minimized && o.key !== fresh[0]).sort((a, b) => b.z - a.z)[0];
-      if (other) setBubble({ key: fresh[0], prev: other.key });
-    } else if (removed.includes(bubble?.key ?? "")) setBubble(null);
+      if (other) setBubble({ key: fresh[0], prev: other.key, deskW: deskSize().w });
+    } else if (removed.length > 0) setBubble(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- réagit seulement aux fenêtres visibles
   }, [visibleSig]);
   // Mode Liste : un seul écran ouvert → pas de barre ; l'écran affiché vient en premier
@@ -565,7 +567,7 @@ export function AppShell({
           const rows = Math.ceil(n / perRow);
           setOverviewW(Math.max(180, Math.min(420, Math.floor((window.innerWidth - 120) / perRow) - 24, Math.floor(((window.innerHeight - 160) / rows - 40) / 0.625))));
           try {
-            setOverviewImg(window.localStorage.getItem(overviewBgKey));
+            setOverviewImg(safeBgImage(window.localStorage.getItem(overviewBgKey)));
           } catch {
             setOverviewImg(null);
           }
@@ -725,14 +727,15 @@ export function AppShell({
             );
           })()}
           {/* Disposition proposée à l'ouverture d'une fenêtre (Paramètres → Apparence : « Proposée ») */}
-          {bubble && !isMobile && (() => {
+          {/* Jamais par-dessus la recherche, l'aide, les vues Alt + N / Alt + Entrée ou le choix de l'autre côté */}
+          {bubble && !isMobile && !searchOpen && !helpOpen && !overviewOpen && !switcher && !assist && (() => {
             const w = state.open.find((o) => o.key === bubble.key);
             const other = screen(bubble.prev);
             if (!w || !other || w.minimized) return null;
             return (
               <div role="dialog" aria-label={tl("bubbleTitle", { name: screen(bubble.key)?.label ?? "" })} data-testid="arrange-bubble"
                 className="absolute z-[9500] flex max-w-xs flex-col gap-2 rounded-xl border bg-card p-3 text-sm text-card-foreground shadow-lg"
-                style={{ left: Math.max(8, w.x + 12), top: Math.max(8, w.y + 48) }}>
+                style={{ left: Math.max(8, Math.min(w.x + 12, bubble.deskW - 336)), top: Math.max(8, w.y + 48) }}>
                 <p className="font-semibold">{tl("bubbleTitle", { name: screen(bubble.key)?.label ?? "" })}</p>
                 <div className="flex flex-wrap gap-1.5">
                   <Button size="sm" onClick={pairBubble}>{tl("bubblePair", { name: other.label })}</Button>

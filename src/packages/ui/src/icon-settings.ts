@@ -83,6 +83,14 @@ export const SWITCHER_SIZES = ["l", "xl"] as const;
 export type SwitcherSize = (typeof SWITCHER_SIZES)[number];
 /** Largeur des aperçus d'Alt + N, en pixels */
 export const SWITCHER_WIDTHS: Record<SwitcherSize, number> = { l: 260, xl: 320 };
+/**
+ * Image d'arrière-plan relue sur l'appareil : seule une image JPEG ou PNG encodée dans la valeur est acceptée
+ * (jamais une adresse Internet, pour qu'aucun site extérieur ne soit appelé), sinon rien.
+ */
+export function safeBgImage(v: string | null | undefined): string | null {
+  return v && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : null;
+}
+
 export const OVERVIEW_VEILS = ["clear", "light", "strong"] as const;
 export type OverviewVeil = (typeof OVERVIEW_VEILS)[number];
 const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T => typeof v === "string" && (list as readonly string[]).includes(v);
