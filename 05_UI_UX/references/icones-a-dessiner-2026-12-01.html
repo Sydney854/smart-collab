@@ -248,8 +248,8 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
   const BASE = { ...P };
   const PALETTES = [
     { id: "smart", name: "Smart Collab", note: "Les couleurs actuelles, pour comparer.", p: {} },
-    { id: "ivoire", name: "Ivoire", note: "Orange et vert du pays, avec un bleu marine profond.", p: { gold: "#f7a21b", coral: "#f77f00", teal: "#009e60", blue: "#12213f", orange: "#f77f00", green: "#009e60", violet: "#0b6e4f", pink: "#f9a03f", plum: "#12213f", sky: "#00b377", indigo: "#12213f", navy: "#12213f", sand: "#fad7a0", red: "#e4572e" } },
     { id: "eclat", name: "Éclat", note: "Orange, violet, turquoise et bleu, comme vos icônes Présences et RH (remplace Kente).", p: { gold: "#f7a21b", coral: "#f57c2a", teal: "#17b5a5", blue: "#1e88e5", orange: "#f59e0b", green: "#14b8a6", violet: "#9c27b0", pink: "#d63aaf", plum: "#7b1fa2", sky: "#29b6f6", indigo: "#5e35b1", navy: "#4a148c", sand: "#ffd08a", red: "#e53935" } },
+    { id: "ivoire", name: "Ivoire", note: "Orange et vert du pays, avec un bleu marine profond.", p: { gold: "#f7a21b", coral: "#f77f00", teal: "#009e60", blue: "#12213f", orange: "#f77f00", green: "#009e60", violet: "#0b6e4f", pink: "#f9a03f", plum: "#12213f", sky: "#00b377", indigo: "#12213f", navy: "#12213f", sand: "#fad7a0", red: "#e4572e" } },
   ];
   /* Présences et RH redessinées d'après vos images (01/12) */
   const PERS = (cx, cy, r, bw, by, role, b = false) => [["circle", (b ? B : (o) => o)({ cx, cy, r }), role], ["path", (b ? B : (o) => o)({ d: `M${cx - bw} ${by}a${bw} ${bw} 0 0 1 ${2 * bw} 0Z` }), role]];

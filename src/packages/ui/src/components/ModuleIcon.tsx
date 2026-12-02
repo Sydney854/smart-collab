@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Icônes illustrées des modules Smart Collab (05_UI_UX/ICONES_MODULES.md, validé le 26/11/2026, dessins du 01/12/2026).
+ * Icônes illustrées des modules Smart Collab (05_UI_UX/ICONES_MODULES.md, validé le 26/11/2026, dessins des 01 et 02/12/2026).
  *
  * Un seul dessin par module, sur une grille de 48 × 48 : chaque forme porte un RÔLE
  * (p principal, s second, t troisième, n sombre, w blanc, ok vert de validation). Le style choisi dans
@@ -28,8 +28,8 @@ type Shape =
 export type ModuleIconDef = { color: ModuleColor; trio: [ModuleColor, ModuleColor, ModuleColor]; shapes: Shape[] };
 
 /**
- * Dessins des modules : repris EXACTEMENT de 05_UI_UX/references/icones-modules-valides.json (23 icônes validées le
- * 01/12/2026, ICONES_MODULES.md § 7), générés depuis ce fichier, sans retouche. « blend » = superposition (mix-blend-mode:
+ * Dessins des modules : repris EXACTEMENT de 05_UI_UX/references/icones-modules-valides.json (23 icônes validées les
+ * 01 et 02/12/2026, ICONES_MODULES.md § 7), générés depuis ce fichier, sans retouche. « blend » = superposition (mix-blend-mode:
  * multiply dans les styles Multicolore et Dégradé). Rôle « ok » = vert de validation.
  */
 export const MODULE_ICONS = {

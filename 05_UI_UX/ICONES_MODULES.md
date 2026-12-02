@@ -87,9 +87,9 @@ La proposition 3 de la maquette (liste avec interrupteurs) est **écartée**.
 
 Comme pour le mode Liste / Mosaïque : le choix est d'abord retenu dans le navigateur (liste fermée de valeurs, toute autre valeur est ignorée), puis dans le profil quand la connexion existera (lot 1).
 
-## 7. Dessins validés (01/12/2026)
+## 7. Dessins validés (01/12 et 02/12/2026)
 
-**Fichier de référence : `references/icones-modules-valides.json`.** Il contient la géométrie exacte de chaque icône validée : formes SVG sur la grille de 48, rôle de couleur de chaque forme, couleur du module et trio de couleurs. Planche visuelle : `references/icones-revision-2026-12-01.html`.
+**Fichier de référence : `references/icones-modules-valides.json`.** Il contient la géométrie exacte de chaque icône validée : formes SVG sur la grille de 48, rôle de couleur de chaque forme, couleur du module et trio de couleurs. Planche visuelle des 23 icônes : `references/icones-a-dessiner-2026-12-01.html` (historique : `references/icones-revision-2026-12-01.html`).
 
 **Règle : reprendre exactement ces dessins et ces couleurs, sans les redessiner.** Toute retouche d'une icône existante, et toute icône d'un nouveau module, est montrée à la cheffe de projet en comparaison et validée avant d'être utilisée. L'agent `coherence-ecran` vérifie que les icônes affichées correspondent au fichier.
 
@@ -122,4 +122,4 @@ Comme pour le mode Liste / Mosaïque : le choix est d'abord retenu dans le navig
 
 **Écartés** : l'emblème de la BCEAO et le poisson-scie (symbole trop associé à la banque centrale : risque de laisser croire à un agrément) ; le dollar.
 
-**Icônes encore à dessiner** : aucune (23 validées le 01/12 ; planches `references/icones-revision-2026-12-01.html` et `references/icones-a-dessiner-2026-12-01.html`). Tout nouveau module : planche de 4 variantes avant usage.
+**Icônes encore à dessiner** : aucune (23 validées les 01/12 et 02/12 ; planches `references/icones-revision-2026-12-01.html` et `references/icones-a-dessiner-2026-12-01.html`). Tout nouveau module : planche de 4 variantes avant usage.
