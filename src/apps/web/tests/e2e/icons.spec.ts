@@ -182,3 +182,17 @@ test("la palette choisie s'applique aussi dans l'App Store", async ({ page }) =>
   await expect(icons.first()).toBeVisible();
   for (const p of await icons.evaluateAll((els) => els.map((e) => e.getAttribute("data-palette")))) expect(p).toBe("eclat");
 });
+
+test("ancienne palette (retirée le 02/12/2026) : retour à Smart Collab", async ({ page }) => {
+  await open(page, "/", { "sc-layout": "mosaic", "sc-icon-palette": "lagune" });
+  await expect(page.locator("[data-tile=sales] svg[data-module=sales]")).toHaveAttribute("data-palette", "smart");
+  await page.goto("/?ecran=settings");
+  await expect(page.getByTestId("setting-palette").getByRole("radio", { name: /Smart Collab/ })).toHaveAttribute("aria-checked", "true");
+});
+
+test("la palette Ivoire s'applique aux tuiles et à l'App Store", async ({ page }) => {
+  await open(page, "/", { "sc-layout": "mosaic", "sc-icon-palette": "ivoire" });
+  await expect(page.locator("[data-tile=sales] svg[data-module=sales]")).toHaveAttribute("data-palette", "ivoire");
+  await page.goto("/?ecran=apps");
+  await expect(page.locator("[data-app] svg[data-module]").first()).toHaveAttribute("data-palette", "ivoire");
+});
