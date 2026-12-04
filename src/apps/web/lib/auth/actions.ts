@@ -20,9 +20,21 @@ const MIN_PASSWORD = 10;
 type Admin = NonNullable<ReturnType<typeof createAdminClient>>;
 
 /** Écrit au journal des accès ; renvoie false si l'écriture a échoué (la connexion est alors refusée : sécurité par défaut) */
-async function record(admin: Admin, email: string, event: "login" | "login_failed" | "logout" | "locked", tenant: string | null = null) {
+type Reason = "password" | "code" | "recovery" | "lockout";
+
+/** Échec : inscrit au journal avec son motif ; au-delà du seuil, inscrit aussi le blocage. Renvoie vrai si la connexion doit être bloquée */
+async function recordFailure(admin: Admin, email: string, reason: Exclude<Reason, "lockout">) {
+  const logged = await record(admin, email, "login_failed", null, reason);
+  if (!logged || (await isLocked(admin, email))) {
+    if (logged) await record(admin, email, "locked", null, "lockout");
+    return true;
+  }
+  return false;
+}
+
+async function record(admin: Admin, email: string, event: "login" | "login_failed" | "logout" | "locked", tenant: string | null = null, reason: Reason | null = null) {
   const { ip, userAgent } = await requestInfo();
-  const { error } = await admin.rpc("record_access", { p_email: email, p_event: event, p_tenant: tenant, p_ip: ip, p_user_agent: userAgent });
+  const { error } = await admin.rpc("record_access", { p_email: email, p_event: event, p_tenant: tenant, p_ip: ip, p_user_agent: userAgent, p_reason: reason });
   return !error;
 }
 
@@ -63,11 +75,7 @@ export async function signIn(input: { email: string; password: string }, next: s
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
-    const logged = await record(admin, email, "login_failed");
-    if (!logged || (await isLocked(admin, email))) {
-      if (logged) await record(admin, email, "locked");
-      return { error: "unavailable" };
-    }
+    if (await recordFailure(admin, email, "password")) return { error: "unavailable" };
     return { error: "invalid" };
   }
   const step = await nextStep(next);
@@ -98,9 +106,7 @@ export async function verifyTotp(code: string, next: string): Promise<AuthResult
   if (!factor) return { redirect: `/connexion/double-authentification/activer?suite=${encodeURIComponent(next)}` };
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
   if (error) {
-    const logged = await record(admin, email, "login_failed");
-    if (!logged || (await isLocked(admin, email))) {
-      if (logged) await record(admin, email, "locked");
+    if (await recordFailure(admin, email, "code")) {
       await supabase.auth.signOut();
       return { error: "unavailable" };
     }
@@ -143,9 +149,7 @@ export async function confirmTotp(factorId: string, code: string, next: string):
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
   if (error) {
     // Les erreurs de code à l'activation comptent aussi pour le verrouillage
-    const logged = await record(admin, email, "login_failed");
-    if (!logged || (await isLocked(admin, email))) {
-      if (logged) await record(admin, email, "locked");
+    if (await recordFailure(admin, email, "code")) {
       await supabase.auth.signOut();
       return { error: "unavailable" };
     }
@@ -175,9 +179,7 @@ export async function redeemRecoveryCode(code: string, next: string): Promise<Au
   }
   const { data: ok, error } = await admin.rpc("consume_recovery_code", { p_user: user.id, p_code: clean });
   if (error || !ok) {
-    const logged = await record(admin, user.email, "login_failed");
-    if (!logged || (await isLocked(admin, user.email))) {
-      if (logged) await record(admin, user.email, "locked");
+    if (await recordFailure(admin, user.email, "recovery")) {
       await supabase.auth.signOut();
       return { error: "unavailable" };
     }

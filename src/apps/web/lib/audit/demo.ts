@@ -10,6 +10,7 @@ const MARIAM = "d0000000-0000-4000-8000-00000000a003";
 const CASHIER = "d0000000-0000-4000-8000-00000000b001";
 const STOREKEEPER = "d0000000-0000-4000-8000-00000000b002";
 const INVITE = "d0000000-0000-4000-8000-00000000c001";
+const ADMIN = "d0000000-0000-4000-8000-00000000b000";
 
 export function demoAuditData(from: Date, to: Date): AuditData {
   const now = Date.now();
@@ -28,7 +29,7 @@ export function demoAuditData(from: Date, to: Date): AuditData {
     severity: "info",
     ...extra,
   });
-  const acc = (id: number, at: string, userId: string, email: string, event: AuditAccess["event"], ip: string, userAgent: string): AuditAccess => ({ id: `demo-c${id}`, at, userId, email, event, ip, userAgent });
+  const acc = (id: number, at: string, userId: string, email: string, event: AuditAccess["event"], ip: string, userAgent: string, reason: AuditAccess["reason"] = null): AuditAccess => ({ id: `demo-c${id}`, at, userId, email, event, ip, userAgent, reason });
   const actions: AuditAction[] = [
     act(1, ago(0, 0, 12), AWA, "install", "app", "crm", { newValue: { requested: "crm" } }),
     act(2, ago(0, 0, 12), null, "install", "bridge", "pos_crm"),
@@ -42,12 +43,12 @@ export function demoAuditData(from: Date, to: Date): AuditData {
   ];
   const access: AuditAccess[] = [
     acc(1, ago(0, 0, 25), AWA, "awa.kone@demo.test", "login", "203.0.113.4", "Chrome · Windows"),
-    acc(2, ago(0, 2, 10), MARIAM, "mariam.diallo@demo.test", "login_failed", "198.51.100.19", "Safari · iPhone"),
-    acc(3, ago(0, 2, 9), MARIAM, "mariam.diallo@demo.test", "login_failed", "198.51.100.19", "Safari · iPhone"),
+    acc(2, ago(0, 2, 10), MARIAM, "mariam.diallo@demo.test", "login_failed", "198.51.100.19", "Safari · iPhone", "password"),
+    acc(3, ago(0, 2, 9), MARIAM, "mariam.diallo@demo.test", "login_failed", "198.51.100.19", "Safari · iPhone", "password"),
     acc(4, ago(0, 2, 7), MARIAM, "mariam.diallo@demo.test", "login", "198.51.100.19", "Safari · iPhone"),
     acc(5, ago(0, 6, 0), KOFFI, "koffi.yao@demo.test", "logout", "203.0.113.9", "Edge · Windows"),
     acc(6, ago(1, 1, 0), KOFFI, "koffi.yao@demo.test", "login", "203.0.113.9", "Edge · Windows"),
-    acc(7, ago(4, 3, 0), MARIAM, "mariam.diallo@demo.test", "locked", "192.0.2.200", "Chrome · Android"),
+    acc(7, ago(4, 3, 0), MARIAM, "mariam.diallo@demo.test", "locked", "192.0.2.200", "Chrome · Android", "lockout"),
   ];
   const inside = (at: string) => {
     const d = new Date(at);
@@ -68,7 +69,11 @@ export function demoAuditData(from: Date, to: Date): AuditData {
       pos: { fr: "Point de vente", en: "Point of sale" },
       transfers: { fr: "Transferts & Sites", en: "Transfers & Sites" },
       "core.apps.view": { fr: "Voir les applications", en: "View applications" },
+      [ADMIN]: { fr: "Administrateur", en: "Administrator" },
     },
     truncated: false,
+    company: "Boutique Démo Cocody",
+    roles: { [AWA]: [ADMIN], [KOFFI]: [ADMIN], [MARIAM]: [CASHIER] },
+    adminOnly: true,
   };
 }

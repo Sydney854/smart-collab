@@ -25,6 +25,8 @@ export type AuditAccess = {
   event: "login" | "login_failed" | "logout" | "role_changed" | "locked";
   ip: string | null;
   userAgent: string | null;
+  /** Motif d'un échec ou d'un blocage (vide pour les lignes écrites avant le 04/12/2026) */
+  reason: "password" | "code" | "recovery" | "lockout" | null;
 };
 
 export type AuditData = {
@@ -36,4 +38,10 @@ export type AuditData = {
   names: Record<string, Label | string>;
   /** Plus de 1 000 lignes sur la période : seules les plus récentes sont montrées */
   truncated: boolean;
+  /** Nom de l'entreprise de la session */
+  company: string;
+  /** Profils de chaque personne (identifiants, noms dans names) */
+  roles: Record<string, string[]>;
+  /** Vrai si seul le profil Administrateur a le droit de lire le journal */
+  adminOnly: boolean;
 };

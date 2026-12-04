@@ -26,6 +26,8 @@ test("Paramètres → Sécurité ouvre le Journal d'audit, ni menu ni tuile", as
   }
   await openAudit(page);
   await expect(page.getByText("Démonstration : journal fictif.")).toBeVisible();
+  // Sous-titre validé le 04/12/2026 : entreprise · réservé aux administrateurs
+  await expect(page.getByTestId("audit-subtitle")).toHaveText("Boutique Démo Cocody · réservé aux administrateurs");
 });
 
 test("Fil du temps : actions du jour, détail avant / après, recherche", async ({ page }) => {
@@ -38,6 +40,8 @@ test("Fil du temps : actions du jour, détail avant / après, recherche", async 
   await expect(page.getByText("Pont activé · Point de vente ↔ CRM & Clients")).toBeVisible();
   // Détail avant → après
   await events.filter({ hasText: "Profils d'une personne modifiés" }).getByRole("button").click();
+  // « Par » : la personne avec son profil
+  await expect(page.getByText("Awa Koné (Administrateur)")).toBeVisible();
   const diff = page.getByTestId("audit-diff");
   await expect(diff).toContainText("Magasinier");
   await expect(diff).toContainText("Caissier");
@@ -57,6 +61,9 @@ test("Compteurs : « échecs de connexion » passe aux Connexions, échecs surli
   const events = page.getByTestId("audit-event");
   await expect(events).toHaveCount(3);
   await expect(page.locator("[data-testid=audit-event][data-fail=true]")).toHaveCount(3);
+  // Motif des échecs sous la ligne (ajustement validé le 04/12/2026)
+  await expect(page.getByTestId("audit-reason").filter({ hasText: "Mot de passe incorrect" })).toHaveCount(2);
+  await expect(page.getByTestId("audit-reason").filter({ hasText: "5 échecs : compte bloqué 15 min" })).toHaveCount(1);
   // Second clic : le filtre est retiré, les connexions réussies réapparaissent
   await fail.click();
   await expect(events).toHaveCount(7);

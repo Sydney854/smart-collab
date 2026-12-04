@@ -1066,7 +1066,6 @@
   },
   "audit": {
     "title": "Audit log",
-    "subtitle": "Who did what, when, and who signed in.",
     "unavailable": "Available once signed in to a company, with the “View logs” permission.",
     "tabs": {
       "actions": "Actions",
@@ -1187,6 +1186,15 @@
       "first_screen": "First window",
       "locale": "Language"
     },
-    "kv": "{key}: {value}"
+    "kv": "{key}: {value}",
+    "adminOnly": "administrators only",
+    "restricted": "restricted access",
+    "withRole": "{who} ({role})",
+    "reasons": {
+      "password": "Wrong password",
+      "code": "Wrong verification code",
+      "recovery": "Wrong recovery code",
+      "lockout": "{max} failures: account locked {minutes} min"
+    }
   }
 }

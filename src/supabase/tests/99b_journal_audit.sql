@@ -1,0 +1,54 @@
+-- Lot 1, étape 7.2 (ajustements du 04/12/2026) : motif des échecs, échecs d'avant le choix de l'entreprise
+begin;
+\ir fixtures.sql
+-- Échecs inscrits par le serveur sans entreprise (le mot de passe est faux, l'entreprise n'est pas encore choisie)
+select public.record_access('alice@demo-a.test', 'login_failed', null, '203.0.113.7', 'Test', 'password');
+select public.record_access('alice@demo-a.test', 'locked', null, '203.0.113.7', 'Test', 'lockout');
+select public.record_access('inconnu@demo.test', 'login_failed', null, '203.0.113.8', 'Test', 'password');
+do $$ begin
+  begin
+    perform public.record_access('alice@demo-a.test', 'login_failed', null, null, null, 'autre');
+    assert false, 'Motif inconnu accepté';
+  exception when check_violation then null; end;
+end $$;
+
+-- Alice, administratrice de A : voit ses échecs avec leur motif, pas ceux d'une adresse inconnue
+select set_config('request.jwt.claims', '{"sub":"a1000000-0000-0000-0000-000000000001","tenant_id":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
+set local role authenticated;
+do $$ begin
+  assert (select count(*) from public.audit_access(now() - interval '1 day', now() + interval '1 minute')
+          where email = 'alice@demo-a.test' and event = 'login_failed' and reason = 'password') = 1, 'Échec d''Alice absent ou sans motif';
+  assert (select count(*) from public.audit_access(now() - interval '1 day', now() + interval '1 minute')
+          where event = 'locked' and reason = 'lockout') = 1, 'Blocage d''Alice absent';
+  assert not exists (select 1 from public.audit_access(now() - interval '1 day', now() + interval '1 minute')
+          where email = 'inconnu@demo.test'), 'Adresse inconnue visible';
+  assert not exists (select 1 from public.audit_access(now() - interval '1 day', now() + interval '1 minute')
+          where email = 'bob@demo-b.test'), 'Ligne de l''entreprise B visible';
+end $$;
+reset role;
+
+-- Bob, administrateur de B : ne voit pas les échecs d'Alice (membre de A seulement)
+select set_config('request.jwt.claims', '{"sub":"b2000000-0000-0000-0000-000000000002","tenant_id":"bbbbbbbb-0000-0000-0000-000000000002","role":"authenticated"}', true);
+set local role authenticated;
+do $$ begin
+  assert not exists (select 1 from public.audit_access(now() - interval '1 day', now() + interval '1 minute')
+          where email = 'alice@demo-a.test'), 'Échecs d''une autre entreprise visibles';
+end $$;
+reset role;
+
+-- Dan, caissier de A sans le droit : refusé
+update public.memberships set is_active = true where user_id = 'd4000000-0000-0000-0000-000000000004';
+select set_config('request.jwt.claims', '{"sub":"d4000000-0000-0000-0000-000000000004","tenant_id":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
+set local role authenticated;
+do $$ begin
+  begin
+    perform public.audit_access(now() - interval '1 day', now());
+    assert false, 'Le caissier lit le journal des connexions';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.record_access('x@demo.test', 'login', null, null, null, null);
+    assert false, 'Le navigateur écrit au journal des accès';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+rollback;

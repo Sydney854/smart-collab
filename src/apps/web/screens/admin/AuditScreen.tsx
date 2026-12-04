@@ -71,6 +71,13 @@ export function AuditScreen() {
     r.entity === "bridge" ? r.entityId.split("_").map((p) => name(p) || p).join(" ↔ ") : name(r.entityId) || r.entityId;
   const whatOf = (r: AuditAction) => (t.has(`what.${r.entity}.${r.action}`) ? t(`what.${r.entity}.${r.action}`) : t("what.other", { action: r.action, entity: r.entity }));
   const actorOf = (r: AuditAction) => (r.userId ? name(r.userId) || t("unknownPerson") : t("system"));
+  // Détail : la personne avec son profil actuel (« Awa Koné (Administrateur) »)
+  const actorWithRole = (r: AuditAction) => {
+    const roles = (r.userId && data?.roles[r.userId]?.map(name).filter(Boolean)) || [];
+    return roles.length ? t("withRole", { who: actorOf(r), role: roles.join(", ") }) : actorOf(r);
+  };
+  // Motif d'un échec ou d'un blocage (seuil et durée du verrouillage : décision Q5a, 5 échecs en 15 min)
+  const reasonOf = (r: AuditAccess) => (r.reason ? t(`reasons.${r.reason}`, { max: 5, minutes: 15 }) : "");
 
   const rows = useMemo<Row[]>(() => {
     if (!data) return [];
@@ -95,7 +102,7 @@ export function AuditScreen() {
   const textOf = (row: Row) =>
     (row.kind === "action"
       ? [actorOf(row.r), whatOf(row.r), objectOf(row.r), row.r.reason ?? "", JSON.stringify(row.r.newValue ?? ""), JSON.stringify(row.r.oldValue ?? "")]
-      : [name(row.r.userId), row.r.email, row.r.ip ?? "", row.r.userAgent ?? "", t(`event.${row.r.event}`)]
+      : [name(row.r.userId), row.r.email, row.r.ip ?? "", row.r.userAgent ?? "", t(`event.${row.r.event}`), reasonOf(row.r)]
     ).join(" ").toLowerCase();
   const list = rows.filter((row) => {
     if (who && row.who !== who) return false;
@@ -169,7 +176,7 @@ export function AuditScreen() {
       {row.kind === "action" ? (
         <>
           <dt className="text-muted-foreground">{t("by")}</dt>
-          <dd>{actorOf(row.r)}</dd>
+          <dd>{actorWithRole(row.r)}</dd>
           <dt className="text-muted-foreground">{t("on")}</dt>
           <dd className="break-words">{objectOf(row.r)}</dd>
           {row.r.reason && (
@@ -202,6 +209,12 @@ export function AuditScreen() {
         <>
           <dt className="text-muted-foreground">{t("person")}</dt>
           <dd className="break-words">{name(row.r.userId) ? `${name(row.r.userId)} · ${row.r.email}` : row.r.email}</dd>
+          {row.r.reason && (
+            <>
+              <dt className="text-muted-foreground">{t("reason")}</dt>
+              <dd>{reasonOf(row.r)}</dd>
+            </>
+          )}
           <dt className="text-muted-foreground">{t("ip")}</dt>
           <dd>{row.r.ip ?? "—"}</dd>
           <dt className="text-muted-foreground">{t("device")}</dt>
@@ -222,7 +235,9 @@ export function AuditScreen() {
     <div className="mx-auto flex max-w-5xl flex-col gap-4" data-testid="audit-screen">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="mt-1 text-muted-foreground">{t("subtitle")}</p>
+        <p className="mt-1 text-muted-foreground" data-testid="audit-subtitle">
+          {data ? [data.company, data.adminOnly ? t("adminOnly") : t("restricted")].filter(Boolean).join(" · ") : "\u00a0"}
+        </p>
       </header>
 
       <div role="tablist" aria-label={t("title")} className="flex gap-1 border-b">
@@ -348,6 +363,11 @@ export function AuditScreen() {
                               [row.r.ip, row.r.userAgent].filter(Boolean).join(" · ")
                             )}
                           </span>
+                          {row.kind === "access" && row.r.reason && (
+                            <span className="basis-full pl-[3.375rem] text-xs text-foreground" data-testid="audit-reason">
+                              {reasonOf(row.r)}
+                            </span>
+                          )}
                           <ChevronRightIcon aria-hidden className={`size-4 shrink-0 text-muted-foreground transition-transform ${expanded ? "rotate-90" : ""}`} />
                         </button>
                         {expanded && <div className="border-t px-3 py-3">{detail(row)}</div>}

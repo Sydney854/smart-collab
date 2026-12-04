@@ -32,7 +32,7 @@ export async function loadAuditLog(from: string, to: string): Promise<AuditData 
   const { data: mine } = await supabase.rpc("my_permissions");
   if (!((mine as string[] | null) ?? []).includes("core.audit.view")) return null;
 
-  const [audit, access, members, roles, apps, invitations, perms, company] = await Promise.all([
+  const [audit, access, members, roles, apps, invitations, perms, company, userRoles, auditRoles] = await Promise.all([
     supabase
       .from("audit_log")
       .select("id, occurred_at, user_id, app_id, action, entity, entity_id, old_value, new_value, reason, severity")
@@ -41,20 +41,16 @@ export async function loadAuditLog(from: string, to: string): Promise<AuditData 
       .lte("occurred_at", p.data.to)
       .order("occurred_at", { ascending: false })
       .limit(MAX_ROWS + 1),
-    supabase
-      .from("access_log")
-      .select("id, occurred_at, email, event, ip, user_agent")
-      .eq("tenant_id", tenant)
-      .gte("occurred_at", p.data.from)
-      .lte("occurred_at", p.data.to)
-      .order("occurred_at", { ascending: false })
-      .limit(MAX_ROWS + 1),
+    // Connexions : celles de l'entreprise, plus les échecs d'avant le choix de l'entreprise de ses membres
+    supabase.rpc("audit_access", { p_from: p.data.from, p_to: p.data.to }),
     supabase.from("memberships").select("user_id, users(full_name, email)").eq("tenant_id", tenant),
     supabase.from("roles").select("id, name").eq("tenant_id", tenant),
     supabase.from("apps").select("id, name"),
     supabase.from("invitations").select("id, email, full_name").eq("tenant_id", tenant),
     supabase.from("permissions").select("code, label"),
-    supabase.from("tenants").select("id, name").eq("id", tenant).maybeSingle(),
+    supabase.from("tenants").select("id, legal_name").eq("id", tenant).maybeSingle(),
+    supabase.from("user_roles").select("user_id, role_id").eq("tenant_id", tenant),
+    supabase.from("role_permissions").select("roles(code)").eq("tenant_id", tenant).eq("permission", "core.audit.view"),
   ]);
   if (audit.error || access.error) return null;
 
@@ -71,7 +67,7 @@ export async function loadAuditLog(from: string, to: string): Promise<AuditData 
   for (const i of invitations.data ?? []) names[i.id as string] = (i.full_name as string | null) ? `${i.full_name} · ${i.email}` : (i.email as string);
   for (const [id, v] of people) names[id] = v.name;
   for (const pm of perms.data ?? []) names[pm.code as string] = pm.label as Label;
-  if (company.data) names[company.data.id as string] = company.data.name as string;
+  if (company.data) names[company.data.id as string] = company.data.legal_name as string;
 
   const actions: AuditAction[] = (audit.data ?? []).slice(0, MAX_ROWS).map((r) => ({
     id: String(r.id),
@@ -86,7 +82,9 @@ export async function loadAuditLog(from: string, to: string): Promise<AuditData 
     reason: (r.reason as string | null) ?? null,
     severity: r.severity as AuditAction["severity"],
   }));
-  const accessRows: AuditAccess[] = (access.data ?? []).slice(0, MAX_ROWS).map((r) => {
+  type AccessRow = { id: number; occurred_at: string; email: string; event: string; reason: string | null; ip: string | null; user_agent: string | null };
+  const accessData = (access.data ?? []) as AccessRow[];
+  const accessRows: AuditAccess[] = accessData.slice(0, MAX_ROWS).map((r) => {
     const who = byEmail.get(String(r.email).toLowerCase());
     return {
       id: String(r.id),
@@ -96,6 +94,7 @@ export async function loadAuditLog(from: string, to: string): Promise<AuditData 
       event: r.event as AuditAccess["event"],
       ip: (r.ip as string | null) ?? null,
       userAgent: (r.user_agent as string | null) ?? null,
+      reason: (r.reason as AuditAccess["reason"]) ?? null,
     };
   });
   // Ne garder que les noms utiles à la période (identifiants vus dans les lignes)
@@ -112,11 +111,24 @@ export async function loadAuditLog(from: string, to: string): Promise<AuditData 
     if (a.entity === "bridge") a.entityId.split("_").forEach(walk);
   }
   for (const a of accessRows) walk(a.userId);
+  // Profils des personnes vues (« Par : Awa Koné (Administrateur) »)
+  const rolesOf: Record<string, string[]> = {};
+  for (const ur of userRoles.data ?? []) {
+    const u = ur.user_id as string;
+    if (!seen.has(u)) continue;
+    (rolesOf[u] ??= []).push(ur.role_id as string);
+    walk(ur.role_id);
+  }
+  const holders = (auditRoles.data ?? []).map((rp) => (rp.roles as unknown as { code: string } | null)?.code);
   return {
     demo: false,
     actions,
     access: accessRows,
     names: Object.fromEntries([...seen].map((k) => [k, names[k]])),
-    truncated: (audit.data?.length ?? 0) > MAX_ROWS || (access.data?.length ?? 0) > MAX_ROWS,
+    truncated: (audit.data?.length ?? 0) > MAX_ROWS || accessData.length > MAX_ROWS,
+    company: (company.data?.legal_name as string | undefined) ?? "",
+    roles: rolesOf,
+    // En cas de doute (lecture impossible), la mention prudente « accès réservé »
+    adminOnly: !auditRoles.error && holders.length > 0 && holders.every((c) => c === "admin"),
   };
 }

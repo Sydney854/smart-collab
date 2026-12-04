@@ -1066,7 +1066,6 @@
   },
   "audit": {
     "title": "Journal d'audit",
-    "subtitle": "Qui a fait quoi, quand, et qui s'est connecté.",
     "unavailable": "Disponible une fois connecté à une entreprise, avec le droit « Consulter les journaux ».",
     "tabs": {
       "actions": "Actions",
@@ -1187,6 +1186,15 @@
       "first_screen": "Première fenêtre",
       "locale": "Langue"
     },
-    "kv": "{key} : {value}"
+    "kv": "{key} : {value}",
+    "adminOnly": "réservé aux administrateurs",
+    "restricted": "accès réservé",
+    "withRole": "{who} ({role})",
+    "reasons": {
+      "password": "Mot de passe incorrect",
+      "code": "Code de vérification incorrect",
+      "recovery": "Code de secours incorrect",
+      "lockout": "{max} échecs : compte bloqué {minutes} min"
+    }
   }
 }
