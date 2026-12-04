@@ -5,6 +5,8 @@ begin;
 select public.record_access('alice@demo-a.test', 'login_failed', null, '203.0.113.7', 'Test', 'password');
 select public.record_access('alice@demo-a.test', 'locked', null, '203.0.113.7', 'Test', 'lockout');
 select public.record_access('inconnu@demo.test', 'login_failed', null, '203.0.113.8', 'Test', 'password');
+-- Connexion de Bob inscrite dans l'entreprise B
+select public.record_access('bob@demo-b.test', 'login', 'bbbbbbbb-0000-0000-0000-000000000002', '203.0.113.11', 'Test', null);
 -- Carla (membre de A et de B) : son échec est visible des deux ; sa déconnexion sans entreprise ne l'est d'aucune
 select public.record_access('carla@cabinet.test', 'login_failed', null, '203.0.113.9', 'Test', 'password');
 select public.record_access('carla@cabinet.test', 'logout', null, '203.0.113.9', 'Test', null);

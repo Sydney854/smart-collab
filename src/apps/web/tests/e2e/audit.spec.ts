@@ -101,6 +101,11 @@ test("Journal à 390 px, en anglais et en sombre : sans erreur, sans débordemen
   await expect(screen.getByTestId("audit-timeline")).toBeVisible();
   await expect(screen.getByText("Demo: sample log.")).toBeVisible();
   for (const fr of ["Journal d'audit", "Connexions", "échecs de connexion", "Aujourd'hui", "Rechercher"]) await expect(screen.getByText(fr, { exact: false })).toHaveCount(0);
+  await expect(screen.getByTestId("audit-subtitle")).toHaveText("Boutique Démo Cocody · administrators only");
+  // Onglet Connexions, échecs : motifs en anglais
+  await screen.locator("[data-kpi=fail]").click();
+  await expect(screen.getByTestId("audit-reason").filter({ hasText: "Wrong password" })).toHaveCount(2);
+  await expect(screen.getByTestId("audit-reason").filter({ hasText: "5 failures: account locked 15 min" })).toHaveCount(1);
   const [scroll, width] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
   expect(scroll).toBeLessThanOrEqual(width);
   expect(errors).toEqual([]);
