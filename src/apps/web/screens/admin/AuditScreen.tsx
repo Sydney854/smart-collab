@@ -2,6 +2,7 @@
 
 import { DateRangePicker, EmptyState, type RangeValue, presetRange, useFormatDate } from "@smart-collab/ui";
 import { Input } from "@smart-collab/ui/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@smart-collab/ui/components/ui/select";
 import { Skeleton } from "@smart-collab/ui/components/ui/skeleton";
 import { ChevronRightIcon, SearchIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -29,7 +30,7 @@ const ACTION_TONE: Record<string, string> = {
   install: "bg-green-l text-green", accept: "bg-green-l text-green",
   uninstall: "bg-red-l text-red", cancel: "bg-red-l text-red",
   update: "bg-blue-l text-blue", configure: "bg-blue-l text-blue",
-  create: "bg-primary/15 text-gold-strong", replay: "bg-amber-l text-amber",
+  create: "bg-primary/15 text-gold-strong", replay: "bg-amber-l text-amber-strong",
 };
 const DOT: Record<string, string> = {
   install: "bg-green", accept: "bg-green", uninstall: "bg-red", cancel: "bg-red", update: "bg-blue", configure: "bg-blue",
@@ -133,7 +134,7 @@ export function AuditScreen() {
     y.setDate(today.getDate() - 1);
     if (dayKey(d) === dayKey(today)) return t("today");
     if (dayKey(d) === dayKey(y)) return t("yesterday");
-    return fmt(d, "EEEE d MMMM yyyy");
+    return fmt(d, d.getFullYear() === today.getFullYear() ? "EEEE d MMMM" : "EEEE d MMMM yyyy");
   };
   const groups: { label: string; items: Row[] }[] = [];
   for (const row of list) {
@@ -153,7 +154,7 @@ export function AuditScreen() {
       const o = v as Record<string, unknown>;
       if ("fr" in o && "en" in o && Object.keys(o).length === 2) return String(o[locale] ?? o.fr);
       return Object.entries(o)
-        .map(([k, x]) => `${t.has(`keys.${k}`) ? t(`keys.${k}`) : k} : ${value(x)}`)
+        .map(([k, x]) => t("kv", { key: t.has(`keys.${k}`) ? t(`keys.${k}`) : k, value: value(x) }))
         .join(" · ");
     }
     return String(v);
@@ -214,7 +215,6 @@ export function AuditScreen() {
     { key: "login", label: t("kpi.login") },
     { key: "people", label: t("kpi.people") },
   ];
-  const selectCls = "h-9 rounded-md border bg-card px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-4" data-testid="audit-screen">
@@ -248,32 +248,33 @@ export function AuditScreen() {
             setRange(r);
           }}
         />
-        <select aria-label={t("filters.person")} value={who} onChange={(e) => setWho(e.target.value)} className={selectCls} data-testid="audit-person">
-          <option value="">{t("filters.allPeople")}</option>
-          {people.map(([k, n]) => (
-            <option key={k} value={k}>
-              {n}
-            </option>
-          ))}
-        </select>
-        <select aria-label={t("filters.type")} value={kind} onChange={(e) => setKind(e.target.value)} className={selectCls} data-testid="audit-kind">
-          {tab === "actions" ? (
-            <>
-              <option value="">{t("filters.allTypes")}</option>
-              {["apps", "roles", "people", "company", "other"].map((k) => (
-                <option key={k} value={k}>
-                  {t(`kinds.${k}`)}
-                </option>
-              ))}
-            </>
-          ) : (
-            <>
-              <option value="">{t("filters.allEvents")}</option>
-              <option value="fail">{t("filters.failures")}</option>
-              <option value="login">{t("filters.logins")}</option>
-            </>
-          )}
-        </select>
+        {/* Listes shadcn, comme Collaborateurs ; « all » = aucun filtre (Radix refuse la valeur vide) */}
+        <Select value={who || "all"} onValueChange={(v) => setWho(v === "all" ? "" : v)}>
+          <SelectTrigger aria-label={t("filters.person")} className="h-9 min-w-44 bg-card" data-testid="audit-person">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t("filters.allPeople")}</SelectItem>
+            {people.map(([k, n]) => (
+              <SelectItem key={k} value={k}>
+                {n}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={kind || "all"} onValueChange={(v) => setKind(v === "all" ? "" : v)}>
+          <SelectTrigger aria-label={t("filters.type")} className="h-9 min-w-44 bg-card" data-testid="audit-kind">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{tab === "actions" ? t("filters.allTypes") : t("filters.allEvents")}</SelectItem>
+            {(tab === "actions" ? ["apps", "roles", "people", "company", "other"] : ["fail", "login"]).map((k) => (
+              <SelectItem key={k} value={k}>
+                {tab === "actions" ? t(`kinds.${k}`) : t(k === "fail" ? "filters.failures" : "filters.logins")}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <label className="flex h-9 min-w-48 flex-1 items-center gap-2 rounded-md border bg-card px-2.5 focus-within:ring-2 focus-within:ring-ring">
           <SearchIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("filters.search")} aria-label={t("filters.search")} className="h-8 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0" />
@@ -294,7 +295,7 @@ export function AuditScreen() {
               disabled={k.key === "people"}
               className="flex flex-col items-start rounded-xl border bg-card p-3 text-left shadow-card outline-none transition hover:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:hover:border-border aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:ring-2 aria-pressed:ring-primary/60"
             >
-              <span className={`text-2xl font-semibold tabular-nums ${warn ? "text-amber" : ""}`}>{n ?? "…"}</span>
+              <span className={`text-2xl font-semibold tabular-nums ${warn ? "text-amber-strong" : ""}`}>{n ?? "…"}</span>
               <span className="text-sm text-muted-foreground">{k.label}</span>
             </button>
           );
@@ -302,7 +303,7 @@ export function AuditScreen() {
       </div>
 
       {data?.demo && <p className="text-sm text-muted-foreground">{t("demo")}</p>}
-      {data?.truncated && <p className="rounded-lg bg-amber-l p-2 text-sm text-amber">{t("truncated")}</p>}
+      {data?.truncated && <p className="rounded-lg bg-amber-l p-2 text-sm text-amber-strong">{t("truncated")}</p>}
 
       {data === undefined ? (
         <div className="flex flex-col gap-2" aria-busy>
@@ -336,7 +337,7 @@ export function AuditScreen() {
                         >
                           <span className="w-11 shrink-0 text-xs text-muted-foreground tabular-nums">{fmt(row.at, "HH:mm")}</span>
                           <span className="font-semibold">{row.kind === "action" ? actorOf(row.r) : name(row.r.userId) || row.r.email}</span>
-                          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${row.kind === "action" ? (ACTION_TONE[code] ?? "bg-muted text-muted-foreground") : fail ? "bg-red-l text-red" : "bg-muted text-muted-foreground"}`}>{badge}</span>
+                          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${row.kind === "action" ? (ACTION_TONE[code] ?? "bg-muted text-muted-foreground") : row.r.event === "locked" ? "bg-red-l text-red" : fail ? "bg-amber-strong/15 text-amber-strong" : "bg-muted text-muted-foreground"}`}>{badge}</span>
                           <span className="min-w-0 flex-1 basis-48 break-words">
                             {row.kind === "action" ? (
                               <>

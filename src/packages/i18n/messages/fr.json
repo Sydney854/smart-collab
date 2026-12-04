@@ -1080,7 +1080,7 @@
       "allEvents": "Tous les événements",
       "failures": "Échecs et blocages",
       "logins": "Connexions réussies",
-      "search": "Rechercher (personne, application, rôle, adresse…)"
+      "search": "Rechercher…"
     },
     "kinds": {
       "apps": "Applications",
@@ -1186,6 +1186,7 @@
       "is_active": "Actif",
       "first_screen": "Première fenêtre",
       "locale": "Langue"
-    }
+    },
+    "kv": "{key} : {value}"
   }
 }

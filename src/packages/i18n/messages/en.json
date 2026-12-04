@@ -1080,7 +1080,7 @@
       "allEvents": "All events",
       "failures": "Failures and lockouts",
       "logins": "Successful sign-ins",
-      "search": "Search (person, application, role, address…)"
+      "search": "Search…"
     },
     "kinds": {
       "apps": "Applications",
@@ -1186,6 +1186,7 @@
       "is_active": "Active",
       "first_screen": "First window",
       "locale": "Language"
-    }
+    },
+    "kv": "{key}: {value}"
   }
 }
