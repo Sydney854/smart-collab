@@ -71,3 +71,27 @@ test("Choix des dates « du … au » : Aujourd'hui seulement", async ({ page })
   const shown = await page.getByTestId("audit-event").count();
   await expect(page.locator("[data-kpi=actions] span").first()).toHaveText(String(shown));
 });
+
+test("Journal à 390 px, en anglais et en sombre : sans erreur, sans débordement, sans texte français", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => (m.type() === "error" || m.type() === "warning") && errors.push(m.text()));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.context().addCookies(
+    [
+      ["sc-theme", "dark"],
+      ["NEXT_LOCALE", "en"],
+    ].map(([name, value]) => ({ name, value, url: "http://localhost:3100" })),
+  );
+  await page.goto("/?ecran=audit");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const screen = page.getByTestId("audit-screen");
+  await expect(screen.getByRole("heading", { level: 1, name: "Audit log" })).toBeVisible();
+  await expect(screen.getByTestId("audit-timeline")).toBeVisible();
+  await expect(screen.getByText("Demo: sample log.")).toBeVisible();
+  for (const fr of ["Journal d'audit", "Connexions", "échecs de connexion", "Aujourd'hui", "Rechercher"]) await expect(screen.getByText(fr, { exact: false })).toHaveCount(0);
+  const [scroll, width] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+  expect(scroll).toBeLessThanOrEqual(width);
+  expect(errors).toEqual([]);
+});
