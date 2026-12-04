@@ -363,12 +363,12 @@ export function AuditScreen() {
                               [row.r.ip, row.r.userAgent].filter(Boolean).join(" · ")
                             )}
                           </span>
+                          <ChevronRightIcon aria-hidden className={`size-4 shrink-0 text-muted-foreground transition-transform ${expanded ? "rotate-90" : ""}`} />
                           {row.kind === "access" && row.r.reason && (
-                            <span className="basis-full pl-[3.375rem] text-xs text-foreground" data-testid="audit-reason">
+                            <span className="basis-full sm:pl-[3.375rem] text-xs text-foreground" data-testid="audit-reason">
                               {reasonOf(row.r)}
                             </span>
                           )}
-                          <ChevronRightIcon aria-hidden className={`size-4 shrink-0 text-muted-foreground transition-transform ${expanded ? "rotate-90" : ""}`} />
                         </button>
                         {expanded && <div className="border-t px-3 py-3">{detail(row)}</div>}
                       </div>

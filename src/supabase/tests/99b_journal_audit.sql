@@ -5,6 +5,11 @@ begin;
 select public.record_access('alice@demo-a.test', 'login_failed', null, '203.0.113.7', 'Test', 'password');
 select public.record_access('alice@demo-a.test', 'locked', null, '203.0.113.7', 'Test', 'lockout');
 select public.record_access('inconnu@demo.test', 'login_failed', null, '203.0.113.8', 'Test', 'password');
+-- Carla (membre de A et de B) : son échec est visible des deux ; sa déconnexion sans entreprise ne l'est d'aucune
+select public.record_access('carla@cabinet.test', 'login_failed', null, '203.0.113.9', 'Test', 'password');
+select public.record_access('carla@cabinet.test', 'logout', null, '203.0.113.9', 'Test', null);
+-- Dan (adhésion à A inactive à ce stade) : son échec n'est pas montré à A
+select public.record_access('dan@demo-a.test', 'login_failed', null, '203.0.113.10', 'Test', 'password');
 do $$ begin
   begin
     perform public.record_access('alice@demo-a.test', 'login_failed', null, null, null, 'autre');
@@ -22,6 +27,12 @@ do $$ begin
           where event = 'locked' and reason = 'lockout') = 1, 'Blocage d''Alice absent';
   assert not exists (select 1 from public.audit_access(now() - interval '1 day', now() + interval '1 minute')
           where email = 'inconnu@demo.test'), 'Adresse inconnue visible';
+  assert exists (select 1 from public.audit_access(now() - interval '1 day', now() + interval '1 minute')
+          where email = 'carla@cabinet.test' and event = 'login_failed'), 'Échec d''une membre de A absent';
+  assert not exists (select 1 from public.audit_access(now() - interval '1 day', now() + interval '1 minute')
+          where email = 'carla@cabinet.test' and event = 'logout'), 'Déconnexion sans entreprise visible';
+  assert not exists (select 1 from public.audit_access(now() - interval '1 day', now() + interval '1 minute')
+          where email = 'dan@demo-a.test'), 'Échec d''un membre inactif visible';
   assert not exists (select 1 from public.audit_access(now() - interval '1 day', now() + interval '1 minute')
           where email = 'bob@demo-b.test'), 'Ligne de l''entreprise B visible';
 end $$;
@@ -33,6 +44,8 @@ set local role authenticated;
 do $$ begin
   assert not exists (select 1 from public.audit_access(now() - interval '1 day', now() + interval '1 minute')
           where email = 'alice@demo-a.test'), 'Échecs d''une autre entreprise visibles';
+  assert exists (select 1 from public.audit_access(now() - interval '1 day', now() + interval '1 minute')
+          where email = 'carla@cabinet.test' and event = 'login_failed'), 'Échec d''une membre de B absent';
 end $$;
 reset role;
 

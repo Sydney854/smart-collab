@@ -38,6 +38,12 @@ async function record(admin: Admin, email: string, event: "login" | "login_faile
   return !error;
 }
 
+/** Entreprise de la session (jeton signé), pour inscrire la ligne au journal de cette entreprise */
+async function sessionTenant(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const { data } = await supabase.auth.getClaims();
+  return (data?.claims as { tenant_id?: string } | undefined)?.tenant_id ?? null;
+}
+
 async function isLocked(admin: Admin, email: string) {
   const { data, error } = await admin.rpc("login_locked", { p_email: email });
   // En cas de doute (base injoignable), on refuse : sécurité par défaut
@@ -188,7 +194,7 @@ export async function redeemRecoveryCode(code: string, next: string): Promise<Au
   const { data: factors } = await admin.auth.admin.mfa.listFactors({ userId: user.id });
   for (const f of factors?.factors ?? []) await admin.auth.admin.mfa.deleteFactor({ userId: user.id, id: f.id });
   await supabase.auth.refreshSession();
-  await record(admin, user.email, "login");
+  await record(admin, user.email, "login", await sessionTenant(supabase));
   return { redirect: `/connexion/double-authentification/activer?suite=${encodeURIComponent(next)}` };
 }
 
@@ -206,7 +212,7 @@ export async function signOut(): Promise<AuthResult> {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   const admin = createAdminClient();
-  if (admin && data.user?.email) await record(admin, data.user.email, "logout");
+  if (admin && data.user?.email) await record(admin, data.user.email, "logout", await sessionTenant(supabase));
   await supabase.auth.signOut();
   return { redirect: "/connexion" };
 }
@@ -238,7 +244,7 @@ export async function createAccountFromInvitation(input: { token: string; fullNa
   const { error } = await supabase.rpc("accept_invitation", { p_token: parsed.data.token, p_full_name: parsed.data.fullName });
   if (error) return { error: "expired" };
   await supabase.auth.refreshSession();
-  await record(admin, inv.email, "login");
+  await record(admin, inv.email, "login", await sessionTenant(supabase));
   return nextStep("/");
 }
 
