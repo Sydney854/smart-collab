@@ -7,6 +7,7 @@ import {
   ComponentIcon,
   LayoutDashboardIcon,
   ListChecksIcon,
+  ScrollTextIcon,
   ReceiptIcon,
   SettingsIcon,
   ShieldCheckIcon,
@@ -18,6 +19,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { useCan, useInstalled } from "@/lib/permissions";
+import { AuditScreen } from "./admin/AuditScreen";
 import { PeopleScreen } from "./admin/PeopleScreen";
 import { RolesScreen } from "./admin/RolesScreen";
 import { AppStoreScreen } from "./AppStoreScreen";
@@ -38,7 +40,7 @@ const PLANNED = { sales: 5, stock: 2, purchases: 4, pos: 3, finance: 7 } as cons
 type GatedScreen = ScreenDef & { needs?: string };
 
 /** Droit nécessaire pour voir un écran (sert aussi à proposer la première fenêtre d'un profil) */
-export const SCREEN_NEEDS: Record<string, string> = { apps: "core.apps.view", settings: "core.settings.view", people: "core.users.view", roles: "core.roles.view" };
+export const SCREEN_NEEDS: Record<string, string> = { apps: "core.apps.view", settings: "core.settings.view", people: "core.users.view", roles: "core.roles.view", audit: "core.audit.view" };
 
 export function useScreens(): ScreenDef[] {
   const t = useTranslations("apps");
@@ -62,6 +64,7 @@ export function useScreens(): ScreenDef[] {
       // Administration : ouverte depuis Paramètres, de la même façon en Liste et en Mosaïque (décision G5) ; ni menu, ni tuile
       { key: "people", label: t("people"), description: d("people"), icon: <UsersIcon />, hidden: true, render: () => <PeopleScreen />, needs: "core.users.view" },
       { key: "roles", label: t("roles"), description: d("roles"), icon: <ShieldCheckIcon />, hidden: true, render: () => <RolesScreen />, needs: "core.roles.view" },
+      { key: "audit", label: t("audit"), description: d("audit"), icon: <ScrollTextIcon />, hidden: true, render: () => <AuditScreen />, needs: "core.audit.view" },
       { key: "setup", label: t("setup"), description: d("setup"), icon: <ListChecksIcon />, hidden: true, render: () => <SetupWizardScreen /> },
       { key: "components", label: t("components"), description: d("components"), icon: <ComponentIcon />, moduleIcon: "components", hidden: true, render: () => <ComponentsScreen /> },
     ];

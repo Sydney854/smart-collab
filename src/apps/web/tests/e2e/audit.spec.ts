@@ -1,0 +1,73 @@
+import { expect, test } from "@playwright/test";
+
+/**
+ * Journal d'audit (lot 1, étape 7.2) en démonstration sans connexion (journal fictif) :
+ * Paramètres → Sécurité, fil du temps, compteurs cliquables, choix des dates, échecs surlignés, détail avant / après.
+ */
+async function openAudit(page: import("@playwright/test").Page) {
+  await page.goto("/?ecran=settings");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByRole("heading", { name: "Sécurité" }).waitFor();
+  await page.locator("[data-open=audit]").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Journal d'audit" })).toBeVisible();
+  await expect(page.getByTestId("audit-timeline")).toBeVisible();
+}
+
+test("Paramètres → Sécurité ouvre le Journal d'audit, ni menu ni tuile", async ({ page, context, isMobile }) => {
+  if (!isMobile) {
+    await page.goto("/");
+    await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+    await expect(page.getByRole("button", { name: "Journal d'audit", exact: true })).toHaveCount(0);
+    await context.addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
+    await page.reload();
+    await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+    await expect(page.locator("[data-tile=audit]")).toHaveCount(0);
+    await context.clearCookies();
+  }
+  await openAudit(page);
+  await expect(page.getByText("Démonstration : journal fictif.")).toBeVisible();
+});
+
+test("Fil du temps : actions du jour, détail avant / après, recherche", async ({ page }) => {
+  await openAudit(page);
+  await expect(page.getByRole("region", { name: "Aujourd'hui" })).toBeVisible();
+  const events = page.getByTestId("audit-event");
+  // 7 derniers jours : les actions fictives de plus de 7 jours ne sont pas là
+  await expect(events).toHaveCount(8);
+  await expect(page.getByText("Application installée · CRM & Clients")).toBeVisible();
+  await expect(page.getByText("Pont activé · Point de vente ↔ CRM & Clients")).toBeVisible();
+  // Détail avant → après
+  await events.filter({ hasText: "Profils d'une personne modifiés" }).getByRole("button").click();
+  const diff = page.getByTestId("audit-diff");
+  await expect(diff).toContainText("Magasinier");
+  await expect(diff).toContainText("Caissier");
+  // Recherche
+  await page.getByRole("textbox", { name: /Rechercher/ }).fill("transferts");
+  await expect(events).toHaveCount(1);
+  await expect(events.first()).toContainText("Application désinstallée");
+});
+
+test("Compteurs : « échecs de connexion » passe aux Connexions, échecs surlignés", async ({ page }) => {
+  await openAudit(page);
+  const fail = page.locator("[data-kpi=fail]");
+  await expect(fail).toContainText("3");
+  await fail.click();
+  await expect(fail).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("tab", { name: /Connexions/ })).toHaveAttribute("aria-selected", "true");
+  const events = page.getByTestId("audit-event");
+  await expect(events).toHaveCount(3);
+  await expect(page.locator("[data-testid=audit-event][data-fail=true]")).toHaveCount(3);
+  // Second clic : le filtre est retiré, les connexions réussies réapparaissent
+  await fail.click();
+  await expect(events).toHaveCount(7);
+});
+
+test("Choix des dates « du … au » : Aujourd'hui seulement", async ({ page }) => {
+  await openAudit(page);
+  await page.getByTestId("audit-screen").getByTestId("range-shortcut").selectOption("today");
+  await expect(page.getByTestId("audit-timeline")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Hier" })).toHaveCount(0);
+  // Le compteur suit la période : il compte exactement les actions affichées
+  const shown = await page.getByTestId("audit-event").count();
+  await expect(page.locator("[data-kpi=actions] span").first()).toHaveText(String(shown));
+});

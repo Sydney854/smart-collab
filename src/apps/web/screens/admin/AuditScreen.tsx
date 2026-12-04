@@ -1,0 +1,364 @@
+"use client";
+
+import { DateRangePicker, EmptyState, type RangeValue, presetRange, useFormatDate } from "@smart-collab/ui";
+import { Input } from "@smart-collab/ui/components/ui/input";
+import { Skeleton } from "@smart-collab/ui/components/ui/skeleton";
+import { ChevronRightIcon, SearchIcon } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
+import { loadAuditLog } from "@/lib/audit/actions";
+import type { AuditAccess, AuditAction, AuditData, Label } from "@/lib/audit/types";
+
+/**
+ * Journal d'audit (Paramètres → Sécurité ; maquette B « fil du temps » validée le 02/12/2026,
+ * avec les 4 compteurs de la maquette C et le choix de dates « du … au »).
+ * Lecture seule : la base n'ouvre les journaux qu'avec core.audit.view (administrateur par défaut).
+ */
+
+type Tab = "actions" | "access";
+type Kpi = "" | "actions" | "fail" | "login" | "people";
+type Row = { kind: "action"; at: Date; who: string; r: AuditAction } | { kind: "access"; at: Date; who: string; r: AuditAccess };
+
+const KIND_OF: Record<string, string> = {
+  app: "apps", bridge: "apps", event: "apps",
+  role: "roles", role_permission: "roles", field_mask: "roles",
+  invitation: "people", membership: "people", member_roles: "people",
+  tenant: "company",
+};
+const ACTION_TONE: Record<string, string> = {
+  install: "bg-green-l text-green", accept: "bg-green-l text-green",
+  uninstall: "bg-red-l text-red", cancel: "bg-red-l text-red",
+  update: "bg-blue-l text-blue", configure: "bg-blue-l text-blue",
+  create: "bg-primary/15 text-gold-strong", replay: "bg-amber-l text-amber",
+};
+const DOT: Record<string, string> = {
+  install: "bg-green", accept: "bg-green", uninstall: "bg-red", cancel: "bg-red", update: "bg-blue", configure: "bg-blue",
+  create: "bg-primary", replay: "bg-amber", login: "bg-muted-foreground", logout: "bg-muted-foreground", role_changed: "bg-blue",
+  login_failed: "bg-amber", locked: "bg-red",
+};
+const isFail = (e: AuditAccess["event"]) => e === "login_failed" || e === "locked";
+
+export function AuditScreen() {
+  const t = useTranslations("audit");
+  const locale = useLocale() as "fr" | "en";
+  const fmt = useFormatDate();
+  const [range, setRange] = useState<RangeValue>(() => ({ preset: "last7", ...presetRange("last7") }));
+  const [data, setData] = useState<AuditData | null | undefined>(undefined);
+  const [tab, setTab] = useState<Tab>("actions");
+  const [kpi, setKpi] = useState<Kpi>("");
+  const [who, setWho] = useState("");
+  const [kind, setKind] = useState("");
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState<string>();
+
+  useEffect(() => {
+    let live = true;
+    loadAuditLog(range.from.toISOString(), range.to.toISOString()).then((d) => live && setData(d));
+    return () => {
+      live = false;
+    };
+  }, [range]);
+
+  const name = (id: string | null | undefined): string => {
+    if (!id || !data) return "";
+    const v = data.names[id];
+    return typeof v === "string" ? v : v ? ((v as Label)[locale] ?? (v as Label).fr) : "";
+  };
+  const objectOf = (r: AuditAction) =>
+    r.entity === "bridge" ? r.entityId.split("_").map((p) => name(p) || p).join(" ↔ ") : name(r.entityId) || r.entityId;
+  const whatOf = (r: AuditAction) => (t.has(`what.${r.entity}.${r.action}`) ? t(`what.${r.entity}.${r.action}`) : t("what.other", { action: r.action, entity: r.entity }));
+  const actorOf = (r: AuditAction) => (r.userId ? name(r.userId) || t("unknownPerson") : t("system"));
+
+  const rows = useMemo<Row[]>(() => {
+    if (!data) return [];
+    const list: Row[] =
+      tab === "actions"
+        ? data.actions.map((r) => ({ kind: "action" as const, at: new Date(r.at), who: r.userId ?? "system", r }))
+        : data.access.map((r) => ({ kind: "access" as const, at: new Date(r.at), who: r.userId ?? r.email, r }));
+    // Le plus récent en haut
+    return list.sort((a, b) => b.at.getTime() - a.at.getTime());
+  }, [data, tab]);
+
+  if (data === null)
+    return (
+      <div className="mx-auto flex max-w-5xl flex-col gap-5">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <EmptyState description={t("unavailable")} />
+      </div>
+    );
+
+  const people = data ? [...new Map([...data.actions.map((r) => [r.userId ?? "system", r.userId ? name(r.userId) || t("unknownPerson") : t("system")] as const), ...data.access.map((r) => [r.userId ?? r.email, name(r.userId) || r.email] as const)]).entries()].sort((a, b) => a[1].localeCompare(b[1])) : [];
+  const search = q.trim().toLowerCase();
+  const textOf = (row: Row) =>
+    (row.kind === "action"
+      ? [actorOf(row.r), whatOf(row.r), objectOf(row.r), row.r.reason ?? "", JSON.stringify(row.r.newValue ?? ""), JSON.stringify(row.r.oldValue ?? "")]
+      : [name(row.r.userId), row.r.email, row.r.ip ?? "", row.r.userAgent ?? "", t(`event.${row.r.event}`)]
+    ).join(" ").toLowerCase();
+  const list = rows.filter((row) => {
+    if (who && row.who !== who) return false;
+    if (kind) {
+      if (row.kind === "action" && (KIND_OF[row.r.entity] ?? "other") !== kind) return false;
+      if (row.kind === "access" && (kind === "fail" ? !isFail(row.r.event) : row.r.event !== "login")) return false;
+    }
+    if (row.kind === "access" && kpi === "fail" && !isFail(row.r.event)) return false;
+    if (row.kind === "access" && kpi === "login" && row.r.event !== "login") return false;
+    return !search || textOf(row).includes(search);
+  });
+
+  const counts = data && {
+    actions: data.actions.length,
+    fail: data.access.filter((r) => isFail(r.event)).length,
+    login: data.access.filter((r) => r.event === "login").length,
+    people: new Set([...data.actions.filter((r) => r.userId).map((r) => r.userId), ...data.access.map((r) => r.userId ?? r.email)]).size,
+  };
+  const pickKpi = (k: Exclude<Kpi, "">) => {
+    const next = kpi === k ? "" : k;
+    setKpi(next);
+    setOpen(undefined);
+    setKind("");
+    if (next === "actions") setTab("actions");
+    if (next === "fail" || next === "login") setTab("access");
+  };
+  const switchTab = (next: Tab) => {
+    setTab(next);
+    setKpi("");
+    setKind("");
+    setOpen(undefined);
+  };
+
+  const today = new Date();
+  const dayKey = (d: Date) => d.toDateString();
+  const dayLabel = (d: Date) => {
+    const y = new Date(today);
+    y.setDate(today.getDate() - 1);
+    if (dayKey(d) === dayKey(today)) return t("today");
+    if (dayKey(d) === dayKey(y)) return t("yesterday");
+    return fmt(d, "EEEE d MMMM yyyy");
+  };
+  const groups: { label: string; items: Row[] }[] = [];
+  for (const row of list) {
+    const label = dayLabel(row.at);
+    const last = groups.at(-1);
+    if (last && last.label === label) last.items.push(row);
+    else groups.push({ label, items: [row] });
+  }
+
+  const value = (v: unknown): string => {
+    if (v === null || v === undefined || v === "") return "—";
+    if (typeof v === "boolean") return v ? t("yes") : t("no");
+    if (typeof v === "string") return name(v) || v;
+    if (typeof v === "number") return String(v);
+    if (Array.isArray(v)) return v.length ? v.map(value).join(", ") : "—";
+    if (typeof v === "object") {
+      const o = v as Record<string, unknown>;
+      if ("fr" in o && "en" in o && Object.keys(o).length === 2) return String(o[locale] ?? o.fr);
+      return Object.entries(o)
+        .map(([k, x]) => `${t.has(`keys.${k}`) ? t(`keys.${k}`) : k} : ${value(x)}`)
+        .join(" · ");
+    }
+    return String(v);
+  };
+
+  const detail = (row: Row) => (
+    <dl className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
+      <dt className="text-muted-foreground">{t("when")}</dt>
+      <dd>{fmt(row.at, "EEEE d MMMM yyyy, HH:mm:ss")}</dd>
+      {row.kind === "action" ? (
+        <>
+          <dt className="text-muted-foreground">{t("by")}</dt>
+          <dd>{actorOf(row.r)}</dd>
+          <dt className="text-muted-foreground">{t("on")}</dt>
+          <dd className="break-words">{objectOf(row.r)}</dd>
+          {row.r.reason && (
+            <>
+              <dt className="text-muted-foreground">{t("reason")}</dt>
+              <dd>{row.r.reason}</dd>
+            </>
+          )}
+          {row.r.oldValue !== null && row.r.newValue !== null ? (
+            <dd className="col-span-2 mt-1 grid gap-2 sm:grid-cols-2" data-testid="audit-diff">
+              <div className="rounded-lg border border-transparent bg-red-l p-2">
+                <span className="block text-xs font-semibold text-red">{t("before")}</span>
+                <span className="break-words">{value(row.r.oldValue)}</span>
+              </div>
+              <div className="rounded-lg border border-transparent bg-green-l p-2">
+                <span className="block text-xs font-semibold text-green">{t("after")}</span>
+                <span className="break-words">{value(row.r.newValue)}</span>
+              </div>
+            </dd>
+          ) : (
+            (row.r.newValue ?? row.r.oldValue) !== null && (
+              <>
+                <dt className="text-muted-foreground">{t("details")}</dt>
+                <dd className="break-words">{value(row.r.newValue ?? row.r.oldValue)}</dd>
+              </>
+            )
+          )}
+        </>
+      ) : (
+        <>
+          <dt className="text-muted-foreground">{t("person")}</dt>
+          <dd className="break-words">{name(row.r.userId) ? `${name(row.r.userId)} · ${row.r.email}` : row.r.email}</dd>
+          <dt className="text-muted-foreground">{t("ip")}</dt>
+          <dd>{row.r.ip ?? "—"}</dd>
+          <dt className="text-muted-foreground">{t("device")}</dt>
+          <dd className="break-words">{row.r.userAgent ?? "—"}</dd>
+        </>
+      )}
+    </dl>
+  );
+
+  const KPIS: { key: Exclude<Kpi, "">; label: string; warn?: boolean }[] = [
+    { key: "actions", label: t("kpi.actions") },
+    { key: "fail", label: t("kpi.fail"), warn: true },
+    { key: "login", label: t("kpi.login") },
+    { key: "people", label: t("kpi.people") },
+  ];
+  const selectCls = "h-9 rounded-md border bg-card px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+  return (
+    <div className="mx-auto flex max-w-5xl flex-col gap-4" data-testid="audit-screen">
+      <header>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <p className="mt-1 text-muted-foreground">{t("subtitle")}</p>
+      </header>
+
+      <div role="tablist" aria-label={t("title")} className="flex gap-1 border-b">
+        {(["actions", "access"] as Tab[]).map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={tab === k}
+            data-tab={k}
+            onClick={() => switchTab(k)}
+            className="-mb-px flex items-center gap-2 border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-selected:border-primary aria-selected:text-foreground"
+          >
+            {t(`tabs.${k}`)}
+            <span className="rounded-full bg-muted px-2 text-xs tabular-nums">{data ? (k === "actions" ? data.actions.length : data.access.length) : "…"}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-end gap-2">
+        <DateRangePicker
+          value={range}
+          onChange={(r) => {
+            setData(undefined);
+            setRange(r);
+          }}
+        />
+        <select aria-label={t("filters.person")} value={who} onChange={(e) => setWho(e.target.value)} className={selectCls} data-testid="audit-person">
+          <option value="">{t("filters.allPeople")}</option>
+          {people.map(([k, n]) => (
+            <option key={k} value={k}>
+              {n}
+            </option>
+          ))}
+        </select>
+        <select aria-label={t("filters.type")} value={kind} onChange={(e) => setKind(e.target.value)} className={selectCls} data-testid="audit-kind">
+          {tab === "actions" ? (
+            <>
+              <option value="">{t("filters.allTypes")}</option>
+              {["apps", "roles", "people", "company", "other"].map((k) => (
+                <option key={k} value={k}>
+                  {t(`kinds.${k}`)}
+                </option>
+              ))}
+            </>
+          ) : (
+            <>
+              <option value="">{t("filters.allEvents")}</option>
+              <option value="fail">{t("filters.failures")}</option>
+              <option value="login">{t("filters.logins")}</option>
+            </>
+          )}
+        </select>
+        <label className="flex h-9 min-w-48 flex-1 items-center gap-2 rounded-md border bg-card px-2.5 focus-within:ring-2 focus-within:ring-ring">
+          <SearchIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("filters.search")} aria-label={t("filters.search")} className="h-8 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0" />
+        </label>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-4" data-testid="audit-kpis">
+        {KPIS.map((k) => {
+          const n = counts ? counts[k.key] : null;
+          const warn = k.warn && (n ?? 0) > 0;
+          return (
+            <button
+              key={k.key}
+              type="button"
+              aria-pressed={kpi === k.key}
+              data-kpi={k.key}
+              onClick={() => k.key !== "people" && pickKpi(k.key)}
+              disabled={k.key === "people"}
+              className="flex flex-col items-start rounded-xl border bg-card p-3 text-left shadow-card outline-none transition hover:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:hover:border-border aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:ring-2 aria-pressed:ring-primary/60"
+            >
+              <span className={`text-2xl font-semibold tabular-nums ${warn ? "text-amber" : ""}`}>{n ?? "…"}</span>
+              <span className="text-sm text-muted-foreground">{k.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {data?.demo && <p className="text-sm text-muted-foreground">{t("demo")}</p>}
+      {data?.truncated && <p className="rounded-lg bg-amber-l p-2 text-sm text-amber">{t("truncated")}</p>}
+
+      {data === undefined ? (
+        <div className="flex flex-col gap-2" aria-busy>
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
+        </div>
+      ) : list.length === 0 ? (
+        <EmptyState description={t("empty")} />
+      ) : (
+        <div className="flex flex-col gap-4" data-testid="audit-timeline">
+          {groups.map((g) => (
+            <section key={g.label} aria-label={g.label}>
+              <h2 className="mb-2 text-sm font-semibold text-muted-foreground first-letter:uppercase">{g.label}</h2>
+              <ol className="flex flex-col gap-2 border-l-2 border-border pl-4">
+                {g.items.map((row) => {
+                  const id = `${row.kind}-${row.r.id}`;
+                  const expanded = open === id;
+                  const fail = row.kind === "access" && isFail(row.r.event);
+                  const code = row.kind === "action" ? row.r.action : row.r.event;
+                  const badge = row.kind === "action" ? (t.has(`actions.${code}`) ? t(`actions.${code}`) : code) : t(`event.${row.r.event}`);
+                  return (
+                    <li key={id} className="relative">
+                      <span aria-hidden className={`absolute top-4 -left-[23px] size-2.5 rounded-full ring-4 ring-background ${DOT[code] ?? "bg-muted-foreground"}`} />
+                      <div className={`rounded-xl border ${fail ? "border-amber/40 bg-amber-l" : "bg-card"}`} data-fail={fail || undefined} data-testid="audit-event">
+                        <button
+                          type="button"
+                          aria-expanded={expanded}
+                          onClick={() => setOpen(expanded ? undefined : id)}
+                          className="flex w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl px-3 py-2.5 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <span className="w-11 shrink-0 text-xs text-muted-foreground tabular-nums">{fmt(row.at, "HH:mm")}</span>
+                          <span className="font-semibold">{row.kind === "action" ? actorOf(row.r) : name(row.r.userId) || row.r.email}</span>
+                          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${row.kind === "action" ? (ACTION_TONE[code] ?? "bg-muted text-muted-foreground") : fail ? "bg-red-l text-red" : "bg-muted text-muted-foreground"}`}>{badge}</span>
+                          <span className="min-w-0 flex-1 basis-48 break-words">
+                            {row.kind === "action" ? (
+                              <>
+                                {whatOf(row.r)} · <b>{objectOf(row.r)}</b>
+                              </>
+                            ) : (
+                              [row.r.ip, row.r.userAgent].filter(Boolean).join(" · ")
+                            )}
+                          </span>
+                          <ChevronRightIcon aria-hidden className={`size-4 shrink-0 text-muted-foreground transition-transform ${expanded ? "rotate-90" : ""}`} />
+                        </button>
+                        {expanded && <div className="border-t px-3 py-3">{detail(row)}</div>}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          ))}
+        </div>
+      )}
+      <p className="text-xs text-muted-foreground">{t("hint")}</p>
+    </div>
+  );
+}

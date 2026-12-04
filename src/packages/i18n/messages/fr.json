@@ -30,7 +30,8 @@
     "settings": "Paramètres",
     "setup": "Assistant (démo)",
     "people": "Collaborateurs",
-    "roles": "Profils et droits"
+    "roles": "Profils et droits",
+    "audit": "Journal d'audit"
   },
   "demo": {
     "title": "Composants Smart Collab",
@@ -428,7 +429,8 @@
       "settings": "Société, utilisateurs, apparence",
       "setup": "Choix des modules à la première connexion",
       "people": "Comptes, rôles et invitations",
-      "roles": "Droits par rôle et données sensibles"
+      "roles": "Droits par rôle et données sensibles",
+      "audit": "Actions et connexions de l'entreprise"
     },
     "plannedShort": "« {name} » arrive au lot {lot}"
   },
@@ -805,7 +807,10 @@
     "firstScreenNone": "Rien de réglé (dernier écran ouvert)",
     "firstScreenAsProfile": "Comme son profil ({screen})",
     "firstScreenHint": "L'écran qui s'ouvre seul après la connexion. S'il n'est pas disponible pour cette personne, le suivant prend le relais : son profil, puis son dernier écran, puis le Tableau de bord.",
-    "firstScreenLast": "dernier écran ouvert"
+    "firstScreenLast": "dernier écran ouvert",
+    "auditTitle": "Journal d'audit",
+    "settingsAudit": "Qui a fait quoi, quand ; connexions et échecs",
+    "settingsSecurity": "Sécurité"
   },
   "notifications": {
     "title": "Notifications",
@@ -1058,5 +1063,129 @@
   "firstScreen": {
     "skipped": "L'écran « {screen} » n'est pas disponible : « {instead} » s'ouvre à la place.",
     "removed": "écran retiré"
+  },
+  "audit": {
+    "title": "Journal d'audit",
+    "subtitle": "Qui a fait quoi, quand, et qui s'est connecté.",
+    "unavailable": "Disponible une fois connecté à une entreprise, avec le droit « Consulter les journaux ».",
+    "tabs": {
+      "actions": "Actions",
+      "access": "Connexions"
+    },
+    "filters": {
+      "person": "Personne",
+      "allPeople": "Toutes les personnes",
+      "type": "Type",
+      "allTypes": "Tous les types",
+      "allEvents": "Tous les événements",
+      "failures": "Échecs et blocages",
+      "logins": "Connexions réussies",
+      "search": "Rechercher (personne, application, rôle, adresse…)"
+    },
+    "kinds": {
+      "apps": "Applications",
+      "roles": "Rôles et droits",
+      "people": "Personnes et invitations",
+      "company": "Entreprise",
+      "other": "Autres"
+    },
+    "kpi": {
+      "actions": "actions",
+      "fail": "échecs de connexion",
+      "login": "connexions réussies",
+      "people": "personnes actives"
+    },
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "system": "Smart Collab (automatique)",
+    "unknownPerson": "Personne inconnue",
+    "empty": "Rien sur cette période. Élargissez les dates ou retirez un filtre.",
+    "demo": "Démonstration : journal fictif.",
+    "truncated": "Plus de 1 000 lignes sur cette période : seules les plus récentes sont affichées. Réduisez les dates pour voir le reste.",
+    "hint": "Cliquez un compteur pour filtrer, un événement pour l'ouvrir.",
+    "when": "Quand",
+    "by": "Par",
+    "on": "Sur quoi",
+    "reason": "Motif",
+    "before": "Avant",
+    "after": "Après",
+    "details": "Détails",
+    "person": "Personne",
+    "ip": "Adresse réseau",
+    "device": "Appareil",
+    "yes": "Oui",
+    "no": "Non",
+    "actions": {
+      "install": "Installation",
+      "uninstall": "Désinstallation",
+      "update": "Modification",
+      "create": "Création",
+      "cancel": "Annulation",
+      "accept": "Acceptation",
+      "configure": "Configuration",
+      "replay": "Relance"
+    },
+    "event": {
+      "login": "Connexion",
+      "login_failed": "Échec",
+      "logout": "Déconnexion",
+      "role_changed": "Rôle modifié",
+      "locked": "Compte bloqué"
+    },
+    "what": {
+      "app": {
+        "install": "Application installée",
+        "uninstall": "Application désinstallée"
+      },
+      "bridge": {
+        "install": "Pont activé",
+        "uninstall": "Pont archivé"
+      },
+      "event": {
+        "replay": "Événement relancé"
+      },
+      "role": {
+        "create": "Profil créé",
+        "update": "Profil modifié",
+        "cancel": "Profil désactivé"
+      },
+      "role_permission": {
+        "update": "Droit modifié"
+      },
+      "field_mask": {
+        "update": "Masque de champ modifié"
+      },
+      "invitation": {
+        "create": "Invitation envoyée",
+        "cancel": "Invitation annulée",
+        "accept": "Invitation acceptée"
+      },
+      "membership": {
+        "update": "Accès réactivé",
+        "cancel": "Accès désactivé"
+      },
+      "member_roles": {
+        "update": "Profils d'une personne modifiés"
+      },
+      "tenant": {
+        "create": "Entreprise créée",
+        "configure": "Entreprise configurée"
+      },
+      "other": "{action} · {entity}"
+    },
+    "keys": {
+      "permission": "Droit",
+      "granted": "Accordé",
+      "masked": "Masqué",
+      "field": "Champ",
+      "entity": "Donnée",
+      "requested": "Demandée",
+      "role_id": "Profil",
+      "email": "E-mail",
+      "full_name": "Nom",
+      "is_active": "Actif",
+      "first_screen": "Première fenêtre",
+      "locale": "Langue"
+    }
   }
 }

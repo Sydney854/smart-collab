@@ -7,6 +7,13 @@ select app.install_role_presets('aaaaaaaa-0000-0000-0000-000000000001');   -- r�
 do $$ begin
   assert (select count(*) from public.roles where tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001'
           and code in ('admin','manager','cashier','storekeeper')) = 4, 'Préréglages Commerce de détail incomplets';
+  -- Journal d'audit réservé à l'administrateur par défaut (décision du 03/12/2026)
+  assert not exists (select 1 from public.role_permissions rp join public.roles r on r.id = rp.role_id
+          where r.tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001' and r.code = 'manager' and rp.permission = 'core.audit.view'),
+         'Le Gérant préréglé ne doit pas lire le journal d''audit';
+  assert exists (select 1 from public.role_permissions rp join public.roles r on r.id = rp.role_id
+          where r.tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001' and r.code = 'admin' and rp.permission = 'core.audit.view'),
+         'L''administrateur préréglé doit lire le journal d''audit';
   assert (select count(*) from public.role_permissions rp join public.roles r on r.id = rp.role_id
           where r.tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001' and r.code = 'cashier') = 0, 'Le caissier ne doit avoir aucun droit du socle';
   assert exists (select 1 from public.role_permissions rp join public.roles r on r.id = rp.role_id

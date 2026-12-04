@@ -30,7 +30,8 @@
     "settings": "Settings",
     "setup": "Setup wizard (demo)",
     "people": "People",
-    "roles": "Roles and permissions"
+    "roles": "Roles and permissions",
+    "audit": "Audit log"
   },
   "demo": {
     "title": "Smart Collab components",
@@ -428,7 +429,8 @@
       "settings": "Company, users, appearance",
       "setup": "Choosing modules at first sign-in",
       "people": "Accounts, roles and invitations",
-      "roles": "Permissions per role and sensitive data"
+      "roles": "Permissions per role and sensitive data",
+      "audit": "Company actions and sign-ins"
     },
     "plannedShort": "“{name}” comes in lot {lot}"
   },
@@ -805,7 +807,10 @@
     "firstScreenNone": "Nothing set (last screen opened)",
     "firstScreenAsProfile": "Same as profile ({screen})",
     "firstScreenHint": "The screen that opens by itself after sign-in. If it is not available to this person, the next one takes over: their profile, then their last screen, then the Dashboard.",
-    "firstScreenLast": "last screen opened"
+    "firstScreenLast": "last screen opened",
+    "auditTitle": "Audit log",
+    "settingsAudit": "Who did what, when; sign-ins and failures",
+    "settingsSecurity": "Security"
   },
   "notifications": {
     "title": "Notifications",
@@ -1058,5 +1063,129 @@
   "firstScreen": {
     "skipped": "The “{screen}” screen is not available: “{instead}” opens instead.",
     "removed": "removed screen"
+  },
+  "audit": {
+    "title": "Audit log",
+    "subtitle": "Who did what, when, and who signed in.",
+    "unavailable": "Available once signed in to a company, with the “View logs” permission.",
+    "tabs": {
+      "actions": "Actions",
+      "access": "Sign-ins"
+    },
+    "filters": {
+      "person": "Person",
+      "allPeople": "Everyone",
+      "type": "Type",
+      "allTypes": "All types",
+      "allEvents": "All events",
+      "failures": "Failures and lockouts",
+      "logins": "Successful sign-ins",
+      "search": "Search (person, application, role, address…)"
+    },
+    "kinds": {
+      "apps": "Applications",
+      "roles": "Roles and permissions",
+      "people": "People and invitations",
+      "company": "Company",
+      "other": "Other"
+    },
+    "kpi": {
+      "actions": "actions",
+      "fail": "failed sign-ins",
+      "login": "successful sign-ins",
+      "people": "active people"
+    },
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "system": "Smart Collab (automatic)",
+    "unknownPerson": "Unknown person",
+    "empty": "Nothing in this period. Widen the dates or remove a filter.",
+    "demo": "Demo: sample log.",
+    "truncated": "More than 1,000 rows in this period: only the most recent are shown. Narrow the dates to see the rest.",
+    "hint": "Click a counter to filter, an event to open it.",
+    "when": "When",
+    "by": "By",
+    "on": "On",
+    "reason": "Reason",
+    "before": "Before",
+    "after": "After",
+    "details": "Details",
+    "person": "Person",
+    "ip": "Network address",
+    "device": "Device",
+    "yes": "Yes",
+    "no": "No",
+    "actions": {
+      "install": "Install",
+      "uninstall": "Uninstall",
+      "update": "Change",
+      "create": "Creation",
+      "cancel": "Cancellation",
+      "accept": "Acceptance",
+      "configure": "Setup",
+      "replay": "Retry"
+    },
+    "event": {
+      "login": "Sign-in",
+      "login_failed": "Failure",
+      "logout": "Sign-out",
+      "role_changed": "Role changed",
+      "locked": "Account locked"
+    },
+    "what": {
+      "app": {
+        "install": "Application installed",
+        "uninstall": "Application uninstalled"
+      },
+      "bridge": {
+        "install": "Bridge enabled",
+        "uninstall": "Bridge archived"
+      },
+      "event": {
+        "replay": "Event retried"
+      },
+      "role": {
+        "create": "Role created",
+        "update": "Role changed",
+        "cancel": "Role deactivated"
+      },
+      "role_permission": {
+        "update": "Permission changed"
+      },
+      "field_mask": {
+        "update": "Field mask changed"
+      },
+      "invitation": {
+        "create": "Invitation sent",
+        "cancel": "Invitation cancelled",
+        "accept": "Invitation accepted"
+      },
+      "membership": {
+        "update": "Access reactivated",
+        "cancel": "Access deactivated"
+      },
+      "member_roles": {
+        "update": "A person's roles changed"
+      },
+      "tenant": {
+        "create": "Company created",
+        "configure": "Company set up"
+      },
+      "other": "{action} · {entity}"
+    },
+    "keys": {
+      "permission": "Permission",
+      "granted": "Granted",
+      "masked": "Masked",
+      "field": "Field",
+      "entity": "Data",
+      "requested": "Requested",
+      "role_id": "Role",
+      "email": "Email",
+      "full_name": "Name",
+      "is_active": "Active",
+      "first_screen": "First window",
+      "locale": "Language"
+    }
   }
 }
