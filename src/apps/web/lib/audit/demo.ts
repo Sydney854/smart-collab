@@ -41,13 +41,13 @@ export function demoAuditData(from: Date, to: Date): AuditData {
     act(9, ago(12, 2, 0), AWA, "install", "app", "pos", { newValue: { requested: "pos" } }),
   ];
   const access: AuditAccess[] = [
-    acc(1, ago(0, 0, 25), AWA, "awa.kone@demo.test", "login", "102.67.12.4", "Chrome · Windows"),
-    acc(2, ago(0, 2, 10), MARIAM, "mariam.diallo@demo.test", "login_failed", "41.207.88.19", "Safari · iPhone"),
-    acc(3, ago(0, 2, 9), MARIAM, "mariam.diallo@demo.test", "login_failed", "41.207.88.19", "Safari · iPhone"),
-    acc(4, ago(0, 2, 7), MARIAM, "mariam.diallo@demo.test", "login", "41.207.88.19", "Safari · iPhone"),
-    acc(5, ago(0, 6, 0), KOFFI, "koffi.yao@demo.test", "logout", "102.67.12.9", "Edge · Windows"),
-    acc(6, ago(1, 1, 0), KOFFI, "koffi.yao@demo.test", "login", "102.67.12.9", "Edge · Windows"),
-    acc(7, ago(4, 3, 0), MARIAM, "mariam.diallo@demo.test", "locked", "196.47.3.200", "Chrome · Android"),
+    acc(1, ago(0, 0, 25), AWA, "awa.kone@demo.test", "login", "203.0.113.4", "Chrome · Windows"),
+    acc(2, ago(0, 2, 10), MARIAM, "mariam.diallo@demo.test", "login_failed", "198.51.100.19", "Safari · iPhone"),
+    acc(3, ago(0, 2, 9), MARIAM, "mariam.diallo@demo.test", "login_failed", "198.51.100.19", "Safari · iPhone"),
+    acc(4, ago(0, 2, 7), MARIAM, "mariam.diallo@demo.test", "login", "198.51.100.19", "Safari · iPhone"),
+    acc(5, ago(0, 6, 0), KOFFI, "koffi.yao@demo.test", "logout", "203.0.113.9", "Edge · Windows"),
+    acc(6, ago(1, 1, 0), KOFFI, "koffi.yao@demo.test", "login", "203.0.113.9", "Edge · Windows"),
+    acc(7, ago(4, 3, 0), MARIAM, "mariam.diallo@demo.test", "locked", "192.0.2.200", "Chrome · Android"),
   ];
   const inside = (at: string) => {
     const d = new Date(at);

@@ -45,8 +45,9 @@ language sql immutable set search_path = '' as $$
 $$;
 revoke all on function app.role_presets(text) from public, anon, authenticated;
 
--- Entreprises existantes : retrait du droit sur les profils de direction préréglés encore à leur valeur d'origine,
--- tracé dans le journal (action système, auteur vide)
+-- Entreprises existantes : retrait du droit sur les profils de direction préréglés (même si un administrateur
+-- l'avait redonné ; il peut le redonner dans Profils et droits), chaque retrait tracé dans le journal
+-- (action système, auteur vide)
 with lead_codes(code) as (values ('manager'),('network_director'),('store_manager'),('partner'),('management')),
 gone as (
   delete from public.role_permissions rp
