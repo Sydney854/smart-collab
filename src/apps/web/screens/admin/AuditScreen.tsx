@@ -51,6 +51,8 @@ export function AuditScreen() {
   const [kind, setKind] = useState("");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<string>();
+  // Compteur « personnes actives » : ouvre la liste des personnes
+  const [peopleOpen, setPeopleOpen] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -249,7 +251,7 @@ export function AuditScreen() {
           }}
         />
         {/* Listes shadcn, comme Collaborateurs ; « all » = aucun filtre (Radix refuse la valeur vide) */}
-        <Select value={who || "all"} onValueChange={(v) => setWho(v === "all" ? "" : v)}>
+        <Select open={peopleOpen} onOpenChange={setPeopleOpen} value={who || "all"} onValueChange={(v) => setWho(v === "all" ? "" : v)}>
           <SelectTrigger aria-label={t("filters.person")} className="h-9 min-w-44 bg-card" data-testid="audit-person">
             <SelectValue />
           </SelectTrigger>
@@ -289,11 +291,10 @@ export function AuditScreen() {
             <button
               key={k.key}
               type="button"
-              aria-pressed={kpi === k.key}
+              aria-pressed={k.key === "people" ? undefined : kpi === k.key}
               data-kpi={k.key}
-              onClick={() => k.key !== "people" && pickKpi(k.key)}
-              disabled={k.key === "people"}
-              className="flex flex-col items-start rounded-xl border bg-card p-3 text-left shadow-card outline-none transition hover:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:hover:border-border aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:ring-2 aria-pressed:ring-primary/60"
+              onClick={() => (k.key === "people" ? setPeopleOpen(true) : pickKpi(k.key))}
+              className="flex flex-col items-start rounded-xl border bg-card p-3 text-left shadow-card outline-none transition hover:border-primary focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:ring-2 aria-pressed:ring-primary/60"
             >
               <span className={`text-2xl font-semibold tabular-nums ${warn ? "text-amber-strong" : ""}`}>{n ?? "…"}</span>
               <span className="text-sm text-muted-foreground">{k.label}</span>

@@ -60,6 +60,9 @@ test("Compteurs : « échecs de connexion » passe aux Connexions, échecs surli
   // Second clic : le filtre est retiré, les connexions réussies réapparaissent
   await fail.click();
   await expect(events).toHaveCount(7);
+  // « personnes actives » ouvre la liste des personnes
+  await page.locator("[data-kpi=people]").click();
+  await expect(page.getByRole("option", { name: "Mariam Diallo" })).toBeVisible();
 });
 
 test("Choix des dates « du … au » : Aujourd'hui seulement", async ({ page }) => {
