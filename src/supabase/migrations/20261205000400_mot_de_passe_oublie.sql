@@ -39,3 +39,21 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke all on function public.invitation_mail(text) from public, anon;
 grant execute on function public.invitation_mail(text) to authenticated;
+
+-- Vérifier la limite et inscrire la demande d'un seul bloc (des demandes simultanées ne peuvent pas la contourner) :
+-- verrou par adresse e-mail puis par adresse réseau, toujours dans cet ordre. Renvoie false si la limite est atteinte.
+create or replace function public.claim_password_reset(p_email text, p_ip inet, p_tenant uuid default null, p_user_agent text default null)
+returns boolean language plpgsql volatile security definer set search_path = '' as $$
+begin
+  perform pg_advisory_xact_lock(hashtext('reset-email:' || lower(trim(p_email))));
+  if p_ip is not null then
+    perform pg_advisory_xact_lock(hashtext('reset-ip:' || host(p_ip)));
+  end if;
+  if public.reset_limited(p_email, p_ip) then
+    return false;
+  end if;
+  perform public.record_access(p_email, 'password_reset_requested', p_tenant, p_ip, p_user_agent);
+  return true;
+end $$;
+revoke all on function public.claim_password_reset(text, inet, uuid, text) from public, anon, authenticated;
+grant execute on function public.claim_password_reset(text, inet, uuid, text) to service_role;

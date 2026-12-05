@@ -38,6 +38,7 @@ const DOT: Record<string, string> = {
   login_failed: "bg-amber", locked: "bg-red", password_reset_requested: "bg-blue", password_changed: "bg-blue",
 };
 const isFail = (e: AuditAccess["event"]) => e === "login_failed" || e === "locked";
+const isPassword = (e: AuditAccess["event"]) => e === "password_reset_requested" || e === "password_changed";
 
 export function AuditScreen() {
   const t = useTranslations("audit");
@@ -112,7 +113,7 @@ export function AuditScreen() {
     if (who && row.who !== who) return false;
     if (kind) {
       if (row.kind === "action" && (KIND_OF[row.r.entity] ?? "other") !== kind) return false;
-      if (row.kind === "access" && (kind === "fail" ? !isFail(row.r.event) : row.r.event !== "login")) return false;
+      if (row.kind === "access" && (kind === "fail" ? !isFail(row.r.event) : kind === "password" ? !isPassword(row.r.event) : row.r.event !== "login")) return false;
     }
     if (row.kind === "access" && kpi === "fail" && !isFail(row.r.event)) return false;
     if (row.kind === "access" && kpi === "login" && row.r.event !== "login") return false;
@@ -289,9 +290,9 @@ export function AuditScreen() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{tab === "actions" ? t("filters.allTypes") : t("filters.allEvents")}</SelectItem>
-            {(tab === "actions" ? ["apps", "roles", "people", "company", "other"] : ["fail", "login"]).map((k) => (
+            {(tab === "actions" ? ["apps", "roles", "people", "company", "other"] : ["fail", "login", "password"]).map((k) => (
               <SelectItem key={k} value={k}>
-                {tab === "actions" ? t(`kinds.${k}`) : t(k === "fail" ? "filters.failures" : "filters.logins")}
+                {tab === "actions" ? t(`kinds.${k}`) : t(k === "fail" ? "filters.failures" : k === "password" ? "filters.passwords" : "filters.logins")}
               </SelectItem>
             ))}
           </SelectContent>

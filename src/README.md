@@ -137,8 +137,8 @@ Variables Vercel, côté serveur seulement :
 - `EMAIL_FROM` (facultative ; par défaut `Smart Collab <onboarding@resend.dev>`) ;
 - `SC_SITE_URL` (facultative ; adresse des liens des e-mails, sinon l'adresse Vercel de la production ou de la branche).
 Pages : `/connexion/mot-de-passe-oublie` (lien valable 1 h, même réponse que l'adresse existe ou non, 3 demandes par
-e-mail et 10 par adresse réseau en 15 min) et `/connexion/nouveau-mot-de-passe` (le lien n'est consommé qu'à
-l'enregistrement ; toutes les sessions sont fermées ; la double authentification reste demandée). Événements
+e-mail et 10 par adresse réseau en 15 min, vérifiées et inscrites d'un seul bloc par `claim_password_reset` ; l'e-mail part après la réponse pour que sa durée ne révèle pas l'existence du compte) et `/connexion/nouveau-mot-de-passe` (le lien n'est consommé qu'à
+l'enregistrement ; toutes les sessions sont fermées — un appareil déjà ouvert le reste au plus jusqu'à l'expiration de son jeton d'accès, 1 h par défaut dans Supabase ; la double authentification reste demandée). Événements
 `password_reset_requested` et `password_changed` au journal des accès. Migration `20261205000400` ; tests
 `supabase/tests/99d_mot_de_passe_oublie.sql`, `apps/web/tests/e2e/password-reset.spec.ts`, `apps/web/tests/unit/site-url.test.ts`.
 

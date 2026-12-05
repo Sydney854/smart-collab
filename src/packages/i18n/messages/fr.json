@@ -637,7 +637,7 @@
     "emailError": "Enregistrement refusé. Vos choix restent affichés ; rien n'a été modifié.",
     "emailPreview": "Aperçu de l'e-mail",
     "emailSubject": "Objet : {subject}",
-    "emailNotYet": "L'envoi de ces e-mails par Smart Collab arrive à l'étape suivante ; d'ici là, Supabase envoie son modèle standard.",
+    "emailNotYet": "Smart Collab envoie l'invitation aux couleurs de l'entreprise. « Mot de passe oublié » et « Mot de passe modifié » partent depuis la page de connexion commune, aux couleurs Smart Collab ; le code de vérification n'est pas encore utilisé.",
     "emailLowPrimary": "Couleur principale trop claire : le nom « Smart Collab » sera peu lisible sur fond blanc ({ratio}:1). Choisissez une couleur plus foncée.",
     "emailFrom": "De : Smart Collab · {preheader}",
     "emailSampleRole": "Caissier",
@@ -831,7 +831,8 @@
       "send": "Recevoir le lien",
       "sending": "Envoi…",
       "sent": "Si un compte existe pour cette adresse, un e-mail vient de lui être envoyé. Le lien est valable 1 heure.",
-      "offline": "Envoi impossible sans réseau."
+      "offline": "Envoi impossible sans réseau.",
+      "config": "Envoi indisponible : configuration du serveur incomplète."
     },
     "reset": {
       "title": "Nouveau mot de passe",
@@ -843,7 +844,8 @@
       "saving": "Enregistrement…",
       "newLink": "Demander un nouveau lien",
       "done": "Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.",
-      "offline": "Enregistrement impossible sans réseau."
+      "offline": "Enregistrement impossible sans réseau.",
+      "config": "Enregistrement indisponible : configuration du serveur incomplète."
     }
   },
   "admin": {
@@ -1202,7 +1204,8 @@
       "allEvents": "Tous les événements",
       "failures": "Échecs et blocages",
       "logins": "Connexions réussies",
-      "search": "Rechercher…"
+      "search": "Rechercher…",
+      "passwords": "Mot de passe"
     },
     "kinds": {
       "apps": "Applications",
@@ -1358,7 +1361,7 @@
       "intro": "Le mot de passe de votre compte Smart Collab vient d'être modifié. Toutes vos sessions ouvertes ont été fermées.",
       "button": "Ce n'était pas moi",
       "validity": "Si vous êtes à l'origine de ce changement, vous n'avez rien à faire.",
-      "ignore": "Ce n'était pas vous ? Le bouton ci-dessus vous permet de choisir aussitôt un nouveau mot de passe, puis prévenez votre administrateur."
+      "ignore": "Ce n'était pas vous ? Le bouton ci-dessus vous permet de demander tout de suite un lien pour choisir un nouveau mot de passe ; prévenez ensuite votre administrateur."
     }
   }
 }

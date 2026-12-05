@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { safeNext } from "@/lib/supabase/config";
@@ -299,19 +300,28 @@ export async function requestPasswordReset(input: { email: string }, locale: str
   const email = parsed.data;
   const admin = createAdminClient();
   if (!admin || !emailConfigured()) return { error: "config" };
-  const { ip } = await requestInfo();
-  const { data: limited, error: limitError } = await admin.rpc("reset_limited", { p_email: email, p_ip: ip });
-  if (limitError || limited) return { error: "tooMany" };
+  const { ip, userAgent } = await requestInfo();
   const account = await accountOf(admin, email);
-  if (!(await record(admin, email, "password_reset_requested", account?.current_tenant_id ?? null))) return { error: "unavailable" };
+  // Limite vérifiée et demande inscrite au journal d'un seul bloc, dans la base
+  const { data: claimed, error: claimError } = await admin.rpc("claim_password_reset", {
+    p_email: email,
+    p_ip: ip,
+    p_tenant: account?.current_tenant_id ?? null,
+    p_user_agent: userAgent,
+  });
+  if (claimError) return { error: "unavailable" };
+  if (!claimed) return { error: "tooMany" };
+  // Lien et envoi après la réponse : la durée de la réponse ne dit pas si le compte existe
   if (account?.is_active) {
-    const { data, error } = await admin.auth.admin.generateLink({ type: "recovery", email });
-    const token = data?.properties?.hashed_token;
-    if (!error && token) {
+    const fr = lang.parse(locale);
+    after(async () => {
+      const { data, error } = await admin.auth.admin.generateLink({ type: "recovery", email });
+      const token = data?.properties?.hashed_token;
+      if (error || !token) return;
       const link = `${siteUrl()}/connexion/nouveau-mot-de-passe?jeton=${encodeURIComponent(token)}`;
-      const mail = renderEmail("reset", lang.parse(locale), DEFAULT_EMAIL_THEME, { name: account.full_name, link });
+      const mail = renderEmail("reset", fr, DEFAULT_EMAIL_THEME, { name: account.full_name, link });
       await sendEmail({ to: email, subject: mail.subject, html: mail.html });
-    }
+    });
   }
   return { sent: true };
 }
@@ -333,16 +343,21 @@ export async function resetPassword(input: { token: string; password: string }, 
   const { data, error } = await supabase.auth.verifyOtp({ type: "recovery", token_hash: parsed.data.token });
   const user = data?.user;
   if (error || !user?.email) return { error: "linkExpired" };
+  const account = await accountOf(admin, user.email.toLowerCase());
+  // Compte désactivé entre la demande et l'enregistrement : rien n'est changé
+  if (!account?.is_active) {
+    await supabase.auth.signOut({ scope: "local" });
+    return { error: "linkExpired" };
+  }
   const { error: updateError } = await admin.auth.admin.updateUserById(user.id, { password: parsed.data.password });
   if (updateError) {
     await supabase.auth.signOut({ scope: "local" });
     return { error: updateError.code === "weak_password" || updateError.code === "same_password" ? "weakPassword" : "unavailable" };
   }
   await supabase.auth.signOut({ scope: "global" });
-  const account = await accountOf(admin, user.email.toLowerCase());
-  await record(admin, user.email, "password_changed", account?.current_tenant_id ?? null);
-  const mail = renderEmail("changed", account?.locale ?? lang.parse(locale), DEFAULT_EMAIL_THEME, {
-    name: account?.full_name ?? "",
+  await record(admin, user.email, "password_changed", account.current_tenant_id);
+  const mail = renderEmail("changed", account.locale ?? lang.parse(locale), DEFAULT_EMAIL_THEME, {
+    name: account.full_name,
     link: `${siteUrl()}/connexion/mot-de-passe-oublie`,
   });
   await sendEmail({ to: user.email, subject: mail.subject, html: mail.html });

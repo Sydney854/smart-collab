@@ -16,7 +16,7 @@ test("lien « Mot de passe oublié ? » de la connexion, validation, refus clair
   await expect(page.getByText("Saisissez une adresse e-mail valide.")).toBeVisible();
   await page.getByLabel("E-mail").fill("alice@demo.test");
   await page.getByRole("button", { name: "Recevoir le lien" }).click();
-  await expect(page.getByTestId("form-error")).toContainText("configuration du serveur incomplète");
+  await expect(page.getByTestId("form-error")).toHaveText("Envoi indisponible : configuration du serveur incomplète.");
   await page.getByRole("link", { name: "Retour à la connexion" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Connexion" })).toBeVisible();
   expect(errors).toEqual([]);
@@ -42,7 +42,7 @@ test("nouveau mot de passe : règles en clair, lien absent ou faux refusé avec 
   await expect(form.locator("[data-rule=same]")).toHaveAttribute("data-ok", "true");
   await form.getByRole("button", { name: "Enregistrer" }).click();
   // Sans serveur configuré : refus clair, jamais de changement silencieux
-  await expect(page.getByTestId("form-error")).toContainText("configuration du serveur incomplète");
+  await expect(page.getByTestId("form-error")).toHaveText("Enregistrement indisponible : configuration du serveur incomplète.");
 });
 
 test("message « Mot de passe modifié » sur la connexion, et pages en anglais sur téléphone", async ({ page, context }) => {

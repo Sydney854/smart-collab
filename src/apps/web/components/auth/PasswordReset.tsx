@@ -16,6 +16,7 @@ import { type AuthResult, requestPasswordReset, resetPassword } from "@/lib/auth
 import { AuthLayout, FormError } from "./AuthLayout";
 import { PasswordInput } from "./PasswordInput";
 
+// 10 caractères (décision Q5a du 26/11) ; réglable par l'entreprise avec Paramètres → Sécurité
 const MIN_PASSWORD = 10;
 
 function BackToSignIn() {
@@ -58,7 +59,7 @@ export function ForgotPasswordPage() {
         </div>
       ) : (
         <form onSubmit={submit} noValidate className="flex flex-col gap-4" data-testid="forgot-form">
-          <FormError message={error ? t(`errors.${error}`) : undefined} />
+          <FormError message={error === "config" ? t("forgot.config") : error === "invalid" ? t("errors.emailFormat") : error ? t(`errors.${error}`) : undefined} />
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="forgot-email">{t("email")}</Label>
             <Input id="forgot-email" className="max-sm:h-11" type="email" inputMode="email" autoComplete="username" autoFocus disabled={pending} aria-invalid={!!errors.email} {...form.register("email")} />
@@ -123,7 +124,7 @@ export function ResetPasswordPage({ token }: { token: string }) {
   return (
     <AuthLayout title={t("reset.title")} subtitle={t("reset.hint")}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4" data-testid="reset-form">
-        <FormError message={error ? t(`errors.${error}`) : undefined} />
+        <FormError message={error === "config" ? t("reset.config") : error === "invalid" ? t("errors.passwordLength", { min: MIN_PASSWORD }) : error ? t(`errors.${error}`) : undefined} />
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="reset-password">{t("reset.password")}</Label>
           <PasswordInput id="reset-password" autoComplete="new-password" autoFocus disabled={pending} value={password} onChange={(e) => setPassword(e.target.value)} />

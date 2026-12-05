@@ -14,6 +14,12 @@ do $$ begin
     perform public.record_access(format('p%s@demo-a.test', i), 'password_reset_requested', null, '203.0.113.7');
   end loop;
   assert public.reset_limited('nouvelle@demo-a.test', '203.0.113.7'), 'Pas de limite par adresse réseau';
+  -- Vérifier et inscrire d'un seul bloc : 3 demandes acceptées, la 4e refusée et non inscrite
+  assert public.claim_password_reset('carla@demo-a.test', '192.0.2.5'), '1re demande refusée';
+  assert public.claim_password_reset('carla@demo-a.test', '192.0.2.5'), '2e demande refusée';
+  assert public.claim_password_reset('carla@demo-a.test', '192.0.2.5'), '3e demande refusée';
+  assert not public.claim_password_reset('carla@demo-a.test', '192.0.2.5'), '4e demande acceptée';
+  assert (select count(*) from public.access_log where email = 'carla@demo-a.test') = 3, 'Demande refusée inscrite ou demande manquante';
   perform public.record_access('alice@demo-a.test', 'password_changed', 'aaaaaaaa-0000-0000-0000-000000000001');
   assert (select count(*) from public.access_log where event = 'password_changed') = 1, 'Changement de mot de passe non tracé';
 end $$;
@@ -21,6 +27,8 @@ end $$;
 set local role authenticated;
 do $$ begin
   begin perform public.reset_limited('alice@demo-a.test', null); assert false, 'reset_limited ouvert aux comptes connectés';
+  exception when insufficient_privilege then null; end;
+  begin perform public.claim_password_reset('alice@demo-a.test', null); assert false, 'claim_password_reset ouvert aux comptes connectés';
   exception when insufficient_privilege then null; end;
 end $$;
 reset role;
