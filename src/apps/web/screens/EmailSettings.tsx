@@ -12,7 +12,7 @@ import { loadEmailTheme, saveEmailTheme } from "@/lib/email/actions";
 import { buttonContrast, DEFAULT_EMAIL_THEME, type EmailKind, type EmailTheme, primaryContrast, renderEmail } from "@/lib/email/render";
 
 /**
- * Paramètres → Apparence → E-mails (décision du 05/12/2026) : couleurs des e-mails de l'entreprise, modèle C · Liseré
+ * Paramètres → Personnalisation → E-mails (décision du 05/12/2026) : couleurs des e-mails de l'entreprise, modèle C · Liseré
  * latéral, avec aperçu du rendu. Réservé à core.settings.manage (le bloc est masqué sinon ; la base revérifie).
  */
 const PALETTES = [...(Object.keys(EMAIL_PALETTES) as (keyof typeof EMAIL_PALETTES)[]), "custom"] as EmailPalette[];
@@ -88,13 +88,8 @@ export function EmailSettings() {
   };
 
   return (
-    <section aria-labelledby="set-email" data-testid="setting-email" className="flex flex-col gap-4">
-      <div>
-        <h2 id="set-email" className="font-semibold">
-          {t("emailTitle")}
-        </h2>
-        <p className="text-sm text-muted-foreground">{t("emailHint")}</p>
-      </div>
+    // Titre et aide de la rubrique : affichés par l'écran Personnalisation
+    <section aria-label={t("emailTitle")} data-testid="setting-email" className="flex flex-col gap-4">
 
       <div role="radiogroup" aria-label={t("emailPalette")} className="flex flex-wrap gap-2">
         {PALETTES.map((p) => {

@@ -207,20 +207,25 @@ test("calendrier : année au-dessus du mois (liste des années), clic sur le moi
   await expect(page.getByTestId("range-from")).toHaveText(`15/06/${thisYear - 1}`);
 });
 
-test("Paramètres → Apparence : barre de période (raccourcis affichés, raccourci par défaut, premier jour)", async ({ page }) => {
+test("Paramètres → Personnalisation : barre de période (raccourcis affichés, raccourci par défaut, premier jour)", async ({ page }) => {
   await open(page);
   await page.getByRole("button", { name: "Menu utilisateur" }).click();
   await page.getByRole("menuitem", { name: "Paramètres" }).click();
+  // Paramètres → tuile Personnalisation → rubrique Période (décision du 05/12/2026)
+  await page.locator("[data-open=personalization]").click();
+  await page.getByTestId("personalization-nav").locator("[data-section=period]").click();
   const section = page.getByTestId("setting-period");
   await expect(section).toBeVisible();
   // Masquer « Hier », choisir « Cette année » par défaut, la semaine commence le dimanche
   await section.getByRole("checkbox", { name: "Hier" }).click();
   await section.getByTestId("setting-period-default").selectOption("thisYear");
-  await section.getByRole("radio", { name: "Dimanche" }).click();
+  await page.getByTestId("setting-week").getByRole("radio", { name: "Dimanche" }).click();
   await page.reload();
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
   await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("sc-dashboard-period")) localStorage.removeItem(k); });
-  await page.reload();
+  // Retour au Tableau de bord (le rechargement garde l'écran Personnalisation ouvert)
+  await page.goto("/?ecran=dashboard");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
   const shortcut = page.getByTestId("range-shortcut");
   await expect(shortcut).toHaveValue("thisYear");
   await expect(shortcut.locator("option", { hasText: "Hier" })).toHaveCount(0);

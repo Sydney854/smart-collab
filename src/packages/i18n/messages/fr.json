@@ -31,7 +31,8 @@
     "setup": "Assistant (démo)",
     "people": "Collaborateurs",
     "roles": "Profils et droits",
-    "audit": "Journal d'audit"
+    "audit": "Journal d'audit",
+    "personalization": "Personnalisation"
   },
   "demo": {
     "title": "Composants Smart Collab",
@@ -430,7 +431,8 @@
       "setup": "Choix des modules à la première connexion",
       "people": "Comptes, rôles et invitations",
       "roles": "Droits par rôle et données sensibles",
-      "audit": "Actions et connexions de l'entreprise"
+      "audit": "Actions et connexions de l'entreprise",
+      "personalization": "Icônes, barres, fenêtres, période, assistant et e-mails"
     },
     "plannedShort": "« {name} » arrive au lot {lot}"
   },
@@ -571,7 +573,21 @@
       "imageHint": "PNG, JPEG ou WebP. L'image est réduite et retenue sur cet appareil seulement ; elle ne quitte pas votre ordinateur.",
       "saved": "Enregistré",
       "tooBig": "Image trop lourde pour cet appareil : choisissez-en une plus petite.",
-      "badImage": "Ce fichier n'est pas une image lisible."
+      "badImage": "Ce fichier n'est pas une image lisible.",
+      "veilHint": "Le voile posé sur le bureau, derrière les aperçus des fenêtres. Les dessins montrent votre image dès que vous en ajoutez une.",
+      "layoutsTitle": "Disposition intelligente",
+      "layoutsHint": "Automatique : rien à régler. Pour mémoire, la façon dont les fenêtres se rangent.",
+      "layoutCount": "{count, plural, one {# fenêtre} other {# fenêtres}}",
+      "shortcutsTitle": "Raccourcis des fenêtres",
+      "shortcutsHint": "Pour mémoire.",
+      "enterKey": "Entrée",
+      "keys": {
+        "overview": "toutes les fenêtres",
+        "switch": "passer d'une fenêtre à l'autre",
+        "minimize": "réduire",
+        "maximize": "agrandir",
+        "close": "fermer (ou Alt + X)"
+      }
     },
     "emailTitle": "E-mails",
     "emailHint": "Réglage de l'entreprise : couleurs des e-mails envoyés par Smart Collab à vos collaborateurs (code, mot de passe oublié, invitation). Modèle : liseré latéral. Cliquez sur « Enregistrer » pour appliquer.",
@@ -612,7 +628,34 @@
     "emailNotYet": "L'envoi de ces e-mails par Smart Collab arrive à l'étape suivante ; d'ici là, Supabase envoie son modèle standard.",
     "emailLowPrimary": "Couleur principale trop claire : le nom « Smart Collab » sera peu lisible sur fond blanc ({ratio}:1). Choisissez une couleur plus foncée.",
     "emailFrom": "De : Smart Collab · {preheader}",
-    "emailSampleRole": "Caissier"
+    "emailSampleRole": "Caissier",
+    "personalization": {
+      "title": "Personnalisation",
+      "subtitle": "L'apparence de votre espace, rubrique par rubrique.",
+      "tile": "Icônes, barres, fenêtres, période, assistant, e-mails",
+      "sections": "Rubriques",
+      "forMe": "Pour moi",
+      "forCompany": "Entreprise",
+      "names": {
+        "icons": "Icônes",
+        "bars": "Barres",
+        "windows": "Fenêtres",
+        "period": "Période",
+        "wizard": "Assistant",
+        "email": "E-mails"
+      },
+      "hints": {
+        "icons": "Les tuiles des modules : mosaïque du menu, App Store et assistant.",
+        "bars": "Où s'affichent les écrans ouverts et les fenêtres réduites.",
+        "windows": "Mode Mosaïque, sur ordinateur : les fenêtres se rangent seules à chaque ouverture, fermeture ou réduction.",
+        "period": "Le choix de la période en tête du Tableau de bord.",
+        "wizard": "L'assistant de choix des modules, à la première connexion.",
+        "email": "Les e-mails envoyés par Smart Collab à vos collaborateurs."
+      },
+      "weekHint": "La première colonne du calendrier de la période.",
+      "weekLetters": "L,M,M,J,V,S,D",
+      "emailColors": "Couleurs des e-mails"
+    }
   },
   "store": {
     "title": "Applications",

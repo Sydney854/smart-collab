@@ -5,8 +5,9 @@ test("E-mails : couleurs par défaut, changement de palette et aperçu du rendu"
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  await page.goto("/?ecran=settings");
+  await page.goto("/?ecran=personalization");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByTestId("personalization-nav").locator("[data-section=email]").click();
   const box = page.getByTestId("setting-email");
   await box.scrollIntoViewIfNeeded();
   await expect(box.locator("[data-palette=default]")).toHaveAttribute("aria-checked", "true");

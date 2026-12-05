@@ -173,8 +173,9 @@ test("disposition intelligente, toujours automatique : côte à côte, puis 1 + 
   await win(page, "settings").getByRole("button", { name: "Fermer Paramètres" }).click();
   await expect.poll(() => pct("stock", "height")).toBe(100);
   // Il n'y a plus de réglage « Disposition intelligente » dans Paramètres
-  await page.goto("/?ecran=settings");
+  await page.goto("/?ecran=personalization");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByTestId("personalization-nav").locator("[data-section=windows]").click();
   await expect(page.getByTestId("setting-windows")).toBeVisible();
   await expect(page.getByTestId("setting-arrange")).toHaveCount(0);
   await expect(page.getByTestId("setting-switcher")).toHaveCount(0);
@@ -192,9 +193,10 @@ test("fenêtre agrandie : « remettre en fenêtre » propose aussi les dispositi
   await expect(page.getByTestId("layout-assist")).toBeVisible();
 });
 
-test("Paramètres → Apparence → Fenêtres : voile de la vue et image d'arrière-plan", async ({ page }) => {
-  await page.goto("/?ecran=settings");
+test("Paramètres → Personnalisation → Fenêtres : voile de la vue et image d'arrière-plan", async ({ page }) => {
+  await page.goto("/?ecran=personalization");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByTestId("personalization-nav").locator("[data-section=windows]").click();
   const s = page.getByTestId("setting-windows");
   await expect(s.getByTestId("setting-veil").getByRole("radio", { name: "Presque transparent" })).toHaveAttribute("aria-checked", "true");
   await s.getByTestId("setting-veil").getByRole("radio", { name: "Voile plus marqué" }).click();

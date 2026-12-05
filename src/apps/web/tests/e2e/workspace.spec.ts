@@ -375,9 +375,10 @@ test("mode Liste : plus de barre d'onglets en haut, les écrans ouverts sont en 
   await expect(tab(page, "sales")).toHaveAttribute("data-active", "true");
 });
 
-test("Paramètres → Apparence : la barre des écrans ouverts passe en haut ou en bas (décision du 28/11)", async ({ page, isMobile }) => {
+test("Paramètres → Personnalisation : la barre des écrans ouverts passe en haut ou en bas (décision du 28/11)", async ({ page, isMobile }) => {
   test.skip(isMobile, "Vérifié sur ordinateur");
-  await open(page, "/?ecran=settings");
+  await open(page, "/?ecran=personalization");
+  await page.getByTestId("personalization-nav").locator("[data-section=bars]").click();
   await page.getByTestId("setting-bar").getByRole("radio", { name: "En haut" }).click();
   await page.getByRole("button", { name: "Ventes", exact: true }).click();
   const bar = page.getByTestId("open-screens-bar");

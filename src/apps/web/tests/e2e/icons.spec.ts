@@ -1,6 +1,6 @@
 import { type Page, expect, test } from "@playwright/test";
 
-/** Icônes des modules, Paramètres → Apparence, App Store, assistant (05_UI_UX/ICONES_MODULES.md). */
+/** Icônes des modules, Paramètres → Personnalisation, App Store, assistant (05_UI_UX/ICONES_MODULES.md). */
 
 test.beforeEach(async ({ context }) => {
   await context.clearCookies();
@@ -22,8 +22,8 @@ test("mosaïque : cadre autour de l'icône seule, nom dessous, sans description,
   expect(name.y).toBeGreaterThan(frame.y + frame.height - 1);
 });
 
-test("Paramètres → Apparence : le style choisi s'applique aux tuiles et reste après rechargement", async ({ page }) => {
-  await open(page, "/?ecran=settings");
+test("Paramètres → Personnalisation : le style choisi s'applique aux tuiles et reste après rechargement", async ({ page }) => {
+  await open(page, "/?ecran=personalization");
   // Pastille retirée le 01/12/2026 : cinq styles
   await expect(page.getByTestId("setting-style").getByRole("radio")).toHaveCount(5);
   await page.getByTestId("setting-style").getByRole("radio", { name: /D · Contour teinté/ }).click();
@@ -33,8 +33,8 @@ test("Paramètres → Apparence : le style choisi s'applique aux tuiles et reste
   await expect(page.locator("[data-tile=stock] svg[data-module=stock]")).toHaveAttribute("data-icon-style", "duo");
 });
 
-test("Paramètres → Apparence : la palette choisie s'applique aux tuiles et reste après rechargement", async ({ page }) => {
-  await open(page, "/?ecran=settings");
+test("Paramètres → Personnalisation : la palette choisie s'applique aux tuiles et reste après rechargement", async ({ page }) => {
+  await open(page, "/?ecran=personalization");
   const group = page.getByTestId("setting-palette");
   await expect(group.getByRole("radio")).toHaveCount(3);
   await expect(group.getByRole("radio", { name: /Smart Collab/ })).toHaveAttribute("aria-checked", "true");
@@ -45,8 +45,8 @@ test("Paramètres → Apparence : la palette choisie s'applique aux tuiles et re
   await expect(page.locator("[data-tile=sales] svg[data-module=sales]")).toHaveAttribute("data-palette", "eclat");
 });
 
-test("Paramètres → Apparence : la taille change les tuiles ; sur téléphone elle reste Moyenne", async ({ page, isMobile }) => {
-  await open(page, "/?ecran=settings");
+test("Paramètres → Personnalisation : la taille change les tuiles ; sur téléphone elle reste Moyenne", async ({ page, isMobile }) => {
+  await open(page, "/?ecran=personalization");
   await page.getByTestId("setting-size").getByRole("radio", { name: /Très grande/ }).click();
   await page.context().addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
   await page.goto("/");
@@ -86,7 +86,7 @@ test("assistant, proposition 1 : cocher au clic et au clavier, socle non modifia
   await open(page, "/?ecran=setup");
   const count = page.getByTestId("wizard-count");
   await expect(count).toHaveText("6 modules choisis");
-  // Pas de sélecteur de présentation dans l'assistant (réglé dans Paramètres → Apparence)
+  // Pas de sélecteur de présentation dans l'assistant (réglé dans Paramètres → Personnalisation)
   await expect(page.getByRole("radio", { name: /Proposition/ })).toHaveCount(0);
   await expect(page.locator("div[data-module=settings]")).toContainText("Toujours actif");
   const finance = page.locator("[data-module=finance][role=checkbox]");
@@ -139,6 +139,7 @@ test("écrans de l'étape à 390 px, en anglais et en sombre : sans erreur, sans
   const pages: [string, Record<string, string>][] = [
     ["/", { ...base, "sc-layout": "mosaic" }],
     ["/?ecran=settings", base],
+    ["/?ecran=personalization", base],
     ["/?ecran=apps", base],
     ["/?ecran=setup", { ...base, "sc-wizard": "1" }],
     ["/?ecran=setup", { ...base, "sc-wizard": "2" }],
@@ -171,7 +172,7 @@ test("ancien réglage « Pastille » (retirée le 01/12/2026) : retour au Multic
   page.on("pageerror", (e) => errors.push(e.message));
   await open(page, "/", { "sc-layout": "mosaic", "sc-icon-style": "pill" });
   await expect(page.locator("[data-tile=sales] svg[data-module=sales]")).toHaveAttribute("data-icon-style", "multi");
-  await page.goto("/?ecran=settings");
+  await page.goto("/?ecran=personalization");
   await expect(page.getByTestId("setting-style").getByRole("radio", { name: /B · Multicolore/ })).toHaveAttribute("aria-checked", "true");
   expect(errors).toEqual([]);
 });
@@ -186,7 +187,7 @@ test("la palette choisie s'applique aussi dans l'App Store", async ({ page }) =>
 test("ancienne palette (retirée le 02/12/2026) : retour à Smart Collab", async ({ page }) => {
   await open(page, "/", { "sc-layout": "mosaic", "sc-icon-palette": "lagune" });
   await expect(page.locator("[data-tile=sales] svg[data-module=sales]")).toHaveAttribute("data-palette", "smart");
-  await page.goto("/?ecran=settings");
+  await page.goto("/?ecran=personalization");
   await expect(page.getByTestId("setting-palette").getByRole("radio", { name: /Smart Collab/ })).toHaveAttribute("aria-checked", "true");
 });
 

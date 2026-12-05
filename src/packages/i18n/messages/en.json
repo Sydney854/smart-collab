@@ -31,7 +31,8 @@
     "setup": "Setup wizard (demo)",
     "people": "People",
     "roles": "Roles and permissions",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "personalization": "Personalisation"
   },
   "demo": {
     "title": "Smart Collab components",
@@ -430,7 +431,8 @@
       "setup": "Choosing modules at first sign-in",
       "people": "Accounts, roles and invitations",
       "roles": "Permissions per role and sensitive data",
-      "audit": "Company actions and sign-ins"
+      "audit": "Company actions and sign-ins",
+      "personalization": "Icons, bars, windows, period, wizard and emails"
     },
     "plannedShort": "“{name}” comes in lot {lot}"
   },
@@ -571,7 +573,21 @@
       "imageHint": "PNG, JPEG or WebP. The image is reduced and kept on this device only; it never leaves your computer.",
       "saved": "Saved",
       "tooBig": "Image too large for this device: choose a smaller one.",
-      "badImage": "This file is not a readable image."
+      "badImage": "This file is not a readable image.",
+      "veilHint": "The veil over the desktop, behind the window previews. The drawings show your image as soon as you add one.",
+      "layoutsTitle": "Smart layout",
+      "layoutsHint": "Automatic: nothing to set. For reference, how windows are arranged.",
+      "layoutCount": "{count, plural, one {# window} other {# windows}}",
+      "shortcutsTitle": "Window shortcuts",
+      "shortcutsHint": "For reference.",
+      "enterKey": "Enter",
+      "keys": {
+        "overview": "all windows",
+        "switch": "switch between windows",
+        "minimize": "minimise",
+        "maximize": "maximise",
+        "close": "close (or Alt + X)"
+      }
     },
     "emailTitle": "Emails",
     "emailHint": "Company setting: colours of the emails Smart Collab sends to your team (code, forgotten password, invitation). Template: side stripe. Click “Save” to apply.",
@@ -612,7 +628,34 @@
     "emailNotYet": "Smart Collab will send these emails from the next step; until then, Supabase sends its standard template.",
     "emailLowPrimary": "Primary colour too light: the name “Smart Collab” will be hard to read on white ({ratio}:1). Choose a darker colour.",
     "emailFrom": "From: Smart Collab · {preheader}",
-    "emailSampleRole": "Cashier"
+    "emailSampleRole": "Cashier",
+    "personalization": {
+      "title": "Personalisation",
+      "subtitle": "How your workspace looks, section by section.",
+      "tile": "Icons, bars, windows, period, wizard, emails",
+      "sections": "Sections",
+      "forMe": "For me",
+      "forCompany": "Company",
+      "names": {
+        "icons": "Icons",
+        "bars": "Bars",
+        "windows": "Windows",
+        "period": "Period",
+        "wizard": "Wizard",
+        "email": "Emails"
+      },
+      "hints": {
+        "icons": "Module tiles: menu mosaic, App Store and wizard.",
+        "bars": "Where open screens and minimised windows are shown.",
+        "windows": "Mosaic mode, on computer: windows arrange themselves on every open, close or minimise.",
+        "period": "The period picker at the top of the Dashboard.",
+        "wizard": "The module selection wizard, at first sign-in.",
+        "email": "Emails Smart Collab sends to your team."
+      },
+      "weekHint": "The first column of the period calendar.",
+      "weekLetters": "M,T,W,T,F,S,S",
+      "emailColors": "Email colours"
+    }
   },
   "store": {
     "title": "Apps",

@@ -10,7 +10,9 @@ import {
 import { Button } from "@smart-collab/ui/components/ui/button";
 import { ImageIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Choice } from "./settings/Choice";
+import { LayoutIllustration, VeilIllustration } from "./settings/illustrations";
 import { toast } from "sonner";
 
 /** Taille maximale de l'image d'arrière-plan enregistrée (réduite pour tenir sur l'appareil) */
@@ -40,10 +42,10 @@ function shrink(file: File): Promise<string> {
 }
 
 /**
- * Paramètres → Apparence → Fenêtres (décision du 02/12/2026) : disposition intelligente, taille des aperçus d'Alt + N,
+ * Paramètres → Personnalisation → Fenêtres (décision du 02/12/2026) : disposition intelligente, taille des aperçus d'Alt + N,
  * voile et image d'arrière-plan de la vue Alt + Entrée. L'image reste sur cet appareil (par personne et entreprise).
  */
-export function WindowSettings({ Choice }: { Choice: (p: { checked: boolean; onSelect: () => void; label: string; hint?: string; children?: ReactNode }) => ReactNode }) {
+export function WindowSettings() {
   const t = useTranslations("settings");
   const { overviewVeil, set } = useAppearance();
   const bgKey = useStorageKey("sc-overview-bg");
@@ -69,17 +71,18 @@ export function WindowSettings({ Choice }: { Choice: (p: { checked: boolean; onS
   };
 
   return (
-    <section aria-labelledby="set-windows" data-testid="setting-windows" className="flex flex-col gap-5">
-      <div>
-        <h2 id="set-windows" className="font-semibold">{t("windows.title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("windows.hint")}</p>
-      </div>
+    // Titre et aide de la rubrique : affichés par l'écran Personnalisation
+    <section aria-label={t("windows.title")} data-testid="setting-windows" className="flex flex-col gap-6">
 
       <div>
-        <h3 id="set-veil" className="mb-2 text-sm font-semibold">{t("windows.veil")}</h3>
-        <div role="radiogroup" aria-labelledby="set-veil" className="grid grid-cols-1 gap-3 @xl:grid-cols-3" data-testid="setting-veil">
+        <h3 id="set-veil" className="font-semibold">{t("windows.veil")}</h3>
+        <p className="mb-3 text-sm text-muted-foreground">{t("windows.veilHint")}</p>
+        <div role="radiogroup" aria-labelledby="set-veil" className="grid grid-cols-2 gap-3 @2xl:grid-cols-3" data-testid="setting-veil">
           {OVERVIEW_VEILS.map((v: OverviewVeil) => (
-            <Choice key={v} checked={overviewVeil === v} onSelect={() => set("overviewVeil", v)} label={t(`windows.veils.${v}`)} />
+            // Le dessin montre l'image d'arrière-plan choisie sous le voile, dès qu'il y en a une (décision du 05/12/2026)
+            <Choice key={v} checked={overviewVeil === v} onSelect={() => set("overviewVeil", v)} label={t(`windows.veils.${v}`)}>
+              <VeilIllustration veil={v} image={bg} />
+            </Choice>
           ))}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3" data-testid="setting-veil-image">
@@ -119,6 +122,44 @@ export function WindowSettings({ Choice }: { Choice: (p: { checked: boolean; onS
           <p className="w-full text-xs text-muted-foreground">{t("windows.imageHint")}</p>
         </div>
       </div>
+
+      {/* Rappels illustrés, non réglables (décision du 05/12/2026) */}
+      <div data-testid="setting-layouts">
+        <h3 className="font-semibold">{t("windows.layoutsTitle")}</h3>
+        <p className="mb-2 text-sm text-muted-foreground">{t("windows.layoutsHint")}</p>
+        <ul className="grid grid-cols-3 gap-2 rounded-xl bg-muted p-2.5 @xl:grid-cols-6">
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <li key={n} className="flex flex-col gap-1 text-center text-xs text-muted-foreground">
+              <LayoutIllustration count={n} />
+              {t("windows.layoutCount", { count: n })}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div data-testid="setting-shortcuts">
+        <h3 className="font-semibold">{t("windows.shortcutsTitle")}</h3>
+        <p className="mb-2 text-sm text-muted-foreground">{t("windows.shortcutsHint")}</p>
+        <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          {(
+            [
+              ["Enter", "overview"],
+              ["N", "switch"],
+              ["R", "minimize"],
+              ["A", "maximize"],
+              ["F", "close"],
+            ] as const
+          ).map(([k, what]) => (
+            <li key={what} className="flex items-center gap-1">
+              <Kbd>Alt</Kbd>+<Kbd>{k === "Enter" ? t("windows.enterKey") : k}</Kbd>
+              <span className="ml-1">{t(`windows.keys.${what}`)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
+
+const Kbd = ({ children }: { children: React.ReactNode }) => (
+  <kbd className="rounded-md border border-b-[3px] bg-card px-1.5 py-0.5 font-sans text-xs font-semibold text-foreground">{children}</kbd>
+);

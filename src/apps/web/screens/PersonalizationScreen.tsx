@@ -1,0 +1,259 @@
+"use client";
+
+import {
+  BAR_POSITIONS,
+  type BarPosition,
+  DateRangePicker,
+  ICON_PALETTES,
+  ICON_SIZES,
+  ICON_STYLES,
+  type IconPalette,
+  type IconSize,
+  type IconStyle,
+  iconSizeVars,
+  ModuleIcon,
+  type ModuleIconKey,
+  PERIOD_SHORTCUTS,
+  type PeriodShortcut,
+  parsePeriodShortcuts,
+  presetRange,
+  type RangeValue,
+  useAppearance,
+  WEEK_STARTS,
+  WIZARD_LAYOUTS,
+  type WeekStart,
+  type WizardLayout,
+} from "@smart-collab/ui";
+import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
+import { ToggleGroup, ToggleGroupItem } from "@smart-collab/ui/components/ui/toggle-group";
+import { CalendarDaysIcon, LayoutGridIcon, ListChecksIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { type ReactNode, useState } from "react";
+import { useCan } from "@/lib/permissions";
+import { EmailSettings } from "./EmailSettings";
+import { Choice } from "./settings/Choice";
+import { BarIllustration, WeekIllustration, WizardIllustration } from "./settings/illustrations";
+import { WindowSettings } from "./WindowSettings";
+
+const PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "pos", "stock", "purchases", "finance"];
+/** Aperçu des palettes : des icônes qui couvrent la plupart des couleurs */
+const PALETTE_PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "control", "finance", "reports", "sites"];
+
+/** Rubriques, dans l'ordre validé le 05/12/2026 */
+const SECTIONS = ["icons", "bars", "windows", "period", "wizard", "email"] as const;
+type Section = (typeof SECTIONS)[number];
+const SECTION_ICONS: Record<Section, ReactNode> = {
+  icons: <LayoutGridIcon />,
+  bars: <PanelBottomIcon />,
+  windows: <SquareStackIcon />,
+  period: <CalendarDaysIcon />,
+  wizard: <ListChecksIcon />,
+  email: <MailIcon />,
+};
+
+/** Un réglage : titre, à qui il s'applique (moi / l'entreprise), aide, puis les choix */
+function Setting({ id, title, hint, company, children, testId }: { id: string; title: string; hint: string; company?: boolean; children: ReactNode; testId: string }) {
+  const t = useTranslations("settings.personalization");
+  return (
+    <section aria-labelledby={id} data-testid={testId} className="flex flex-col gap-3">
+      <div>
+        <h3 id={id} className="flex flex-wrap items-center gap-2 font-semibold">
+          {title}
+          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${company ? "bg-primary/15 text-gold-strong" : "bg-muted text-muted-foreground"}`}>
+            {company ? t("forCompany") : t("forMe")}
+          </span>
+        </h3>
+        <p className="text-sm text-muted-foreground">{hint}</p>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * Paramètres → Personnalisation (décision du 05/12/2026) : tous les réglages d'apparence dans un écran à part, ouvert par
+ * une tuile de Paramètres ; menu des rubriques à gauche (pastilles qui défilent sur téléphone), un dessin par choix.
+ * Fiche : 05_UI_UX/maquettes/core.settings-appearance.md ; maquette : 05_UI_UX/references/etape7-personnalisation-2026-12-05.html.
+ */
+export function PersonalizationScreen() {
+  const t = useTranslations("settings");
+  const tp = useTranslations("settings.personalization");
+  const tr = useTranslations("ui.range");
+  const can = useCan();
+  const { iconStyle, iconPalette, iconSize, wizardLayout, barPosition, periodShortcuts, periodDefault, weekStart, set } = useAppearance();
+  // Les couleurs des e-mails sont un réglage de l'entreprise : rubrique masquée sans le droit
+  const sections = SECTIONS.filter((s) => s !== "email" || can("core.settings.manage"));
+  const [section, setSection] = useState<Section>("icons");
+  const shortcuts = parsePeriodShortcuts(periodShortcuts);
+  const [preview, setPreview] = useState<RangeValue>(() => ({ preset: periodDefault, ...presetRange(periodDefault) }));
+  const toggleShortcut = (p: PeriodShortcut, on: boolean) => {
+    const next = PERIOD_SHORTCUTS.filter((x) => (x === p ? on : shortcuts.includes(x)));
+    if (next.length === 0) return; // au moins un raccourci reste affiché
+    set("periodShortcuts", next.join(","));
+    if (!next.includes(periodDefault)) set("periodDefault", next[0] as PeriodShortcut);
+  };
+  const letters = tp("weekLetters").split(",");
+
+  const body: Record<Section, ReactNode> = {
+    icons: (
+      <>
+        <Setting id="set-style" testId="setting-style" title={t("iconStyle")} hint={t("iconStyleHint")}>
+          <div role="radiogroup" aria-labelledby="set-style" className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @4xl:grid-cols-5">
+            {ICON_STYLES.map((s: IconStyle) => (
+              <Choice key={s} checked={iconStyle === s} onSelect={() => set("iconStyle", s)} label={t(`styles.${s}`)}>
+                <span className="flex gap-1.5 rounded-lg bg-muted p-1.5">
+                  {(["dashboard", "sales", "stock"] as ModuleIconKey[]).map((k) => (
+                    <ModuleIcon key={k} module={k} iconStyle={s} className="size-9" />
+                  ))}
+                </span>
+              </Choice>
+            ))}
+          </div>
+        </Setting>
+        <Setting id="set-palette" testId="setting-palette" title={t("iconPalette")} hint={t("iconPaletteHint")}>
+          <div role="radiogroup" aria-labelledby="set-palette" className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
+            {(Object.keys(ICON_PALETTES) as IconPalette[]).map((p) => (
+              <Choice key={p} checked={iconPalette === p} onSelect={() => set("iconPalette", p)} label={t(`palettes.${p}.name`)} hint={t(`palettes.${p}.hint`)}>
+                <span className="flex flex-wrap justify-center gap-1.5 rounded-lg bg-muted p-1.5">
+                  {PALETTE_PREVIEW.map((k) => (
+                    // En Trait, les icônes suivent la couleur de l'interface : l'aperçu montre la palette en Multicolore
+                    <ModuleIcon key={k} module={k} iconStyle={iconStyle === "trait" ? "multi" : iconStyle} palette={p} className="size-8" />
+                  ))}
+                </span>
+              </Choice>
+            ))}
+          </div>
+        </Setting>
+        <Setting id="set-size" testId="setting-size" title={t("iconSize")} hint={t("iconSizeHint")}>
+          <ToggleGroup type="single" variant="outline" aria-labelledby="set-size" value={iconSize} onValueChange={(v) => v && set("iconSize", v as IconSize)} className="flex-wrap">
+            {(Object.keys(ICON_SIZES) as IconSize[]).map((s) => (
+              <ToggleGroupItem key={s} value={s}>
+                {t(`sizes.${s}`)} · {ICON_SIZES[s][0]} px
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          {/* Aperçu de la mosaïque à la taille choisie */}
+          <div className="sc-icon-sized flex flex-wrap gap-4 rounded-xl border bg-muted p-4" style={iconSizeVars(iconSize)} aria-label={t("preview")}>
+            {PREVIEW.map((k) => (
+              <span key={k} className="grid size-[calc(var(--sc-icon-box)+40px)] place-items-center rounded-[24%] border bg-card shadow-card">
+                <ModuleIcon module={k} iconStyle={iconStyle} className="size-[var(--sc-icon-box)]" />
+              </span>
+            ))}
+          </div>
+        </Setting>
+      </>
+    ),
+    bars: (
+      <Setting id="set-bar" testId="setting-bar" title={t("barPosition")} hint={t("barPositionHint")}>
+        <div role="radiogroup" aria-labelledby="set-bar" className="grid grid-cols-2 gap-3 @2xl:max-w-xl">
+          {BAR_POSITIONS.map((p: BarPosition) => (
+            <Choice key={p} checked={barPosition === p} onSelect={() => set("barPosition", p)} label={t(`barPositions.${p}`)}>
+              <BarIllustration position={p} />
+            </Choice>
+          ))}
+        </div>
+      </Setting>
+    ),
+    windows: <WindowSettings />,
+    period: (
+      <>
+        <Setting id="set-period" testId="setting-period" title={t("period")} hint={t("periodHint")}>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-sm font-medium">{t("periodShortcuts")}</legend>
+            <div className="grid gap-x-4 gap-y-2 @md:grid-cols-2 @2xl:grid-cols-3">
+              {PERIOD_SHORTCUTS.map((p) => (
+                <label key={p} className="flex items-center gap-2 text-sm">
+                  <Checkbox checked={shortcuts.includes(p)} disabled={shortcuts.length === 1 && shortcuts.includes(p)} onCheckedChange={(c) => toggleShortcut(p, c === true)} />
+                  {tr(p)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label className="flex flex-col gap-1 text-sm font-medium @xl:max-w-xs">
+            {t("periodDefault")}
+            <select
+              value={periodDefault}
+              onChange={(e) => set("periodDefault", e.target.value as PeriodShortcut)}
+              data-testid="setting-period-default"
+              className="h-9 rounded-md border bg-card px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {shortcuts.map((p) => (
+                <option key={p} value={p}>
+                  {tr(p)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {/* L'aperçu réel de la barre de période sert de dessin : il suit les réglages en cours */}
+          <div className="rounded-xl border bg-muted p-4" aria-label={t("preview")}>
+            <p className="mb-2 text-xs font-semibold text-muted-foreground uppercase">{t("preview")}</p>
+            <DateRangePicker value={preview} onChange={setPreview} />
+          </div>
+        </Setting>
+        <Setting id="set-week" testId="setting-week" title={t("weekStart")} hint={tp("weekHint")}>
+          <div role="radiogroup" aria-labelledby="set-week" className="grid grid-cols-2 gap-3 @2xl:max-w-xl">
+            {WEEK_STARTS.map((w: WeekStart) => (
+              <Choice key={w} checked={weekStart === w} onSelect={() => set("weekStart", w)} label={t(`weekStarts.${w}`)}>
+                <WeekIllustration start={w} letters={letters} />
+              </Choice>
+            ))}
+          </div>
+        </Setting>
+      </>
+    ),
+    wizard: (
+      <Setting id="set-wizard" testId="setting-wizard" title={t("wizard")} hint={t("wizardHint")} company>
+        <div role="radiogroup" aria-labelledby="set-wizard" className="grid gap-3 @xl:grid-cols-2 @2xl:max-w-3xl">
+          {WIZARD_LAYOUTS.map((w: WizardLayout) => (
+            <Choice key={w} checked={wizardLayout === w} onSelect={() => set("wizardLayout", w)} label={t(`wizards.${w}`)} hint={t(`wizardsHint.${w}`)}>
+              <WizardIllustration layout={w} />
+            </Choice>
+          ))}
+        </div>
+      </Setting>
+    ),
+    email: (
+      <Setting id="set-email-colors" testId="setting-email-colors" title={tp("emailColors")} hint={t("emailHint")} company>
+        <EmailSettings />
+      </Setting>
+    ),
+  };
+
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-5">
+      <header>
+        <h1 className="text-2xl font-semibold tracking-tight">{tp("title")}</h1>
+        <p className="mt-1 text-muted-foreground">{tp("subtitle")}</p>
+      </header>
+      <div className="grid overflow-hidden rounded-2xl border bg-card shadow-card @3xl:grid-cols-[13rem_minmax(0,1fr)]">
+        <nav
+          aria-label={tp("sections")}
+          data-testid="personalization-nav"
+          className="flex gap-1.5 overflow-x-auto border-b bg-muted/50 p-2.5 @3xl:flex-col @3xl:overflow-visible @3xl:border-r @3xl:border-b-0"
+        >
+          {sections.map((s) => (
+            <button
+              key={s}
+              type="button"
+              data-section={s}
+              aria-current={section === s ? "page" : undefined}
+              onClick={() => setSection(s)}
+              className="flex shrink-0 items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-sm font-medium whitespace-nowrap outline-none transition hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold @3xl:aria-[current=page]:border-transparent @3xl:aria-[current=page]:shadow-[inset_3px_0_0_var(--color-primary)] [&>svg]:size-4 [&>svg]:text-gold-strong"
+            >
+              {SECTION_ICONS[s]}
+              {tp(`names.${s}`)}
+            </button>
+          ))}
+        </nav>
+        <div className="flex min-w-0 flex-col gap-7 p-4 @xl:p-6" data-testid="personalization-content" data-section={section}>
+          <div>
+            <h2 className="text-xl font-semibold tracking-tight">{tp(`names.${section}`)}</h2>
+            <p className="text-sm text-muted-foreground">{tp(`hints.${section}`)}</p>
+          </div>
+          {body[section]}
+        </div>
+      </div>
+      <p className="text-sm text-muted-foreground">{t("appearanceHint")}</p>
+    </div>
+  );
+}

@@ -1,0 +1,64 @@
+import { expect, test } from "@playwright/test";
+
+/** Paramètres → Personnalisation (décision du 05/12/2026) : écran à part, 6 rubriques dans l'ordre validé, un dessin par choix. */
+const nav = (page: import("@playwright/test").Page) => page.getByTestId("personalization-nav");
+
+test("Personnalisation : ouverte par la tuile de Paramètres, rubriques dans l'ordre, dessins à chaque choix", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.goto("/?ecran=settings");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  // L'accueil des Paramètres n'a plus la carte Apparence : seulement des tuiles
+  await expect(page.getByTestId("setting-style")).toHaveCount(0);
+  await page.locator("[data-open=personalization]").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Personnalisation" })).toBeVisible();
+  await expect(nav(page).locator("[data-section]")).toHaveText(["Icônes", "Barres", "Fenêtres", "Période", "Assistant", "E-mails"]);
+  await expect(nav(page).locator("[data-section=icons]")).toHaveAttribute("aria-current", "page");
+  // Barres : deux dessins, la barre en bas puis en haut
+  await nav(page).locator("[data-section=bars]").click();
+  await expect(page.getByTestId("setting-bar").locator("svg[data-illustration]")).toHaveCount(2);
+  // Période : calendriers commençant le lundi / le dimanche
+  await nav(page).locator("[data-section=period]").click();
+  await expect(page.getByTestId("setting-week").locator("svg[data-illustration]")).toHaveCount(2);
+  await expect(page.getByTestId("setting-week").getByRole("radio", { name: "Dimanche" }).locator("text").first()).toHaveText("D");
+  // Assistant : réglage de l'entreprise, deux dessins
+  await nav(page).locator("[data-section=wizard]").click();
+  await expect(page.getByTestId("setting-wizard")).toContainText("Entreprise");
+  await expect(page.getByTestId("setting-wizard").locator("svg[data-illustration]")).toHaveCount(2);
+  // Fenêtres : 3 voiles dessinés, rappels de la disposition intelligente et des raccourcis
+  await nav(page).locator("[data-section=windows]").click();
+  const veil = page.getByTestId("setting-veil");
+  await expect(veil.locator("svg[data-illustration]")).toHaveCount(3);
+  await expect(veil.locator("[data-veil-bg=scene]")).toHaveCount(3);
+  await expect(page.getByTestId("setting-layouts").locator("li")).toHaveCount(6);
+  await expect(page.getByTestId("setting-layouts")).toContainText("6 fenêtres");
+  await expect(page.getByTestId("setting-shortcuts")).toContainText("toutes les fenêtres");
+  // Une image ajoutée apparaît sous les trois voiles
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
+  await page.getByTestId("veil-image-input").setInputFiles({ name: "fond.png", mimeType: "image/png", buffer: png });
+  await expect(veil.locator("[data-veil-bg=image]")).toHaveCount(3);
+  await page.getByRole("button", { name: "Retirer l'image" }).click();
+  await expect(veil.locator("[data-veil-bg=scene]")).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
+
+test("Personnalisation en anglais, sombre, sur téléphone : rubriques en pastilles, pas de débordement", async ({ page, context }) => {
+  await context.addCookies([
+    { name: "NEXT_LOCALE", value: "en", url: "http://localhost:3100" },
+    { name: "sc-theme", value: "dark", url: "http://localhost:3100" },
+  ]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?ecran=personalization");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await expect(nav(page).locator("[data-section]")).toHaveText(["Icons", "Bars", "Windows", "Period", "Wizard", "Emails"]);
+  for (const s of ["icons", "bars", "windows", "period", "wizard", "email"]) {
+    await nav(page).locator(`[data-section=${s}]`).click();
+    await expect(page.getByTestId("personalization-content")).toHaveAttribute("data-section", s);
+    const [scroll, width] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+    expect(scroll, s).toBeLessThanOrEqual(width);
+    const text = await page.getByTestId("personalization-content").innerText();
+    for (const fr of ["Pour moi", "Entreprise", "fenêtres", "Rubriques", "Raccourcis"]) expect(text, `${s} : ${fr}`).not.toContain(fr);
+  }
+  await expect(page.getByTestId("setting-email")).toBeVisible();
+});

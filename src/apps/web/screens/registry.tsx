@@ -7,6 +7,7 @@ import {
   ComponentIcon,
   LayoutDashboardIcon,
   ListChecksIcon,
+  PaletteIcon,
   ScrollTextIcon,
   ReceiptIcon,
   SettingsIcon,
@@ -26,6 +27,7 @@ import { AppStoreScreen } from "./AppStoreScreen";
 import { ComponentsScreen } from "./ComponentsScreen";
 import { DashboardScreen } from "./DashboardScreen";
 import { PlannedScreen } from "./PlannedScreen";
+import { PersonalizationScreen } from "./PersonalizationScreen";
 import { SettingsScreen } from "./SettingsScreen";
 import { SetupWizardScreen } from "./SetupWizardScreen";
 
@@ -40,7 +42,7 @@ const PLANNED = { sales: 5, stock: 2, purchases: 4, pos: 3, finance: 7 } as cons
 type GatedScreen = ScreenDef & { needs?: string };
 
 /** Droit nécessaire pour voir un écran (sert aussi à proposer la première fenêtre d'un profil) */
-export const SCREEN_NEEDS: Record<string, string> = { apps: "core.apps.view", settings: "core.settings.view", people: "core.users.view", roles: "core.roles.view", audit: "core.audit.view" };
+export const SCREEN_NEEDS: Record<string, string> = { apps: "core.apps.view", settings: "core.settings.view", people: "core.users.view", roles: "core.roles.view", audit: "core.audit.view", personalization: "core.settings.view" };
 
 export function useScreens(): ScreenDef[] {
   const t = useTranslations("apps");
@@ -64,6 +66,8 @@ export function useScreens(): ScreenDef[] {
       // Administration : ouverte depuis Paramètres, de la même façon en Liste et en Mosaïque (décision G5) ; ni menu, ni tuile
       { key: "people", label: t("people"), description: d("people"), icon: <UsersIcon />, hidden: true, render: () => <PeopleScreen />, needs: "core.users.view" },
       { key: "roles", label: t("roles"), description: d("roles"), icon: <ShieldCheckIcon />, hidden: true, render: () => <RolesScreen />, needs: "core.roles.view" },
+      // Personnalisation (décision du 05/12/2026) : ouverte par la tuile de Paramètres, ni menu ni tuile de la mosaïque
+      { key: "personalization", label: t("personalization"), description: d("personalization"), icon: <PaletteIcon />, hidden: true, render: () => <PersonalizationScreen />, needs: "core.settings.view" },
       { key: "audit", label: t("audit"), description: d("audit"), icon: <ScrollTextIcon />, hidden: true, render: () => <AuditScreen />, needs: "core.audit.view" },
       { key: "setup", label: t("setup"), description: d("setup"), icon: <ListChecksIcon />, hidden: true, render: () => <SetupWizardScreen /> },
       { key: "components", label: t("components"), description: d("components"), icon: <ComponentIcon />, moduleIcon: "components", hidden: true, render: () => <ComponentsScreen /> },
