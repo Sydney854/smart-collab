@@ -15,7 +15,7 @@ async function twoWindows(page: Page) {
   await page.keyboard.press("Control+Alt+s"); // Stock, par-dessus Ventes
   await expect(page.locator('[data-window="stock"]')).toBeVisible();
 }
-const win = (page: Page, key: string) => page.locator(`[data-window="${key}"]`);
+const win = (page: Page, key: string) => page.locator(`[data-window="${key}"]:visible`); // une fenêtre réduite reste en mémoire, cachée
 const reduced = (page: Page, key: string) => page.locator(`[data-minimized-window="${key}"]`);
 async function layoutMenu(page: Page, key: string) {
   await win(page, key).getByRole("button", { name: /^Agrandir/ }).hover();

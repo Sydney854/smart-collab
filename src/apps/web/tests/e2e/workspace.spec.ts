@@ -11,7 +11,7 @@ async function open(page: Page, path = "/") {
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
 }
 
-const win = (page: Page, key: string) => page.locator(`[data-window="${key}"]`);
+const win = (page: Page, key: string) => page.locator(`[data-window="${key}"]:visible`); // une fenêtre réduite reste en mémoire, cachée
 const tile = (page: Page, key: string) => page.locator(`[data-tile="${key}"]`);
 const tab = (page: Page, key: string) => page.locator(`[data-tab="${key}"]`);
 const reduced = (page: Page, key: string) => page.locator(`[data-minimized-window="${key}"]`);
@@ -49,7 +49,7 @@ test("le bouton de l'en-tête bascule en Mosaïque, et le choix est retenu", asy
   await expect(page.locator("[data-layout=mosaic]")).toBeVisible();
   await expect(tile(page, "sales")).toBeVisible();
   // Les écrans ouverts en Liste se replient dans la barre du bas (décision du 28/11)
-  await expect(page.locator("[data-window]")).toHaveCount(0);
+  await expect(page.locator("[data-window]:visible")).toHaveCount(0);
   await expect(reduced(page, "dashboard")).toBeVisible();
   await page.reload();
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });

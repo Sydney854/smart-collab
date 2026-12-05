@@ -304,6 +304,7 @@ export function AppShell({
   const screen = (key: string | null) => screens.find((s) => s.key === key);
   // Modifications non enregistrées (décision du 05/12/2026, E3) : fermer l'écran demande confirmation
   const [pendingClose, setPendingClose] = useState<string | null>(null);
+  const [pendingMode, setPendingMode] = useState<LayoutMode | null>(null);
   const closeScreen = (key: string) => (hasUnsaved(key) ? setPendingClose(key) : dispatch({ type: "close", key, fallback }));
   const tu = useTranslations("ui.unsaved");
 
@@ -373,6 +374,14 @@ export function AppShell({
   }
 
   function setMode(mode: LayoutMode) {
+    // Changer d'affichage reconstruit les écrans : confirmation s'il reste des modifications non enregistrées (E3)
+    if (mode !== state.mode && hasUnsaved()) {
+      setPendingMode(mode);
+      return;
+    }
+    applyMode(mode);
+  }
+  function applyMode(mode: LayoutMode) {
     dispatch({ type: "setMode", mode, desk: deskSize(), fallback });
     onModeChange?.(mode);
   }
@@ -593,6 +602,18 @@ export function AppShell({
         onConfirm={() => {
           if (pendingClose) dispatch({ type: "close", key: pendingClose, fallback });
           setPendingClose(null);
+        }}
+      />
+      <ConfirmDialog
+        open={pendingMode !== null}
+        onOpenChange={(v) => !v && setPendingMode(null)}
+        title={tu("title")}
+        description={tu("mode")}
+        confirmLabel={tu("modeConfirm")}
+        danger
+        onConfirm={() => {
+          if (pendingMode) applyMode(pendingMode);
+          setPendingMode(null);
         }}
       />
       <ShortcutsHelp open={helpOpen} onOpenChange={setHelpOpen} />

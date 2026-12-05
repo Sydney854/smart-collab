@@ -77,3 +77,31 @@ test("E-mails : alerte avant de quitter la rubrique ou de fermer sans enregistre
   await nav.locator("[data-section=bars]").click();
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
 });
+
+test("E-mails en Mosaïque : la saisie survit à la réduction, fermer ou changer d'affichage demande confirmation", async ({ page, context, isMobile }) => {
+  test.skip(isMobile, "La Mosaïque est réservée à l'ordinateur");
+  await context.addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
+  await page.goto("/?ecran=personalization");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByTestId("personalization-nav").locator("[data-section=email]").click();
+  const box = page.getByTestId("setting-email");
+  await box.locator("[data-palette=smart]").click();
+  // Réduire depuis la barre : la fenêtre est cachée mais pas effacée
+  const bar = page.getByTestId("minimized-bar");
+  await bar.getByRole("button", { name: /^Réduire Personnalisation/ }).click();
+  await expect(box).toBeHidden();
+  // La croix de la barre demande confirmation
+  await bar.getByRole("button", { name: /^Fermer Personnalisation/ }).click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText("Fermer quand même");
+  await dialog.getByRole("button", { name: "Retour" }).click();
+  // Restaurée : la palette choisie est toujours là
+  await bar.getByRole("button", { name: /^Restaurer Personnalisation/ }).click();
+  await expect(box.locator("[data-palette=smart]")).toHaveAttribute("aria-checked", "true");
+  // Passer en mode Liste : confirmation, « Retour » reste en Mosaïque
+  await page.getByRole("radio", { name: "Mode Liste" }).first().click();
+  await expect(dialog).toContainText("Changer d'affichage quand même");
+  await dialog.getByRole("button", { name: "Retour" }).click();
+  await expect(bar).toBeVisible();
+  await expect(box.locator("[data-palette=smart]")).toHaveAttribute("aria-checked", "true");
+});

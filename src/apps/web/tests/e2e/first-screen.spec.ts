@@ -49,6 +49,6 @@ test("Mosaïque sans rien de réglé : le bureau des tuiles, sans fenêtre", asy
   await page.context().addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
   await page.goto("/");
   await ready(page);
-  await expect(page.locator("[data-window]")).toHaveCount(0);
+  await expect(page.locator("[data-window]:visible")).toHaveCount(0);
   await expect(page.locator('[data-tile="sales"]')).toBeVisible();
 });

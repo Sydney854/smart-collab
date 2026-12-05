@@ -393,7 +393,9 @@
       "description": "“{name}” has unsaved changes. Close anyway? They will be lost.",
       "confirm": "Close without saving",
       "switch": "This section has unsaved changes. Switch section anyway? They will be lost.",
-      "switchConfirm": "Switch without saving"
+      "switchConfirm": "Switch without saving",
+      "mode": "A screen has unsaved changes. Switch view anyway? They will be lost.",
+      "modeConfirm": "Switch without saving"
     }
   },
   "dashboard": {

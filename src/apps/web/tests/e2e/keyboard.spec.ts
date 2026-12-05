@@ -12,7 +12,7 @@ async function open(page: Page, cookies: Record<string, string> = {}) {
   await page.goto("/");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
 }
-const win = (page: Page, key: string) => page.locator(`[data-window="${key}"]`);
+const win = (page: Page, key: string) => page.locator(`[data-window="${key}"]:visible`); // une fenêtre réduite reste en mémoire, cachée
 const reduced = (page: Page, key: string) => page.locator(`[data-minimized-window="${key}"]`);
 const tab = (page: Page, key: string) => page.locator(`[data-tab="${key}"]`);
 

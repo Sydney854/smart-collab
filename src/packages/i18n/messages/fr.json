@@ -393,7 +393,9 @@
       "description": "« {name} » contient des modifications non enregistrées. Fermer quand même ? Elles seront perdues.",
       "confirm": "Fermer sans enregistrer",
       "switch": "La rubrique en cours contient des modifications non enregistrées. Changer de rubrique quand même ? Elles seront perdues.",
-      "switchConfirm": "Changer sans enregistrer"
+      "switchConfirm": "Changer sans enregistrer",
+      "mode": "Un écran contient des modifications non enregistrées. Changer d'affichage quand même ? Elles seront perdues.",
+      "modeConfirm": "Changer sans enregistrer"
     }
   },
   "dashboard": {

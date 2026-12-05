@@ -159,7 +159,9 @@ export function ScreenWindow({ win, title, icon, active, fullScreen, onFocus, on
     return () => window.removeEventListener("keydown", onKey);
   }, [outline]);
 
-  if (win.minimized) return null;
+  // Fenêtre réduite : cachée mais gardée en mémoire, pour que la saisie en cours ne soit pas perdue
+  // (comme en mode Liste ; décision du 05/12/2026, E3 « modifications non enregistrées »)
+  const hide = win.minimized;
 
   function startDrag(e: ReactPointerEvent<HTMLDivElement>) {
     if (fullScreen || win.maximized || e.button !== 0) return;
@@ -232,7 +234,7 @@ export function ScreenWindow({ win, title, icon, active, fullScreen, onFocus, on
 
   if (fullScreen) {
     return (
-      <div className="fixed inset-0 z-40 bg-background" style={{ zIndex: 40 + win.z }}>
+      <div className="fixed inset-0 z-40 bg-background" style={{ zIndex: 40 + win.z }} hidden={hide}>
         {frame}
       </div>
     );
@@ -249,7 +251,7 @@ export function ScreenWindow({ win, title, icon, active, fullScreen, onFocus, on
         position={win.maximized ? { x: 0, y: 0 } : { x: win.x, y: win.y }}
         size={win.maximized ? { width: "100%", height: "100%" } : { width: win.w, height: win.h }}
         enableResizing={!win.maximized}
-        style={{ zIndex: win.z }}
+        style={{ zIndex: win.z, display: hide ? "none" : undefined }}
         onResizeStart={() => {
           onFocus();
         }}
