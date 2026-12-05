@@ -22,12 +22,14 @@ export function EmailSettings() {
   const t = useTranslations("settings");
   const th = useTranslations("header");
   const locale = useLocale();
+  // Aperçu ouvert dans la langue de l'interface
+  const [lang, setLang] = useState<"fr" | "en">(locale === "en" ? "en" : "fr");
   const frame = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(560);
   const [saved, setSaved] = useState<EmailTheme>();
   const [theme, setTheme] = useState<EmailTheme>(DEFAULT_EMAIL_THEME);
   const [kind, setKind] = useState<EmailKind>("code");
-  const [lang, setLang] = useState<"fr" | "en">("fr");
+  
   const [device, setDevice] = useState<"desk" | "phone">("desk");
   const [busy, setBusy] = useState(false);
 

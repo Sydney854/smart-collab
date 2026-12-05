@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 test("E-mails : couleurs par défaut, changement de palette et aperçu du rendu", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto("/?ecran=settings");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
   const box = page.getByTestId("setting-email");
