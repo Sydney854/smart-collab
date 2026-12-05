@@ -617,7 +617,8 @@
     "emailKinds": {
       "code": "Verification code",
       "reset": "Forgotten password",
-      "invite": "Invitation"
+      "invite": "Invitation",
+      "changed": "Password changed"
     },
     "emailLang": "Language",
     "emailDevice": "Device",
@@ -777,7 +778,10 @@
       "emailFormat": "Enter a valid email address.",
       "required": "Required field.",
       "passwordLength": "At least {min} characters.",
-      "passwordMatch": "The two passwords do not match."
+      "passwordMatch": "The two passwords do not match.",
+      "tooMany": "Too many requests. Try again in a few minutes.",
+      "linkExpired": "This link has expired or has already been used.",
+      "weakPassword": "This password is too weak or the same as the old one. Choose another."
     },
     "companyTitle": "Choose a company",
     "companyHint": "Your account has access to several companies.",
@@ -819,7 +823,28 @@
     "recoveryIntro": "Keep these 8 codes somewhere safe. Each works once, if you lose your phone. They will not be shown again.",
     "recoveryDownload": "Download the codes",
     "recoveryNoted": "I have saved my codes",
-    "continue": "Continue"
+    "continue": "Continue",
+    "forgot": {
+      "link": "Forgot password?",
+      "title": "Forgot password",
+      "hint": "Enter your email: we will send you a link to choose a new password.",
+      "send": "Send the link",
+      "sending": "Sending…",
+      "sent": "If an account exists for this address, an email has just been sent. The link is valid for 1 hour.",
+      "offline": "Cannot send without a network connection."
+    },
+    "reset": {
+      "title": "New password",
+      "hint": "Choose the new password for your account.",
+      "password": "New password",
+      "confirm": "Confirm password",
+      "ruleSame": "Both passwords match.",
+      "save": "Save",
+      "saving": "Saving…",
+      "newLink": "Request a new link",
+      "done": "Password changed. Sign in with your new password.",
+      "offline": "Cannot save without a network connection."
+    }
   },
   "admin": {
     "peopleTitle": "People",
@@ -845,7 +870,7 @@
     "inviteRole": "Role",
     "inviteLanguage": "Language",
     "inviteValid": "An invitation valid for 7 days will be created for {email}.",
-    "inviteLink": "Invitation link to send to the person (email sending comes later):",
+    "inviteLink": "Invitation link (copy it if the email does not arrive):",
     "copy": "Copy link",
     "copied": "Link copied",
     "pending": "Pending invitations",
@@ -906,7 +931,9 @@
     "firstScreenLast": "last screen opened",
     "auditTitle": "Audit log",
     "settingsAudit": "Who did what, when; sign-ins and failures",
-    "settingsSecurity": "Security"
+    "settingsSecurity": "Security",
+    "inviteEmailed": "Invitation sent by email to {email}.",
+    "inviteNotEmailed": "The email could not be sent: copy the link below and pass it on."
   },
   "notifications": {
     "title": "Notifications",
@@ -1225,7 +1252,9 @@
       "login_failed": "Failure",
       "logout": "Sign-out",
       "role_changed": "Role changed",
-      "locked": "Account locked"
+      "locked": "Account locked",
+      "password_reset_requested": "Password link requested",
+      "password_changed": "Password changed"
     },
     "what": {
       "app": {
@@ -1321,6 +1350,15 @@
       "intro": "**{inviter}** invited you to join **{company}** on Smart Collab, as **{role}**.",
       "button": "Accept the invitation",
       "validity": "This invitation is valid for **7 days** and can be used once."
+    },
+    "changed": {
+      "subject": "Your password was changed",
+      "preheader": "If this wasn't you, secure your account now.",
+      "title": "Password changed",
+      "intro": "The password of your Smart Collab account has just been changed. All your open sessions have been closed.",
+      "button": "This wasn't me",
+      "validity": "If you made this change, there is nothing to do.",
+      "ignore": "Wasn't you? The button above lets you choose a new password right away; then tell your administrator."
     }
   }
 }

@@ -1,6 +1,6 @@
 # core.reset-password — Nouveau mot de passe
 
-**Statut : proposée**
+**Statut : construite (05/12/2026, décision Q1 ; mise en page de core.login)**
 
 | | |
 |---|---|

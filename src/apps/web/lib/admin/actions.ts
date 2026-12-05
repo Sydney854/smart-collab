@@ -3,6 +3,9 @@
 import { z } from "zod";
 import { authConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { normalizeTheme, renderEmail } from "@/lib/email/render";
+import { sendEmail } from "@/lib/email/send";
+import { siteUrl } from "@/lib/site-url";
 
 /**
  * Actions serveur des écrans Collaborateurs (core.users), Profils et droits (core.roles, core.field-masks).
@@ -28,6 +31,8 @@ export type ActionResult = {
   error?: "forbidden" | "invalid" | "exists" | "self" | "reason" | "failed" | "onlyRole" | "pendingInvites" | "nameTaken" | "lastAdmin";
   token?: string;
   done?: number;
+  /** Invitation : l'e-mail est parti (sinon, le lien reste à copier) */
+  emailed?: boolean;
 };
 
 async function context() {
@@ -140,7 +145,10 @@ const invitation = z.object({
   locale: z.enum(["fr", "en"]),
 });
 
-/** Crée l'invitation ; renvoie le lien à usage unique (à copier tant que l'envoi d'e-mails n'est pas branché, décision F5) */
+/**
+ * Crée l'invitation, puis l'envoie par e-mail aux couleurs de l'entreprise (décision Q1 du 05/12/2026). Le lien à usage
+ * unique est toujours renvoyé : l'administrateur peut le copier si l'e-mail n'a pas pu partir.
+ */
 export async function inviteMember(input: z.infer<typeof invitation>): Promise<ActionResult> {
   const parsed = invitation.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
@@ -152,7 +160,8 @@ export async function inviteMember(input: z.infer<typeof invitation>): Promise<A
     p_locale: parsed.data.locale,
   });
   if (error) return fail(error);
-  return { ok: true, token: data as string };
+  const token = data as string;
+  return { ok: true, token, emailed: await mailInvitation(supabase, token) };
 }
 
 export async function cancelInvitation(invitationId: string): Promise<ActionResult> {
@@ -215,4 +224,19 @@ export async function setMemberFirstScreen(userId: string, screen: string): Prom
   const { supabase } = await context();
   const { error } = await supabase.rpc("set_member_first_screen", { p_user: userId, p_screen: screen });
   return fail(error);
+}
+
+/** E-mail d'invitation : invité, entreprise, profil et nom de l'invitant lus par la base (invitation_mail) */
+async function mailInvitation(supabase: Awaited<ReturnType<typeof createClient>>, token: string) {
+  const [{ data: rows }, { data: theme }] = await Promise.all([supabase.rpc("invitation_mail", { p_token: token }), supabase.rpc("email_theme")]);
+  const inv = (rows as { email: string; full_name: string; locale: "fr" | "en"; company: string; role_name: Record<string, string>; inviter: string }[] | null)?.[0];
+  if (!inv) return false;
+  const mail = renderEmail("invite", inv.locale, normalizeTheme(theme), {
+    name: inv.full_name,
+    inviter: inv.inviter,
+    company: inv.company,
+    role: inv.role_name?.[inv.locale] ?? inv.role_name?.fr ?? "",
+    link: `${siteUrl()}/invitation/${token}`,
+  });
+  return (await sendEmail({ to: inv.email, subject: mail.subject, html: mail.html })).ok;
 }

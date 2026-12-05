@@ -35,7 +35,7 @@ const ACTION_TONE: Record<string, string> = {
 const DOT: Record<string, string> = {
   install: "bg-green", accept: "bg-green", uninstall: "bg-red", cancel: "bg-red", update: "bg-blue", configure: "bg-blue",
   create: "bg-primary", replay: "bg-amber", login: "bg-muted-foreground", logout: "bg-muted-foreground", role_changed: "bg-blue",
-  login_failed: "bg-amber", locked: "bg-red",
+  login_failed: "bg-amber", locked: "bg-red", password_reset_requested: "bg-blue", password_changed: "bg-blue",
 };
 const isFail = (e: AuditAccess["event"]) => e === "login_failed" || e === "locked";
 

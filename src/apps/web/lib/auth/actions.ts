@@ -4,6 +4,9 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { safeNext } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { DEFAULT_EMAIL_THEME, renderEmail } from "@/lib/email/render";
+import { emailConfigured, sendEmail } from "@/lib/email/send";
+import { siteUrl } from "@/lib/site-url";
 import { requestInfo } from "./request-info";
 
 /**
@@ -12,7 +15,12 @@ import { requestInfo } from "./request-info";
  * (décision Q5a), échecs du second facteur compris ; chaque connexion réussie ou échouée est inscrite au journal des accès.
  */
 
-export type AuthResult = { codes?: string[]; error?: "invalid" | "unavailable" | "config" | "expired" | "otherEmail" | "code" | "noCompany"; redirect?: string };
+export type AuthResult = {
+  codes?: string[];
+  error?: "invalid" | "unavailable" | "config" | "expired" | "otherEmail" | "code" | "noCompany" | "tooMany" | "linkExpired" | "weakPassword";
+  redirect?: string;
+  sent?: boolean;
+};
 
 const credentials = z.object({ email: z.string().trim().toLowerCase().email().max(254), password: z.string().min(1).max(200) });
 const MIN_PASSWORD = 10;
@@ -39,7 +47,7 @@ async function recordFailure(admin: Admin, email: string, reason: Exclude<Reason
 async function record(
   admin: Admin,
   email: string,
-  event: "login" | "login_failed" | "logout" | "locked",
+  event: "login" | "login_failed" | "logout" | "locked" | "password_reset_requested" | "password_changed",
   tenant: string | null = null,
   reason: Reason | null = null,
   lock: { max: number; minutes: number } | null = null,
@@ -267,4 +275,76 @@ export async function joinFromInvitation(token: string): Promise<AuthResult> {
   if (error) return { error: error.code === "42501" ? "otherEmail" : "expired" };
   await supabase.auth.refreshSession();
   return nextStep("/");
+}
+
+// ───────── Mot de passe oublié (fiches core.forgot-password et core.reset-password, décision Q1 du 05/12/2026) ─────────
+
+const lang = z.enum(["fr", "en"]).catch("fr");
+
+/** Compte Smart Collab de cette adresse (nom, langue, entreprise courante pour le journal), ou null */
+async function accountOf(admin: Admin, email: string) {
+  const { data } = await admin.from("users").select("full_name, locale, current_tenant_id, is_active").eq("email", email).maybeSingle();
+  return data as { full_name: string; locale: "fr" | "en"; current_tenant_id: string | null; is_active: boolean } | null;
+}
+
+/**
+ * Envoie le lien « Choisir un nouveau mot de passe » (valable 1 heure, à usage unique). La réponse est la même que
+ * l'adresse ait un compte ou non (on ne dit jamais si l'e-mail existe). Limitation : 3 demandes par adresse e-mail et
+ * 10 par adresse réseau en 15 minutes ; chaque demande est inscrite au journal des accès. Couleurs de l'e-mail :
+ * celles de Smart Collab (page de connexion commune, décision Q2).
+ */
+export async function requestPasswordReset(input: { email: string }, locale: string): Promise<AuthResult> {
+  const parsed = credentials.shape.email.safeParse(input.email);
+  if (!parsed.success) return { error: "invalid" };
+  const email = parsed.data;
+  const admin = createAdminClient();
+  if (!admin || !emailConfigured()) return { error: "config" };
+  const { ip } = await requestInfo();
+  const { data: limited, error: limitError } = await admin.rpc("reset_limited", { p_email: email, p_ip: ip });
+  if (limitError || limited) return { error: "tooMany" };
+  const account = await accountOf(admin, email);
+  if (!(await record(admin, email, "password_reset_requested", account?.current_tenant_id ?? null))) return { error: "unavailable" };
+  if (account?.is_active) {
+    const { data, error } = await admin.auth.admin.generateLink({ type: "recovery", email });
+    const token = data?.properties?.hashed_token;
+    if (!error && token) {
+      const link = `${siteUrl()}/connexion/nouveau-mot-de-passe?jeton=${encodeURIComponent(token)}`;
+      const mail = renderEmail("reset", lang.parse(locale), DEFAULT_EMAIL_THEME, { name: account.full_name, link });
+      await sendEmail({ to: email, subject: mail.subject, html: mail.html });
+    }
+  }
+  return { sent: true };
+}
+
+const newPassword = z.object({ token: z.string().min(10).max(200), password: z.string().min(MIN_PASSWORD).max(200) });
+
+/**
+ * Enregistre le nouveau mot de passe : le lien est vérifié (et consommé) seulement ici, pas à l'ouverture de la page
+ * (un logiciel de messagerie qui ouvre les liens ne le gâche pas). Puis toutes les sessions sont fermées, l'événement
+ * est inscrit au journal des accès et l'e-mail « Votre mot de passe a été modifié » part ; retour à la connexion.
+ * La double authentification reste demandée à la prochaine connexion.
+ */
+export async function resetPassword(input: { token: string; password: string }, locale: string): Promise<AuthResult> {
+  const parsed = newPassword.safeParse(input);
+  if (!parsed.success) return { error: "invalid" };
+  const admin = createAdminClient();
+  if (!admin) return { error: "config" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.verifyOtp({ type: "recovery", token_hash: parsed.data.token });
+  const user = data?.user;
+  if (error || !user?.email) return { error: "linkExpired" };
+  const { error: updateError } = await admin.auth.admin.updateUserById(user.id, { password: parsed.data.password });
+  if (updateError) {
+    await supabase.auth.signOut({ scope: "local" });
+    return { error: updateError.code === "weak_password" || updateError.code === "same_password" ? "weakPassword" : "unavailable" };
+  }
+  await supabase.auth.signOut({ scope: "global" });
+  const account = await accountOf(admin, user.email.toLowerCase());
+  await record(admin, user.email, "password_changed", account?.current_tenant_id ?? null);
+  const mail = renderEmail("changed", account?.locale ?? lang.parse(locale), DEFAULT_EMAIL_THEME, {
+    name: account?.full_name ?? "",
+    link: `${siteUrl()}/connexion/mot-de-passe-oublie`,
+  });
+  await sendEmail({ to: user.email, subject: mail.subject, html: mail.html });
+  return { redirect: "/connexion?modifie=1" };
 }

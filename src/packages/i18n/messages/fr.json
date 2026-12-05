@@ -617,7 +617,8 @@
     "emailKinds": {
       "code": "Code de vérification",
       "reset": "Mot de passe oublié",
-      "invite": "Invitation"
+      "invite": "Invitation",
+      "changed": "Mot de passe modifié"
     },
     "emailLang": "Langue",
     "emailDevice": "Appareil",
@@ -777,7 +778,10 @@
       "emailFormat": "Saisissez une adresse e-mail valide.",
       "required": "Champ obligatoire.",
       "passwordLength": "Au moins {min} caractères.",
-      "passwordMatch": "Les deux mots de passe ne sont pas identiques."
+      "passwordMatch": "Les deux mots de passe ne sont pas identiques.",
+      "tooMany": "Trop de demandes. Réessayez dans quelques minutes.",
+      "linkExpired": "Ce lien a expiré ou a déjà servi.",
+      "weakPassword": "Ce mot de passe est trop faible ou identique à l'ancien. Choisissez-en un autre."
     },
     "companyTitle": "Choisissez l'entreprise",
     "companyHint": "Votre compte a accès à plusieurs entreprises.",
@@ -819,7 +823,28 @@
     "recoveryIntro": "Gardez ces 8 codes en lieu sûr. Chacun ne sert qu'une fois, si vous perdez votre téléphone. Ils ne seront plus affichés.",
     "recoveryDownload": "Télécharger les codes",
     "recoveryNoted": "J'ai noté mes codes",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "forgot": {
+      "link": "Mot de passe oublié ?",
+      "title": "Mot de passe oublié",
+      "hint": "Saisissez votre e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+      "send": "Recevoir le lien",
+      "sending": "Envoi…",
+      "sent": "Si un compte existe pour cette adresse, un e-mail vient de lui être envoyé. Le lien est valable 1 heure.",
+      "offline": "Envoi impossible sans réseau."
+    },
+    "reset": {
+      "title": "Nouveau mot de passe",
+      "hint": "Choisissez le nouveau mot de passe de votre compte.",
+      "password": "Nouveau mot de passe",
+      "confirm": "Confirmez le mot de passe",
+      "ruleSame": "Les deux mots de passe sont identiques.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "newLink": "Demander un nouveau lien",
+      "done": "Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.",
+      "offline": "Enregistrement impossible sans réseau."
+    }
   },
   "admin": {
     "peopleTitle": "Collaborateurs",
@@ -845,7 +870,7 @@
     "inviteRole": "Rôle",
     "inviteLanguage": "Langue",
     "inviteValid": "Une invitation valable 7 jours sera créée pour {email}.",
-    "inviteLink": "Lien d'invitation à transmettre à la personne (l'envoi par e-mail arrive plus tard) :",
+    "inviteLink": "Lien d'invitation (à copier si l'e-mail n'arrive pas) :",
     "copy": "Copier le lien",
     "copied": "Lien copié",
     "pending": "Invitations en cours",
@@ -906,7 +931,9 @@
     "firstScreenLast": "dernier écran ouvert",
     "auditTitle": "Journal d'audit",
     "settingsAudit": "Qui a fait quoi, quand ; connexions et échecs",
-    "settingsSecurity": "Sécurité"
+    "settingsSecurity": "Sécurité",
+    "inviteEmailed": "Invitation envoyée par e-mail à {email}.",
+    "inviteNotEmailed": "L'e-mail n'a pas pu partir : copiez le lien ci-dessous et transmettez-le à la personne."
   },
   "notifications": {
     "title": "Notifications",
@@ -1225,7 +1252,9 @@
       "login_failed": "Échec",
       "logout": "Déconnexion",
       "role_changed": "Rôle modifié",
-      "locked": "Compte bloqué"
+      "locked": "Compte bloqué",
+      "password_reset_requested": "Lien de mot de passe demandé",
+      "password_changed": "Mot de passe modifié"
     },
     "what": {
       "app": {
@@ -1321,6 +1350,15 @@
       "intro": "**{inviter}** vous invite à rejoindre **{company}** sur Smart Collab, avec le profil **{role}**.",
       "button": "Accepter l'invitation",
       "validity": "Cette invitation est valable **7 jours** et ne sert qu'une fois."
+    },
+    "changed": {
+      "subject": "Votre mot de passe a été modifié",
+      "preheader": "Si ce n'était pas vous, protégez votre compte maintenant.",
+      "title": "Mot de passe modifié",
+      "intro": "Le mot de passe de votre compte Smart Collab vient d'être modifié. Toutes vos sessions ouvertes ont été fermées.",
+      "button": "Ce n'était pas moi",
+      "validity": "Si vous êtes à l'origine de ce changement, vous n'avez rien à faire.",
+      "ignore": "Ce n'était pas vous ? Le bouton ci-dessus vous permet de choisir aussitôt un nouveau mot de passe, puis prévenez votre administrateur."
     }
   }
 }

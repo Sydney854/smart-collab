@@ -5,6 +5,7 @@ import { Button } from "@smart-collab/ui/components/ui/button";
 import { Input } from "@smart-collab/ui/components/ui/input";
 import { Label } from "@smart-collab/ui/components/ui/label";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -15,7 +16,7 @@ import { FormError } from "./AuthLayout";
 import { PasswordInput } from "./PasswordInput";
 
 /** Formulaire de connexion (fiche core.login) */
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({ next, changed }: { next: string; changed?: boolean }) {
   const t = useTranslations("auth");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -47,6 +48,11 @@ export function LoginForm({ next }: { next: string }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4" data-testid="login-form">
+      {changed && !error && (
+        <p className="rounded-lg bg-green-l p-2 text-sm text-green" role="status" data-testid="password-changed">
+          {t("reset.done")}
+        </p>
+      )}
       <FormError message={error ? t(`errors.${error}`) : undefined} />
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="login-email">{t("email")}</Label>
@@ -54,8 +60,12 @@ export function LoginForm({ next }: { next: string }) {
         {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
       </div>
       <div className="flex flex-col gap-1.5">
-        {/* « Mot de passe oublié ? » : affiché quand l'écran core.forgot-password existera (pas de lien sans effet) */}
-        <Label htmlFor="login-password">{t("password")}</Label>
+        <div className="flex items-baseline justify-between gap-2">
+          <Label htmlFor="login-password">{t("password")}</Label>
+          <Link href="/connexion/mot-de-passe-oublie" className="text-xs font-medium text-gold-strong underline-offset-4 hover:underline" data-testid="forgot-link">
+            {t("forgot.link")}
+          </Link>
+        </div>
         <PasswordInput id="login-password" autoComplete="current-password" disabled={pending} aria-invalid={!!errors.password} {...form.register("password")} />
         {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
       </div>

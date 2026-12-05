@@ -17,7 +17,7 @@ import { buttonContrast, DEFAULT_EMAIL_THEME, type EmailKind, type EmailTheme, p
  * latéral, avec aperçu du rendu. Réservé à core.settings.manage (le bloc est masqué sinon ; la base revérifie).
  */
 const PALETTES = [...(Object.keys(EMAIL_PALETTES) as (keyof typeof EMAIL_PALETTES)[]), "custom"] as EmailPalette[];
-const KINDS: EmailKind[] = ["code", "reset", "invite"];
+const KINDS: EmailKind[] = ["code", "reset", "invite", "changed"];
 
 export function EmailSettings() {
   const t = useTranslations("settings");

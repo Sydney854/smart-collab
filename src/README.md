@@ -128,6 +128,20 @@ l'adresse du compte Resend). Branché comme serveur d'envoi de Supabase (Authent
 utilisateur `resend`, mot de passe = clé Resend, saisie directement dans Supabase, jamais dans le code). Avant toute démonstration
 à un client : acheter un nom de domaine et le vérifier dans Resend.
 
+**E-mails envoyés par Smart Collab** (décision Q1 du 05/12/2026) : invitation (aux couleurs de l'entreprise), mot de passe
+oublié et « mot de passe modifié » (couleurs Smart Collab, page de connexion commune), modèle C, fabriqués par
+`apps/web/lib/email/render.ts` et envoyés par `apps/web/lib/email/send.ts` (API HTTPS de Resend, aucun paquet ajouté).
+Variables Vercel, côté serveur seulement :
+- `RESEND_API_KEY` (**secrète**, collée par la cheffe de projet dans Vercel ; sans elle, « Mot de passe oublié » répond
+  « configuration du serveur incomplète » et l'invitation propose seulement le lien à copier) ;
+- `EMAIL_FROM` (facultative ; par défaut `Smart Collab <onboarding@resend.dev>`) ;
+- `SC_SITE_URL` (facultative ; adresse des liens des e-mails, sinon l'adresse Vercel de la production ou de la branche).
+Pages : `/connexion/mot-de-passe-oublie` (lien valable 1 h, même réponse que l'adresse existe ou non, 3 demandes par
+e-mail et 10 par adresse réseau en 15 min) et `/connexion/nouveau-mot-de-passe` (le lien n'est consommé qu'à
+l'enregistrement ; toutes les sessions sont fermées ; la double authentification reste demandée). Événements
+`password_reset_requested` et `password_changed` au journal des accès. Migration `20261205000400` ; tests
+`supabase/tests/99d_mot_de_passe_oublie.sql`, `apps/web/tests/e2e/password-reset.spec.ts`, `apps/web/tests/unit/site-url.test.ts`.
+
 ## Lot 1 en bref : installer, migrer, lancer, tester
 
 Prérequis : Node.js 22 ou plus, pnpm 10 (`corepack enable`), PostgreSQL 16 ou plus pour les tests de la base.

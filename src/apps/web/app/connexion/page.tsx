@@ -8,7 +8,7 @@ export async function generateMetadata() {
 }
 
 /** Écran de connexion (fiche core.login) */
-export default async function Page({ searchParams }: { searchParams: Promise<{ suite?: string }> }) {
-  const { suite } = await searchParams;
-  return <LoginPage next={safeNext(suite)} />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ suite?: string; modifie?: string }> }) {
+  const { suite, modifie } = await searchParams;
+  return <LoginPage next={safeNext(suite)} changed={modifie === "1"} />;
 }

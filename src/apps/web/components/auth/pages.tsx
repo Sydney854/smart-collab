@@ -44,11 +44,11 @@ function useAuthAction() {
   return { pending, error, run };
 }
 
-export function LoginPage({ next }: { next: string }) {
+export function LoginPage({ next, changed }: { next: string; changed?: boolean }) {
   const t = useTranslations("auth");
   return (
     <AuthLayout title={t("signInTitle")}>
-      <LoginForm next={next} />
+      <LoginForm next={next} changed={changed} />
     </AuthLayout>
   );
 }

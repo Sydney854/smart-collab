@@ -34,6 +34,7 @@ export function PeopleScreen() {
   const { data, apply } = useAdminData();
   const [inviteOpen, setInviteOpen] = useState(false);
   const [link, setLink] = useState<string>();
+  const [emailed, setEmailed] = useState(false);
   const [form, setForm] = useState({ email: "", fullName: "", roleId: "", locale: "fr" as "fr" | "en" });
   const [editing, setEditing] = useState<Member>();
   const [editRoles, setEditRoles] = useState<string[]>([]);
@@ -212,6 +213,9 @@ export function PeopleScreen() {
           </DialogHeader>
           {link ? (
             <div className="flex flex-col gap-2">
+              <p className={`rounded-lg p-2 text-sm ${emailed ? "bg-green-l text-green" : "bg-amber-l text-amber-strong"}`} data-testid="invite-emailed" role="status">
+                {emailed ? t("inviteEmailed", { email: form.email }) : t("inviteNotEmailed")}
+              </p>
               <p className="text-sm">{t("inviteLink")}</p>
               <code className="rounded bg-muted p-2 text-xs break-all select-all" data-testid="invite-link">
                 {link}
@@ -229,7 +233,10 @@ export function PeopleScreen() {
               onSubmit={async (e) => {
                 e.preventDefault();
                 const result = await apply(() => inviteMember(form));
-                if (result.ok && result.token) setLink(`${window.location.origin}/invitation/${result.token}`);
+                if (result.ok && result.token) {
+                  setEmailed(!!result.emailed);
+                  setLink(`${window.location.origin}/invitation/${result.token}`);
+                }
               }}
             >
               <div className="flex flex-col gap-1.5">

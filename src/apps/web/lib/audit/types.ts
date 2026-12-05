@@ -24,7 +24,7 @@ export type AuditAccess = {
   at: string;
   email: string;
   userId: string | null;
-  event: "login" | "login_failed" | "logout" | "role_changed" | "locked";
+  event: "login" | "login_failed" | "logout" | "role_changed" | "locked" | "password_reset_requested" | "password_changed";
   ip: string | null;
   userAgent: string | null;
   /** Motif d'un échec ou d'un blocage (vide pour les lignes écrites avant le 04/12/2026) */

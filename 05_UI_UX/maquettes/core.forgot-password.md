@@ -1,6 +1,6 @@
 # core.forgot-password — Mot de passe oublié
 
-**Statut : proposée**
+**Statut : construite (05/12/2026, décision Q1 ; mise en page de core.login)**
 
 | | |
 |---|---|
