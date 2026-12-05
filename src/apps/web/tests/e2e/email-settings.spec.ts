@@ -1,0 +1,33 @@
+import { expect, test } from "@playwright/test";
+
+/** Paramètres → Apparence → E-mails (05/12/2026) : couleurs par défaut de la capture, palettes, couleurs libres, aperçu. */
+test("E-mails : couleurs par défaut, changement de palette et aperçu du rendu", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/?ecran=settings");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  const box = page.getByTestId("setting-email");
+  await box.scrollIntoViewIfNeeded();
+  await expect(box.locator("[data-palette=default]")).toHaveAttribute("aria-checked", "true");
+  await expect(box.getByTestId("email-primary")).toHaveValue("#0b296f");
+  await expect(box.getByTestId("email-accent")).toHaveValue("#0b009e");
+  const preview = box.frameLocator("[data-testid=email-preview]");
+  await expect(preview.getByText("Votre code de vérification")).toBeVisible();
+  // Invitation en anglais, palette Smart Collab
+  await box.getByRole("radio", { name: /Invitation/ }).click();
+  await box.getByRole("radio", { name: "EN" }).click();
+  await box.locator("[data-palette=smart]").click();
+  await expect(box.getByTestId("email-accent")).toHaveValue("#d19a2e");
+  await expect(preview.getByRole("link", { name: "Accept the invitation" })).toBeVisible();
+  await expect(box.getByTestId("email-subject")).toContainText("Aïcha Koné invited you to Smart Collab");
+  // Couleur libre : passe en « Personnalisée » ; enregistrement (démonstration : rien n'est gardé)
+  await box.getByTestId("email-accent").fill("#7a7a7a");
+  await expect(box.locator("[data-palette=custom]")).toHaveAttribute("aria-checked", "true");
+  await expect(box.getByTestId("email-contrast")).toContainText("Contraste faible");
+  await box.getByTestId("email-save").click();
+  await expect(page.getByText("Démonstration : rien n'est enregistré.")).toBeVisible();
+  // Rétablir par défaut
+  await box.getByRole("button", { name: "Rétablir par défaut" }).click();
+  await expect(box.getByTestId("email-primary")).toHaveValue("#0b296f");
+  expect(errors).toEqual([]);
+});

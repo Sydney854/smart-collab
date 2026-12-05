@@ -295,3 +295,31 @@ export function mixHex(from: string, to: string, a: number): string {
 }
 export const tintHex = (hex: string, a: number) => mixHex(hex, "#ffffff", a);
 export const shadeHex = (hex: string, a: number) => mixHex(hex, "#000000", a);
+
+/**
+ * E-mails (modèle C · Liseré latéral, décision du 05/12/2026) : palettes proposées dans Paramètres → Apparence → E-mails.
+ * [principale (liseré), accent (logo, bouton, code)]. Par défaut : les couleurs choisies par la cheffe de projet.
+ */
+export const EMAIL_PALETTES = {
+  default: ["#0b296f", "#0b009e"],
+  smart: ["#16213a", "#d19a2e"],
+  eclat: ["#4a148c", "#f7a21b"],
+  ivoire: ["#12213f", "#f77f00"],
+  vert: ["#0b6e4f", "#009e60"],
+} as const satisfies Record<string, readonly [string, string]>;
+export type EmailPalette = keyof typeof EMAIL_PALETTES | "custom";
+export const DEFAULT_EMAIL_PALETTE = "default" satisfies EmailPalette;
+/** Couleurs fixes des e-mails (fond blanc pour rester lisible dans toutes les messageries) */
+export const EMAIL_INKS = { text: "#18202f", muted: "#667085", soft: "#475467", line: "#e2e7ee", foot: "#f3f6fa", paper: "#ffffff", dark: "#1b1406" } as const;
+
+/** Luminance relative et contraste (WCAG 2) entre deux couleurs #rrggbb */
+export function contrastRatio(a: string, b: string): number {
+  const lum = (h: string) => {
+    const c = [1, 3, 5].map((i) => Number.parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const [x, y] = [lum(a), lum(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+/** Texte lisible sur une couleur : blanc ou presque noir, celui qui contraste le plus */
+export const onColor = (hex: string) => (contrastRatio(hex, EMAIL_INKS.paper) >= contrastRatio(hex, EMAIL_INKS.dark) ? EMAIL_INKS.paper : EMAIL_INKS.dark);

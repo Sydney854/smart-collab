@@ -572,7 +572,44 @@
       "saved": "Saved",
       "tooBig": "Image too large for this device: choose a smaller one.",
       "badImage": "This file is not a readable image."
-    }
+    },
+    "emailTitle": "Emails",
+    "emailHint": "Colours of the emails Smart Collab sends to your team (code, forgotten password, invitation). Template: side stripe.",
+    "emailPalette": "Palette",
+    "emailPalettes": {
+      "default": "Blue (default)",
+      "smart": "Smart Collab",
+      "eclat": "Éclat",
+      "ivoire": "Ivoire",
+      "vert": "Ivoire vert",
+      "custom": "Custom"
+    },
+    "emailPrimary": "Primary",
+    "emailAccent": "Accent",
+    "emailKind": "Email",
+    "emailKinds": {
+      "code": "Verification code",
+      "reset": "Forgotten password",
+      "invite": "Invitation"
+    },
+    "emailLang": "Language",
+    "emailDevice": "Device",
+    "emailDevices": {
+      "desk": "Computer",
+      "phone": "Phone"
+    },
+    "emailLow": "Low contrast: the button text stays hard to read ({ratio}:1). Choose a darker or lighter accent colour.",
+    "emailAdjusted": "Button text adjusted automatically: {ink}.",
+    "emailInkWhite": "white",
+    "emailInkDark": "black",
+    "emailSave": "Save",
+    "emailReset": "Restore default",
+    "emailSaved": "Email colours saved.",
+    "emailDemo": "Demo: nothing is saved.",
+    "emailError": "Save refused. The previous colours are kept.",
+    "emailPreview": "Email preview",
+    "emailSubject": "Subject: {subject}",
+    "emailNotYet": "Smart Collab will send these emails from the next step; until then, Supabase sends its standard template."
   },
   "store": {
     "title": "Apps",
@@ -1196,6 +1233,35 @@
       "recovery": "Wrong recovery code",
       "lockout": "{max} failures: account locked {minutes} min",
       "lockoutPlain": "Too many failures: account locked"
+    }
+  },
+  "email": {
+    "hello": "Hello {name},",
+    "fallback": "If the button doesn't work, copy this link into your browser:",
+    "ignore": "Didn't ask for this? Ignore this email: nothing will change.",
+    "footer": "Smart Collab · Modular ERP · Automated email, please don't reply.",
+    "code": {
+      "subject": "Your Smart Collab code: {code}",
+      "preheader": "This code is valid for 15 minutes.",
+      "title": "Your verification code",
+      "intro": "Enter this code in Smart Collab to confirm your email address.",
+      "validity": "It's valid for **15 minutes** and can be used once."
+    },
+    "reset": {
+      "subject": "Choose a new password",
+      "preheader": "This link is valid for 1 hour.",
+      "title": "Forgot your password?",
+      "intro": "You asked to change the password of your Smart Collab account.",
+      "button": "Choose a new password",
+      "validity": "This link is valid for **1 hour** and can be used once. Your current password keeps working until you choose a new one."
+    },
+    "invite": {
+      "subject": "{inviter} invited you to Smart Collab",
+      "preheader": "{company} · {role}",
+      "title": "You're invited to join {company}",
+      "intro": "**{inviter}** invited you to join **{company}** on Smart Collab, as **{role}**.",
+      "button": "Accept the invitation",
+      "validity": "This invitation is valid for **7 days** and can be used once."
     }
   }
 }

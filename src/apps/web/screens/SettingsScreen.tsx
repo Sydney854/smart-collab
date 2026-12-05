@@ -33,6 +33,7 @@ import { useTranslations } from "next-intl";
 import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
 import { type ReactNode, useState } from "react";
 import { WindowSettings } from "./WindowSettings";
+import { EmailSettings } from "./EmailSettings";
 
 const PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "pos", "stock", "purchases", "finance"];
 /** Aperçu des palettes : des icônes qui couvrent la plupart des couleurs */
@@ -259,6 +260,8 @@ export function SettingsScreen() {
               ))}
             </div>
           </section>
+          {/* Valeur de l'entreprise : réservée à l'administrateur (masquée sinon) */}
+          {can("core.settings.manage") && <EmailSettings />}
         </CardContent>
       </Card>
       <p className="text-sm text-muted-foreground">{t("otherSettings")}</p>
