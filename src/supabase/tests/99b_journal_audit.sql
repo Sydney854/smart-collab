@@ -17,6 +17,22 @@ insert into public.audit_log (tenant_id, user_id, action, entity, entity_id)
   values ('aaaaaaaa-0000-0000-0000-000000000001', 'a1000000-0000-0000-0000-000000000001', 'update', 'test_profil', '1');
 insert into public.audit_log (tenant_id, action, entity, entity_id)
   values ('aaaaaaaa-0000-0000-0000-000000000001', 'update', 'test_profil', '2');
+-- Carla, membre de A et de B avec des profils différents : une ligne de A ne montre que son profil dans A
+insert into public.roles (tenant_id, code, name) values
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'test_a', '{"fr":"Profil A","en":"Profile A"}'),
+  ('bbbbbbbb-0000-0000-0000-000000000002', 'test_b', '{"fr":"Profil B","en":"Profile B"}');
+insert into public.user_roles (tenant_id, user_id, role_id)
+  select tenant_id, 'c3000000-0000-0000-0000-000000000003', id from public.roles where code in ('test_a', 'test_b');
+insert into public.audit_log (tenant_id, user_id, action, entity, entity_id, actor_roles)
+  values ('aaaaaaaa-0000-0000-0000-000000000001', 'c3000000-0000-0000-0000-000000000003', 'update', 'test_profil', '3',
+          '[{"fr":"Faux profil","en":"Fake"}]');
+select public.record_access('alice@demo-a.test', 'login', 'aaaaaaaa-0000-0000-0000-000000000001', null, null, null, 5, 15);
+do $$ begin
+  assert (select actor_roles from public.audit_log where entity = 'test_profil' and entity_id = '3')
+         = '[{"fr":"Profil A","en":"Profile A"}]'::jsonb, 'Profil d''une autre entreprise ou profil fourni gardé';
+  assert not exists (select 1 from public.access_log where event = 'login' and lock_max is not null),
+         'Seuil gardé sur une connexion réussie';
+end $$;
 do $$ begin
   assert (select actor_roles from public.audit_log where entity = 'test_profil' and entity_id = '1')
          @> '[{"fr":"Administrateur"}]'::jsonb, 'Profil de l''auteur non gardé';
