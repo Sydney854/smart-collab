@@ -39,8 +39,11 @@ const PLANNED = { sales: 5, stock: 2, purchases: 4, pos: 3, finance: 7 } as cons
 /** Droit nécessaire ; une liste veut dire « l'un de ces droits suffit » */
 type GatedScreen = ScreenDef & { needs?: string | string[] };
 
+/** Paramètres : un droit sur l'une de ses rubriques suffit (décisions du 03/12 et du 05/12) */
+const SETTINGS_NEEDS = ["core.settings.view", "core.users.view", "core.roles.view", "core.audit.view"];
+
 /** Droit nécessaire pour voir un écran (sert aussi à proposer la première fenêtre d'un profil) */
-export const SCREEN_NEEDS: Record<string, string> = { apps: "core.apps.view", settings: "core.settings.view", people: "core.users.view", roles: "core.roles.view", audit: "core.audit.view", personalization: "core.settings.view" };
+export const SCREEN_NEEDS: Record<string, string | string[]> = { apps: "core.apps.view", settings: SETTINGS_NEEDS, people: "core.users.view", roles: "core.roles.view", audit: "core.audit.view", personalization: "core.settings.view" };
 
 export function useScreens(): ScreenDef[] {
   const t = useTranslations("apps");
@@ -63,7 +66,7 @@ export function useScreens(): ScreenDef[] {
       { key: "settings", label: t("settings"), description: d("settings"), icon: <SettingsIcon />, moduleIcon: "settings", render: () => <SettingsScreen />,
         // Décisions du 03/12 et du 05/12 : un droit sur une rubrique suffit (ex. Journal d'audit donné à un autre profil) ;
         // Paramètres ne montre alors que les tuiles permises, et le serveur vérifie chaque action
-        needs: ["core.settings.view", "core.users.view", "core.roles.view", "core.audit.view"] },
+        needs: SETTINGS_NEEDS },
       // Rubriques de Paramètres (décisions G5 et du 05/12/2026) : ni menu, ni tuile ; leur adresse, la recherche et les actions
       // rapides ouvrent la fenêtre Paramètres sur la rubrique, jamais une fenêtre à leur nom
       { key: "people", label: t("people"), description: d("people"), icon: <UsersIcon />, hidden: true, render: () => <SettingsScreen />, opensIn: { screen: "settings", onOpen: () => requestSettingsPage("people") }, needs: "core.users.view" },

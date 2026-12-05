@@ -28,7 +28,7 @@ export function FirstScreenSelect({
   /** Droits du ou des profils : seuls les écrans permis sont proposés (maquette validée) ; « all » pour l'administrateur */
   permissions: string[] | "all";
 }) {
-  const screens = useScreens().filter((s) => !s.hidden && (permissions === "all" || !SCREEN_NEEDS[s.key] || permissions.includes(SCREEN_NEEDS[s.key])));
+  const screens = useScreens().filter((s) => !s.hidden && (permissions === "all" || !SCREEN_NEEDS[s.key] || [SCREEN_NEEDS[s.key]].flat().some((n) => permissions.includes(n))));
   const tApps = useTranslations("apps");
   const tFirst = useTranslations("firstScreen");
   // Écran réglé mais plus proposé (application retirée) : on le garde affiché pour ne pas le perdre en silence
