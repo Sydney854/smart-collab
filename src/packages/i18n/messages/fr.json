@@ -574,7 +574,7 @@
       "badImage": "Ce fichier n'est pas une image lisible."
     },
     "emailTitle": "E-mails",
-    "emailHint": "Couleurs des e-mails envoyés par Smart Collab à vos collaborateurs (code, mot de passe oublié, invitation). Modèle : liseré latéral.",
+    "emailHint": "Réglage de l'entreprise : couleurs des e-mails envoyés par Smart Collab à vos collaborateurs (code, mot de passe oublié, invitation). Modèle : liseré latéral. Cliquez sur « Enregistrer » pour appliquer.",
     "emailPalette": "Palette",
     "emailPalettes": {
       "default": "Bleu (par défaut)",
@@ -606,10 +606,13 @@
     "emailReset": "Rétablir par défaut",
     "emailSaved": "Couleurs des e-mails enregistrées.",
     "emailDemo": "Démonstration : rien n'est enregistré.",
-    "emailError": "Enregistrement refusé. Les couleurs précédentes sont conservées.",
+    "emailError": "Enregistrement refusé. Vos choix restent affichés ; rien n'a été modifié.",
     "emailPreview": "Aperçu de l'e-mail",
     "emailSubject": "Objet : {subject}",
-    "emailNotYet": "L'envoi de ces e-mails par Smart Collab arrive à l'étape suivante ; d'ici là, Supabase envoie son modèle standard."
+    "emailNotYet": "L'envoi de ces e-mails par Smart Collab arrive à l'étape suivante ; d'ici là, Supabase envoie son modèle standard.",
+    "emailLowPrimary": "Couleur principale trop claire : le nom « Smart Collab » sera peu lisible sur fond blanc ({ratio}:1). Choisissez une couleur plus foncée.",
+    "emailFrom": "De : Smart Collab · {preheader}",
+    "emailSampleRole": "Caissier"
   },
   "store": {
     "title": "Applications",

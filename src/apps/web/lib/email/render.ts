@@ -32,6 +32,12 @@ export function normalizeTheme(v: unknown): EmailTheme {
   return DEFAULT_EMAIL_THEME;
 }
 
+/** Lisibilité de la couleur principale (nom « Smart Collab ») sur le fond blanc : faible sous 4,5:1 */
+export function primaryContrast(primary: string) {
+  const ratio = contrastRatio(primary, K.paper);
+  return { ratio, low: ratio < 4.5 };
+}
+
 /** Contraste du bouton : texte ajusté tout seul ; faible si moins de 4,5:1 même après ajustement */
 export function buttonContrast(accent: string) {
   const ink = onColor(accent);
@@ -80,5 +86,5 @@ ${action}
 <tr><td style="padding:16px 28px 24px"><div style="border-top:1px solid ${K.line};padding-top:14px;font:13px/1.5 ${F};color:${K.muted}">${esc(L.ignore)}</div></td></tr>
 <tr><td style="background:${K.foot};padding:12px 28px;font:12px/1.5 ${F};color:${K.muted}">${esc(L.footer)}</td></tr>
 </table></td></tr></table></body></html>`;
-  return { subject: plain(m.subject, v), html };
+  return { subject: plain(m.subject, v), preheader: plain(m.preheader, v), html };
 }

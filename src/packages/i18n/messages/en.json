@@ -574,7 +574,7 @@
       "badImage": "This file is not a readable image."
     },
     "emailTitle": "Emails",
-    "emailHint": "Colours of the emails Smart Collab sends to your team (code, forgotten password, invitation). Template: side stripe.",
+    "emailHint": "Company setting: colours of the emails Smart Collab sends to your team (code, forgotten password, invitation). Template: side stripe. Click “Save” to apply.",
     "emailPalette": "Palette",
     "emailPalettes": {
       "default": "Blue (default)",
@@ -606,10 +606,13 @@
     "emailReset": "Restore default",
     "emailSaved": "Email colours saved.",
     "emailDemo": "Demo: nothing is saved.",
-    "emailError": "Save refused. The previous colours are kept.",
+    "emailError": "Save refused. Your choices are still shown; nothing was changed.",
     "emailPreview": "Email preview",
     "emailSubject": "Subject: {subject}",
-    "emailNotYet": "Smart Collab will send these emails from the next step; until then, Supabase sends its standard template."
+    "emailNotYet": "Smart Collab will send these emails from the next step; until then, Supabase sends its standard template.",
+    "emailLowPrimary": "Primary colour too light: the name “Smart Collab” will be hard to read on white ({ratio}:1). Choose a darker colour.",
+    "emailFrom": "From: Smart Collab · {preheader}",
+    "emailSampleRole": "Cashier"
   },
   "store": {
     "title": "Apps",
