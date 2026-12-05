@@ -58,6 +58,9 @@ test("Personnalisation en anglais, sombre, sur téléphone : rubriques en pastil
     { name: "NEXT_LOCALE", value: "en", url: "http://localhost:3100" },
     { name: "sc-theme", value: "dark", url: "http://localhost:3100" },
   ]);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?ecran=personalization");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
@@ -71,4 +74,5 @@ test("Personnalisation en anglais, sombre, sur téléphone : rubriques en pastil
     for (const fr of ["Pour moi", "Entreprise", "fenêtres", "Rubriques", "Raccourcis"]) expect(text, `${s} : ${fr}`).not.toContain(fr);
   }
   await expect(page.getByTestId("setting-email")).toBeVisible();
+  expect(errors).toEqual([]);
 });
