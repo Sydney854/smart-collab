@@ -45,6 +45,9 @@ test("Fil du temps : actions du jour, détail avant / après, recherche", async 
   const diff = page.getByTestId("audit-diff");
   await expect(diff).toContainText("Magasinier");
   await expect(diff).toContainText("Caissier");
+  // Profil gardé au moment de l'action (Koffi était Gérant, il est Administrateur aujourd'hui)
+  await events.filter({ hasText: "Masque de champ modifié" }).getByRole("button").click();
+  await expect(page.getByText("Koffi Yao (Gérant)")).toBeVisible();
   // Recherche
   await page.getByRole("textbox", { name: /Rechercher/ }).fill("transferts");
   await expect(events).toHaveCount(1);

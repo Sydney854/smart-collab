@@ -38,7 +38,7 @@ export function demoAuditData(from: Date, to: Date): AuditData {
     act(4, ago(0, 3, 5), KOFFI, "create", "invitation", INVITE, { newValue: { email: "seydou.traore@demo.test", role_id: STOREKEEPER } }),
     act(5, ago(1, 2, 0), AWA, "update", "member_roles", MARIAM, { oldValue: [STOREKEEPER], newValue: [CASHIER] }),
     act(6, ago(1, 5, 30), AWA, "uninstall", "app", "transfers", { reason: "Un seul site pour l'instant" }),
-    act(7, ago(3, 0, 45), KOFFI, "update", "field_mask", CASHIER, { newValue: { field: "products.purchase_price", masked: true } }),
+    act(7, ago(3, 0, 45), KOFFI, "update", "field_mask", CASHIER, { newValue: { field: "products.purchase_price", masked: true }, actorRoles: [{ fr: "Gérant", en: "Manager" }] }),
     act(8, ago(5, 4, 0), AWA, "create", "role", STOREKEEPER, { newValue: { fr: "Magasinier", en: "Storekeeper" } }),
     act(9, ago(12, 2, 0), AWA, "install", "app", "pos", { newValue: { requested: "pos" } }),
   ];

@@ -27,7 +27,12 @@ insert into public.audit_log (tenant_id, user_id, action, entity, entity_id, act
   values ('aaaaaaaa-0000-0000-0000-000000000001', 'c3000000-0000-0000-0000-000000000003', 'update', 'test_profil', '3',
           '[{"fr":"Faux profil","en":"Fake"}]');
 select public.record_access('alice@demo-a.test', 'login', 'aaaaaaaa-0000-0000-0000-000000000001', null, null, null, 5, 15);
+-- Dan (membre sans profil) : liste vide, distincte d'une action automatique
+insert into public.audit_log (tenant_id, user_id, action, entity, entity_id)
+  values ('aaaaaaaa-0000-0000-0000-000000000001', 'd4000000-0000-0000-0000-000000000004', 'update', 'test_profil', '4');
 do $$ begin
+  assert (select actor_roles from public.audit_log where entity = 'test_profil' and entity_id = '4') = '[]'::jsonb,
+         'Personne sans profil : liste vide attendue';
   assert (select actor_roles from public.audit_log where entity = 'test_profil' and entity_id = '3')
          = '[{"fr":"Profil A","en":"Profile A"}]'::jsonb, 'Profil d''une autre entreprise ou profil fourni gardé';
   assert not exists (select 1 from public.access_log where event = 'login' and lock_max is not null),
