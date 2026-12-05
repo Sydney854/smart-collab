@@ -1,6 +1,6 @@
 "use client";
 
-import { EMAIL_INKS, EMAIL_PALETTES, type EmailPalette } from "@smart-collab/ui";
+import { EMAIL_INKS, EMAIL_PALETTES, type EmailPalette, useUnsavedChanges } from "@smart-collab/ui";
 import { Button } from "@smart-collab/ui/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@smart-collab/ui/components/ui/toggle-group";
 import { messages } from "@smart-collab/i18n";
@@ -74,6 +74,8 @@ export function EmailSettings() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: nouvelle mesure à chaque e-mail ou appareil
   useEffect(fit, [mail.html, device]);
   const dirty = !!saved && (saved.palette !== theme.palette || saved.primary !== theme.primary || saved.accent !== theme.accent);
+  // Prévenir si on ferme ou quitte avec des couleurs non enregistrées (décision du 05/12/2026, E3)
+  useUnsavedChanges(dirty);
 
   const save = async () => {
     setBusy(true);

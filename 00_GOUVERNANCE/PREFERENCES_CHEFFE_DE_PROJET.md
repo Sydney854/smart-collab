@@ -51,6 +51,10 @@ Dernière mise à jour : 26/11/2026.
 | Préférence | Exemples |
 |---|---|
 | Un journal ou un historique montre les faits **tels qu'ils étaient au moment de l'action** (profil, règle appliquée), pas tels qu'ils sont aujourd'hui | Profil de l'auteur et seuil de blocage gardés dans chaque ligne du journal d'audit (05/12) |
+| Un réglage marqué « Entreprise » n'est visible et modifiable que par ceux qui ont le droit ; tant qu'il n'est pas enregistré pour toute l'entreprise, la limite est écrite sous le réglage | Assistant de choix des modules (05/12) |
+| Les écrans de réglages s'ouvrent toujours sur leur première rubrique, sans mémoire de la dernière ouverte (comme les fenêtres) | Personnalisation → Icônes (05/12) |
+| Un comportement ajouté à une rubrique de Paramètres (clavier, alerte de modifications non enregistrées) vaut pour toutes les rubriques, pas pour une seule | Alerte « non enregistré » et flèches du clavier (05/12) |
+| Pour un réglage à plusieurs cases, un aperçu réel qui suit les réglages vaut mieux que des dessins figés | Barre de période (05/12) |
 
 ## 4. Recommandations déjà acceptées (repères)
 

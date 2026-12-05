@@ -43,3 +43,37 @@ test("E-mails : couleurs par défaut, changement de palette et aperçu du rendu"
   await expect(box.getByTestId("email-primary")).toHaveValue("#0b296f");
   expect(errors).toEqual([]);
 });
+
+/** Décision du 05/12/2026 (E3) : prévenir avant de changer de rubrique ou de fermer avec des couleurs non enregistrées */
+test("E-mails : alerte avant de quitter la rubrique ou de fermer sans enregistrer", async ({ page, isMobile }) => {
+  await page.goto("/?ecran=personalization");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  const nav = page.getByTestId("personalization-nav");
+  await nav.locator("[data-section=email]").click();
+  const box = page.getByTestId("setting-email");
+  // Sans changement : on change de rubrique librement
+  await nav.locator("[data-section=icons]").click();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await nav.locator("[data-section=email]").click();
+  await box.locator("[data-palette=smart]").click();
+  // Changer de rubrique : confirmation ; « Retour » garde la saisie
+  await nav.locator("[data-section=icons]").click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText("Modifications non enregistrées");
+  await dialog.getByRole("button", { name: "Retour" }).click();
+  await expect(page.getByTestId("personalization-content")).toHaveAttribute("data-section", "email");
+  await expect(box.locator("[data-palette=smart]")).toHaveAttribute("aria-checked", "true");
+  // Fermer l'écran (Alt + F) : confirmation aussi
+  if (!isMobile) {
+    await page.keyboard.press("Alt+f");
+    await expect(dialog).toContainText("Fermer quand même");
+    await dialog.getByRole("button", { name: "Retour" }).click();
+    await expect(page.getByTestId("setting-email")).toBeVisible();
+  }
+  // Après « Changer sans enregistrer », plus d'alerte
+  await nav.locator("[data-section=icons]").click();
+  await dialog.getByRole("button", { name: "Changer sans enregistrer" }).click();
+  await expect(page.getByTestId("personalization-content")).toHaveAttribute("data-section", "icons");
+  await nav.locator("[data-section=bars]").click();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+});

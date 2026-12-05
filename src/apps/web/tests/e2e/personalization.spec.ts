@@ -28,6 +28,7 @@ test("Personnalisation : ouverte par la tuile de Paramètres, rubriques dans l'o
   // Assistant : réglage de l'entreprise, deux dessins
   await nav(page).locator("[data-section=wizard]").click();
   await expect(page.getByTestId("setting-wizard")).toContainText("Entreprise");
+  await expect(page.getByTestId("setting-wizard-device")).toContainText("Enregistré sur cet appareil pour l'instant");
   await expect(page.getByTestId("setting-wizard").locator("svg[data-illustration]")).toHaveCount(2);
   // Fenêtres : 3 voiles dessinés, rappels de la disposition intelligente et des raccourcis
   await nav(page).locator("[data-section=windows]").click();

@@ -29,7 +29,7 @@ import {
   type WizardLayout,
 } from "@smart-collab/ui";
 import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
-import { useOpenScreen } from "@smart-collab/ui";
+import { ConfirmDialog, hasUnsaved, useOpenScreen, useScreenKey } from "@smart-collab/ui";
 import { CalendarDaysIcon, ChevronRightIcon, LayoutGridIcon, ListChecksIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
@@ -68,7 +68,13 @@ export function PersonalizationScreen() {
   const can = useCan();
   const { iconStyle, iconPalette, iconSize, wizardLayout, barPosition, periodShortcuts, periodDefault, weekStart, set } = useAppearance();
   // Les couleurs des e-mails sont un réglage de l'entreprise : rubrique masquée sans le droit
-  const sections = SECTIONS.filter((s) => s !== "email" || can("core.settings.manage"));
+  // Les réglages de l'entreprise (assistant, e-mails) : rubriques masquées sans le droit (décision du 05/12/2026, P1)
+  const sections = SECTIONS.filter((s) => (s !== "email" && s !== "wizard") || can("core.settings.manage"));
+  // Changer de rubrique avec des modifications non enregistrées : confirmation (décision du 05/12/2026, E3)
+  const screenKey = useScreenKey() ?? "personalization";
+  const [pendingSection, setPendingSection] = useState<Section | null>(null);
+  const tu = useTranslations("ui.unsaved");
+  const go = (s: Section) => (s !== section && hasUnsaved(screenKey) ? setPendingSection(s) : setSection(s));
   const [chosen, setSection] = useState<Section>("icons");
   // Rubrique devenue interdite (droit retiré) : retour à la première
   const section = sections.includes(chosen) ? chosen : sections[0];
@@ -202,6 +208,7 @@ export function PersonalizationScreen() {
             </Choice>
           ))}
         </div>
+        <p className="text-xs text-muted-foreground" data-testid="setting-wizard-device">{tp("deviceOnly")}</p>
       </Setting>
     ),
     email: (
@@ -237,7 +244,7 @@ export function PersonalizationScreen() {
               type="button"
               data-section={s}
               aria-current={section === s ? "page" : undefined}
-              onClick={() => setSection(s)}
+              onClick={() => go(s)}
               className="flex shrink-0 items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-sm font-medium whitespace-nowrap outline-none transition hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold @3xl:aria-[current=page]:border-transparent @3xl:aria-[current=page]:shadow-[inset_3px_0_0_var(--color-primary)] [&>svg]:size-4 [&>svg]:text-gold-strong"
             >
               {SECTION_ICONS[s]}
@@ -252,6 +259,18 @@ export function PersonalizationScreen() {
           </div>
           {body[section]}
         </div>
+        <ConfirmDialog
+          open={pendingSection !== null}
+          onOpenChange={(v) => !v && setPendingSection(null)}
+          title={tu("title")}
+          description={tu("switch")}
+          confirmLabel={tu("switchConfirm")}
+          danger
+          onConfirm={() => {
+            if (pendingSection) setSection(pendingSection);
+            setPendingSection(null);
+          }}
+        />
       </div>
       {section !== "email" && <p className="text-sm text-muted-foreground">{t("appearanceHint")}</p>}
     </div>

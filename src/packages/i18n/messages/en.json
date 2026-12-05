@@ -387,6 +387,13 @@
       "assist": "Choose a window for this side",
       "assistBehind": "Choose the full-screen window behind",
       "skip": "Skip"
+    },
+    "unsaved": {
+      "title": "Unsaved changes",
+      "description": "“{name}” has unsaved changes. Close anyway? They will be lost.",
+      "confirm": "Close without saving",
+      "switch": "This section has unsaved changes. Switch section anyway? They will be lost.",
+      "switchConfirm": "Switch without saving"
     }
   },
   "dashboard": {
@@ -655,7 +662,8 @@
       "weekHint": "The first column of the period calendar.",
       "weekLetters": "M,T,W,T,F,S,S",
       "emailColors": "Email colours",
-      "default": "Default"
+      "default": "Default",
+      "deviceOnly": "Saved on this device for now: the company-wide setting will come with the other company settings."
     }
   },
   "store": {

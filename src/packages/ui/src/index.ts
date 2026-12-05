@@ -25,6 +25,7 @@ export * from "./components/Toast";
 // Cadre à 2 modes (Liste / Mosaïque)
 export * from "./components/workspace/state";
 export * from "./components/workspace/context";
+export * from "./components/workspace/unsaved";
 export type { ScreenDef } from "./components/workspace/types";
 // Icônes illustrées des modules et réglages d'apparence
 export * from "./components/ModuleIcon";

@@ -387,6 +387,13 @@
       "assist": "Choisissez une fenêtre pour ce côté",
       "assistBehind": "Choisissez la fenêtre en plein écran derrière",
       "skip": "Ignorer"
+    },
+    "unsaved": {
+      "title": "Modifications non enregistrées",
+      "description": "« {name} » contient des modifications non enregistrées. Fermer quand même ? Elles seront perdues.",
+      "confirm": "Fermer sans enregistrer",
+      "switch": "La rubrique en cours contient des modifications non enregistrées. Changer de rubrique quand même ? Elles seront perdues.",
+      "switchConfirm": "Changer sans enregistrer"
     }
   },
   "dashboard": {
@@ -655,7 +662,8 @@
       "weekHint": "La première colonne du calendrier de la période.",
       "weekLetters": "L,M,M,J,V,S,D",
       "emailColors": "Couleurs des e-mails",
-      "default": "Par défaut"
+      "default": "Par défaut",
+      "deviceOnly": "Enregistré sur cet appareil pour l'instant : le réglage pour toute l'entreprise viendra avec les autres réglages de l'entreprise."
     }
   },
   "store": {

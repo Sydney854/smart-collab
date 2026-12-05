@@ -62,6 +62,8 @@ import {
   useSidebar,
 } from "./ui/sidebar";
 import { OpenScreenContext, ScreenContainerContext } from "./workspace/context";
+import { ScreenKeyContext, hasUnsaved } from "./workspace/unsaved";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { MinimizedBar } from "./workspace/MinimizedBar";
 import { ModeSwitch } from "./workspace/ModeSwitch";
 import { MosaicTiles } from "./workspace/MosaicTiles";
@@ -300,6 +302,10 @@ export function AppShell({
   );
   const desktopRef = useRef<HTMLDivElement>(null);
   const screen = (key: string | null) => screens.find((s) => s.key === key);
+  // Modifications non enregistrées (décision du 05/12/2026, E3) : fermer l'écran demande confirmation
+  const [pendingClose, setPendingClose] = useState<string | null>(null);
+  const closeScreen = (key: string) => (hasUnsaved(key) ? setPendingClose(key) : dispatch({ type: "close", key, fallback }));
+  const tu = useTranslations("ui.unsaved");
 
   const deskSize = () => ({ w: desktopRef.current?.clientWidth ?? window.innerWidth - 32, h: desktopRef.current?.clientHeight ?? window.innerHeight - 160 });
 
@@ -417,7 +423,7 @@ export function AppShell({
           items={[...tabs].sort((a, b) => Number(b.active) - Number(a.active))}
           closable={tabs.length > 1}
           onSelect={(key) => dispatch({ type: "focus", key })}
-          onClose={(key) => dispatch({ type: "close", key, fallback })}
+          onClose={closeScreen}
         />;
   const twin = useTranslations("ui.window");
   const tl = useTranslations("ui.layout");
@@ -441,7 +447,7 @@ export function AppShell({
             if (key === state.current) dispatch({ type: "minimize", key });
             else dispatch({ type: "focus", key });
           }}
-          onClose={(key) => dispatch({ type: "close", key, fallback })}
+          onClose={closeScreen}
         />
   );
 
@@ -521,7 +527,8 @@ export function AppShell({
           else if (cur) dispatch({ type: "minimize", key: cur });
           break;
         case "close":
-          if (cur) dispatch({ type: "close", key: cur, fallback });
+          if (cur && hasUnsaved(cur)) setPendingClose(cur);
+          else if (cur) dispatch({ type: "close", key: cur, fallback });
           break;
         case "maximize":
           if (!mosaic) toast.info(tk("listOnly"));
@@ -576,6 +583,18 @@ export function AppShell({
       .map((o) => ({ key: o.key, label: screen(o.key)?.label ?? o.key, icon: iconOf(o.key), minimized: state.mode === "mosaic" && o.minimized, content: screen(o.key)?.render() }));
   const keyboardOverlays = (
     <>
+      <ConfirmDialog
+        open={pendingClose !== null}
+        onOpenChange={(v) => !v && setPendingClose(null)}
+        title={tu("title")}
+        description={tu("description", { name: screen(pendingClose)?.label ?? "" })}
+        confirmLabel={tu("confirm")}
+        danger
+        onConfirm={() => {
+          if (pendingClose) dispatch({ type: "close", key: pendingClose, fallback });
+          setPendingClose(null);
+        }}
+      />
       <ShortcutsHelp open={helpOpen} onOpenChange={setHelpOpen} />
       <WindowsOverview
         open={overviewOpen}
@@ -589,7 +608,7 @@ export function AppShell({
           setOverviewOpen(false);
           dispatch({ type: "focus", key });
         }}
-        onClose={(key) => dispatch({ type: "close", key, fallback })}
+        onClose={closeScreen}
       />
       {switcher && <WindowSwitcher items={previewItems(switcher.order)} selected={switcher.order[switcher.i]} width={overviewW} />}
     </>
@@ -669,11 +688,11 @@ export function AppShell({
                 }}
                 onMinimize={() => dispatch({ type: "minimize", key: o.key })}
                 onToggleMaximize={() => dispatch({ type: "toggleMaximize", key: o.key })}
-                onClose={() => dispatch({ type: "close", key: o.key, fallback })}
+                onClose={() => closeScreen(o.key)}
                 onPlace={(rect) => dispatch({ type: "place", key: o.key, rect })}
                 onLayout={(kind, side) => layout(o.key, kind, side)}
               >
-                {s.render()}
+                <ScreenKeyContext.Provider value={o.key}>{s.render()}</ScreenKeyContext.Provider>
               </ScreenWindow>
             );
           })}
@@ -728,7 +747,7 @@ export function AppShell({
                   <PictureInPicture2Icon className="size-4" />
                 </button>
               </LayoutHover>
-              <button type="button" title={twin("close", { name: maximizedLabel })} aria-label={twin("close", { name: maximizedLabel })} onClick={() => dispatch({ type: "close", key: maximizedTop, fallback })}
+              <button type="button" title={twin("close", { name: maximizedLabel })} aria-label={twin("close", { name: maximizedLabel })} onClick={() => closeScreen(maximizedTop)}
                 className="grid size-8 place-items-center rounded-full bg-red-l text-red outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring">
                 <XIcon className="size-4" />
               </button>
@@ -782,7 +801,7 @@ export function AppShell({
           <ScreenContainerContext.Provider value="page">
             {state.open.map((o) => (
               <div key={o.key} data-screen={o.key} hidden={o.key !== state.current}>
-                {screen(o.key)?.render()}
+                <ScreenKeyContext.Provider value={o.key}>{screen(o.key)?.render()}</ScreenKeyContext.Provider>
               </div>
             ))}
           </ScreenContainerContext.Provider>
