@@ -83,7 +83,9 @@ export function PersonalizationScreen() {
   const { iconStyle, iconPalette, iconSize, wizardLayout, barPosition, periodShortcuts, periodDefault, weekStart, set } = useAppearance();
   // Les couleurs des e-mails sont un réglage de l'entreprise : rubrique masquée sans le droit
   const sections = SECTIONS.filter((s) => s !== "email" || can("core.settings.manage"));
-  const [section, setSection] = useState<Section>("icons");
+  const [chosen, setSection] = useState<Section>("icons");
+  // Rubrique devenue interdite (droit retiré) : retour à la première
+  const section = sections.includes(chosen) ? chosen : sections[0];
   const shortcuts = parsePeriodShortcuts(periodShortcuts);
   const [preview, setPreview] = useState<RangeValue>(() => ({ preset: periodDefault, ...presetRange(periodDefault) }));
   const toggleShortcut = (p: PeriodShortcut, on: boolean) => {
