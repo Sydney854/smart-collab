@@ -6,6 +6,7 @@ const ready = (page: import("@playwright/test").Page) => page.locator("html[data
 test("lien « Mot de passe oublié ? » de la connexion, validation, refus clair sans serveur configuré", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto("/connexion");
   await ready(page);
   await page.getByTestId("forgot-link").click();
@@ -45,15 +46,29 @@ test("nouveau mot de passe : règles en clair, lien absent ou faux refusé avec 
   await expect(page.getByTestId("form-error")).toHaveText("Enregistrement indisponible : configuration du serveur incomplète.");
 });
 
-test("message « Mot de passe modifié » sur la connexion, et pages en anglais sur téléphone", async ({ page, context }) => {
+test("message « Mot de passe modifié » sur la connexion, et pages en anglais, sombre, sur téléphone", async ({ page, context }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto("/connexion?modifie=1");
   await ready(page);
   await expect(page.getByTestId("password-changed")).toContainText("Mot de passe modifié.");
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "en", url: "http://localhost:3100" }]);
+  await context.addCookies(
+    [
+      ["NEXT_LOCALE", "en"],
+      ["sc-theme", "dark"],
+    ].map(([name, value]) => ({ name, value, url: "http://localhost:3100" })),
+  );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/connexion/mot-de-passe-oublie");
   await ready(page);
   await expect(page.getByRole("heading", { level: 1, name: "Forgot password" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Send the link" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.goto(`/connexion/nouveau-mot-de-passe?jeton=${"c".repeat(56)}`);
+  await ready(page);
+  await expect(page.getByRole("heading", { level: 1, name: "New password" })).toBeVisible();
+  for (const fr of ["Nouveau mot de passe", "Enregistrer", "Retour à la connexion"]) await expect(page.getByText(fr)).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

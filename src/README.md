@@ -125,7 +125,8 @@ Sur Supabase, `pg_cron` lance `app.process_outbox` toutes les 10 secondes ; la b
 
 **E-mails** : Resend, version gratuite sans nom de domaine (expéditeur `onboarding@resend.dev`, envoi possible seulement vers
 l'adresse du compte Resend). Branché comme serveur d'envoi de Supabase (Authentication → SMTP : `smtp.resend.com`, port 465,
-utilisateur `resend`, mot de passe = clé Resend, saisie directement dans Supabase, jamais dans le code). Avant toute démonstration
+utilisateur `resend`, mot de passe = clé Resend, saisie directement dans Supabase, jamais dans le code) : il ne sert plus qu'aux
+e-mails que Supabase enverrait lui-même (aucun parcours actuel ne le demande). Avant toute démonstration
 à un client : acheter un nom de domaine et le vérifier dans Resend.
 
 **E-mails envoyés par Smart Collab** (décision Q1 du 05/12/2026) : invitation (aux couleurs de l'entreprise), mot de passe
@@ -140,7 +141,9 @@ Pages : `/connexion/mot-de-passe-oublie` (lien valable 1 h, même réponse que l
 e-mail et 10 par adresse réseau en 15 min, vérifiées et inscrites d'un seul bloc par `claim_password_reset` ; l'e-mail part après la réponse pour que sa durée ne révèle pas l'existence du compte) et `/connexion/nouveau-mot-de-passe` (le lien n'est consommé qu'à
 l'enregistrement ; toutes les sessions sont fermées — un appareil déjà ouvert le reste au plus jusqu'à l'expiration de son jeton d'accès, 1 h par défaut dans Supabase ; la double authentification reste demandée). Événements
 `password_reset_requested` et `password_changed` au journal des accès. Migration `20261205000400` ; tests
-`supabase/tests/99d_mot_de_passe_oublie.sql`, `apps/web/tests/e2e/password-reset.spec.ts`, `apps/web/tests/unit/site-url.test.ts`.
+`supabase/tests/99d_mot_de_passe_oublie.sql`, `apps/web/tests/e2e/password-reset.spec.ts`, `apps/web/tests/unit/site-url.test.ts`,
+`apps/web/tests/unit/email-send.test.ts`. Un envoi refusé ou impossible n'est écrit que dans les journaux du serveur (jamais la clé
+ni le contenu) : la personne voit toujours la même réponse, pour ne pas révéler si un compte existe.
 
 ## Lot 1 en bref : installer, migrer, lancer, tester
 
@@ -181,7 +184,7 @@ cd src/apps/web
 CI=1 npx playwright test --trace off
 ```
 
-Résultat au 05/12/2026 : 53 tests unitaires, 14 fichiers de tests de la base, 169 tests d'écran (31 ignorés selon l'appareil), tous réussis.
+Résultat au 05/12/2026 : 67 tests unitaires, 16 fichiers de tests de la base, 185 tests d'écran (33 ignorés selon l'appareil), tous réussis.
 Comptes de démonstration : voir « étape 2 » ci-dessus.
 
 ## État au lot 0 (branche `lot-00`)
