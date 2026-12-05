@@ -106,6 +106,70 @@ En démonstration sans connexion, l'assistant s'essaie à l'adresse `/configurat
 Base de développement : l'entreprise « Réseau Démo Treichville » (Multi-sites, formule Business) attend sa configuration ;
 son administrateur fictif est `admin@demo-nouveau.test` (lien d'invitation transmis à la cheffe de projet).
 
+## Lot 1 — étape 7 : événements en arrière-plan, journal d'audit, e-mails
+
+**Événements et ponts** (`supabase/migrations/20261202000300_bus_evenements.sql`, `…0400_bus_evenements_garde_fous.sql`) :
+chaque action publiée dans `event_outbox` est livrée en arrière-plan à chaque application abonnée et installée
+(`event_subscriptions`, `event_deliveries`), avec relances espacées ; après 10 échecs, l'événement est mis de côté, jamais perdu.
+Les ponts (ex. `pos_crm`) s'installent seuls quand les deux applications sont présentes et s'archivent à la désinstallation de l'une.
+Sur Supabase, `pg_cron` lance `app.process_outbox` toutes les 10 secondes ; la base de test locale l'appelle directement.
+
+**Journal d'audit** (Paramètres → Sécurité → Journal d'audit, administrateur seulement par défaut, droit `core.audit.view`) :
+- écran `apps/web/screens/admin/AuditScreen.tsx`, lecture `apps/web/lib/audit/actions.ts` (période de 400 jours au plus, 1 000 lignes) ;
+- onglets Actions et Connexions, 4 compteurs cliquables, période « du … au », filtres, détail avant → après ;
+- « Par » : profil de l'auteur **au moment de l'action** (`audit_log.actor_roles`, rempli par la base) ;
+- connexions : motif des échecs (`access_log.reason` : mot de passe, code, code de secours, blocage) ; chaque blocage garde
+  le seuil et la durée appliqués (`lock_max`, `lock_minutes`, valeurs fixées dans `apps/web/lib/auth/actions.ts`, constante `LOCK`) ;
+- les échecs écrits avant le choix de l'entreprise sont montrés aux entreprises dont la personne est membre active (`public.audit_access`) ;
+- migrations `20261204000100` à `20261205000200` ; tests `supabase/tests/99b_journal_audit.sql`, `apps/web/tests/e2e/audit.spec.ts`.
+
+**E-mails** : Resend, version gratuite sans nom de domaine (expéditeur `onboarding@resend.dev`, envoi possible seulement vers
+l'adresse du compte Resend). Branché comme serveur d'envoi de Supabase (Authentication → SMTP : `smtp.resend.com`, port 465,
+utilisateur `resend`, mot de passe = clé Resend, saisie directement dans Supabase, jamais dans le code). Avant toute démonstration
+à un client : acheter un nom de domaine et le vérifier dans Resend.
+
+## Lot 1 en bref : installer, migrer, lancer, tester
+
+Prérequis : Node.js 22 ou plus, pnpm 10 (`corepack enable`), PostgreSQL 16 ou plus pour les tests de la base.
+
+```bash
+cd src
+pnpm install
+```
+
+Migrer : les fichiers de `supabase/migrations/` s'appliquent dans l'ordre (sur Supabase : éditeur SQL ou outil de migration ;
+à l'arrivée du CLI Supabase : `supabase db push`). Base de développement : `smart-collab-dev`, à jour au 05/12/2026.
+
+Lancer avec la base de développement (variables dans `apps/web/.env.local`, voir « étape 2 ») :
+
+```bash
+cd src
+pnpm build
+pnpm --filter @smart-collab/web start
+```
+
+Lancer la démonstration fictive, sans connexion (tests d'écran seulement) :
+
+```bash
+cd src/apps/web
+SC_DEMO_SANS_CONNEXION=1 pnpm start --port 3100
+```
+
+Tester (types, lint, unitaires, base, écrans) :
+
+```bash
+cd src
+pnpm typecheck && pnpm lint && pnpm test && pnpm test:db
+```
+
+```bash
+cd src/apps/web
+CI=1 npx playwright test --trace off
+```
+
+Résultat au 05/12/2026 : 53 tests unitaires, 14 fichiers de tests de la base, 169 tests d'écran (31 ignorés selon l'appareil), tous réussis.
+Comptes de démonstration : voir « étape 2 » ci-dessus.
+
 ## État au lot 0 (branche `lot-00`)
 
 Ce qui existe :
