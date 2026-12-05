@@ -305,6 +305,7 @@ export function AppShell({
   // Modifications non enregistrées (décision du 05/12/2026, E3) : fermer l'écran demande confirmation
   const [pendingClose, setPendingClose] = useState<string | null>(null);
   const [pendingMode, setPendingMode] = useState<LayoutMode | null>(null);
+  const [pendingSignOut, setPendingSignOut] = useState(false);
   const closeScreen = (key: string) => (hasUnsaved(key) ? setPendingClose(key) : dispatch({ type: "close", key, fallback }));
   const tu = useTranslations("ui.unsaved");
 
@@ -616,6 +617,18 @@ export function AppShell({
           setPendingMode(null);
         }}
       />
+      <ConfirmDialog
+        open={pendingSignOut}
+        onOpenChange={setPendingSignOut}
+        title={tu("title")}
+        description={tu("signOut")}
+        confirmLabel={tu("signOutConfirm")}
+        danger
+        onConfirm={() => {
+          setPendingSignOut(false);
+          userActions.onSignOut?.();
+        }}
+      />
       <ShortcutsHelp open={helpOpen} onOpenChange={setHelpOpen} />
       <WindowsOverview
         open={overviewOpen}
@@ -653,6 +666,8 @@ export function AppShell({
   const actions: UserActions = {
     ...userActions,
     onSettings: userActions.onSettings ?? (screen("settings") ? () => open("settings") : undefined),
+    // Se déconnecter avec des modifications non enregistrées : confirmation d'abord (décision E3 du 05/12/2026)
+    onSignOut: userActions.onSignOut && (() => (hasUnsaved() ? setPendingSignOut(true) : userActions.onSignOut?.())),
   };
 
   // Barre du haut en carte arrondie : à droite réseau, recherche, langue, nuit / jour, cloche (headerRight), puis le profil

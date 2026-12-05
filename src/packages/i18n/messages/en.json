@@ -395,7 +395,9 @@
       "switch": "This section has unsaved changes. Switch section anyway? They will be lost.",
       "switchConfirm": "Switch without saving",
       "mode": "A screen has unsaved changes. Switch view anyway? They will be lost.",
-      "modeConfirm": "Switch without saving"
+      "modeConfirm": "Switch without saving",
+      "signOut": "A screen has unsaved changes. Sign out anyway? They will be lost.",
+      "signOutConfirm": "Sign out without saving"
     }
   },
   "dashboard": {

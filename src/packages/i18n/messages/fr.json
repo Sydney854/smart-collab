@@ -395,7 +395,9 @@
       "switch": "La rubrique en cours contient des modifications non enregistrées. Changer de rubrique quand même ? Elles seront perdues.",
       "switchConfirm": "Changer sans enregistrer",
       "mode": "Un écran contient des modifications non enregistrées. Changer d'affichage quand même ? Elles seront perdues.",
-      "modeConfirm": "Changer sans enregistrer"
+      "modeConfirm": "Changer sans enregistrer",
+      "signOut": "Un écran contient des modifications non enregistrées. Se déconnecter quand même ? Elles seront perdues.",
+      "signOutConfirm": "Se déconnecter sans enregistrer"
     }
   },
   "dashboard": {
