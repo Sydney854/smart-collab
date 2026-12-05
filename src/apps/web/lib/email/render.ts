@@ -39,12 +39,18 @@ export function buttonContrast(accent: string) {
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-/** Remplace {name}… par des valeurs échappées ; **texte** devient du gras */
+/** **texte** du fichier de traduction devient du gras, puis {name}… est remplacé par des valeurs échappées
+ *  (le gras est appliqué avant : une valeur saisie ne peut pas en produire) */
 function fill(text: string, vars: Record<string, string | undefined>) {
   return esc(text)
-    .replace(/\{(\w+)\}/g, (_, k: string) => esc(vars[k] ?? ""))
-    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/\{(\w+)\}/g, (_, k: string) => esc(vars[k] ?? ""));
 }
+/** Objet de l'e-mail : texte brut, sans balise ni échappement */
+const plain = (text: string, vars: Record<string, string | undefined>) =>
+  text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? "");
+/** Seuls les liens https:// sont gardés dans le bouton */
+export const safeLink = (link: string | undefined) => (link && /^https:\/\/[^\s"'<>]+$/i.test(link) ? link : "#");
 
 export function renderEmail(kind: EmailKind, locale: Locale, theme: EmailTheme, vars: EmailVars) {
   const L = messages[locale].email;
@@ -59,8 +65,8 @@ export function renderEmail(kind: EmailKind, locale: Locale, theme: EmailTheme, 
   const action =
     kind === "code"
       ? `<tr><td style="padding:8px 28px 4px"><div style="background:${tintHex(A, 0.82)};border:1px solid ${tintHex(A, 0.55)};border-radius:10px;text-align:center;padding:16px 8px;font:700 32px/1 ${F};letter-spacing:.18em;color:${K.text}">${esc(vars.code ?? "")}</div></td></tr>`
-      : `<tr><td style="padding:8px 28px 4px"><a href="${esc(vars.link ?? "#")}" style="display:inline-block;background:${A};color:${onA};text-decoration:none;font:600 15px ${F};padding:13px 22px;border-radius:9px">${fill((m as { button: string }).button, v)}</a></td></tr>
-<tr><td style="padding:12px 28px 0;font:13px/1.5 ${F};color:${K.muted}">${esc(L.fallback)}<br><span style="color:${K.soft};word-break:break-all;text-decoration:underline">${esc(vars.link ?? "")}</span></td></tr>`;
+      : `<tr><td style="padding:8px 28px 4px"><a href="${esc(safeLink(vars.link))}" style="display:inline-block;background:${A};color:${onA};text-decoration:none;font:600 15px ${F};padding:13px 22px;border-radius:9px">${fill((m as { button: string }).button, v)}</a></td></tr>
+<tr><td style="padding:12px 28px 0;font:13px/1.5 ${F};color:${K.muted}">${esc(L.fallback)}<br><span style="color:${K.soft};word-break:break-all;text-decoration:underline">${esc(safeLink(vars.link))}</span></td></tr>`;
   const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${fill(m.subject, v)}</title></head>
 <body style="margin:0;padding:24px 12px;background:${K.foot}">
 <div style="display:none;max-height:0;overflow:hidden">${fill(m.preheader, v)}</div>
@@ -74,5 +80,5 @@ ${action}
 <tr><td style="padding:16px 28px 24px"><div style="border-top:1px solid ${K.line};padding-top:14px;font:13px/1.5 ${F};color:${K.muted}">${esc(L.ignore)}</div></td></tr>
 <tr><td style="background:${K.foot};padding:12px 28px;font:12px/1.5 ${F};color:${K.muted}">${esc(L.footer)}</td></tr>
 </table></td></tr></table></body></html>`;
-  return { subject: fill(m.subject, v).replace(/<\/?b>/g, ""), html };
+  return { subject: plain(m.subject, v), html };
 }

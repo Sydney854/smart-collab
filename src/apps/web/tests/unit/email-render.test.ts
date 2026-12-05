@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buttonContrast, DEFAULT_EMAIL_THEME, normalizeTheme, renderEmail } from "../../lib/email/render";
+import { buttonContrast, DEFAULT_EMAIL_THEME, normalizeTheme, renderEmail, safeLink } from "../../lib/email/render";
 
 const vars = { name: "Moussa <script>", code: "482 913", link: "https://exemple.test/x", inviter: "Aïcha Koné", company: "Boutique Démo", role: "Caissier" };
 
@@ -32,5 +32,21 @@ describe("e-mails, modèle C · Liseré latéral", () => {
     expect(subject).toBe("Your Smart Collab code: 482 913");
     expect(html).toContain("15 minutes");
     expect(html).toContain('lang="en"');
+  });
+});
+
+describe("liens et gras (contrôle de sécurité du 05/12/2026)", () => {
+  it("ne garde que les liens https:// dans le bouton", () => {
+    expect(safeLink("https://exemple.test/x")).toBe("https://exemple.test/x");
+    expect(safeLink("javascript:alert(1)")).toBe("#");
+    expect(safeLink("http://exemple.test")).toBe("#");
+    expect(safeLink(undefined)).toBe("#");
+    const { html } = renderEmail("reset", "fr", DEFAULT_EMAIL_THEME, { ...vars, link: "javascript:alert(1)" });
+    expect(html).not.toContain("javascript:");
+  });
+  it("une valeur saisie ne produit pas de gras ; l'objet est du texte brut", () => {
+    const { html, subject } = renderEmail("invite", "fr", DEFAULT_EMAIL_THEME, { ...vars, inviter: "**Pirate** & Co" });
+    expect(html).not.toContain("<b>Pirate</b>");
+    expect(subject).toContain("**Pirate** & Co");
   });
 });

@@ -1,5 +1,7 @@
 "use server";
 
+import { EMAIL_PALETTES } from "@smart-collab/ui/tokens";
+import { z } from "zod";
 import { authConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_EMAIL_THEME, type EmailTheme, normalizeTheme } from "./render";
@@ -16,10 +18,15 @@ export async function loadEmailTheme(): Promise<{ theme: EmailTheme; demo: boole
   return { theme: normalizeTheme(data), demo: false };
 }
 
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/).transform((s) => s.toLowerCase());
+const Input = z.object({ palette: z.enum([...(Object.keys(EMAIL_PALETTES) as [string, ...string[]]), "custom"]), primary: hex, accent: hex });
+
 export async function saveEmailTheme(input: EmailTheme): Promise<{ ok: boolean; demo?: boolean; theme?: EmailTheme }> {
-  const theme = normalizeTheme(input);
-  // Valeur reçue différente de la valeur valide : refus plutôt que remplacement silencieux
-  if (theme.palette !== input.palette || theme.primary !== input.primary?.toLowerCase() || theme.accent !== input.accent?.toLowerCase()) return { ok: false };
+  const parsed = Input.safeParse(input);
+  if (!parsed.success) return { ok: false };
+  const theme = normalizeTheme(parsed.data);
+  // Couleurs reçues différentes de celles de la palette : refus plutôt que remplacement silencieux
+  if (theme.primary !== parsed.data.primary || theme.accent !== parsed.data.accent) return { ok: false };
   if (!authConfigured) return { ok: true, demo: true, theme };
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_email_theme", { p_theme: theme });
