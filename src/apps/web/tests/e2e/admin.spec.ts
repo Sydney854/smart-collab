@@ -55,6 +55,35 @@ test("Adresse directe d'une rubrique : la fenêtre Paramètres s'ouvre sur la ru
   await expect(page.getByTestId("settings-menu")).toBeVisible();
 });
 
+test("Action rapide « Inviter une personne » : Paramètres déjà ouvert passe à Collaborateurs, après confirmation si une saisie n'est pas enregistrée", async ({ page, context, isMobile }) => {
+  test.skip(isMobile, "Fenêtres vérifiées sur ordinateur");
+  await context.addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
+  await page.goto("/?ecran=personalization");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByTestId("personalization-nav").locator("[data-section=email]").click();
+  await page.getByTestId("setting-email").locator("[data-palette=smart]").click();
+  const invite = async () => {
+    await page.keyboard.press("Control+k");
+    await page.getByTestId("search-dialog").getByRole("option", { name: "Inviter une personne" }).click();
+  };
+  // Saisie non enregistrée : confirmation ; « Retour » garde la rubrique et la saisie
+  await invite();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText("Modifications non enregistrées");
+  await dialog.getByRole("button", { name: "Retour" }).click();
+  await expect(page.getByTestId("settings-page")).toHaveAttribute("data-page", "personalization");
+  await expect(page.getByTestId("setting-email").locator("[data-palette=smart]")).toHaveAttribute("aria-checked", "true");
+  // Une demande refusée ne revient pas quand la fenêtre est recréée (passage en Liste)
+  await page.getByRole("radio", { name: "Mode Liste" }).first().click();
+  await page.getByRole("alertdialog").getByRole("button", { name: /Changer/ }).click();
+  await expect(page.getByTestId("settings-page")).toHaveAttribute("data-page", "personalization");
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  // Sans saisie en cours : passage direct à Collaborateurs, dans la même fenêtre
+  await invite();
+  await expect(page.getByTestId("settings-page")).toHaveAttribute("data-page", "people");
+  await expect(page.locator("[data-window]")).toHaveCount(0);
+});
+
 test("Collaborateurs et Profils et droits s'ouvrent depuis Paramètres, pareil dans les deux modes : ni menu, ni tuile (décision G5)", async ({ page, context, isMobile }) => {
   test.skip(isMobile, "Menu latéral vérifié sur ordinateur");
   await page.goto("/");

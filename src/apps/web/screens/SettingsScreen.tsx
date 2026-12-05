@@ -9,7 +9,7 @@ import { AuditScreen } from "./admin/AuditScreen";
 import { PeopleScreen } from "./admin/PeopleScreen";
 import { RolesScreen } from "./admin/RolesScreen";
 import { PersonalizationScreen } from "./PersonalizationScreen";
-import { clearSettingsRequest, onSettingsRequest, pendingSettingsPage } from "./settings/SettingsNav";
+import { onSettingsRequest, pendingSettingsPage, rememberSettingsPage } from "./settings/SettingsNav";
 
 /** Rubriques ouvertes depuis Paramètres, dans la même fenêtre (décision du 05/12/2026) */
 export type SettingsPage = "personalization" | "people" | "roles" | "audit";
@@ -35,6 +35,7 @@ export function SettingsScreen() {
   // Changement de rubrique en attente de confirmation (modifications non enregistrées) : vers le menu (null) ou une rubrique
   const [leaving, setLeaving] = useState<{ to: SettingsPage | null } | null>(null);
   const top = useRef<HTMLDivElement>(null);
+  const confirming = useRef(false);
   const groups = [
     // Personnalisation : chacun règle son apparence (rubriques de l'entreprise réservées à l'administrateur, dans l'écran)
     { id: "set-perso", title: t("personalization.title"), links: [{ key: "personalization" as const, icon: <PaletteIcon />, title: t("personalization.title"), hint: t("personalization.tile"), needs: "core.settings.view" }] },
@@ -55,7 +56,7 @@ export function SettingsScreen() {
   const current = links.find((l) => l.key === page);
 
   const go = (next: SettingsPage | null) => {
-    if (next !== pendingSettingsPage()) clearSettingsRequest(); // choix de la personne : la demande extérieure est servie
+    rememberSettingsPage(next); // retrouvée si la fenêtre est recréée (Liste ↔ Mosaïque, téléphone)
     setPage(next);
     top.current?.scrollIntoView({ block: "start" });
   };
@@ -100,12 +101,20 @@ export function SettingsScreen() {
         </div>
         <ConfirmDialog
           open={leaving !== null}
-          onOpenChange={(open) => !open && setLeaving(null)}
+          onOpenChange={(open) => {
+            if (open) return;
+            // « Retour » (pas la confirmation, qui ferme aussi la boîte) : on reste sur la rubrique ;
+            // une demande extérieure refusée ne revient pas plus tard
+            if (!confirming.current) rememberSettingsPage(page);
+            confirming.current = false;
+            setLeaving(null);
+          }}
           title={tu("title")}
           description={tu("switch")}
           confirmLabel={tu("switchConfirm")}
           danger
           onConfirm={() => {
+            confirming.current = true;
             const to = leaving?.to ?? null;
             setLeaving(null);
             go(to);

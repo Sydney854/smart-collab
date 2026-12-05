@@ -16,12 +16,15 @@ export function requestSettingsPage(page: SettingsPage) {
   for (const l of listeners) l();
 }
 
-/** Rubrique demandée, gardée tant que la fenêtre Paramètres est affichée (elle peut être recréée, ex. passage en plein écran sur téléphone) */
+/** Rubrique demandée ou affichée, gardée tant que la fenêtre Paramètres est affichée (elle peut être recréée, ex. passage en plein écran sur téléphone) */
 export const pendingSettingsPage = () => pending;
 
-/** La personne a choisi elle-même (tuile ou fil d'Ariane) : la demande est servie */
-export function clearSettingsRequest() {
-  pending = null;
+/**
+ * Rubrique réellement affichée (choix de la personne, demande servie ou refusée par « Retour ») : c'est elle qu'on
+ * retrouve si la fenêtre est recréée, sans prévenir personne.
+ */
+export function rememberSettingsPage(page: SettingsPage | null) {
+  pending = page;
 }
 
 /** Écoute les demandes tant que l'écran Paramètres est affiché ; renvoie la fonction pour arrêter */
