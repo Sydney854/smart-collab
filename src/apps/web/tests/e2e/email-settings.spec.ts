@@ -80,6 +80,9 @@ test("E-mails : alerte avant de quitter la rubrique ou de fermer sans enregistre
 
 test("E-mails en Mosaïque : la saisie survit à la réduction, fermer ou changer d'affichage demande confirmation", async ({ page, context, isMobile }) => {
   test.skip(isMobile, "La Mosaïque est réservée à l'ordinateur");
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await context.addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
   await page.goto("/?ecran=personalization");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
@@ -104,4 +107,24 @@ test("E-mails en Mosaïque : la saisie survit à la réduction, fermer ou change
   await dialog.getByRole("button", { name: "Retour" }).click();
   await expect(bar).toBeVisible();
   await expect(box.locator("[data-palette=smart]")).toHaveAttribute("aria-checked", "true");
+  // « Changer sans enregistrer » : passe en Liste ; revenir en Mosaïque ne redemande rien
+  await page.getByRole("radio", { name: "Mode Liste" }).first().click();
+  await dialog.getByRole("button", { name: "Changer sans enregistrer" }).click();
+  await expect(page.getByTestId("open-screens-bar")).toBeVisible();
+  await page.getByRole("radio", { name: "Mode Mosaïque" }).first().click();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(bar).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("Personnalisation se rouvre toujours sur Icônes (P2)", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Alt + F : clavier d'ordinateur");
+  await page.goto("/?ecran=personalization");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByTestId("personalization-nav").locator("[data-section=bars]").click();
+  await page.keyboard.press("Alt+f");
+  await expect(page.getByTestId("personalization-content")).toHaveCount(0);
+  await page.goto("/?ecran=personalization");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await expect(page.getByTestId("personalization-content")).toHaveAttribute("data-section", "icons");
 });

@@ -36,6 +36,7 @@ import { type ReactNode, useState } from "react";
 import { useCan } from "@/lib/permissions";
 import { EmailSettings } from "./EmailSettings";
 import { Choice } from "./settings/Choice";
+import { type Section, visibleSections } from "./settings/sections";
 import { Setting } from "./settings/Setting";
 import { BarIllustration, SizeIllustration, WeekIllustration, WizardIllustration } from "./settings/illustrations";
 import { WindowSettings } from "./WindowSettings";
@@ -45,8 +46,7 @@ const PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "pos", "stock", "purchas
 const PALETTE_PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "control", "finance", "reports", "sites"];
 
 /** Rubriques, dans l'ordre validé le 05/12/2026 */
-const SECTIONS = ["icons", "bars", "windows", "period", "wizard", "email"] as const;
-type Section = (typeof SECTIONS)[number];
+
 const SECTION_ICONS: Record<Section, ReactNode> = {
   icons: <LayoutGridIcon />,
   bars: <PanelBottomIcon />,
@@ -69,7 +69,7 @@ export function PersonalizationScreen() {
   const { iconStyle, iconPalette, iconSize, wizardLayout, barPosition, periodShortcuts, periodDefault, weekStart, set } = useAppearance();
   // Les couleurs des e-mails sont un réglage de l'entreprise : rubrique masquée sans le droit
   // Les réglages de l'entreprise (assistant, e-mails) : rubriques masquées sans le droit (décision du 05/12/2026, P1)
-  const sections = SECTIONS.filter((s) => (s !== "email" && s !== "wizard") || can("core.settings.manage"));
+  const sections = visibleSections(can);
   // Changer de rubrique avec des modifications non enregistrées : confirmation (décision du 05/12/2026, E3)
   const screenKey = useScreenKey() ?? "";
   const [pendingSection, setPendingSection] = useState<Section | null>(null);
