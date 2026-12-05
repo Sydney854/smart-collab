@@ -69,7 +69,9 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   /* Jetons Smart Collab sans équivalent shadcn */
-  --color-gold-strong: var(--sc-accent-strong);
+  /* Texte or (couleur principale foncée) : en mode clair, mélangé à l'encre pour rester lisible sur fond blanc
+     (contraste ≥ 4,5:1, décision R5 du 05/12/2026) ; inchangé en mode sombre */
+  --color-gold-strong: var(--sc-accent-text);
   --color-on-strong: var(--sc-on-strong);
   --color-ink-2: var(--sc-ink-2);
   --color-faint: var(--sc-faint);
@@ -81,6 +83,7 @@
   --color-blue-l: var(--sc-blue-l);
   --color-green: var(--sc-green);
   --color-green-l: var(--sc-green-l);
+  --color-green-strong: var(--sc-green-strong);
   --color-amber: var(--sc-amber);
   --color-amber-l: var(--sc-amber-l);
   --color-amber-strong: var(--sc-amber-strong);

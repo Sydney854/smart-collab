@@ -130,7 +130,9 @@ e-mails que Supabase enverrait lui-même (aucun parcours actuel ne le demande). 
 à un client : acheter un nom de domaine et le vérifier dans Resend.
 
 **E-mails envoyés par Smart Collab** (décision Q1 du 05/12/2026) : invitation (aux couleurs de l'entreprise), mot de passe
-oublié et « mot de passe modifié » (couleurs Smart Collab, page de connexion commune), modèle C, fabriqués par
+oublié et « mot de passe modifié » (communs à toutes les entreprises : palette par défaut, réglable seulement par l'équipe
+Smart Collab dans `app.settings`, clé `email_theme`, exemple dans la migration `20261205000500` ; décision R1), tous dans la langue
+du compte (R4), modèle C, fabriqués par
 `apps/web/lib/email/render.ts` et envoyés par `apps/web/lib/email/send.ts` (API HTTPS de Resend, aucun paquet ajouté).
 Variables Vercel, côté serveur seulement :
 - `RESEND_API_KEY` (**secrète**, collée par la cheffe de projet dans Vercel ; sans elle, « Mot de passe oublié » répond
@@ -139,8 +141,10 @@ Variables Vercel, côté serveur seulement :
 - `SC_SITE_URL` (facultative ; adresse des liens des e-mails, sinon l'adresse Vercel de la production ou de la branche).
 Pages : `/connexion/mot-de-passe-oublie` (lien valable 1 h, même réponse que l'adresse existe ou non, 3 demandes par
 e-mail et 10 par adresse réseau en 15 min, vérifiées et inscrites d'un seul bloc par `claim_password_reset` ; l'e-mail part après la réponse pour que sa durée ne révèle pas l'existence du compte) et `/connexion/nouveau-mot-de-passe` (le lien n'est consommé qu'à
-l'enregistrement ; toutes les sessions sont fermées — un appareil déjà ouvert le reste au plus jusqu'à l'expiration de son jeton d'accès, 1 h par défaut dans Supabase ; la double authentification reste demandée). Événements
-`password_reset_requested` et `password_changed` au journal des accès. Migration `20261205000400` ; tests
+l'enregistrement ; la personne choisit de déconnecter ou non ses autres appareils (R6 ; un appareil déconnecté peut rester ouvert jusqu'à l'expiration de son jeton d'accès, 1 h par défaut dans Supabase) ; la double authentification reste demandée). Événements
+`password_reset_requested` et `password_changed` au journal des accès. Jauge de solidité du mot de passe (R2, indicative). **Limite connue (R3)** : les mots de passe connus comme piratés ne sont pas
+encore refusés ; l'option « Leaked password protection » de Supabase sera activée avec l'offre Pro, avant la production.
+Migrations `20261205000400` et `20261205000500` ; tests
 `supabase/tests/99d_mot_de_passe_oublie.sql`, `apps/web/tests/e2e/password-reset.spec.ts`, `apps/web/tests/unit/site-url.test.ts`,
 `apps/web/tests/unit/email-send.test.ts`. Un envoi refusé ou impossible n'est écrit que dans les journaux du serveur (jamais la clé
 ni le contenu) : la personne voit toujours la même réponse, pour ne pas révéler si un compte existe.

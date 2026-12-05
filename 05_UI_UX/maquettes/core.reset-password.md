@@ -33,6 +33,13 @@ Référence visuelle seulement : la maquette Smart Collab reprend la disposition
 
 - **Enregistrer** : change le mot de passe, ferme toutes les autres sessions de l'utilisateur, inscrit l'événement au journal d'audit (`audit_log`), envoie l'e-mail « Votre mot de passe a été modifié » (avec le lien « Ce n'était pas moi »), puis ouvre `core.login` avec le message « Mot de passe modifié ». Lien de réinitialisation à usage unique, valable 1 heure.
 
+## Mise à jour du 05/12/2026 (réponses R2, R3, R4, R6)
+
+- Jauge de solidité sous le premier champ (5 niveaux, indicative), commune avec l'invitation (R2).
+- Case **« Déconnecter mes autres appareils »**, cochée par défaut : la personne choisit (R6).
+- E-mail « Votre mot de passe a été modifié » dans la langue du compte (R4), palette par défaut réglable par l'équipe Smart Collab (R1).
+- Limite connue : le refus des mots de passe piratés viendra avec l'option Supabase de l'offre Pro, avant la production (R3).
+
 ## États
 
 - **Vide** : deux champs vides, règles affichées en gris.

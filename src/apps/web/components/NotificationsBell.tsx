@@ -30,7 +30,7 @@ function saveIds(key: string, ids: string[]) {
 }
 
 const TONES: Record<NotificationItem["kind"], { icon: React.ReactNode; className: string }> = {
-  appInstalled: { icon: <CheckIcon />, className: "bg-green-l text-green" },
+  appInstalled: { icon: <CheckIcon />, className: "bg-green-l text-green-strong" },
   appUninstalled: { icon: <PackageMinusIcon />, className: "bg-amber-l text-amber" },
   invitationAccepted: { icon: <UserPlusIcon />, className: "bg-blue-l text-blue" },
   trialEnds: { icon: <HourglassIcon />, className: "bg-purple-l text-purple" },

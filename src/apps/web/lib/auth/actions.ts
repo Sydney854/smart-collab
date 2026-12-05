@@ -5,7 +5,7 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { safeNext } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { DEFAULT_EMAIL_THEME, renderEmail } from "@/lib/email/render";
+import { normalizeTheme, renderEmail } from "@/lib/email/render";
 import { emailConfigured, sendEmail } from "@/lib/email/send";
 import { siteUrl } from "@/lib/site-url";
 import { requestInfo } from "./request-info";
@@ -282,6 +282,15 @@ export async function joinFromInvitation(token: string): Promise<AuthResult> {
 
 const lang = z.enum(["fr", "en"]).catch("fr");
 
+/**
+ * Couleurs des e-mails communs à toutes les entreprises (mot de passe oublié, mot de passe modifié ; décision R1) :
+ * palette par défaut, ou celle réglée par l'équipe Smart Collab dans les réglages de la plateforme.
+ */
+async function platformTheme(admin: Admin) {
+  const { data } = await admin.rpc("platform_email_theme");
+  return normalizeTheme(data);
+}
+
 /** Compte Smart Collab de cette adresse (nom, langue, entreprise courante pour le journal), ou null */
 async function accountOf(admin: Admin, email: string) {
   const { data } = await admin.from("users").select("full_name, locale, current_tenant_id, is_active").eq("email", email).maybeSingle();
@@ -313,20 +322,21 @@ export async function requestPasswordReset(input: { email: string }, locale: str
   if (!claimed) return { error: "tooMany" };
   // Lien et envoi après la réponse : la durée de la réponse ne dit pas si le compte existe
   if (account?.is_active) {
-    const fr = lang.parse(locale);
+    // Langue du compte (décision R4), celle de la page si elle n'est pas connue
+    const mailLang = account.locale ?? lang.parse(locale);
     after(async () => {
       const { data, error } = await admin.auth.admin.generateLink({ type: "recovery", email });
       const token = data?.properties?.hashed_token;
       if (error || !token) return;
       const link = `${siteUrl()}/connexion/nouveau-mot-de-passe?jeton=${encodeURIComponent(token)}`;
-      const mail = renderEmail("reset", fr, DEFAULT_EMAIL_THEME, { name: account.full_name, link });
+      const mail = renderEmail("reset", mailLang, await platformTheme(admin), { name: account.full_name, link });
       await sendEmail({ to: email, subject: mail.subject, html: mail.html });
     });
   }
   return { sent: true };
 }
 
-const newPassword = z.object({ token: z.string().min(10).max(200), password: z.string().min(MIN_PASSWORD).max(200) });
+const newPassword = z.object({ token: z.string().min(10).max(200), password: z.string().min(MIN_PASSWORD).max(200), signOutOthers: z.boolean() });
 
 /**
  * Enregistre le nouveau mot de passe : le lien est vérifié (et consommé) seulement ici, pas à l'ouverture de la page
@@ -334,7 +344,7 @@ const newPassword = z.object({ token: z.string().min(10).max(200), password: z.s
  * est inscrit au journal des accès et l'e-mail « Votre mot de passe a été modifié » part ; retour à la connexion.
  * La double authentification reste demandée à la prochaine connexion.
  */
-export async function resetPassword(input: { token: string; password: string }, locale: string): Promise<AuthResult> {
+export async function resetPassword(input: { token: string; password: string; signOutOthers: boolean }, locale: string): Promise<AuthResult> {
   const parsed = newPassword.safeParse(input);
   if (!parsed.success) return { error: "invalid" };
   const admin = createAdminClient();
@@ -354,9 +364,10 @@ export async function resetPassword(input: { token: string; password: string }, 
     await supabase.auth.signOut({ scope: "local" });
     return { error: updateError.code === "weak_password" || updateError.code === "same_password" ? "weakPassword" : "unavailable" };
   }
-  await supabase.auth.signOut({ scope: "global" });
+  // La personne choisit de déconnecter ou non ses autres appareils (décision R6) ; cette session-ci se ferme toujours
+  await supabase.auth.signOut({ scope: parsed.data.signOutOthers ? "global" : "local" });
   await record(admin, user.email, "password_changed", account.current_tenant_id);
-  const mail = renderEmail("changed", account.locale ?? lang.parse(locale), DEFAULT_EMAIL_THEME, {
+  const mail = renderEmail("changed", account.locale ?? lang.parse(locale), await platformTheme(admin), {
     name: account.full_name,
     link: `${siteUrl()}/connexion/mot-de-passe-oublie`,
   });

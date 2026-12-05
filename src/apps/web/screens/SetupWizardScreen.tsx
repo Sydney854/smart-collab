@@ -129,7 +129,7 @@ export function SetupWizardScreen() {
                   {tm(`${m.key}.desc`)}
                 </p>
                 {m.core && (
-                  <p className="mt-0.5 text-xs font-semibold text-green">
+                  <p className="mt-0.5 text-xs font-semibold text-green-strong">
                     {t("alwaysOn")}
                   </p>
                 )}

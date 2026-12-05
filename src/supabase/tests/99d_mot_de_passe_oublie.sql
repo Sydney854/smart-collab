@@ -22,6 +22,10 @@ do $$ begin
   assert (select count(*) from public.access_log where email = 'carla@demo-a.test') = 3, 'Demande refusée inscrite ou demande manquante';
   perform public.record_access('alice@demo-a.test', 'password_changed', 'aaaaaaaa-0000-0000-0000-000000000001');
   assert (select count(*) from public.access_log where event = 'password_changed') = 1, 'Changement de mot de passe non tracé';
+  -- Couleurs des e-mails communs (R1) : vides par défaut, réglées par l'équipe Smart Collab dans app.settings
+  assert public.platform_email_theme() is null, 'Couleurs de plateforme présentes sans réglage';
+  insert into app.settings (key, value) values ('email_theme', '{"palette":"smart","primary":"#16213a","accent":"#d19a2e"}');
+  assert public.platform_email_theme() ->> 'palette' = 'smart', 'Couleurs de plateforme non lues';
 end $$;
 -- Fonction réservée au serveur
 set local role authenticated;
@@ -29,6 +33,8 @@ do $$ begin
   begin perform public.reset_limited('alice@demo-a.test', null); assert false, 'reset_limited ouvert aux comptes connectés';
   exception when insufficient_privilege then null; end;
   begin perform public.claim_password_reset('alice@demo-a.test', null); assert false, 'claim_password_reset ouvert aux comptes connectés';
+  exception when insufficient_privilege then null; end;
+  begin perform public.platform_email_theme(); assert false, 'Couleurs de la plateforme lisibles par une entreprise';
   exception when insufficient_privilege then null; end;
 end $$;
 reset role;

@@ -10,7 +10,7 @@ import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator,
 const TONES = {
   gold: "bg-primary/15 text-gold-strong",
   blue: "bg-blue-l text-blue",
-  green: "bg-green-l text-green",
+  green: "bg-green-l text-green-strong",
   amber: "bg-amber-l text-amber",
   red: "bg-red-l text-red",
   purple: "bg-purple-l text-purple",
@@ -61,7 +61,7 @@ export function KpiCard({ label, value, delta, hint, icon, tone = "gold", onClic
       {(delta !== undefined || hint) && (
         <CardFooter className="gap-2 text-sm">
           {delta !== undefined && (
-            <Badge variant="outline" className={up ? "text-green" : "text-red"}>
+            <Badge variant="outline" className={up ? "text-green-strong" : "text-red"}>
               {up ? <TrendingUpIcon /> : <TrendingDownIcon />}
               {up ? "+" : "−"}
               {format.number(Math.abs(delta), { maximumFractionDigits: 1 })} %

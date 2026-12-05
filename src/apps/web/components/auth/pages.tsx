@@ -22,6 +22,7 @@ import {
 import { AuthLayout, FormError } from "./AuthLayout";
 import { LoginForm } from "./LoginForm";
 import { PasswordInput } from "./PasswordInput";
+import { PasswordStrength } from "./PasswordStrength";
 
 const MIN_PASSWORD = 10;
 
@@ -331,6 +332,7 @@ export function InvitationPage({ view }: { view: InvitationView }) {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="inv-password">{t("password")}</Label>
           <PasswordInput id="inv-password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordStrength password={password} />
           <p className="text-xs text-muted-foreground">{t("passwordRule", { min: MIN_PASSWORD })}</p>
         </div>
         <div className="flex flex-col gap-1.5">

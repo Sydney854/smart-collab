@@ -30,7 +30,7 @@ export function NetworkStatus({ pendingCount = 0, className = "" }: { pendingCou
   const label = `${online ? t("online") : t("offline")}${pendingCount > 0 ? ` · ${t("pending", { count: pendingCount })}` : ""}`;
   return (
     <span role="status" aria-live="polite" aria-label={label} title={label} data-network={online ? "online" : "offline"} className={`inline-grid shrink-0 place-items-center ${className}`}>
-      {online ? <Wifi className="size-4 text-green" aria-hidden /> : <WifiOff className="size-4 text-amber" aria-hidden />}
+      {online ? <Wifi className="size-4 text-green-strong" aria-hidden /> : <WifiOff className="size-4 text-amber" aria-hidden />}
     </span>
   );
 }

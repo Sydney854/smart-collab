@@ -102,7 +102,7 @@ function AppStoreDemo() {
                     <ClockIcon className="size-3" aria-hidden /> {t("upcoming")}
                   </span>
                 ) : isInstalled ? (
-                  <span data-status="installed" className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-green-l px-2.5 py-1 text-xs font-semibold text-green">
+                  <span data-status="installed" className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-green-l px-2.5 py-1 text-xs font-semibold text-green-strong">
                     <CheckIcon className="size-3.5" aria-hidden /> {t("installed")}
                   </span>
                 ) : (

@@ -49,7 +49,7 @@ export function LoginForm({ next, changed }: { next: string; changed?: boolean }
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4" data-testid="login-form">
       {changed && !error && (
-        <p className="rounded-lg bg-green-l p-2 text-sm text-green" role="status" data-testid="password-changed">
+        <p className="rounded-lg bg-green-l p-2 text-sm text-green-strong" role="status" data-testid="password-changed">
           {t("reset.done")}
         </p>
       )}

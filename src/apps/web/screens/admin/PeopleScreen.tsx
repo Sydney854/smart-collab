@@ -213,7 +213,7 @@ export function PeopleScreen() {
           </DialogHeader>
           {link ? (
             <div className="flex flex-col gap-2">
-              <p className={`rounded-lg p-2 text-sm ${emailed ? "bg-green-l text-green" : "bg-amber-l text-amber-strong"}`} data-testid="invite-emailed" role="status">
+              <p className={`rounded-lg p-2 text-sm ${emailed ? "bg-green-l text-green-strong" : "bg-amber-l text-amber-strong"}`} data-testid="invite-emailed" role="status">
                 {emailed ? t("inviteEmailed", { email: form.email }) : t("inviteNotEmailed")}
               </p>
               <p className="text-sm">{t("inviteLink")}</p>

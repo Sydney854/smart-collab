@@ -637,7 +637,7 @@
     "emailError": "Enregistrement refusé. Vos choix restent affichés ; rien n'a été modifié.",
     "emailPreview": "Aperçu de l'e-mail",
     "emailSubject": "Objet : {subject}",
-    "emailNotYet": "Smart Collab envoie l'invitation aux couleurs de l'entreprise. « Mot de passe oublié » et « Mot de passe modifié » partent depuis la page de connexion commune, aux couleurs Smart Collab ; le code de vérification n'est pas encore utilisé.",
+    "emailNotYet": "Smart Collab envoie l'invitation aux couleurs choisies ici. « Mot de passe oublié » et « Mot de passe modifié » sont communs à toutes les entreprises : ils partent avec la palette par défaut, réglable seulement par l'équipe Smart Collab. Le code de vérification n'est pas encore utilisé.",
     "emailLowPrimary": "Couleur principale trop claire : le nom « Smart Collab » sera peu lisible sur fond blanc ({ratio}:1). Choisissez une couleur plus foncée.",
     "emailFrom": "De : Smart Collab · {preheader}",
     "emailSampleRole": "Caissier",
@@ -845,7 +845,18 @@
       "newLink": "Demander un nouveau lien",
       "done": "Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.",
       "offline": "Enregistrement impossible sans réseau.",
-      "config": "Enregistrement indisponible : configuration du serveur incomplète."
+      "config": "Enregistrement indisponible : configuration du serveur incomplète.",
+      "signOutOthers": "Déconnecter mes autres appareils",
+      "signOutOthersHint": "Recommandé si vous pensez que quelqu'un d'autre a utilisé votre compte."
+    },
+    "strength": {
+      "label": "Solidité",
+      "0": "Très faible",
+      "1": "Faible",
+      "2": "Moyenne",
+      "3": "Bonne",
+      "4": "Excellente",
+      "tip": "Plus long, avec majuscules, chiffres et symboles, c'est plus sûr."
     }
   },
   "admin": {
@@ -1358,7 +1369,7 @@
       "subject": "Votre mot de passe a été modifié",
       "preheader": "Si ce n'était pas vous, protégez votre compte maintenant.",
       "title": "Mot de passe modifié",
-      "intro": "Le mot de passe de votre compte Smart Collab vient d'être modifié. Toutes vos sessions ouvertes ont été fermées.",
+      "intro": "Le mot de passe de votre compte Smart Collab vient d'être modifié.",
       "button": "Ce n'était pas moi",
       "validity": "Si vous êtes à l'origine de ce changement, vous n'avez rien à faire.",
       "ignore": "Ce n'était pas vous ? Le bouton ci-dessus vous permet de demander tout de suite un lien pour choisir un nouveau mot de passe ; prévenez ensuite votre administrateur."

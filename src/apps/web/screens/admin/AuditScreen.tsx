@@ -27,7 +27,7 @@ const KIND_OF: Record<string, string> = {
   tenant: "company",
 };
 const ACTION_TONE: Record<string, string> = {
-  install: "bg-green-l text-green", accept: "bg-green-l text-green",
+  install: "bg-green-l text-green-strong", accept: "bg-green-l text-green-strong",
   uninstall: "bg-red-l text-red", cancel: "bg-red-l text-red",
   update: "bg-blue-l text-blue", configure: "bg-blue-l text-blue",
   create: "bg-primary/15 text-gold-strong", replay: "bg-amber-l text-amber-strong",
@@ -197,7 +197,7 @@ export function AuditScreen() {
                 <span className="break-words">{value(row.r.oldValue)}</span>
               </div>
               <div className="rounded-lg border border-transparent bg-green-l p-2">
-                <span className="block text-xs font-semibold text-green">{t("after")}</span>
+                <span className="block text-xs font-semibold text-green-strong">{t("after")}</span>
                 <span className="break-words">{value(row.r.newValue)}</span>
               </div>
             </dd>

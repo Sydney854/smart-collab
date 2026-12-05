@@ -35,7 +35,7 @@ export function AppCard({ name, description, category, icon, installed, included
         </div>
         <CardAction>
           {installed ? (
-            <Badge variant="secondary" className="bg-green-l text-green">
+            <Badge variant="secondary" className="bg-green-l text-green-strong">
               <CheckCircle2Icon /> {t("installed")}
             </Badge>
           ) : !included ? (

@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@smart-collab/ui/components/ui/button";
+import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
 import { Input } from "@smart-collab/ui/components/ui/input";
 import { Label } from "@smart-collab/ui/components/ui/label";
 import { CheckIcon, MailCheckIcon } from "lucide-react";
@@ -15,6 +16,7 @@ import { z } from "zod";
 import { type AuthResult, requestPasswordReset, resetPassword } from "@/lib/auth/actions";
 import { AuthLayout, FormError } from "./AuthLayout";
 import { PasswordInput } from "./PasswordInput";
+import { PasswordStrength } from "./PasswordStrength";
 
 // 10 caractères (décision Q5a du 26/11) ; réglable par l'entreprise avec Paramètres → Sécurité
 const MIN_PASSWORD = 10;
@@ -51,7 +53,7 @@ export function ForgotPasswordPage() {
     <AuthLayout title={t("forgot.title")} subtitle={sent ? undefined : t("forgot.hint")}>
       {sent ? (
         <div className="flex flex-col gap-4" data-testid="forgot-sent">
-          <p className="flex items-start gap-2 rounded-lg bg-green-l p-3 text-sm text-green" role="status">
+          <p className="flex items-start gap-2 rounded-lg bg-green-l p-3 text-sm text-green-strong" role="status">
             <MailCheckIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
             {t("forgot.sent")}
           </p>
@@ -84,6 +86,8 @@ export function ResetPasswordPage({ token }: { token: string }) {
   const [error, setError] = useState<AuthResult["error"]>();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  // Déconnecter les autres appareils : proposé, coché par défaut (décision R6)
+  const [signOutOthers, setSignOutOthers] = useState(true);
   const [tried, setTried] = useState(false);
   const longEnough = password.length >= MIN_PASSWORD;
   const same = password.length > 0 && password === confirm;
@@ -94,7 +98,7 @@ export function ResetPasswordPage({ token }: { token: string }) {
     if (!longEnough || !same) return;
     if (!navigator.onLine) return void toast.error(t("reset.offline"));
     startTransition(async () => {
-      const result = await resetPassword({ token, password }, locale);
+      const result = await resetPassword({ token, password, signOutOthers }, locale);
       if (result.error) setError(result.error);
       else if (result.redirect) {
         router.replace(result.redirect);
@@ -104,7 +108,7 @@ export function ResetPasswordPage({ token }: { token: string }) {
   };
   // Règles affichées en clair : grises au départ, vertes quand respectées, rouges après un essai manqué
   const rule = (ok: boolean, text: string, id: string) => (
-    <li data-rule={id} data-ok={ok} className={`flex items-center gap-1.5 text-xs ${ok ? "text-green" : tried ? "text-destructive" : "text-muted-foreground"}`}>
+    <li data-rule={id} data-ok={ok} className={`flex items-center gap-1.5 text-xs ${ok ? "text-green-strong" : tried ? "text-destructive" : "text-muted-foreground"}`}>
       <CheckIcon className={`size-3.5 ${ok ? "" : "opacity-30"}`} aria-hidden />
       {text}
     </li>
@@ -128,6 +132,7 @@ export function ResetPasswordPage({ token }: { token: string }) {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="reset-password">{t("reset.password")}</Label>
           <PasswordInput id="reset-password" autoComplete="new-password" autoFocus disabled={pending} value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordStrength password={password} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="reset-confirm">{t("reset.confirm")}</Label>
@@ -137,6 +142,13 @@ export function ResetPasswordPage({ token }: { token: string }) {
           {rule(longEnough, t("passwordRule", { min: MIN_PASSWORD }), "length")}
           {rule(same, t("reset.ruleSame"), "same")}
         </ul>
+        <div className="flex items-start gap-2">
+          <Checkbox id="reset-others" checked={signOutOthers} onCheckedChange={(v) => setSignOutOthers(v === true)} disabled={pending} data-testid="reset-others" />
+          <div className="grid gap-0.5">
+            <Label htmlFor="reset-others" className="font-normal">{t("reset.signOutOthers")}</Label>
+            <p className="text-xs text-muted-foreground">{t("reset.signOutOthersHint")}</p>
+          </div>
+        </div>
         <Button type="submit" className="max-sm:h-11" disabled={pending}>
           {pending ? t("reset.saving") : t("reset.save")}
         </Button>

@@ -41,6 +41,14 @@ test("nouveau mot de passe : règles en clair, lien absent ou faux refusé avec 
   await form.getByLabel("Confirmez le mot de passe").fill("un-long-mot-de-passe");
   await expect(form.locator("[data-rule=length]")).toHaveAttribute("data-ok", "true");
   await expect(form.locator("[data-rule=same]")).toHaveAttribute("data-ok", "true");
+  // Jauge de solidité (R2) et choix de déconnecter les autres appareils, coché par défaut (R6)
+  await expect(form.getByTestId("password-strength")).toContainText("Solidité : ");
+  await form.getByLabel("Nouveau mot de passe").fill("Mangue-Rouge-Plateau-7");
+  await form.getByLabel("Confirmez le mot de passe").fill("Mangue-Rouge-Plateau-7");
+  await expect(form.getByTestId("password-strength")).toHaveAttribute("data-score", "4");
+  await expect(form.getByTestId("reset-others")).toHaveAttribute("data-state", "checked");
+  await form.getByText("Déconnecter mes autres appareils").click();
+  await expect(form.getByTestId("reset-others")).toHaveAttribute("data-state", "unchecked");
   await form.getByRole("button", { name: "Enregistrer" }).click();
   // Sans serveur configuré : refus clair, jamais de changement silencieux
   await expect(page.getByTestId("form-error")).toHaveText("Enregistrement indisponible : configuration du serveur incomplète.");

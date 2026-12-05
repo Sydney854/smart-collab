@@ -37,6 +37,7 @@ export const COLOR_TOKENS = [
   "blue-l",
   "green",
   "green-l",
+  "green-strong",
   "amber",
   "amber-l",
   "amber-strong",
@@ -77,6 +78,8 @@ export const colors: Record<ThemeMode, Record<ColorToken, string>> = {
     "blue-l": "#e8f0fe",
     green: "#10b981",
     "green-l": "#e6f8f1",
+    // Texte vert lisible sur fond clair (contraste ≥ 4,5:1, décision R5 du 05/12/2026)
+    "green-strong": "#047857",
     amber: "#f59e0b",
     "amber-l": "#fef4e2",
     // Texte orange lisible sur fond clair (contraste AA), pour les alertes
@@ -113,6 +116,7 @@ export const colors: Record<ThemeMode, Record<ColorToken, string>> = {
     "blue-l": "#13233f",
     green: "#34d399",
     "green-l": "#0f2e26",
+    "green-strong": "#34d399",
     amber: "#fbbf24",
     "amber-l": "#33270f",
     "amber-strong": "#fbbf24",
@@ -230,8 +234,9 @@ export function cssVariables(accent: AccentPreset = DEFAULT_ACCENT): string {
   };
   const semantic = Object.fromEntries(Object.entries(SHADCN_MAPPING).map(([name, token]) => [name, `var(--sc-${token})`]));
   return [
-    block(":root", { ...common, ...prefixed(resolveColors("light", accent)), ...semantic }),
-    block(':root[data-theme="dark"]', prefixed(resolveColors("dark", accent))),
+    // Texte « or » : en mode clair, couleur principale foncée mélangée à l'encre (contraste ≥ 4,5:1, décision R5 du 05/12/2026)
+    block(":root", { ...common, ...prefixed(resolveColors("light", accent)), ...semantic, "sc-accent-text": "color-mix(in oklab, var(--sc-accent-strong) 62%, var(--sc-ink))" }),
+    block(':root[data-theme="dark"]', { ...prefixed(resolveColors("dark", accent)), "sc-accent-text": "var(--sc-accent-strong)" }),
     ':root { color-scheme: light; }\n:root[data-theme="dark"] { color-scheme: dark; }',
   ].join("\n");
 }

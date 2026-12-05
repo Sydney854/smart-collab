@@ -55,6 +55,9 @@ Dernière mise à jour : 26/11/2026.
 | Les écrans de réglages s'ouvrent toujours sur leur première rubrique, sans mémoire de la dernière ouverte (comme les fenêtres) | Personnalisation → Icônes (05/12) |
 | Un comportement ajouté à une rubrique de Paramètres (clavier, alerte de modifications non enregistrées) vaut pour toutes les rubriques, pas pour une seule | Alerte « non enregistré » et flèches du clavier (05/12) |
 | Pour un réglage à plusieurs cases, un aperçu réel qui suit les réglages vaut mieux que des dessins figés | Barre de période (05/12) |
+| Ce qui est commun à toutes les entreprises (page de connexion, e-mails envoyés avant de savoir de quelle entreprise il s'agit) garde le modèle par défaut et se règle par l'équipe Smart Collab, pas par une entreprise | Couleurs des e-mails de mot de passe (05/12) |
+| Les e-mails suivent la langue du compte de la personne, quel que soit le type d'e-mail | R4 (05/12) |
+| Un choix qui touche la sécurité de la personne elle-même lui est proposé au moment de l'action plutôt qu'imposé | Déconnecter ou non les autres appareils au changement de mot de passe (05/12) |
 
 ## 4. Recommandations déjà acceptées (repères)
 

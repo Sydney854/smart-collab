@@ -87,7 +87,7 @@ export function StoreLive({ initial }: { initial: StoreData }) {
         <LockIcon className="size-3" aria-hidden /> {t("alwaysOn")}
       </span>
     ) : a.status === "installed" ? (
-      <span className="inline-flex items-center gap-1 rounded-lg bg-green-l px-2.5 py-1 text-xs font-semibold text-green">
+      <span className="inline-flex items-center gap-1 rounded-lg bg-green-l px-2.5 py-1 text-xs font-semibold text-green-strong">
         <CheckIcon className="size-3.5" aria-hidden /> {t("installed")}
       </span>
     ) : a.status === "archived" ? (
@@ -293,7 +293,7 @@ export function StoreLive({ initial }: { initial: StoreData }) {
                   .filter((i) => !i.installed)
                   .map((i) => (
                     <li key={i.id} className="flex items-center gap-2">
-                      <CheckIcon className="size-4 text-green" aria-hidden /> {name(i)}
+                      <CheckIcon className="size-4 text-green-strong" aria-hidden /> {name(i)}
                     </li>
                   ))}
               </ul>

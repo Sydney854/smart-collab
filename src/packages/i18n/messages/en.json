@@ -637,7 +637,7 @@
     "emailError": "Save refused. Your choices are still shown; nothing was changed.",
     "emailPreview": "Email preview",
     "emailSubject": "Subject: {subject}",
-    "emailNotYet": "Smart Collab sends the invitation in your company colours. “Forgot password” and “Password changed” are sent from the shared sign-in page, in Smart Collab colours; the verification code is not used yet.",
+    "emailNotYet": "Smart Collab sends the invitation in the colours chosen here. “Forgot password” and “Password changed” are shared by all companies: they use the default palette, which only the Smart Collab team can change. The verification code is not used yet.",
     "emailLowPrimary": "Primary colour too light: the name “Smart Collab” will be hard to read on white ({ratio}:1). Choose a darker colour.",
     "emailFrom": "From: Smart Collab · {preheader}",
     "emailSampleRole": "Cashier",
@@ -845,7 +845,18 @@
       "newLink": "Request a new link",
       "done": "Password changed. Sign in with your new password.",
       "offline": "Cannot save without a network connection.",
-      "config": "Saving unavailable: server configuration incomplete."
+      "config": "Saving unavailable: server configuration incomplete.",
+      "signOutOthers": "Sign out my other devices",
+      "signOutOthersHint": "Recommended if you think someone else has used your account."
+    },
+    "strength": {
+      "label": "Strength",
+      "0": "Very weak",
+      "1": "Weak",
+      "2": "Fair",
+      "3": "Good",
+      "4": "Excellent",
+      "tip": "Longer, with capitals, digits and symbols, is safer."
     }
   },
   "admin": {
@@ -1358,7 +1369,7 @@
       "subject": "Your password was changed",
       "preheader": "If this wasn't you, secure your account now.",
       "title": "Password changed",
-      "intro": "The password of your Smart Collab account has just been changed. All your open sessions have been closed.",
+      "intro": "The password of your Smart Collab account has just been changed.",
       "button": "This wasn't me",
       "validity": "If you made this change, there is nothing to do.",
       "ignore": "Wasn't you? The button above lets you request a link right away to choose a new password; then tell your administrator."
