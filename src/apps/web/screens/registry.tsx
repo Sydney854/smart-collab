@@ -20,14 +20,10 @@ import {
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { useCan, useInstalled } from "@/lib/permissions";
-import { AuditScreen } from "./admin/AuditScreen";
-import { PeopleScreen } from "./admin/PeopleScreen";
-import { RolesScreen } from "./admin/RolesScreen";
 import { AppStoreScreen } from "./AppStoreScreen";
 import { ComponentsScreen } from "./ComponentsScreen";
 import { DashboardScreen } from "./DashboardScreen";
 import { PlannedScreen } from "./PlannedScreen";
-import { PersonalizationScreen } from "./PersonalizationScreen";
 import { SettingsScreen } from "./SettingsScreen";
 import { SetupWizardScreen } from "./SetupWizardScreen";
 
@@ -64,11 +60,11 @@ export function useScreens(): ScreenDef[] {
       { key: "apps", label: t("apps"), description: d("apps"), icon: <AppWindowIcon />, moduleIcon: "apps", render: () => <AppStoreScreen />, needs: "core.apps.view" },
       { key: "settings", label: t("settings"), description: d("settings"), icon: <SettingsIcon />, moduleIcon: "settings", render: () => <SettingsScreen />, needs: "core.settings.view" },
       // Administration : ouverte depuis Paramètres, de la même façon en Liste et en Mosaïque (décision G5) ; ni menu, ni tuile
-      { key: "people", label: t("people"), description: d("people"), icon: <UsersIcon />, hidden: true, render: () => <PeopleScreen />, needs: "core.users.view" },
-      { key: "roles", label: t("roles"), description: d("roles"), icon: <ShieldCheckIcon />, hidden: true, render: () => <RolesScreen />, needs: "core.roles.view" },
+      { key: "people", label: t("people"), description: d("people"), icon: <UsersIcon />, hidden: true, render: () => <SettingsScreen initial="people" />, needs: "core.users.view" },
+      { key: "roles", label: t("roles"), description: d("roles"), icon: <ShieldCheckIcon />, hidden: true, render: () => <SettingsScreen initial="roles" />, needs: "core.roles.view" },
       // Personnalisation (décision du 05/12/2026) : ouverte par la tuile de Paramètres, ni menu ni tuile de la mosaïque
-      { key: "personalization", label: t("personalization"), description: d("personalization"), icon: <PaletteIcon />, hidden: true, render: () => <PersonalizationScreen />, needs: "core.settings.view" },
-      { key: "audit", label: t("audit"), description: d("audit"), icon: <ScrollTextIcon />, hidden: true, render: () => <AuditScreen />, needs: "core.audit.view" },
+      { key: "personalization", label: t("personalization"), description: d("personalization"), icon: <PaletteIcon />, hidden: true, render: () => <SettingsScreen initial="personalization" />, needs: "core.settings.view" },
+      { key: "audit", label: t("audit"), description: d("audit"), icon: <ScrollTextIcon />, hidden: true, render: () => <SettingsScreen initial="audit" />, needs: "core.audit.view" },
       { key: "setup", label: t("setup"), description: d("setup"), icon: <ListChecksIcon />, hidden: true, render: () => <SetupWizardScreen /> },
       { key: "components", label: t("components"), description: d("components"), icon: <ComponentIcon />, moduleIcon: "components", hidden: true, render: () => <ComponentsScreen /> },
     ];

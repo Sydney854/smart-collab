@@ -42,7 +42,7 @@ test("nouveau mot de passe : règles en clair, lien absent ou faux refusé avec 
   await expect(form.locator("[data-rule=length]")).toHaveAttribute("data-ok", "true");
   await expect(form.locator("[data-rule=same]")).toHaveAttribute("data-ok", "true");
   // Jauge de solidité (R2) et choix de déconnecter les autres appareils, coché par défaut (R6)
-  await expect(form.getByTestId("password-strength")).toContainText("Solidité : ");
+  await expect(form.getByTestId("password-strength")).toContainText(/^Solidité : /);
   await form.getByLabel("Nouveau mot de passe").fill("Mangue-Rouge-Plateau-7");
   await form.getByLabel("Confirmez le mot de passe").fill("Mangue-Rouge-Plateau-7");
   await expect(form.getByTestId("password-strength")).toHaveAttribute("data-score", "4");
@@ -77,6 +77,8 @@ test("message « Mot de passe modifié » sur la connexion, et pages en anglais,
   await page.goto(`/connexion/nouveau-mot-de-passe?jeton=${"c".repeat(56)}`);
   await ready(page);
   await expect(page.getByRole("heading", { level: 1, name: "New password" })).toBeVisible();
+  await page.getByLabel("New password").fill("Mango-Red-Plateau-7");
+  await expect(page.getByTestId("password-strength")).toContainText("Strength: Excellent");
   for (const fr of ["Nouveau mot de passe", "Enregistrer", "Retour à la connexion"]) await expect(page.getByText(fr)).toHaveCount(0);
   expect(errors).toEqual([]);
 });

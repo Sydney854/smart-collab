@@ -851,6 +851,7 @@
     },
     "strength": {
       "label": "Solidité",
+      "value": "Solidité : {level}",
       "0": "Très faible",
       "1": "Faible",
       "2": "Moyenne",

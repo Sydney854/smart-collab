@@ -19,8 +19,7 @@ export function PasswordStrength({ password }: { password: string }) {
       </div>
       <p className="flex flex-wrap justify-between gap-x-2 text-xs" aria-live="polite">
         <span className={password ? `font-medium ${TEXT[score]}` : "text-muted-foreground"}>
-          {t("label")}
-          {password ? ` : ${t(String(score))}` : ""}
+          {password ? t("value", { level: t(String(score)) }) : t("label")}
         </span>
         {password && score < 3 && <span className="text-muted-foreground">{t("tip")}</span>}
       </p>

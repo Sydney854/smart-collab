@@ -78,6 +78,23 @@ test("E-mails : alerte avant de quitter la rubrique ou de fermer sans enregistre
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
 });
 
+test("E-mails : le fil d'Ariane « Paramètres » demande confirmation si la saisie n'est pas enregistrée", async ({ page }) => {
+  await page.goto("/?ecran=settings");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.locator("[data-open=personalization]").click();
+  await page.getByTestId("personalization-nav").locator("[data-section=email]").click();
+  await page.getByTestId("setting-email").locator("[data-palette=smart]").click();
+  await page.getByTestId("settings-back").click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText("Modifications non enregistrées");
+  await dialog.getByRole("button", { name: "Retour" }).click();
+  await expect(page.getByTestId("settings-page")).toHaveAttribute("data-page", "personalization");
+  await expect(page.getByTestId("setting-email").locator("[data-palette=smart]")).toHaveAttribute("aria-checked", "true");
+  await page.getByTestId("settings-back").click();
+  await dialog.getByRole("button", { name: "Changer sans enregistrer" }).click();
+  await expect(page.getByTestId("settings-menu")).toBeVisible();
+});
+
 test("E-mails en Mosaïque : la saisie survit à la réduction, fermer ou changer d'affichage demande confirmation", async ({ page, context, isMobile }) => {
   test.skip(isMobile, "La Mosaïque est réservée à l'ordinateur");
   const errors: string[] = [];

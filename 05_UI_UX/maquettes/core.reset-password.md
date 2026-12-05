@@ -31,7 +31,7 @@ Référence visuelle seulement : la maquette Smart Collab reprend la disposition
 
 ## Actions (ce que fait chaque clic)
 
-- **Enregistrer** : change le mot de passe, ferme toutes les autres sessions de l'utilisateur, inscrit l'événement au journal d'audit (`audit_log`), envoie l'e-mail « Votre mot de passe a été modifié » (avec le lien « Ce n'était pas moi »), puis ouvre `core.login` avec le message « Mot de passe modifié ». Lien de réinitialisation à usage unique, valable 1 heure.
+- **Enregistrer** : change le mot de passe, ferme les autres sessions de l'utilisateur si la case « Déconnecter mes autres appareils » est cochée (cochée par défaut, décision R6), inscrit l'événement au journal d'audit (`audit_log`), envoie l'e-mail « Votre mot de passe a été modifié » (avec le lien « Ce n'était pas moi »), puis ouvre `core.login` avec le message « Mot de passe modifié ». Lien de réinitialisation à usage unique, valable 1 heure.
 
 ## Mise à jour du 05/12/2026 (réponses R2, R3, R4, R6)
 

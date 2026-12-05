@@ -1,38 +1,104 @@
 "use client";
 
-import { useOpenScreen } from "@smart-collab/ui";
+import { ConfirmDialog, hasUnsaved, useScreenKey } from "@smart-collab/ui";
 import { ChevronRightIcon, PaletteIcon, ScrollTextIcon, ShieldCheckIcon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { type ReactNode, useRef, useState } from "react";
 import { useCan } from "@/lib/permissions";
+import { AuditScreen } from "./admin/AuditScreen";
+import { PeopleScreen } from "./admin/PeopleScreen";
+import { RolesScreen } from "./admin/RolesScreen";
+import { PersonalizationScreen } from "./PersonalizationScreen";
+import { SettingsNavContext } from "./settings/SettingsNav";
+
+/** Rubriques ouvertes depuis Paramètres, dans la même fenêtre (décision du 05/12/2026) */
+export type SettingsPage = "personalization" | "people" | "roles" | "audit";
+const PAGES: Record<SettingsPage, () => ReactNode> = {
+  personalization: () => <PersonalizationScreen />,
+  people: () => <PeopleScreen />,
+  roles: () => <RolesScreen />,
+  audit: () => <AuditScreen />,
+};
 
 /**
- * Écran « Paramètres » : une liste de portes d'entrée (décision du 05/12/2026). Les réglages d'apparence ont leur écran
- * à part, Personnalisation ; l'administration et la sécurité ouvrent leurs propres écrans (décision G5).
+ * Écran « Paramètres » : un menu de portes d'entrée (décision du 05/12/2026). Une tuile ouvre sa rubrique dans la même
+ * fenêtre, avec le fil d'Ariane « Paramètres › Rubrique » pour revenir ; rien ne s'ouvre dans une autre fenêtre.
+ * `initial` : rubrique ouverte d'emblée (ancien lien direct, par exemple ?ecran=audit).
  */
-export function SettingsScreen() {
+export function SettingsScreen({ initial }: { initial?: SettingsPage }) {
   const t = useTranslations("settings");
   const ta = useTranslations("admin");
+  const tu = useTranslations("ui.unsaved");
   const can = useCan();
-  const openScreen = useOpenScreen();
+  const screenKey = useScreenKey() ?? "";
+  const [page, setPage] = useState<SettingsPage | null>(initial ?? null);
+  const [leaving, setLeaving] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
   const groups = [
     // Personnalisation : chacun règle son apparence (rubriques de l'entreprise réservées à l'administrateur, dans l'écran)
-    { id: "set-perso", title: t("personalization.title"), links: [{ key: "personalization", icon: <PaletteIcon />, title: t("personalization.title"), hint: t("personalization.tile"), needs: "core.settings.view" }] },
+    { id: "set-perso", title: t("personalization.title"), links: [{ key: "personalization" as const, icon: <PaletteIcon />, title: t("personalization.title"), hint: t("personalization.tile"), needs: "core.settings.view" }] },
     {
       id: "set-admin",
       title: ta("settingsAdmin"),
       links: [
-        { key: "people", icon: <UsersIcon />, title: ta("peopleTitle"), hint: ta("settingsPeople"), needs: "core.users.view" },
-        { key: "roles", icon: <ShieldCheckIcon />, title: ta("rolesTitle"), hint: ta("settingsRoles"), needs: "core.roles.view" },
+        { key: "people" as const, icon: <UsersIcon />, title: ta("peopleTitle"), hint: ta("settingsPeople"), needs: "core.users.view" },
+        { key: "roles" as const, icon: <ShieldCheckIcon />, title: ta("rolesTitle"), hint: ta("settingsRoles"), needs: "core.roles.view" },
       ],
     },
     // Sécurité (décision du 03/12/2026) : le Journal d'audit, réservé à l'administrateur par défaut
-    { id: "set-security", title: ta("settingsSecurity"), links: [{ key: "audit", icon: <ScrollTextIcon />, title: ta("auditTitle"), hint: ta("settingsAudit"), needs: "core.audit.view" }] },
+    { id: "set-security", title: ta("settingsSecurity"), links: [{ key: "audit" as const, icon: <ScrollTextIcon />, title: ta("auditTitle"), hint: ta("settingsAudit"), needs: "core.audit.view" }] },
   ]
     .map((g) => ({ ...g, links: g.links.filter((l) => can(l.needs)) }))
     .filter((g) => g.links.length > 0);
+  const links = groups.flatMap((g) => g.links);
+  const current = links.find((l) => l.key === page);
+
+  const go = (next: SettingsPage | null) => {
+    setPage(next);
+    top.current?.scrollIntoView({ block: "start" });
+  };
+  // Revenir au menu : confirmation s'il reste des modifications non enregistrées (décision E3)
+  const back = () => (hasUnsaved(screenKey) ? setLeaving(true) : go(null));
+
+  if (current) {
+    return (
+      <div ref={top} className="flex flex-col gap-4" data-testid="settings-page" data-page={current.key}>
+        <nav aria-label={t("title")} className="mx-auto flex w-full max-w-6xl items-center gap-1 text-sm">
+          <button
+            type="button"
+            onClick={back}
+            data-testid="settings-back"
+            className="rounded font-medium text-gold-strong outline-none underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {t("title")}
+          </button>
+          <ChevronRightIcon className="size-3.5 text-muted-foreground" aria-hidden />
+          <span className="truncate text-muted-foreground" aria-current="page">
+            {current.title}
+          </span>
+        </nav>
+        {/* Bloc ordinaire (pas un élément de la colonne flexible) : l'écran garde toute la largeur, sans déborder */}
+        <div className="min-w-0">
+          <SettingsNavContext.Provider value={{ back }}>{PAGES[current.key]()}</SettingsNavContext.Provider>
+        </div>
+        <ConfirmDialog
+          open={leaving}
+          onOpenChange={setLeaving}
+          title={tu("title")}
+          description={tu("switch")}
+          confirmLabel={tu("switchConfirm")}
+          danger
+          onConfirm={() => {
+            setLeaving(false);
+            go(null);
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div ref={top} className="mx-auto flex max-w-5xl flex-col gap-6" data-testid="settings-menu">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="mt-1 text-muted-foreground">{t("subtitle")}</p>
@@ -49,7 +115,7 @@ export function SettingsScreen() {
                 key={l.key}
                 type="button"
                 data-open={l.key}
-                onClick={() => openScreen(l.key)}
+                onClick={() => go(l.key)}
                 className="flex items-center gap-3 rounded-xl border bg-card p-4 text-left shadow-card outline-none transition hover:border-primary focus-visible:ring-2 focus-visible:ring-ring [&>svg:first-child]:size-5 [&>svg:first-child]:text-gold-strong"
               >
                 {l.icon}

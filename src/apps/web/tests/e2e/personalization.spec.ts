@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-/** Paramètres → Personnalisation (décision du 05/12/2026) : écran à part, 6 rubriques dans l'ordre validé, un dessin par choix. */
+/** Paramètres → Personnalisation (décision du 05/12/2026) : ouverte dans la fenêtre des Paramètres, 6 rubriques dans l'ordre validé, un dessin par choix. */
 const nav = (page: import("@playwright/test").Page) => page.getByTestId("personalization-nav");
 
 test("Personnalisation : ouverte par la tuile de Paramètres, rubriques dans l'ordre, dessins à chaque choix", async ({ page }) => {
@@ -46,11 +46,9 @@ test("Personnalisation : ouverte par la tuile de Paramètres, rubriques dans l'o
   await expect(veil.locator("[data-veil-bg=image]")).toHaveCount(3);
   await page.getByRole("button", { name: "Retirer l'image" }).click();
   await expect(veil.locator("[data-veil-bg=scene]")).toHaveCount(3);
-  // Le fil « Paramètres › Personnalisation » ramène à Paramètres (ordinateur)
-  if (await page.getByTestId("personalization-back").isVisible()) {
-    await page.getByTestId("personalization-back").click();
-    await expect(page.locator("[data-open=personalization]")).toBeVisible();
-  }
+  // Le fil « Paramètres › Personnalisation » ramène au menu des Paramètres, dans la même fenêtre
+  await page.getByTestId("settings-back").click();
+  await expect(page.locator("[data-open=personalization]")).toBeVisible();
   expect(errors).toEqual([]);
 });
 

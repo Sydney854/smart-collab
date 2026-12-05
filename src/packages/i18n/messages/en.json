@@ -851,6 +851,7 @@
     },
     "strength": {
       "label": "Strength",
+      "value": "Strength: {level}",
       "0": "Very weak",
       "1": "Weak",
       "2": "Fair",

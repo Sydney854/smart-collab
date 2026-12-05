@@ -26,6 +26,13 @@
 | `--teal` / `--teal-l` | `#0d9488` / `#e3f5f3` | Catégorie |
 | Thème du centre d'impression | `#1e4d8f` (bleu, défaut) | États et rapports |
 
+Textes or et verts lisibles en mode clair (décision R5 du 05/12/2026) :
+
+| Jeton | Clair | Sombre | Usage |
+| --- | --- | --- | --- |
+| `--green-strong` | `#047857` | `#34d399` | Textes verts (Installée, Payée, hausses, règles cochées) |
+| `--sc-accent-text` (classe `text-gold-strong`) | couleur principale foncée (62 % mêlée au texte) | `--accent-strong` | Textes et liens en or (liens, fil d'Ariane, boutons « lien ») |
+
 Le mode sombre redéfinit ces jetons ; aucune couleur n'est écrite en dur dans un composant.
 
 **En code :** `src/packages/ui/src/tokens.ts` est la seule source des couleurs (variables CSS `--sc-…` et noms attendus par shadcn/ui en sont générés). Un test automatique refuse toute couleur écrite ailleurs.

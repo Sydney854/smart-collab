@@ -29,8 +29,8 @@ import {
   type WizardLayout,
 } from "@smart-collab/ui";
 import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
-import { ConfirmDialog, hasUnsaved, useOpenScreen, useScreenKey } from "@smart-collab/ui";
-import { CalendarDaysIcon, ChevronRightIcon, LayoutGridIcon, ListChecksIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
+import { ConfirmDialog, hasUnsaved, useScreenKey } from "@smart-collab/ui";
+import { CalendarDaysIcon, LayoutGridIcon, ListChecksIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { useCan } from "@/lib/permissions";
@@ -82,7 +82,6 @@ export function PersonalizationScreen() {
   // Aperçu de la barre de période : repart du raccourci par défaut chaque fois qu'il change
   const [manual, setManual] = useState<{ from: PeriodShortcut; value: RangeValue } | null>(null);
   const preview: RangeValue = manual && manual.from === periodDefault ? manual.value : { preset: periodDefault, ...presetRange(periodDefault) };
-  const openScreen = useOpenScreen();
   const byDefault = tp("default");
   const toggleShortcut = (p: PeriodShortcut, on: boolean) => {
     const next = PERIOD_SHORTCUTS.filter((x) => (x === p ? on : shortcuts.includes(x)));
@@ -231,12 +230,8 @@ export function PersonalizationScreen() {
           className="flex gap-1.5 overflow-x-auto border-b bg-muted/50 p-2.5 @3xl:flex-col @3xl:overflow-visible @3xl:border-r @3xl:border-b-0"
         >
           <div className="hidden px-3 pb-1 @3xl:block">
-            <button type="button" onClick={() => openScreen("settings")} data-testid="personalization-back" className="flex items-center gap-1 rounded text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-              {t("title")}
-              <ChevronRightIcon className="size-3" aria-hidden />
-              {tp("title")}
-            </button>
-            <p className="mt-3 text-xs text-muted-foreground">{tp("sections")}</p>
+            {/* Fil d'Ariane « Paramètres › Personnalisation » : affiché par Paramètres (même fenêtre, décision du 05/12/2026) */}
+            <p className="text-xs text-muted-foreground">{tp("sections")}</p>
           </div>
           {sections.map((s) => (
             <button

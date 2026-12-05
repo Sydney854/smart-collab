@@ -14,6 +14,25 @@ test("Paramètres mène à Collaborateurs et à Profils et droits", async ({ pag
   await expect(page.getByRole("heading", { level: 1, name: "Profils et droits" })).toBeVisible();
 });
 
+test("Une tuile de Paramètres s'ouvre dans la même fenêtre, le fil d'Ariane ramène au menu (décision du 05/12/2026)", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Fenêtres vérifiées sur ordinateur");
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/?ecran=settings");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  const windows = page.locator("[data-window]:visible");
+  const before = await windows.count();
+  for (const key of ["people", "roles", "audit", "personalization"]) {
+    await page.locator(`[data-open=${key}]`).click();
+    await expect(page.getByTestId("settings-page")).toHaveAttribute("data-page", key);
+    await expect(windows).toHaveCount(before);
+    await expect(page.getByTestId("settings-menu")).toHaveCount(0);
+    await page.getByTestId("settings-back").click();
+    await expect(page.getByTestId("settings-menu")).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+
 test("Collaborateurs et Profils et droits s'ouvrent depuis Paramètres, pareil dans les deux modes : ni menu, ni tuile (décision G5)", async ({ page, context, isMobile }) => {
   test.skip(isMobile, "Menu latéral vérifié sur ordinateur");
   await page.goto("/");
