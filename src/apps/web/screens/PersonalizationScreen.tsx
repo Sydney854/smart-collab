@@ -71,7 +71,7 @@ export function PersonalizationScreen() {
   // Les réglages de l'entreprise (assistant, e-mails) : rubriques masquées sans le droit (décision du 05/12/2026, P1)
   const sections = SECTIONS.filter((s) => (s !== "email" && s !== "wizard") || can("core.settings.manage"));
   // Changer de rubrique avec des modifications non enregistrées : confirmation (décision du 05/12/2026, E3)
-  const screenKey = useScreenKey() ?? "personalization";
+  const screenKey = useScreenKey() ?? "";
   const [pendingSection, setPendingSection] = useState<Section | null>(null);
   const tu = useTranslations("ui.unsaved");
   const go = (s: Section) => (s !== section && hasUnsaved(screenKey) ? setPendingSection(s) : setSection(s));
