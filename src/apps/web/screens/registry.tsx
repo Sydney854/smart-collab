@@ -36,7 +36,8 @@ const PLANNED = { sales: 5, stock: 2, purchases: 4, pos: 3, finance: 7 } as cons
  * affiché par le cadre en page (mode Liste) ou en fenêtre (mode Mosaïque).
  * `icon` : Lucide (menu, onglets, fenêtres) ; `moduleIcon` : icône illustrée des tuiles.
  */
-type GatedScreen = ScreenDef & { needs?: string };
+/** Droit nécessaire ; une liste veut dire « l'un de ces droits suffit » */
+type GatedScreen = ScreenDef & { needs?: string | string[] };
 
 /** Droit nécessaire pour voir un écran (sert aussi à proposer la première fenêtre d'un profil) */
 export const SCREEN_NEEDS: Record<string, string> = { apps: "core.apps.view", settings: "core.settings.view", people: "core.users.view", roles: "core.roles.view", audit: "core.audit.view", personalization: "core.settings.view" };
@@ -59,7 +60,10 @@ export function useScreens(): ScreenDef[] {
       { key: "pos", label: t("pos"), description: d("pos"), icon: <StoreIcon />, moduleIcon: "pos", render: planned("pos"), app: "pos" },
       { key: "finance", label: t("finance"), description: d("finance"), icon: <WalletIcon />, moduleIcon: "finance", render: planned("finance"), app: "finance" },
       { key: "apps", label: t("apps"), description: d("apps"), icon: <AppWindowIcon />, moduleIcon: "apps", render: () => <AppStoreScreen />, needs: "core.apps.view" },
-      { key: "settings", label: t("settings"), description: d("settings"), icon: <SettingsIcon />, moduleIcon: "settings", render: () => <SettingsScreen />, needs: "core.settings.view" },
+      { key: "settings", label: t("settings"), description: d("settings"), icon: <SettingsIcon />, moduleIcon: "settings", render: () => <SettingsScreen />,
+        // Décisions du 03/12 et du 05/12 : un droit sur une rubrique suffit (ex. Journal d'audit donné à un autre profil) ;
+        // Paramètres ne montre alors que les tuiles permises, et le serveur vérifie chaque action
+        needs: ["core.settings.view", "core.users.view", "core.roles.view", "core.audit.view"] },
       // Rubriques de Paramètres (décisions G5 et du 05/12/2026) : ni menu, ni tuile ; leur adresse, la recherche et les actions
       // rapides ouvrent la fenêtre Paramètres sur la rubrique, jamais une fenêtre à leur nom
       { key: "people", label: t("people"), description: d("people"), icon: <UsersIcon />, hidden: true, render: () => <SettingsScreen />, opensIn: { screen: "settings", onOpen: () => requestSettingsPage("people") }, needs: "core.users.view" },
@@ -72,7 +76,7 @@ export function useScreens(): ScreenDef[] {
     ];
     return list
       // Un écran sans le droit nécessaire n'existe pas pour la personne : ni menu, ni tuile, ni ouverture par l'adresse
-      .filter((s) => (!s.needs || can(s.needs)) && (!s.app || installed(s.app)))
+      .filter((s) => (!s.needs || [s.needs].flat().some((n) => can(n))) && (!s.app || installed(s.app)))
       .map(({ needs: _needs, ...s }) => s as ScreenDef);
   }, [t, d, can, installed]);
 }
