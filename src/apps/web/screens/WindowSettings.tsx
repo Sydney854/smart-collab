@@ -12,6 +12,7 @@ import { ImageIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Choice } from "./settings/Choice";
+import { Setting } from "./settings/Setting";
 import { LayoutIllustration, VeilIllustration } from "./settings/illustrations";
 import { toast } from "sonner";
 
@@ -74,13 +75,11 @@ export function WindowSettings() {
     // Titre et aide de la rubrique : affichés par l'écran Personnalisation
     <section aria-label={t("windows.title")} data-testid="setting-windows" className="flex flex-col gap-6">
 
-      <div>
-        <h3 id="set-veil" className="font-semibold">{t("windows.veil")}</h3>
-        <p className="mb-3 text-sm text-muted-foreground">{t("windows.veilHint")}</p>
+      <Setting id="set-veil" testId="setting-veil-group" title={t("windows.veil")} hint={t("windows.veilHint")}>
         <div role="radiogroup" aria-labelledby="set-veil" className="grid grid-cols-2 gap-3 @2xl:grid-cols-3" data-testid="setting-veil">
           {OVERVIEW_VEILS.map((v: OverviewVeil) => (
             // Le dessin montre l'image d'arrière-plan choisie sous le voile, dès qu'il y en a une (décision du 05/12/2026)
-            <Choice key={v} checked={overviewVeil === v} onSelect={() => set("overviewVeil", v)} label={t(`windows.veils.${v}`)}>
+            <Choice key={v} checked={overviewVeil === v} onSelect={() => set("overviewVeil", v)} label={t(`windows.veils.${v}`)} hint={v === "clear" ? t("personalization.default") : undefined}>
               <VeilIllustration veil={v} image={bg} />
             </Choice>
           ))}
@@ -121,12 +120,10 @@ export function WindowSettings() {
           )}
           <p className="w-full text-xs text-muted-foreground">{t("windows.imageHint")}</p>
         </div>
-      </div>
+      </Setting>
 
       {/* Rappels illustrés, non réglables (décision du 05/12/2026) */}
-      <div data-testid="setting-layouts">
-        <h3 className="font-semibold">{t("windows.layoutsTitle")}</h3>
-        <p className="mb-2 text-sm text-muted-foreground">{t("windows.layoutsHint")}</p>
+      <Setting id="set-layouts" testId="setting-layouts" scope="none" title={t("windows.layoutsTitle")} hint={t("windows.layoutsHint")}>
         <ul className="grid grid-cols-3 gap-2 rounded-xl bg-muted p-2.5 @xl:grid-cols-6">
           {[1, 2, 3, 4, 5, 6].map((n) => (
             <li key={n} className="flex flex-col gap-1 text-center text-xs text-muted-foreground">
@@ -135,10 +132,8 @@ export function WindowSettings() {
             </li>
           ))}
         </ul>
-      </div>
-      <div data-testid="setting-shortcuts">
-        <h3 className="font-semibold">{t("windows.shortcutsTitle")}</h3>
-        <p className="mb-2 text-sm text-muted-foreground">{t("windows.shortcutsHint")}</p>
+      </Setting>
+      <Setting id="set-shortcuts" testId="setting-shortcuts" scope="none" title={t("windows.shortcutsTitle")} hint={t("windows.shortcutsHint")}>
         <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
           {(
             [
@@ -155,7 +150,7 @@ export function WindowSettings() {
             </li>
           ))}
         </ul>
-      </div>
+      </Setting>
     </section>
   );
 }

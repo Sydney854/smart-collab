@@ -1,6 +1,6 @@
-# core.settings-appearance — Paramètres — Apparence
+# core.settings-appearance — Paramètres — Personnalisation
 
-**Statut : proposée**
+**Statut : validée (05/12/2026)** — écran à part, ouvert par la tuile « Personnalisation » de Paramètres ; maquette `05_UI_UX/references/etape7-personnalisation-2026-12-05.html`.
 
 | | |
 |---|---|
@@ -18,9 +18,10 @@ Référence visuelle seulement : la maquette Smart Collab reprend la disposition
 
 ## Zones de l'écran
 
-- Carte « Apparence » dans les Paramètres (les autres rubriques : Société `core.company`, Utilisateurs `core.users`, Profils `core.roles`, Sécurité `core.settings-security`).
-- **Mes réglages** : style des icônes de modules (5 choix avec aperçu de 3 icônes), palette des icônes (3 choix avec aperçu de 6 icônes), taille (4 choix avec aperçu), thème et couleur principale (repris de la palette de l'en-tête ; ajout par rapport à `ICONES_MODULES.md` § 5).
-- **Valeurs de l'entreprise** (bloc visible seulement avec core.company.configure) : style d'icône et palette des icônes par défaut pour les utilisateurs (Smart Collab par défaut, décision du 02/12/2026), présentation de l'assistant (proposition 1 ou 2).
+- Accueil de Paramètres : tuile « Personnalisation » (en tête, avant Administration et Sécurité) ; plus de carte « Apparence ».
+- Écran « Personnalisation » (code `src/apps/web/screens/PersonalizationScreen.tsx`) : fil « Paramètres › Personnalisation » et menu des rubriques à gauche sur ordinateur ; pastilles qui défilent en haut sur téléphone.
+- Rubriques, dans l'ordre validé : **Icônes** (style, palette, taille) · **Barres** (barre des écrans ouverts) · **Fenêtres** (vue de toutes les fenêtres Alt + Entrée : voile et image ; rappels illustrés non réglables : disposition intelligente, raccourcis) · **Période** (raccourcis, raccourci par défaut avec aperçu réel, premier jour de la semaine) · **Assistant** (proposition 1 ou 2) · **E-mails** (couleurs, aperçu ; avec core.settings.manage seulement).
+- Chaque choix a son dessin (schémas simples aux jetons Smart Collab, clair et sombre, `screens/settings/illustrations.tsx`) ; style et palette montrent les vraies icônes ; la période montre l'aperçu réel de la barre. Chaque réglage porte une pastille « Pour moi » ou « Entreprise » ; « Par défaut » sous la valeur par défaut. Les dessins des voiles montrent l'image d'arrière-plan choisie.
 
 ## Champs et filtres
 

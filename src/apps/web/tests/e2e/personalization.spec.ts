@@ -22,6 +22,9 @@ test("Personnalisation : ouverte par la tuile de Paramètres, rubriques dans l'o
   await nav(page).locator("[data-section=period]").click();
   await expect(page.getByTestId("setting-week").locator("svg[data-illustration]")).toHaveCount(2);
   await expect(page.getByTestId("setting-week").getByRole("radio", { name: "Dimanche" }).locator("text").first()).toHaveText("D");
+  // L'aperçu de la barre de période suit le raccourci par défaut
+  await page.getByTestId("setting-period-default").selectOption("yesterday");
+  await expect(page.getByTestId("setting-period").getByTestId("range-shortcut")).toHaveValue("yesterday");
   // Assistant : réglage de l'entreprise, deux dessins
   await nav(page).locator("[data-section=wizard]").click();
   await expect(page.getByTestId("setting-wizard")).toContainText("Entreprise");
@@ -31,6 +34,8 @@ test("Personnalisation : ouverte par la tuile de Paramètres, rubriques dans l'o
   const veil = page.getByTestId("setting-veil");
   await expect(veil.locator("svg[data-illustration]")).toHaveCount(3);
   await expect(veil.locator("[data-veil-bg=scene]")).toHaveCount(3);
+  await expect(page.getByTestId("setting-veil-group").locator("[data-scope=me]")).toHaveText("Pour moi");
+  await expect(page.getByTestId("setting-layouts").locator("[data-scope]")).toHaveCount(0);
   await expect(page.getByTestId("setting-layouts").locator("li")).toHaveCount(6);
   await expect(page.getByTestId("setting-layouts")).toContainText("6 fenêtres");
   await expect(page.getByTestId("setting-shortcuts")).toContainText("toutes les fenêtres");
@@ -40,6 +45,11 @@ test("Personnalisation : ouverte par la tuile de Paramètres, rubriques dans l'o
   await expect(veil.locator("[data-veil-bg=image]")).toHaveCount(3);
   await page.getByRole("button", { name: "Retirer l'image" }).click();
   await expect(veil.locator("[data-veil-bg=scene]")).toHaveCount(3);
+  // Le fil « Paramètres › Personnalisation » ramène à Paramètres (ordinateur)
+  if (await page.getByTestId("personalization-back").isVisible()) {
+    await page.getByTestId("personalization-back").click();
+    await expect(page.locator("[data-open=personalization]")).toBeVisible();
+  }
   expect(errors).toEqual([]);
 });
 

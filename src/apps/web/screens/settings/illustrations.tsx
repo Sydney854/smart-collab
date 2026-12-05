@@ -1,4 +1,4 @@
-import type { BarPosition, OverviewVeil, WeekStart, WizardLayout } from "@smart-collab/ui";
+import { EMAIL_INKS, ICON_SIZES, type BarPosition, type IconSize, type OverviewVeil, type WeekStart, type WizardLayout } from "@smart-collab/ui";
 import { useId } from "react";
 
 /**
@@ -21,7 +21,7 @@ export function BarIllustration({ position }: { position: BarPosition }) {
   return (
     <Svg>
       <rect width="160" height="100" rx="8" className="fill-muted" />
-      <rect width="160" height="12" className="fill-nav-1" />
+      <rect width="160" height="12" className="fill-nav-1 dark:fill-muted-foreground" />
       <circle cx="8" cy="6" r="2.5" className="fill-primary" />
       <rect x="8" y={wy} width="66" height="48" rx="4" className="fill-card stroke-border" />
       <rect x="82" y={wy} width="70" height="48" rx="4" className="fill-card stroke-border" />
@@ -168,6 +168,36 @@ export function LayoutIllustration({ count }: { count: number }) {
       {LAYOUTS[count - 1].map(([x, y, w, h], i) => (
         <rect key={i} x={x} y={y} width={w} height={h} rx="2" className={i ? "fill-border" : "fill-primary"} />
       ))}
+    </Svg>
+  );
+}
+
+/** Taille des icônes : trois tuiles à l'échelle de la taille choisie (de Petite à Très grande) */
+export function SizeIllustration({ size }: { size: IconSize }) {
+  const w = ICON_SIZES[size][0] * 0.42;
+  return (
+    <Svg>
+      <rect width="160" height="100" rx="8" className="fill-muted" />
+      {["fill-nav-1 dark:fill-blue", "fill-amber", "fill-teal"].map((c, i) => (
+        <rect key={c} x={80 - (w * 1.5 + 8) + i * (w + 8)} y={50 - w / 2} width={w} height={w} rx={w * 0.24} className={c} />
+      ))}
+    </Svg>
+  );
+}
+
+/** E-mail au modèle C · Liseré latéral, aux deux couleurs de la palette (couleurs fournies par les jetons EMAIL_PALETTES) */
+export function MailIllustration({ primary, accent }: { primary: string; accent: string }) {
+  return (
+    <Svg>
+      <rect width="160" height="100" rx="8" className="fill-muted" />
+      <rect x="20" y="8" width="120" height="84" rx="6" fill={EMAIL_INKS.paper} className="stroke-border" />
+      <rect x="20" y="8" width="6" height="84" fill={primary} />
+      <rect x="34" y="16" width="9" height="9" rx="2" fill={accent} />
+      <rect x="46" y="18" width="34" height="5" rx="2" fill={primary} />
+      <rect x="34" y="34" width="80" height="6" rx="2" fill={EMAIL_INKS.text} />
+      <rect x="34" y="46" width="96" height="4" rx="2" fill={EMAIL_INKS.line} />
+      <rect x="34" y="54" width="70" height="4" rx="2" fill={EMAIL_INKS.line} />
+      <rect x="34" y="66" width="46" height="12" rx="4" fill={accent} />
     </Svg>
   );
 }

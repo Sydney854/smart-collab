@@ -533,7 +533,7 @@
     },
     "preview": "Preview",
     "wizard": "Module selection wizard layout",
-    "wizardHint": "Company setting. At the very first sign-in, layout 1 is used.",
+    "wizardHint": "At the very first sign-in, layout 1 is used.",
     "wizards": {
       "1": "Layout 1 · green tick",
       "2": "Layout 2 · cards + summary"
@@ -590,7 +590,7 @@
       }
     },
     "emailTitle": "Emails",
-    "emailHint": "Company setting: colours of the emails Smart Collab sends to your team (code, forgotten password, invitation). Template: side stripe. Click “Save” to apply.",
+    "emailHint": "Colours of the emails Smart Collab sends to your team (code, forgotten password, invitation). Template: side stripe. Click “Save” to apply.",
     "emailPalette": "Palette",
     "emailPalettes": {
       "default": "Blue (default)",
@@ -646,15 +646,16 @@
       },
       "hints": {
         "icons": "Module tiles: menu mosaic, App Store and wizard.",
-        "bars": "Where open screens and minimised windows are shown.",
+        "bars": "In List and Mosaic mode alike.",
         "windows": "Mosaic mode, on computer: windows arrange themselves on every open, close or minimise.",
-        "period": "The period picker at the top of the Dashboard.",
-        "wizard": "The module selection wizard, at first sign-in.",
+        "period": "At the top of the Dashboard.",
+        "wizard": "The module choice offered to new users.",
         "email": "Emails Smart Collab sends to your team."
       },
       "weekHint": "The first column of the period calendar.",
       "weekLetters": "M,T,W,T,F,S,S",
-      "emailColors": "Email colours"
+      "emailColors": "Email colours",
+      "default": "Default"
     }
   },
   "store": {

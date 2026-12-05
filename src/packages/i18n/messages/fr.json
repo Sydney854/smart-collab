@@ -533,7 +533,7 @@
     },
     "preview": "Aperçu",
     "wizard": "Présentation de l'assistant de choix des modules",
-    "wizardHint": "Réglage de l'entreprise. À la toute première connexion, la proposition 1 est utilisée.",
+    "wizardHint": "À la toute première connexion, la proposition 1 est utilisée.",
     "wizards": {
       "1": "Proposition 1 · coche verte",
       "2": "Proposition 2 · cartes + récapitulatif"
@@ -590,7 +590,7 @@
       }
     },
     "emailTitle": "E-mails",
-    "emailHint": "Réglage de l'entreprise : couleurs des e-mails envoyés par Smart Collab à vos collaborateurs (code, mot de passe oublié, invitation). Modèle : liseré latéral. Cliquez sur « Enregistrer » pour appliquer.",
+    "emailHint": "Couleurs des e-mails envoyés par Smart Collab à vos collaborateurs (code, mot de passe oublié, invitation). Modèle : liseré latéral. Cliquez sur « Enregistrer » pour appliquer.",
     "emailPalette": "Palette",
     "emailPalettes": {
       "default": "Bleu (par défaut)",
@@ -646,15 +646,16 @@
       },
       "hints": {
         "icons": "Les tuiles des modules : mosaïque du menu, App Store et assistant.",
-        "bars": "Où s'affichent les écrans ouverts et les fenêtres réduites.",
+        "bars": "En mode Liste comme en Mosaïque.",
         "windows": "Mode Mosaïque, sur ordinateur : les fenêtres se rangent seules à chaque ouverture, fermeture ou réduction.",
-        "period": "Le choix de la période en tête du Tableau de bord.",
-        "wizard": "L'assistant de choix des modules, à la première connexion.",
+        "period": "En tête du Tableau de bord.",
+        "wizard": "Le choix des modules proposé aux nouveaux utilisateurs.",
         "email": "Les e-mails envoyés par Smart Collab à vos collaborateurs."
       },
       "weekHint": "La première colonne du calendrier de la période.",
       "weekLetters": "L,M,M,J,V,S,D",
-      "emailColors": "Couleurs des e-mails"
+      "emailColors": "Couleurs des e-mails",
+      "default": "Par défaut"
     }
   },
   "store": {

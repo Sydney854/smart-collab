@@ -3,6 +3,10 @@
 import {
   BAR_POSITIONS,
   type BarPosition,
+  DEFAULT_BAR_POSITION,
+  DEFAULT_ICON_SIZE,
+  DEFAULT_ICON_STYLE,
+  DEFAULT_WEEK_START,
   DateRangePicker,
   ICON_PALETTES,
   ICON_SIZES,
@@ -25,14 +29,15 @@ import {
   type WizardLayout,
 } from "@smart-collab/ui";
 import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
-import { ToggleGroup, ToggleGroupItem } from "@smart-collab/ui/components/ui/toggle-group";
-import { CalendarDaysIcon, LayoutGridIcon, ListChecksIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
+import { useOpenScreen } from "@smart-collab/ui";
+import { CalendarDaysIcon, ChevronRightIcon, LayoutGridIcon, ListChecksIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { useCan } from "@/lib/permissions";
 import { EmailSettings } from "./EmailSettings";
 import { Choice } from "./settings/Choice";
-import { BarIllustration, WeekIllustration, WizardIllustration } from "./settings/illustrations";
+import { Setting } from "./settings/Setting";
+import { BarIllustration, SizeIllustration, WeekIllustration, WizardIllustration } from "./settings/illustrations";
 import { WindowSettings } from "./WindowSettings";
 
 const PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "pos", "stock", "purchases", "finance"];
@@ -51,25 +56,6 @@ const SECTION_ICONS: Record<Section, ReactNode> = {
   email: <MailIcon />,
 };
 
-/** Un réglage : titre, à qui il s'applique (moi / l'entreprise), aide, puis les choix */
-function Setting({ id, title, hint, company, children, testId }: { id: string; title: string; hint: string; company?: boolean; children: ReactNode; testId: string }) {
-  const t = useTranslations("settings.personalization");
-  return (
-    <section aria-labelledby={id} data-testid={testId} className="flex flex-col gap-3">
-      <div>
-        <h3 id={id} className="flex flex-wrap items-center gap-2 font-semibold">
-          {title}
-          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${company ? "bg-primary/15 text-gold-strong" : "bg-muted text-muted-foreground"}`}>
-            {company ? t("forCompany") : t("forMe")}
-          </span>
-        </h3>
-        <p className="text-sm text-muted-foreground">{hint}</p>
-      </div>
-      {children}
-    </section>
-  );
-}
-
 /**
  * Paramètres → Personnalisation (décision du 05/12/2026) : tous les réglages d'apparence dans un écran à part, ouvert par
  * une tuile de Paramètres ; menu des rubriques à gauche (pastilles qui défilent sur téléphone), un dessin par choix.
@@ -87,7 +73,11 @@ export function PersonalizationScreen() {
   // Rubrique devenue interdite (droit retiré) : retour à la première
   const section = sections.includes(chosen) ? chosen : sections[0];
   const shortcuts = parsePeriodShortcuts(periodShortcuts);
-  const [preview, setPreview] = useState<RangeValue>(() => ({ preset: periodDefault, ...presetRange(periodDefault) }));
+  // Aperçu de la barre de période : repart du raccourci par défaut chaque fois qu'il change
+  const [manual, setManual] = useState<{ from: PeriodShortcut; value: RangeValue } | null>(null);
+  const preview: RangeValue = manual && manual.from === periodDefault ? manual.value : { preset: periodDefault, ...presetRange(periodDefault) };
+  const openScreen = useOpenScreen();
+  const byDefault = tp("default");
   const toggleShortcut = (p: PeriodShortcut, on: boolean) => {
     const next = PERIOD_SHORTCUTS.filter((x) => (x === p ? on : shortcuts.includes(x)));
     if (next.length === 0) return; // au moins un raccourci reste affiché
@@ -102,7 +92,7 @@ export function PersonalizationScreen() {
         <Setting id="set-style" testId="setting-style" title={t("iconStyle")} hint={t("iconStyleHint")}>
           <div role="radiogroup" aria-labelledby="set-style" className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @4xl:grid-cols-5">
             {ICON_STYLES.map((s: IconStyle) => (
-              <Choice key={s} checked={iconStyle === s} onSelect={() => set("iconStyle", s)} label={t(`styles.${s}`)}>
+              <Choice key={s} checked={iconStyle === s} onSelect={() => set("iconStyle", s)} label={t(`styles.${s}`)} hint={s === DEFAULT_ICON_STYLE ? byDefault : undefined}>
                 <span className="flex gap-1.5 rounded-lg bg-muted p-1.5">
                   {(["dashboard", "sales", "stock"] as ModuleIconKey[]).map((k) => (
                     <ModuleIcon key={k} module={k} iconStyle={s} className="size-9" />
@@ -127,13 +117,13 @@ export function PersonalizationScreen() {
           </div>
         </Setting>
         <Setting id="set-size" testId="setting-size" title={t("iconSize")} hint={t("iconSizeHint")}>
-          <ToggleGroup type="single" variant="outline" aria-labelledby="set-size" value={iconSize} onValueChange={(v) => v && set("iconSize", v as IconSize)} className="flex-wrap">
-            {(Object.keys(ICON_SIZES) as IconSize[]).map((s) => (
-              <ToggleGroupItem key={s} value={s}>
-                {t(`sizes.${s}`)} · {ICON_SIZES[s][0]} px
-              </ToggleGroupItem>
+          <div role="radiogroup" aria-labelledby="set-size" className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
+            {(Object.keys(ICON_SIZES) as IconSize[]).map((z) => (
+              <Choice key={z} checked={iconSize === z} onSelect={() => set("iconSize", z)} label={`${t(`sizes.${z}`)} · ${ICON_SIZES[z][0]} px`} hint={z === DEFAULT_ICON_SIZE ? byDefault : undefined}>
+                <SizeIllustration size={z} />
+              </Choice>
             ))}
-          </ToggleGroup>
+          </div>
           {/* Aperçu de la mosaïque à la taille choisie */}
           <div className="sc-icon-sized flex flex-wrap gap-4 rounded-xl border bg-muted p-4" style={iconSizeVars(iconSize)} aria-label={t("preview")}>
             {PREVIEW.map((k) => (
@@ -149,7 +139,7 @@ export function PersonalizationScreen() {
       <Setting id="set-bar" testId="setting-bar" title={t("barPosition")} hint={t("barPositionHint")}>
         <div role="radiogroup" aria-labelledby="set-bar" className="grid grid-cols-2 gap-3 @2xl:max-w-xl">
           {BAR_POSITIONS.map((p: BarPosition) => (
-            <Choice key={p} checked={barPosition === p} onSelect={() => set("barPosition", p)} label={t(`barPositions.${p}`)}>
+            <Choice key={p} checked={barPosition === p} onSelect={() => set("barPosition", p)} label={t(`barPositions.${p}`)} hint={p === DEFAULT_BAR_POSITION ? byDefault : undefined}>
               <BarIllustration position={p} />
             </Choice>
           ))}
@@ -189,13 +179,13 @@ export function PersonalizationScreen() {
           {/* L'aperçu réel de la barre de période sert de dessin : il suit les réglages en cours */}
           <div className="rounded-xl border bg-muted p-4" aria-label={t("preview")}>
             <p className="mb-2 text-xs font-semibold text-muted-foreground uppercase">{t("preview")}</p>
-            <DateRangePicker value={preview} onChange={setPreview} />
+            <DateRangePicker value={preview} onChange={(value) => setManual({ from: periodDefault, value })} />
           </div>
         </Setting>
         <Setting id="set-week" testId="setting-week" title={t("weekStart")} hint={tp("weekHint")}>
           <div role="radiogroup" aria-labelledby="set-week" className="grid grid-cols-2 gap-3 @2xl:max-w-xl">
             {WEEK_STARTS.map((w: WeekStart) => (
-              <Choice key={w} checked={weekStart === w} onSelect={() => set("weekStart", w)} label={t(`weekStarts.${w}`)}>
+              <Choice key={w} checked={weekStart === w} onSelect={() => set("weekStart", w)} label={t(`weekStarts.${w}`)} hint={w === DEFAULT_WEEK_START ? byDefault : undefined}>
                 <WeekIllustration start={w} letters={letters} />
               </Choice>
             ))}
@@ -204,7 +194,7 @@ export function PersonalizationScreen() {
       </>
     ),
     wizard: (
-      <Setting id="set-wizard" testId="setting-wizard" title={t("wizard")} hint={t("wizardHint")} company>
+      <Setting id="set-wizard" testId="setting-wizard" title={t("wizard")} hint={t("wizardHint")} scope="company">
         <div role="radiogroup" aria-labelledby="set-wizard" className="grid gap-3 @xl:grid-cols-2 @2xl:max-w-3xl">
           {WIZARD_LAYOUTS.map((w: WizardLayout) => (
             <Choice key={w} checked={wizardLayout === w} onSelect={() => set("wizardLayout", w)} label={t(`wizards.${w}`)} hint={t(`wizardsHint.${w}`)}>
@@ -215,7 +205,7 @@ export function PersonalizationScreen() {
       </Setting>
     ),
     email: (
-      <Setting id="set-email-colors" testId="setting-email-colors" title={tp("emailColors")} hint={t("emailHint")} company>
+      <Setting id="set-email-colors" testId="setting-email-colors" title={tp("emailColors")} hint={t("emailHint")} scope="company">
         <EmailSettings />
       </Setting>
     ),
@@ -233,6 +223,14 @@ export function PersonalizationScreen() {
           data-testid="personalization-nav"
           className="flex gap-1.5 overflow-x-auto border-b bg-muted/50 p-2.5 @3xl:flex-col @3xl:overflow-visible @3xl:border-r @3xl:border-b-0"
         >
+          <div className="hidden px-3 pb-1 @3xl:block">
+            <button type="button" onClick={() => openScreen("settings")} data-testid="personalization-back" className="flex items-center gap-1 rounded text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+              {t("title")}
+              <ChevronRightIcon className="size-3" aria-hidden />
+              {tp("title")}
+            </button>
+            <p className="mt-3 text-xs text-muted-foreground">{tp("sections")}</p>
+          </div>
           {sections.map((s) => (
             <button
               key={s}
@@ -255,7 +253,7 @@ export function PersonalizationScreen() {
           {body[section]}
         </div>
       </div>
-      <p className="text-sm text-muted-foreground">{t("appearanceHint")}</p>
+      {section !== "email" && <p className="text-sm text-muted-foreground">{t("appearanceHint")}</p>}
     </div>
   );
 }

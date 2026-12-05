@@ -4,11 +4,12 @@ import { EMAIL_INKS, EMAIL_PALETTES, type EmailPalette } from "@smart-collab/ui"
 import { Button } from "@smart-collab/ui/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@smart-collab/ui/components/ui/toggle-group";
 import { messages } from "@smart-collab/i18n";
-import { CheckIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { loadEmailTheme, saveEmailTheme } from "@/lib/email/actions";
+import { Choice } from "./settings/Choice";
+import { MailIllustration } from "./settings/illustrations";
 import { buttonContrast, DEFAULT_EMAIL_THEME, type EmailKind, type EmailTheme, primaryContrast, renderEmail } from "@/lib/email/render";
 
 /**
@@ -91,27 +92,13 @@ export function EmailSettings() {
     // Titre et aide de la rubrique : affichés par l'écran Personnalisation
     <section aria-label={t("emailTitle")} data-testid="setting-email" className="flex flex-col gap-4">
 
-      <div role="radiogroup" aria-label={t("emailPalette")} className="flex flex-wrap gap-2">
+      <div role="radiogroup" aria-label={t("emailPalette")} className="grid grid-cols-2 gap-3 @xl:grid-cols-3">
         {PALETTES.map((p) => {
-          const on = theme.palette === p;
           const [c1, c2] = p === "custom" ? [theme.primary, theme.accent] : EMAIL_PALETTES[p];
           return (
-            <button
-              key={p}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              data-palette={p}
-              onClick={() => pick(p)}
-              className="flex items-center gap-2 rounded-lg border-2 bg-card px-3 py-1.5 text-sm font-medium outline-none hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-primary aria-checked:bg-primary/5"
-            >
-              <span aria-hidden className="flex">
-                <span className="size-3.5 rounded-full border border-border dark:border-foreground/50" style={{ background: c1 }} />
-                <span className="-ml-1 size-3.5 rounded-full border border-border dark:border-foreground/50" style={{ background: c2 }} />
-              </span>
-              {t(`emailPalettes.${p}`)}
-              {on && <CheckIcon className="size-3.5 text-primary" aria-hidden />}
-            </button>
+            <Choice key={p} checked={theme.palette === p} onSelect={() => pick(p)} label={t(`emailPalettes.${p}`)} data={{ "data-palette": p }}>
+              <MailIllustration primary={c1} accent={c2} />
+            </Choice>
           );
         })}
       </div>

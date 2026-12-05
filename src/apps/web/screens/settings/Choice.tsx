@@ -1,16 +1,17 @@
 import { CheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-export type ChoiceProps = { checked: boolean; onSelect: () => void; label: string; hint?: string; children?: ReactNode };
+export type ChoiceProps = { checked: boolean; onSelect: () => void; label: string; hint?: string; children?: ReactNode; data?: Record<`data-${string}`, string> };
 
 /** Carte de choix (bouton radio) : dessin ou aperçu + nom, bordure or quand choisie. */
-export function Choice({ checked, onSelect, label, hint, children }: ChoiceProps) {
+export function Choice({ checked, onSelect, label, hint, children, data }: ChoiceProps) {
   return (
     <button
       type="button"
       role="radio"
       aria-checked={checked}
       onClick={onSelect}
+      {...data}
       className="relative flex min-w-0 flex-col items-center gap-2 rounded-xl border-2 bg-card p-2.5 text-center text-sm font-medium outline-none transition hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-primary aria-checked:bg-primary/5"
     >
       {checked && (
