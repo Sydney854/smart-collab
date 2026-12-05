@@ -296,10 +296,19 @@ export function AppShell({
   const tw = useTranslations("ui.workspace");
   const isMobile = useIsMobile();
   const fallback = screens[0]?.key ?? "";
-  const start = screens.some((s) => s.key === initialScreen) ? (initialScreen as string) : fallback;
-  const [state, dispatch] = useReducer(workspaceReducer, undefined, () =>
-    initialWorkspace(initialMode, initialMode === "list" ? start : initialScreen && screens.some((s) => s.key === initialScreen) ? initialScreen : null),
-  );
+  // Un écran affiché dans un autre (opensIn) ouvre celui qui le contient : jamais de fenêtre à son nom
+  const host = (key: string | null | undefined) => {
+    const target = screens.find((s) => s.key === key)?.opensIn?.screen ?? key;
+    return target && screens.some((s) => s.key === target) ? target : null;
+  };
+  const start = host(initialScreen) ?? fallback;
+  const [state, dispatch] = useReducer(workspaceReducer, undefined, () => initialWorkspace(initialMode, initialMode === "list" ? start : host(initialScreen)));
+  // Adresse directe d'une rubrique (ex. ?ecran=audit) : une fois l'écran hôte affiché, on lui demande la rubrique
+  const initialRef = useRef(initialScreen);
+  useEffect(() => {
+    screens.find((s) => s.key === initialRef.current)?.opensIn?.onOpen();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, au premier affichage
+  }, []);
   const desktopRef = useRef<HTMLDivElement>(null);
   const screen = (key: string | null) => screens.find((s) => s.key === key);
   // Modifications non enregistrées (décision du 05/12/2026, E3) : fermer l'écran demande confirmation
@@ -316,12 +325,16 @@ export function AppShell({
     onScreenChange?.(current);
   }, [current, onScreenChange]);
 
-  function open(key: string) {
+  function open(requested: string) {
+    const inner = screen(requested)?.opensIn;
+    const key = host(requested);
+    if (!key) return; // écran hôte non permis (ex. Journal d'audit sans le droit de voir Paramètres) : rien ne s'ouvre
     if (!canOpen(state, key)) {
       toast.warning(tw("tooMany", { count: MAX_OPEN }));
       return;
     }
     dispatch({ type: "open", key, desk: deskSize() });
+    inner?.onOpen();
   }
 
   // Dispositions (menu du bouton agrandir, 02/12/2026) ; après Diviser ou Partiel, on choisit la fenêtre de l'autre côté

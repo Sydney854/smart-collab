@@ -1,11 +1,39 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import type { SettingsPage } from "../SettingsScreen";
 
 /**
- * Paramètres est un menu : une tuile ouvre sa rubrique dans la même fenêtre, en continuité (décision du 05/12/2026).
- * Les écrans ouverts ainsi lisent ce contexte pour savoir qu'ils sont « dans » Paramètres (le fil d'Ariane est affiché
- * par Paramètres) ; ouverts seuls (ancien lien), ils n'en ont pas.
+ * Demande d'ouverture d'une rubrique de Paramètres (décision du 05/12/2026 : tout s'ouvre dans la fenêtre de Paramètres).
+ * Une adresse directe (?ecran=audit), la recherche ou une action rapide déposent ici la rubrique voulue ; l'écran
+ * Paramètres, ouvert ou mis au premier plan, la prend et l'affiche.
  */
-export const SettingsNavContext = createContext<{ back: () => void } | null>(null);
-export const useSettingsNav = () => useContext(SettingsNavContext);
+let pending: SettingsPage | null = null;
+let mounted = 0;
+const listeners = new Set<() => void>();
+
+export function requestSettingsPage(page: SettingsPage) {
+  pending = page;
+  for (const l of listeners) l();
+}
+
+/** Rubrique demandée, gardée tant que la fenêtre Paramètres est affichée (elle peut être recréée, ex. passage en plein écran sur téléphone) */
+export const pendingSettingsPage = () => pending;
+
+/** La personne a choisi elle-même (tuile ou fil d'Ariane) : la demande est servie */
+export function clearSettingsRequest() {
+  pending = null;
+}
+
+/** Écoute les demandes tant que l'écran Paramètres est affiché ; renvoie la fonction pour arrêter */
+export function onSettingsRequest(listener: () => void) {
+  listeners.add(listener);
+  mounted += 1;
+  return () => {
+    listeners.delete(listener);
+    mounted -= 1;
+    // Fenêtre vraiment fermée (pas seulement recréée dans le même affichage) : la demande est oubliée
+    queueMicrotask(() => {
+      if (mounted === 0) pending = null;
+    });
+  };
+}

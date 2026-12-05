@@ -25,6 +25,7 @@ import { ComponentsScreen } from "./ComponentsScreen";
 import { DashboardScreen } from "./DashboardScreen";
 import { PlannedScreen } from "./PlannedScreen";
 import { SettingsScreen } from "./SettingsScreen";
+import { requestSettingsPage } from "./settings/SettingsNav";
 import { SetupWizardScreen } from "./SetupWizardScreen";
 
 /** Lot prévu pour chaque module de démonstration (02_SPECIFICATIONS/13_PLAN_LOTS.md). */
@@ -59,12 +60,13 @@ export function useScreens(): ScreenDef[] {
       { key: "finance", label: t("finance"), description: d("finance"), icon: <WalletIcon />, moduleIcon: "finance", render: planned("finance"), app: "finance" },
       { key: "apps", label: t("apps"), description: d("apps"), icon: <AppWindowIcon />, moduleIcon: "apps", render: () => <AppStoreScreen />, needs: "core.apps.view" },
       { key: "settings", label: t("settings"), description: d("settings"), icon: <SettingsIcon />, moduleIcon: "settings", render: () => <SettingsScreen />, needs: "core.settings.view" },
-      // Administration : ouverte depuis Paramètres, de la même façon en Liste et en Mosaïque (décision G5) ; ni menu, ni tuile
-      { key: "people", label: t("people"), description: d("people"), icon: <UsersIcon />, hidden: true, render: () => <SettingsScreen initial="people" />, needs: "core.users.view" },
-      { key: "roles", label: t("roles"), description: d("roles"), icon: <ShieldCheckIcon />, hidden: true, render: () => <SettingsScreen initial="roles" />, needs: "core.roles.view" },
+      // Rubriques de Paramètres (décisions G5 et du 05/12/2026) : ni menu, ni tuile ; leur adresse, la recherche et les actions
+      // rapides ouvrent la fenêtre Paramètres sur la rubrique, jamais une fenêtre à leur nom
+      { key: "people", label: t("people"), description: d("people"), icon: <UsersIcon />, hidden: true, render: () => <SettingsScreen />, opensIn: { screen: "settings", onOpen: () => requestSettingsPage("people") }, needs: "core.users.view" },
+      { key: "roles", label: t("roles"), description: d("roles"), icon: <ShieldCheckIcon />, hidden: true, render: () => <SettingsScreen />, opensIn: { screen: "settings", onOpen: () => requestSettingsPage("roles") }, needs: "core.roles.view" },
       // Personnalisation (décision du 05/12/2026) : ouverte par la tuile de Paramètres, ni menu ni tuile de la mosaïque
-      { key: "personalization", label: t("personalization"), description: d("personalization"), icon: <PaletteIcon />, hidden: true, render: () => <SettingsScreen initial="personalization" />, needs: "core.settings.view" },
-      { key: "audit", label: t("audit"), description: d("audit"), icon: <ScrollTextIcon />, hidden: true, render: () => <SettingsScreen initial="audit" />, needs: "core.audit.view" },
+      { key: "personalization", label: t("personalization"), description: d("personalization"), icon: <PaletteIcon />, hidden: true, render: () => <SettingsScreen />, opensIn: { screen: "settings", onOpen: () => requestSettingsPage("personalization") }, needs: "core.settings.view" },
+      { key: "audit", label: t("audit"), description: d("audit"), icon: <ScrollTextIcon />, hidden: true, render: () => <SettingsScreen />, opensIn: { screen: "settings", onOpen: () => requestSettingsPage("audit") }, needs: "core.audit.view" },
       { key: "setup", label: t("setup"), description: d("setup"), icon: <ListChecksIcon />, hidden: true, render: () => <SetupWizardScreen /> },
       { key: "components", label: t("components"), description: d("components"), icon: <ComponentIcon />, moduleIcon: "components", hidden: true, render: () => <ComponentsScreen /> },
     ];

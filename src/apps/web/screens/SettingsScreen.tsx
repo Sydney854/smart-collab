@@ -3,13 +3,13 @@
 import { ConfirmDialog, hasUnsaved, useScreenKey } from "@smart-collab/ui";
 import { ChevronRightIcon, PaletteIcon, ScrollTextIcon, ShieldCheckIcon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useCan } from "@/lib/permissions";
 import { AuditScreen } from "./admin/AuditScreen";
 import { PeopleScreen } from "./admin/PeopleScreen";
 import { RolesScreen } from "./admin/RolesScreen";
 import { PersonalizationScreen } from "./PersonalizationScreen";
-import { SettingsNavContext } from "./settings/SettingsNav";
+import { clearSettingsRequest, onSettingsRequest, pendingSettingsPage } from "./settings/SettingsNav";
 
 /** Rubriques ouvertes depuis Paramètres, dans la même fenêtre (décision du 05/12/2026) */
 export type SettingsPage = "personalization" | "people" | "roles" | "audit";
@@ -23,16 +23,17 @@ const PAGES: Record<SettingsPage, () => ReactNode> = {
 /**
  * Écran « Paramètres » : un menu de portes d'entrée (décision du 05/12/2026). Une tuile ouvre sa rubrique dans la même
  * fenêtre, avec le fil d'Ariane « Paramètres › Rubrique » pour revenir ; rien ne s'ouvre dans une autre fenêtre.
- * `initial` : rubrique ouverte d'emblée (ancien lien direct, par exemple ?ecran=audit).
+ * Une adresse directe (?ecran=audit), la recherche ou une action rapide demandent une rubrique par `requestSettingsPage`.
  */
-export function SettingsScreen({ initial }: { initial?: SettingsPage }) {
+export function SettingsScreen() {
   const t = useTranslations("settings");
   const ta = useTranslations("admin");
   const tu = useTranslations("ui.unsaved");
   const can = useCan();
   const screenKey = useScreenKey() ?? "";
-  const [page, setPage] = useState<SettingsPage | null>(initial ?? null);
-  const [leaving, setLeaving] = useState(false);
+  const [page, setPage] = useState<SettingsPage | null>(null);
+  // Changement de rubrique en attente de confirmation (modifications non enregistrées) : vers le menu (null) ou une rubrique
+  const [leaving, setLeaving] = useState<{ to: SettingsPage | null } | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const groups = [
     // Personnalisation : chacun règle son apparence (rubriques de l'entreprise réservées à l'administrateur, dans l'écran)
@@ -54,11 +55,27 @@ export function SettingsScreen({ initial }: { initial?: SettingsPage }) {
   const current = links.find((l) => l.key === page);
 
   const go = (next: SettingsPage | null) => {
+    if (next !== pendingSettingsPage()) clearSettingsRequest(); // choix de la personne : la demande extérieure est servie
     setPage(next);
     top.current?.scrollIntoView({ block: "start" });
   };
-  // Revenir au menu : confirmation s'il reste des modifications non enregistrées (décision E3)
-  const back = () => (hasUnsaved(screenKey) ? setLeaving(true) : go(null));
+  // Changer de rubrique ou revenir au menu : confirmation s'il reste des modifications non enregistrées (décision E3)
+  const goSafely = (to: SettingsPage | null) => (to !== page && hasUnsaved(screenKey) ? setLeaving({ to }) : go(to));
+  const back = () => goSafely(null);
+  // Rubrique demandée de l'extérieur (adresse directe, recherche, action rapide)
+  // (demande faite avant l'ouverture de la fenêtre, puis chaque nouvelle demande)
+  const goSafelyRef = useRef(goSafely);
+  useEffect(() => {
+    goSafelyRef.current = goSafely;
+  });
+  useEffect(() => {
+    const take = () => {
+      const wanted = pendingSettingsPage();
+      if (wanted) goSafelyRef.current(wanted);
+    };
+    take();
+    return onSettingsRequest(take);
+  }, []);
 
   if (current) {
     return (
@@ -79,18 +96,19 @@ export function SettingsScreen({ initial }: { initial?: SettingsPage }) {
         </nav>
         {/* Bloc ordinaire (pas un élément de la colonne flexible) : l'écran garde toute la largeur, sans déborder */}
         <div className="min-w-0">
-          <SettingsNavContext.Provider value={{ back }}>{PAGES[current.key]()}</SettingsNavContext.Provider>
+          {PAGES[current.key]()}
         </div>
         <ConfirmDialog
-          open={leaving}
-          onOpenChange={setLeaving}
+          open={leaving !== null}
+          onOpenChange={(open) => !open && setLeaving(null)}
           title={tu("title")}
           description={tu("switch")}
           confirmLabel={tu("switchConfirm")}
           danger
           onConfirm={() => {
-            setLeaving(false);
-            go(null);
+            const to = leaving?.to ?? null;
+            setLeaving(null);
+            go(to);
           }}
         />
       </div>

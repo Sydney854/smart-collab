@@ -108,15 +108,15 @@ test("E-mails en Mosaïque : la saisie survit à la réduction, fermer ou change
   await box.locator("[data-palette=smart]").click();
   // Réduire depuis la barre : la fenêtre est cachée mais pas effacée
   const bar = page.getByTestId("minimized-bar");
-  await bar.getByRole("button", { name: /^Réduire Personnalisation/ }).click();
+  await bar.getByRole("button", { name: /^Réduire Paramètres/ }).click();
   await expect(box).toBeHidden();
   // La croix de la barre demande confirmation
-  await bar.getByRole("button", { name: /^Fermer Personnalisation/ }).click();
+  await bar.getByRole("button", { name: /^Fermer Paramètres/ }).click();
   const dialog = page.getByRole("alertdialog");
   await expect(dialog).toContainText("Fermer quand même");
   await dialog.getByRole("button", { name: "Retour" }).click();
   // Restaurée : la palette choisie est toujours là
-  await bar.getByRole("button", { name: /^Restaurer Personnalisation/ }).click();
+  await bar.getByRole("button", { name: /^Restaurer Paramètres/ }).click();
   await expect(box.locator("[data-palette=smart]")).toHaveAttribute("aria-checked", "true");
   // Passer en mode Liste : confirmation, « Retour » reste en Mosaïque
   await page.getByRole("radio", { name: "Mode Liste" }).first().click();

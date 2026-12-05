@@ -33,6 +33,28 @@ test("Une tuile de Paramètres s'ouvre dans la même fenêtre, le fil d'Ariane r
   expect(errors).toEqual([]);
 });
 
+test("Adresse directe d'une rubrique : la fenêtre Paramètres s'ouvre sur la rubrique, jamais une fenêtre à son nom", async ({ page, context, isMobile }) => {
+  test.skip(isMobile, "Fenêtres vérifiées sur ordinateur");
+  // Mode Liste : l'adresse devient celle de Paramètres
+  await page.goto("/?ecran=audit");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await expect(page.getByTestId("settings-page")).toHaveAttribute("data-page", "audit");
+  await expect(page).toHaveURL(/ecran=settings/);
+  // Mosaïque : une seule fenêtre, nommée Paramètres ; la rouvrir depuis la mosaïque n'en crée pas une deuxième
+  await context.addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
+  await page.goto("/?ecran=audit");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await expect(page.locator('[data-window="settings"]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-window="audit"]')).toHaveCount(0);
+  await expect(page.getByTestId("settings-page")).toHaveAttribute("data-page", "audit");
+  await page.getByTestId("settings-back").click();
+  // Réduire puis rouvrir Paramètres depuis la mosaïque : toujours la même fenêtre, revenue aux tuiles
+  await page.getByTestId("minimized-bar").getByRole("button", { name: /^Réduire Paramètres/ }).click();
+  await page.locator("[data-tile=settings]").click();
+  await expect(page.locator("[data-window]:visible")).toHaveCount(1);
+  await expect(page.getByTestId("settings-menu")).toBeVisible();
+});
+
 test("Collaborateurs et Profils et droits s'ouvrent depuis Paramètres, pareil dans les deux modes : ni menu, ni tuile (décision G5)", async ({ page, context, isMobile }) => {
   test.skip(isMobile, "Menu latéral vérifié sur ordinateur");
   await page.goto("/");

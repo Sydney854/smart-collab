@@ -16,4 +16,10 @@ export type ScreenDef = {
   /** Application (module installable) : ces écrans servent de filtres « Je recherche » dans la recherche */
   app?: string;
   render: () => ReactNode;
+  /**
+   * Écran qui s'affiche à l'intérieur d'un autre (ex. Journal d'audit dans Paramètres, décision du 05/12/2026) :
+   * l'ouvrir (adresse, recherche, raccourci) ouvre l'écran `screen`, puis appelle `onOpen` pour y afficher la rubrique.
+   * Jamais de fenêtre ni d'onglet à son nom.
+   */
+  opensIn?: { screen: string; onOpen: () => void };
 };
