@@ -46,6 +46,12 @@ Dernière mise à jour : 26/11/2026.
 - Pas de nouvel outil sans son accord ; elle accepte un petit outil gratuit et entretenu quand il évite beaucoup de code maison (react-rnd, react-day-picker).
 - Travail du lot sur sa branche (`lot-00`…), jamais directement sur `main` ; envoyer souvent pour ne rien perdre.
 
+## 3 bis. Préférence ajoutée le 05/12/2026
+
+| Préférence | Exemples |
+|---|---|
+| Un journal ou un historique montre les faits **tels qu'ils étaient au moment de l'action** (profil, règle appliquée), pas tels qu'ils sont aujourd'hui | Profil de l'auteur et seuil de blocage gardés dans chaque ligne du journal d'audit (05/12) |
+
 ## 4. Recommandations déjà acceptées (repères)
 
 | Date | Sujet | Choix retenu |

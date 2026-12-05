@@ -22,19 +22,30 @@ type Admin = NonNullable<ReturnType<typeof createAdminClient>>;
 /** Écrit au journal des accès ; renvoie false si l'écriture a échoué (la connexion est alors refusée : sécurité par défaut) */
 type Reason = "password" | "code" | "recovery" | "lockout";
 
+// Verrouillage (décision Q5a du 26/11 : 5 échecs en 15 min). Seul endroit où ces valeurs sont fixées ;
+// elles viendront du réglage Sécurité de l'entreprise quand il sera ouvert. Chaque blocage les garde au journal.
+const LOCK = { max: 5, minutes: 15 };
+
 /** Échec : inscrit au journal avec son motif ; au-delà du seuil, inscrit aussi le blocage. Renvoie vrai si la connexion doit être bloquée */
 async function recordFailure(admin: Admin, email: string, reason: Exclude<Reason, "lockout">) {
   const logged = await record(admin, email, "login_failed", null, reason);
   if (!logged || (await isLocked(admin, email))) {
-    if (logged) await record(admin, email, "locked", null, "lockout");
+    if (logged) await record(admin, email, "locked", null, "lockout", LOCK);
     return true;
   }
   return false;
 }
 
-async function record(admin: Admin, email: string, event: "login" | "login_failed" | "logout" | "locked", tenant: string | null = null, reason: Reason | null = null) {
+async function record(
+  admin: Admin,
+  email: string,
+  event: "login" | "login_failed" | "logout" | "locked",
+  tenant: string | null = null,
+  reason: Reason | null = null,
+  lock: { max: number; minutes: number } | null = null,
+) {
   const { ip, userAgent } = await requestInfo();
-  const { error } = await admin.rpc("record_access", { p_email: email, p_event: event, p_tenant: tenant, p_ip: ip, p_user_agent: userAgent, p_reason: reason });
+  const { error } = await admin.rpc("record_access", { p_email: email, p_event: event, p_tenant: tenant, p_ip: ip, p_user_agent: userAgent, p_reason: reason, p_lock_max: lock?.max ?? null, p_lock_minutes: lock?.minutes ?? null });
   return !error;
 }
 
@@ -45,7 +56,7 @@ async function sessionTenant(supabase: Awaited<ReturnType<typeof createClient>>)
 }
 
 async function isLocked(admin: Admin, email: string) {
-  const { data, error } = await admin.rpc("login_locked", { p_email: email });
+  const { data, error } = await admin.rpc("login_locked", { p_email: email, p_max_failures: LOCK.max, p_minutes: LOCK.minutes });
   // En cas de doute (base injoignable), on refuse : sécurité par défaut
   return error ? true : Boolean(data);
 }

@@ -35,7 +35,7 @@ export async function loadAuditLog(from: string, to: string): Promise<AuditData 
   const [audit, access, members, roles, apps, invitations, perms, company, userRoles, auditRoles] = await Promise.all([
     supabase
       .from("audit_log")
-      .select("id, occurred_at, user_id, app_id, action, entity, entity_id, old_value, new_value, reason, severity")
+      .select("id, occurred_at, user_id, app_id, action, entity, entity_id, old_value, new_value, reason, severity, actor_roles")
       .eq("tenant_id", tenant)
       .gte("occurred_at", p.data.from)
       .lte("occurred_at", p.data.to)
@@ -81,8 +81,9 @@ export async function loadAuditLog(from: string, to: string): Promise<AuditData 
     newValue: (r.new_value as unknown) ?? null,
     reason: (r.reason as string | null) ?? null,
     severity: r.severity as AuditAction["severity"],
+    actorRoles: (r.actor_roles as Label[] | null) ?? null,
   }));
-  type AccessRow = { id: number; occurred_at: string; email: string; event: string; reason: string | null; ip: string | null; user_agent: string | null };
+  type AccessRow = { id: number; occurred_at: string; email: string; event: string; reason: string | null; ip: string | null; user_agent: string | null; lock_max: number | null; lock_minutes: number | null };
   const accessData = (access.data ?? []) as AccessRow[];
   const accessRows: AuditAccess[] = accessData.slice(0, MAX_ROWS).map((r) => {
     const who = byEmail.get(String(r.email).toLowerCase());
@@ -95,6 +96,7 @@ export async function loadAuditLog(from: string, to: string): Promise<AuditData 
       ip: (r.ip as string | null) ?? null,
       userAgent: (r.user_agent as string | null) ?? null,
       reason: (r.reason as AuditAccess["reason"]) ?? null,
+      lock: r.lock_max && r.lock_minutes ? { max: r.lock_max, minutes: r.lock_minutes } : null,
     };
   });
   // Ne garder que les noms utiles à la période (identifiants vus dans les lignes)

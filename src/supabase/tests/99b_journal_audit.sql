@@ -3,7 +3,7 @@ begin;
 \ir fixtures.sql
 -- Échecs inscrits par le serveur sans entreprise (le mot de passe est faux, l'entreprise n'est pas encore choisie)
 select public.record_access('alice@demo-a.test', 'login_failed', null, '203.0.113.7', 'Test', 'password');
-select public.record_access('alice@demo-a.test', 'locked', null, '203.0.113.7', 'Test', 'lockout');
+select public.record_access('alice@demo-a.test', 'locked', null, '203.0.113.7', 'Test', 'lockout', 5, 15);
 select public.record_access('inconnu@demo.test', 'login_failed', null, '203.0.113.8', 'Test', 'password');
 -- Connexion de Bob inscrite dans l'entreprise B
 select public.record_access('bob@demo-b.test', 'login', 'bbbbbbbb-0000-0000-0000-000000000002', '203.0.113.11', 'Test', null);
@@ -12,6 +12,17 @@ select public.record_access('carla@cabinet.test', 'login_failed', null, '203.0.1
 select public.record_access('carla@cabinet.test', 'logout', null, '203.0.113.9', 'Test', null);
 -- Dan (adhésion à A inactive à ce stade) : son échec n'est pas montré à A
 select public.record_access('dan@demo-a.test', 'login_failed', null, '203.0.113.10', 'Test', 'password');
+-- Profil de l'auteur gardé au moment de l'action (décision du 05/12/2026) ; aucun pour une action automatique
+insert into public.audit_log (tenant_id, user_id, action, entity, entity_id)
+  values ('aaaaaaaa-0000-0000-0000-000000000001', 'a1000000-0000-0000-0000-000000000001', 'update', 'test_profil', '1');
+insert into public.audit_log (tenant_id, action, entity, entity_id)
+  values ('aaaaaaaa-0000-0000-0000-000000000001', 'update', 'test_profil', '2');
+do $$ begin
+  assert (select actor_roles from public.audit_log where entity = 'test_profil' and entity_id = '1')
+         @> '[{"fr":"Administrateur"}]'::jsonb, 'Profil de l''auteur non gardé';
+  assert (select actor_roles from public.audit_log where entity = 'test_profil' and entity_id = '2') is null,
+         'Profil inventé pour une action automatique';
+end $$;
 do $$ begin
   begin
     perform public.record_access('alice@demo-a.test', 'login_failed', null, null, null, 'autre');
@@ -26,7 +37,7 @@ do $$ begin
   assert (select count(*) from public.audit_access(now() - interval '1 day', now() + interval '1 minute')
           where email = 'alice@demo-a.test' and event = 'login_failed' and reason = 'password') = 1, 'Échec d''Alice absent ou sans motif';
   assert (select count(*) from public.audit_access(now() - interval '1 day', now() + interval '1 minute')
-          where event = 'locked' and reason = 'lockout') = 1, 'Blocage d''Alice absent';
+          where event = 'locked' and reason = 'lockout' and lock_max = 5 and lock_minutes = 15) = 1, 'Blocage d''Alice absent ou sans seuil';
   assert not exists (select 1 from public.audit_access(now() - interval '1 day', now() + interval '1 minute')
           where email = 'inconnu@demo.test'), 'Adresse inconnue visible';
   assert exists (select 1 from public.audit_access(now() - interval '1 day', now() + interval '1 minute')

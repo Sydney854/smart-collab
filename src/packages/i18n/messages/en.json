@@ -1194,7 +1194,8 @@
       "password": "Wrong password",
       "code": "Wrong verification code",
       "recovery": "Wrong recovery code",
-      "lockout": "{max} failures: account locked {minutes} min"
+      "lockout": "{max} failures: account locked {minutes} min",
+      "lockoutPlain": "Too many failures: account locked"
     }
   }
 }

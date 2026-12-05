@@ -15,6 +15,8 @@ export type AuditAction = {
   newValue: unknown;
   reason: string | null;
   severity: "info" | "watch" | "important" | "urgent";
+  /** Profils de l'auteur au moment de l'action (vide pour les lignes écrites avant le 05/12/2026) */
+  actorRoles: Label[] | null;
 };
 
 export type AuditAccess = {
@@ -27,6 +29,8 @@ export type AuditAccess = {
   userAgent: string | null;
   /** Motif d'un échec ou d'un blocage (vide pour les lignes écrites avant le 04/12/2026) */
   reason: "password" | "code" | "recovery" | "lockout" | null;
+  /** Seuil et durée appliqués lors d'un blocage (vides avant le 05/12/2026) */
+  lock: { max: number; minutes: number } | null;
 };
 
 export type AuditData = {

@@ -27,9 +27,10 @@ export function demoAuditData(from: Date, to: Date): AuditData {
     newValue: null,
     reason: null,
     severity: "info",
+    actorRoles: userId ? [{ fr: "Administrateur", en: "Administrator" }] : null,
     ...extra,
   });
-  const acc = (id: number, at: string, userId: string, email: string, event: AuditAccess["event"], ip: string, userAgent: string, reason: AuditAccess["reason"] = null): AuditAccess => ({ id: `demo-c${id}`, at, userId, email, event, ip, userAgent, reason });
+  const acc = (id: number, at: string, userId: string, email: string, event: AuditAccess["event"], ip: string, userAgent: string, reason: AuditAccess["reason"] = null): AuditAccess => ({ id: `demo-c${id}`, at, userId, email, event, ip, userAgent, reason, lock: event === "locked" ? { max: 5, minutes: 15 } : null });
   const actions: AuditAction[] = [
     act(1, ago(0, 0, 12), AWA, "install", "app", "crm", { newValue: { requested: "crm" } }),
     act(2, ago(0, 0, 12), null, "install", "bridge", "pos_crm"),

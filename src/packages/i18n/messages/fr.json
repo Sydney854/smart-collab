@@ -1194,7 +1194,8 @@
       "password": "Mot de passe incorrect",
       "code": "Code de vérification incorrect",
       "recovery": "Code de secours incorrect",
-      "lockout": "{max} échecs : compte bloqué {minutes} min"
+      "lockout": "{max} échecs : compte bloqué {minutes} min",
+      "lockoutPlain": "Trop d'échecs : compte bloqué"
     }
   }
 }

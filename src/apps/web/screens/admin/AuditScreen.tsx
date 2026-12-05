@@ -71,13 +71,17 @@ export function AuditScreen() {
     r.entity === "bridge" ? r.entityId.split("_").map((p) => name(p) || p).join(" ↔ ") : name(r.entityId) || r.entityId;
   const whatOf = (r: AuditAction) => (t.has(`what.${r.entity}.${r.action}`) ? t(`what.${r.entity}.${r.action}`) : t("what.other", { action: r.action, entity: r.entity }));
   const actorOf = (r: AuditAction) => (r.userId ? name(r.userId) || t("unknownPerson") : t("system"));
-  // Détail : la personne avec son profil actuel (« Awa Koné (Administrateur) »)
+  // Détail : la personne avec son profil au moment de l'action (décision du 05/12/2026) ;
+  // pour les lignes plus anciennes, son profil actuel
   const actorWithRole = (r: AuditAction) => {
-    const roles = (r.userId && data?.roles[r.userId]?.map(name).filter(Boolean)) || [];
+    const roles = r.actorRoles
+      ? r.actorRoles.map((l) => l[locale] ?? l.fr)
+      : (r.userId && data?.roles[r.userId]?.map(name).filter(Boolean)) || [];
     return roles.length ? t("withRole", { who: actorOf(r), role: roles.join(", ") }) : actorOf(r);
   };
-  // Motif d'un échec ou d'un blocage (seuil et durée du verrouillage : décision Q5a, 5 échecs en 15 min)
-  const reasonOf = (r: AuditAccess) => (r.reason ? t(`reasons.${r.reason}`, { max: 5, minutes: 15 }) : "");
+  // Motif d'un échec ou d'un blocage ; pour un blocage, le seuil et la durée appliqués ce jour-là
+  const reasonOf = (r: AuditAccess) =>
+    !r.reason ? "" : r.reason === "lockout" ? (r.lock ? t("reasons.lockout", r.lock) : t("reasons.lockoutPlain")) : t(`reasons.${r.reason}`);
 
   const rows = useMemo<Row[]>(() => {
     if (!data) return [];
