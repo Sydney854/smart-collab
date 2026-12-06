@@ -234,7 +234,7 @@ export function cssVariables(accent: AccentPreset = DEFAULT_ACCENT): string {
   };
   const semantic = Object.fromEntries(Object.entries(SHADCN_MAPPING).map(([name, token]) => [name, `var(--sc-${token})`]));
   return [
-    // Texte « or » : en mode clair, couleur principale foncée mélangée à l'encre (contraste ≥ 4,5:1, décision R5 du 05/12/2026)
+    // Texte « or » : couleur principale d'origine dans les deux modes (choix A5 du 06/12/2026, qui annule R5 pour l'or ; contraste 2,8:1 en clair)
     block(":root", { ...common, ...prefixed(resolveColors("light", accent)), ...semantic, "sc-accent-text": "var(--sc-accent-strong)" }),
     block(':root[data-theme="dark"]', { ...prefixed(resolveColors("dark", accent)), "sc-accent-text": "var(--sc-accent-strong)" }),
     ':root { color-scheme: light; }\n:root[data-theme="dark"] { color-scheme: dark; }',
