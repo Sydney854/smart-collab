@@ -1061,7 +1061,8 @@
       "saveError": "Could not save. Try again.",
       "resetTitle": "Go back to original colours and icons?",
       "resetText": "Smart Collab colours, style and icons are restored. Nothing is saved until you click Save.",
-      "resetConfirm": "Restore originals"
+      "resetConfirm": "Restore originals",
+      "proposal": "Option {n} of {total}"
     }
   },
   "store": {

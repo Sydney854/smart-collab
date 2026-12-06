@@ -1061,7 +1061,8 @@
       "saveError": "Enregistrement impossible. Réessayez.",
       "resetTitle": "Revenir aux couleurs et icônes d'origine ?",
       "resetText": "Les couleurs, le style et les icônes de Smart Collab sont repris. Rien n'est enregistré tant que vous ne cliquez pas sur Enregistrer.",
-      "resetConfirm": "Reprendre l'origine"
+      "resetConfirm": "Reprendre l'origine",
+      "proposal": "Proposition {n} sur {total}"
     }
   },
   "store": {

@@ -1,6 +1,7 @@
 "use server";
 
-import { type EventTheme, isEventIconKey, isEventKey, normalizeEventTheme } from "@smart-collab/ui/events";
+import { EVENT_ICON_STYLES, EVENT_ROLES, type EventTheme, isEventIconKey, isEventKey, normalizeEventTheme } from "@smart-collab/ui/events";
+import { z } from "zod";
 import { authConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,20 +17,26 @@ export async function loadEventTheme(): Promise<EventTheme> {
   return normalizeEventTheme(data);
 }
 
+/** Forme attendue : 7 couleurs #rrggbb, un des 4 styles, des icônes connues pour des événements connus */
+const color = z.string().regex(/^#[0-9a-f]{6}$/i);
+const colors = z.object(Object.fromEntries(EVENT_ROLES.map((r) => [r, color]))).strict();
+const schema = z
+  .object({
+    colors,
+    iconColors: colors,
+    iconStyle: z.enum(EVENT_ICON_STYLES),
+    iconsLinked: z.boolean(),
+    icons: z.record(z.string().refine(isEventKey), z.string().refine(isEventIconKey)),
+  })
+  .strict();
+
 export async function saveEventTheme(input: unknown): Promise<{ ok: boolean; demo?: boolean; theme?: EventTheme }> {
-  const theme = normalizeEventTheme(input);
-  // Valeur reçue différente une fois normalisée (couleur, style ou icône inconnus) : refus plutôt que remplacement silencieux
-  if (!sameShape(input, theme)) return { ok: false };
+  // Valeur mal formée (couleur, style, icône ou clé inconnus) : refus plutôt que remplacement silencieux
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) return { ok: false };
+  const theme = normalizeEventTheme(parsed.data);
   if (!authConfigured) return { ok: true, demo: true, theme };
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_event_theme", { p_theme: theme });
   return error ? { ok: false } : { ok: true, theme };
-}
-
-/** La valeur reçue est déjà propre : mêmes couleurs, même style, mêmes icônes (aux icônes d'origine près) */
-function sameShape(input: unknown, theme: EventTheme): boolean {
-  const o = (input ?? {}) as Partial<EventTheme>;
-  const lower = (r?: Record<string, string>) => JSON.stringify(Object.fromEntries(Object.entries(r ?? {}).map(([k, v]) => [k, String(v).toLowerCase()])));
-  const iconsOk = Object.entries(o.icons ?? {}).every(([k, i]) => isEventKey(k) && isEventIconKey(i));
-  return iconsOk && lower(o.colors) === lower(theme.colors) && lower(o.iconColors) === lower(theme.iconColors) && o.iconStyle === theme.iconStyle && (o.iconsLinked ?? true) === theme.iconsLinked;
 }

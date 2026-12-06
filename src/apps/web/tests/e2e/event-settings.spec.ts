@@ -20,14 +20,17 @@ test("Couleurs d'événements : 7 types, contraste affiché, alerte Succès / É
   await expect(box.locator("[data-role]")).toHaveCount(7);
   await expect(box.locator("[data-scope=company]")).toHaveText("Entreprise");
   await expect(page.getByTestId("event-contrast-succes")).toContainText("Clair");
+  // Couleurs d'origine, ajustement automatique actif : lisibles en clair comme en sombre (aucune fausse alerte)
+  await expect(box.getByLabel("Trop pâle")).toHaveCount(0);
+  await expect(box.getByLabel("Lisible")).toHaveCount(14);
   expect(await cssVar(page, "--sc-ev-succes")).toBe("#15803d");
   // Échec en vert : trop proche de Succès
   await page.getByTestId("event-color-echec").fill("#1f9d55");
   await expect(page.getByTestId("event-close-warning")).toBeVisible();
-  await box.locator("[data-role=echec]").getByRole("radio", { name: "#be123c" }).click();
+  await box.locator("[data-role=echec]").locator("[role=radio][data-color='#be123c']").click();
   await expect(page.getByTestId("event-close-warning")).toHaveCount(0);
   // Succès : autre vert proposé ; rien ne change dans l'application avant l'enregistrement
-  await box.locator("[data-role=succes]").getByRole("radio", { name: "#047857" }).click();
+  await box.locator("[data-role=succes]").locator("[role=radio][data-color='#047857']").click();
   expect(await cssVar(page, "--sc-ev-succes")).toBe("#15803d");
   await page.getByTestId("events-save").click();
   await expect(page.getByText("Appliqué pour cette démonstration")).toBeVisible();

@@ -1,6 +1,6 @@
 "use client";
 
-import { ConfirmDialog, EVENT_ROLE_COLORS, EVENT_ROLES, EventGlyph, EVENTS, type EventKey, eventContrast, eventIcon, hueGap, onColor } from "@smart-collab/ui";
+import { ConfirmDialog, EVENT_ROLE_COLORS, EVENT_ROLES, EventGlyph, EVENTS, type EventKey, effectiveEventColor, eventContrast, eventIcon, hueGap, onColor } from "@smart-collab/ui";
 import { Button } from "@smart-collab/ui/components/ui/button";
 import { CheckIcon, CircleCheckIcon, RotateCcwIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -61,8 +61,9 @@ export function EventColorSettings() {
           <ul className="flex flex-col gap-2">
             {EVENT_ROLES.map((role) => {
               const c = draft.colors[role];
-              const light = eventContrast(auto ? preview[role].text : c, "light");
-              const dark = eventContrast(auto ? preview[role].text : c, "dark");
+              // Contraste de chaque mode avec la couleur réellement affichée dans ce mode (ajustée si l'ajustement automatique est actif)
+              const light = eventContrast(effectiveEventColor(c, "light", contrast, auto), "light");
+              const dark = eventContrast(effectiveEventColor(c, "dark", contrast, auto), "dark");
               return (
                 <li key={role} data-role={role} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl border bg-card p-2.5 @2xl:grid-cols-[9rem_minmax(0,1fr)_auto]">
                   <span className="flex items-center gap-2">
@@ -73,13 +74,14 @@ export function EventColorSettings() {
                     </span>
                   </span>
                   <span role="radiogroup" aria-label={t("colorOf", { role: t(`roles.${role}.name`) })} className="col-span-2 flex flex-wrap items-center gap-1.5 @2xl:col-span-1">
-                    {EVENT_ROLE_COLORS[role][1].map((p) => (
+                    {EVENT_ROLE_COLORS[role][1].map((p, i, all) => (
                       <button
                         key={p}
                         type="button"
                         role="radio"
                         aria-checked={c === p}
-                        aria-label={p}
+                        aria-label={t("proposal", { n: i + 1, total: all.length })}
+                        data-color={p}
                         onClick={() => setColor(role, p)}
                         className="grid size-7 place-items-center rounded-full outline-none ring-offset-2 ring-offset-card focus-visible:ring-2 focus-visible:ring-ring aria-checked:ring-2 aria-checked:ring-foreground"
                         style={{ background: p }}

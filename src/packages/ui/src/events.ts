@@ -30,7 +30,7 @@ export type EventIconKey = keyof typeof EVENT_ICONS;
 export const EVENT_ICON_KEYS = Object.keys(EVENT_ICONS) as EventIconKey[];
 export const isEventIconKey = (v: unknown): v is EventIconKey => typeof v === "string" && Object.hasOwn(EVENT_ICONS, v);
 
-/** Les 39 événements : groupe, couleur par défaut, icône par défaut */
+/** Les 38 événements : groupe, couleur par défaut, icône par défaut */
 export const EVENT_GROUPS = ["status", "sales", "stock", "documents", "people", "security"] as const;
 export type EventGroup = (typeof EVENT_GROUPS)[number];
 export const EVENTS = {

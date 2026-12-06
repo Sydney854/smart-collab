@@ -34,7 +34,7 @@ const norm = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCas
 
 /**
  * Paramètres → Personnalisation → Icônes d'événements (maquette « Texte et icônes » du 06/12/2026, onglet 5) :
- * style des icônes, icône de chacun des 39 événements choisie dans une bibliothèque Lucide, couleur des icônes.
+ * style des icônes, icône de chacun des 38 événements choisie dans une bibliothèque Lucide, couleur des icônes.
  * Réglage de l'entreprise (core.settings.manage), enregistré et tracé avec les couleurs des événements.
  */
 export function EventIconSettings() {
@@ -97,7 +97,7 @@ export function EventIconSettings() {
           <div role="radiogroup" aria-labelledby="set-ev-style" className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
             {EVENT_ICON_STYLES.map((st) => (
               <Choice key={st} checked={draft.iconStyle === st} onSelect={() => setDraft({ ...draft, iconStyle: st })} label={t(`styles.${st}`)} hint={st === "douce" ? t("default") : undefined} data={{ "data-value": st }}>
-                <span className="flex gap-1.5" aria-hidden>
+                <span className="flex gap-1.5 pr-4" aria-hidden>
                   {(["succes", "alerte", "echec"] as EventKey[]).map((ev) => (
                     <EventGlyph key={ev} role={EVENTS[ev][1]} icon={eventIcon(draft, ev)} iconStyle={st} colors={preview[EVENTS[ev][1]]} className="size-7" />
                   ))}
@@ -128,7 +128,11 @@ export function EventIconSettings() {
               >
                 {glyph(ev, "size-5")}
                 <span className="min-w-0 flex-1">{t(`list.${ev}`)}</span>
-                {draft.icons[ev] && <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-label={t("changed")} />}
+                {draft.icons[ev] && (
+                  <span className="size-1.5 shrink-0 rounded-full bg-primary">
+                    <span className="sr-only">{t("changed")}</span>
+                  </span>
+                )}
               </button>
             ))}
           </div>

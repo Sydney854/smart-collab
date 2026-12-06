@@ -22,6 +22,10 @@ begin
   exception when check_violation then null; end;
   begin perform public.set_event_theme(ok || '{"autre":1}'); assert false, 'Clé inconnue acceptée';
   exception when check_violation then null; end;
+  begin perform public.set_event_theme(ok - 'icons'); assert false, 'Rubrique manquante acceptée (icons)';
+  exception when check_violation then null; end;
+  begin perform public.set_event_theme(ok - 'iconsLinked'); assert false, 'Rubrique manquante acceptée (iconsLinked)';
+  exception when check_violation then null; end;
 end $$;
 reset role;
 select set_config('request.jwt.claims', '{"sub":"b2000000-0000-0000-0000-000000000002","tenant_id":"bbbbbbbb-0000-0000-0000-000000000002","role":"authenticated"}', true);
