@@ -59,6 +59,8 @@ Dernière mise à jour : 26/11/2026.
 | Les e-mails suivent la langue du compte de la personne, quel que soit le type d'e-mail | R4 (05/12) |
 | Un choix qui touche la sécurité de la personne elle-même lui est proposé au moment de l'action plutôt qu'imposé | Déconnecter ou non les autres appareils au changement de mot de passe (05/12) |
 
+- **Chaque ajustement proposé est illustré** (06/12/2026) : pour chaque point du tableau des ajustements, envoyer une capture ou une illustration du rendu « avant / après », pour juger s'il vaut la peine d'être construit.
+
 ## 4. Recommandations déjà acceptées (repères)
 
 | Date | Sujet | Choix retenu |
