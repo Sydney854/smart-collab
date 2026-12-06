@@ -19,7 +19,10 @@ import {
   eventIcon,
 } from "@smart-collab/ui";
 import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
+import { Button } from "@smart-collab/ui/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@smart-collab/ui/components/ui/dialog";
 import { Input } from "@smart-collab/ui/components/ui/input";
+import { useIsMobile } from "@smart-collab/ui/hooks/use-mobile";
 import { RotateCcwIcon, SearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -39,12 +42,15 @@ const norm = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCas
  */
 export function EventIconSettings() {
   const t = useTranslations("settings.events");
-  const { draft, setDraft, dirty, busy, save, reset, preview } = useEventDraft();
+  const { draft, setDraft, dirty, busy, save, reset, discard, preview } = useEventDraft();
   const [selected, setSelected] = useState<EventKey>("succes");
   const [group, setGroup] = useState<EventGroup | "all">("all");
   const [cat, setCat] = useState<EventIconCategory | "all">("all");
   const [query, setQuery] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
+  // Téléphone : la bibliothèque s'ouvre en plein écran quand on touche un événement (décision E-5 du 06/12/2026)
+  const phone = useIsMobile() === true;
+  const [libOpen, setLibOpen] = useState(false);
   const glyph = (ev: EventKey, className = "size-6") => {
     const role = EVENTS[ev][1];
     return <EventGlyph role={role} icon={eventIcon(draft, ev)} iconStyle={draft.iconStyle} colors={preview[role]} className={className} />;
@@ -60,6 +66,54 @@ export function EventIconSettings() {
   const events = EVENT_KEYS.filter((k) => group === "all" || EVENTS[k][0] === group);
   const selRole = EVENTS[selected][1];
   const chip = "rounded-full border px-2.5 py-1 text-xs font-medium outline-none hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-primary/10";
+
+  const libraryPanel = (
+          <div className="flex flex-col gap-3 rounded-xl border bg-muted/50 p-3" data-testid="icon-library">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="flex items-center gap-2 text-sm font-semibold">
+                {glyph(selected)}
+                {t("iconFor", { event: t(`list.${selected}`) })}
+                <span className="font-normal text-muted-foreground">· {t(`roles.${selRole}.name`)}</span>
+              </p>
+              <button type="button" onClick={() => pick(EVENTS[selected][2])} disabled={!draft.icons[selected]} data-testid="icon-restore" className="inline-flex items-center gap-1 text-sm font-medium text-gold-strong disabled:text-muted-foreground disabled:opacity-60">
+                <RotateCcwIcon className="size-3.5" aria-hidden />
+                {t("restore")}
+              </button>
+            </div>
+            <div className="relative">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="pl-8" data-testid="icon-search" />
+            </div>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("catFilter")}>
+              {(["all", ...EVENT_ICON_CATEGORIES] as const).map((c) => (
+                <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={chip}>
+                  {t(`cats.${c}`)}
+                </button>
+              ))}
+            </div>
+            <div role="radiogroup" aria-label={t("library")} className="grid max-h-80 grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-1.5 overflow-y-auto p-0.5">
+              {library.map((k) => {
+                const Icon = EVENT_ICON_COMPONENTS[k];
+                const on = eventIcon(draft, selected) === k;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    data-icon={k}
+                    onClick={() => pick(k)}
+                    className="flex flex-col items-center gap-1 rounded-lg border bg-card p-2 text-center text-xs outline-none hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-primary aria-checked:bg-primary/10"
+                  >
+                    <Icon className="size-5" style={{ color: preview[selRole].icon }} aria-hidden />
+                    <span className="leading-tight">{t(`icons.${k}`)}</span>
+                  </button>
+                );
+              })}
+              {library.length === 0 && <p className="col-span-full p-3 text-sm text-muted-foreground">{t("noIcon")}</p>}
+            </div>
+          </div>
+  );
 
   return (
     <div className="grid gap-7 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
@@ -123,7 +177,10 @@ export function EventIconSettings() {
                 role="radio"
                 aria-checked={selected === ev}
                 data-event={ev}
-                onClick={() => setSelected(ev)}
+                onClick={() => {
+                  setSelected(ev);
+                  if (phone) setLibOpen(true);
+                }}
                 className="flex items-center gap-2 rounded-lg border bg-card px-2.5 py-2 text-left text-sm outline-none hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-primary aria-checked:bg-primary/5"
               >
                 {glyph(ev, "size-5")}
@@ -137,51 +194,21 @@ export function EventIconSettings() {
             ))}
           </div>
 
-          <div className="flex flex-col gap-3 rounded-xl border bg-muted/50 p-3" data-testid="icon-library">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="flex items-center gap-2 text-sm font-semibold">
-                {glyph(selected)}
-                {t("iconFor", { event: t(`list.${selected}`) })}
-                <span className="font-normal text-muted-foreground">· {t(`roles.${selRole}.name`)}</span>
-              </p>
-              <button type="button" onClick={() => pick(EVENTS[selected][2])} disabled={!draft.icons[selected]} data-testid="icon-restore" className="inline-flex items-center gap-1 text-sm font-medium text-gold-strong disabled:text-muted-foreground disabled:opacity-60">
-                <RotateCcwIcon className="size-3.5" aria-hidden />
-                {t("restore")}
-              </button>
-            </div>
-            <div className="relative">
-              <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="pl-8" data-testid="icon-search" />
-            </div>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("catFilter")}>
-              {(["all", ...EVENT_ICON_CATEGORIES] as const).map((c) => (
-                <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={chip}>
-                  {t(`cats.${c}`)}
-                </button>
-              ))}
-            </div>
-            <div role="radiogroup" aria-label={t("library")} className="grid max-h-80 grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-1.5 overflow-y-auto p-0.5">
-              {library.map((k) => {
-                const Icon = EVENT_ICON_COMPONENTS[k];
-                const on = eventIcon(draft, selected) === k;
-                return (
-                  <button
-                    key={k}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    data-icon={k}
-                    onClick={() => pick(k)}
-                    className="flex flex-col items-center gap-1 rounded-lg border bg-card p-2 text-center text-xs outline-none hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-primary aria-checked:bg-primary/10"
-                  >
-                    <Icon className="size-5" style={{ color: preview[selRole].icon }} aria-hidden />
-                    <span className="leading-tight">{t(`icons.${k}`)}</span>
-                  </button>
-                );
-              })}
-              {library.length === 0 && <p className="col-span-full p-3 text-sm text-muted-foreground">{t("noIcon")}</p>}
-            </div>
-          </div>
+          {phone ? (
+            <Dialog open={libOpen} onOpenChange={setLibOpen}>
+              <DialogContent showCloseButton={false} className="flex h-dvh w-screen max-w-none flex-col gap-3 overflow-y-auto rounded-none p-4 sm:max-w-none" data-testid="icon-library-full">
+                <div className="flex items-center justify-between gap-2">
+                  <DialogTitle>{t("library")}</DialogTitle>
+                  <Button size="sm" onClick={() => setLibOpen(false)} data-testid="icon-library-done">
+                    {t("done")}
+                  </Button>
+                </div>
+                {libraryPanel}
+              </DialogContent>
+            </Dialog>
+          ) : (
+            libraryPanel
+          )}
         </Setting>
 
         <Setting id="set-ev-icon-colors" testId="setting-event-icon-colors" title={t("iconColorTitle")} hint={t("iconColorHint")} scope="company">
@@ -200,7 +227,7 @@ export function EventIconSettings() {
             </div>
           )}
         </Setting>
-        <SaveBar dirty={dirty} busy={busy} onSave={save} onReset={() => setConfirmReset(true)} />
+        <SaveBar dirty={dirty} busy={busy} onSave={save} onDiscard={discard} onReset={() => setConfirmReset(true)} />
       </div>
       <ConfirmDialog open={confirmReset} onOpenChange={setConfirmReset} title={t("resetTitle")} description={t("resetText")} confirmLabel={t("resetConfirm")} onConfirm={reset} />
     </div>

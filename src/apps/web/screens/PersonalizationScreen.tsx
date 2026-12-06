@@ -249,7 +249,7 @@ export function PersonalizationScreen() {
               data-section={s}
               aria-current={section === s ? "page" : undefined}
               onClick={() => go(s)}
-              className="flex shrink-0 items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-sm font-medium whitespace-nowrap outline-none transition hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold @3xl:aria-[current=page]:border-transparent @3xl:aria-[current=page]:shadow-[inset_3px_0_0_var(--color-primary)] [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-gold-strong"
+              className="flex shrink-0 items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-sm font-medium whitespace-nowrap text-left outline-none transition hover:bg-primary/10 @3xl:whitespace-normal focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold @3xl:aria-[current=page]:border-transparent @3xl:aria-[current=page]:shadow-[inset_3px_0_0_var(--color-primary)] [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-gold-strong"
             >
               {SECTION_ICONS[s]}
               {tp(`names.${s}`)}

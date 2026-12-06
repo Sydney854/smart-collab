@@ -34,7 +34,7 @@ Deuxième rubrique, après Icônes. Réglages **de chaque personne**, appliqués
 
 - **Taille du texte** : Petite 13, Normale 14 (par défaut), Grande 16, Très grande 18, Maximale 20 px. Toutes les tailles de texte suivent la même proportion ; les marges ne changent pas.
 - **Épaisseur** : Normale ou Plus marquée (un cran de plus : 500 / 700 au lieu de 400 / 600).
-- **Police** : 10 polices rangées dans l'application (@fontsource, aucun appel à Google) : Inter (par défaut), Roboto, Open Sans, Lato, Source Sans 3, IBM Plex Sans, Nunito Sans, DM Sans, Public Sans, Atkinson Hyperlegible ; chaque carte est écrite dans sa police, avec sa description.
+- **Police** : 10 polices rangées dans l'application (@fontsource, aucun appel à Google) : Inter (par défaut), Roboto, Open Sans, Lato, Source Sans 3, IBM Plex Sans, Nunito Sans, DM Sans, Public Sans, Atkinson Hyperlegible Next ; chaque carte est écrite dans sa police, avec sa description.
 - **Contraste** : Standard 4,5 : 1 (couleurs d'origine), Renforcé 7 : 1, Maximal 10 : 1 (noir et blanc, fond noir en sombre).
 - **Ajustement automatique** (coché par défaut) : texte secondaire, liens or, couleurs d'état foncés ou éclaircis juste assez pour atteindre le niveau. Au niveau Standard, l'or des liens garde sa teinte d'origine (décision A5).
 - **Illustration en direct** (fiche produit) : échelle des tailles en px, tableau, alerte, lien, tableau des contrastes obtenus avec icône Lisible / Trop pâle. À droite sur grand écran, en premier sur téléphone.
@@ -52,7 +52,8 @@ Troisième et quatrième rubriques. Réglages **de l'entreprise** (droit `core.s
 - **Couleur des icônes** liée à celle du texte (par défaut), ou réglée à part.
 - **Illustrations en direct** : journal (couleurs), notifications et messages éphémères (icônes).
 - Appliqué partout : badges et points du Journal d'audit, icônes des messages éphémères (sonner).
-- Boutons **Enregistrer** et **Couleurs et icônes d'origine** (avec confirmation) ; alerte en quittant avec des modifications non enregistrées.
+- Boutons **Enregistrer**, **Annuler les modifications** (retour aux valeurs enregistrées, décision E-2) et **Couleurs et icônes d'origine** (avec confirmation) ; alerte en quittant avec des modifications non enregistrées.
+- **Téléphone** : toucher un événement ouvre la bibliothèque d'icônes en plein écran, fermée par « Terminé » (décision E-5).
 
 ## Champs et filtres
 

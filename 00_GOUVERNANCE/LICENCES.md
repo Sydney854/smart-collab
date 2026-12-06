@@ -35,4 +35,4 @@ Tailwind CSS, shadcn/ui, Radix UI, Lucide, ApexCharts, TanStack Table, react-hoo
 
 ## Polices
 
-Inter, Roboto, Open Sans, Lato, Source Sans 3, IBM Plex Sans, Nunito Sans, DM Sans, Public Sans et Atkinson Hyperlegible (paquets @fontsource) : licence libre **SIL Open Font License 1.1**, utilisable dans un produit vendu. Les polices sont intégrées à l'application et ne sont jamais revendues seules (décision du 06/12/2026).
+Inter, Roboto, Open Sans, Lato, Source Sans 3, IBM Plex Sans, Nunito Sans, DM Sans, Public Sans et Atkinson Hyperlegible Next (paquets @fontsource ; Atkinson Hyperlegible Next remplace Atkinson Hyperlegible le 06/12/2026, décision T-E) : licence libre **SIL Open Font License 1.1**, utilisable dans un produit vendu. Les polices sont intégrées à l'application et ne sont jamais revendues seules (décision du 06/12/2026).

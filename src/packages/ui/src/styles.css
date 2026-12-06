@@ -97,6 +97,7 @@
   --color-green: var(--sc-green);
   --color-green-l: var(--sc-green-l);
   --color-green-strong: var(--sc-green-strong);
+  --color-red-strong: var(--sc-red-strong);
   --color-amber: var(--sc-amber);
   --color-amber-l: var(--sc-amber-l);
   --color-amber-strong: var(--sc-amber-strong);
@@ -129,10 +130,14 @@
   --sc-fw-semibold: 700;
   --sc-fw-bold: 800;
 }
-/* Lato et Atkinson Hyperlegible n'ont que les poids 400 et 700 : « Plus marquée » passe le texte courant en 700 */
-:root[data-text-weight="strong"]:is([data-font="lato"], [data-font="atkinson"]) {
+/* Lato n'a que les poids 400, 700 et 900 : « Plus marquée » passe le texte courant en 700 et les titres en 900,
+   pour que les titres restent plus gras que le texte (décision T-E du 06/12/2026).
+   Atkinson Hyperlegible Next a toutes les épaisseurs : règle commune. */
+:root[data-text-weight="strong"][data-font="lato"] {
   --sc-fw-normal: 700;
   --sc-fw-medium: 700;
+  --sc-fw-semibold: 900;
+  --sc-fw-bold: 900;
 }
 /* Police choisie (liste fermée, polices rangées dans l'application) : remplace celle des jetons */
 :root[data-font="roboto"]:not([data-sc-x]) { --sc-font: "Roboto Variable", Roboto, system-ui, sans-serif; }
@@ -143,7 +148,7 @@
 :root[data-font="nunito-sans"]:not([data-sc-x]) { --sc-font: "Nunito Sans Variable", "Nunito Sans", system-ui, sans-serif; }
 :root[data-font="dm-sans"]:not([data-sc-x]) { --sc-font: "DM Sans Variable", "DM Sans", system-ui, sans-serif; }
 :root[data-font="public-sans"]:not([data-sc-x]) { --sc-font: "Public Sans Variable", "Public Sans", system-ui, sans-serif; }
-:root[data-font="atkinson"]:not([data-sc-x]) { --sc-font: "Atkinson Hyperlegible", system-ui, sans-serif; }
+:root[data-font="atkinson"]:not([data-sc-x]) { --sc-font: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", system-ui, sans-serif; }
 
 @layer base {
   body {

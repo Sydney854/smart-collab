@@ -53,5 +53,5 @@ export function useEventDraft() {
     toast.success(r.demo ? t("savedDemo") : t("saved"));
   };
 
-  return { draft, setDraft, dirty, busy, save, reset: () => setDraft(DEFAULT_EVENT_THEME), preview, mode, contrast, auto, min };
+  return { draft, setDraft, dirty, busy, save, reset: () => setDraft(DEFAULT_EVENT_THEME), discard: () => setDraft(saved), preview, mode, contrast, auto, min };
 }

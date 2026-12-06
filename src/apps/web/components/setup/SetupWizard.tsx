@@ -504,7 +504,7 @@ export function SetupWizard({
       </>,
     ) : phase === "fail" ? center(
       <>
-        <span className="grid size-16 place-items-center rounded-2xl bg-red-l text-red"><AlertTriangleIcon className="size-8" aria-hidden /></span>
+        <span className="grid size-16 place-items-center rounded-2xl bg-red-l text-red-strong"><AlertTriangleIcon className="size-8" aria-hidden /></span>
         <h2 className="text-xl font-semibold">{t("fail.title")}</h2>
         <p className="max-w-md text-muted-foreground">{t("fail.text")}</p>
         <p className="text-xs text-muted-foreground" data-testid="setup-error-code">{t("fail.code", { code: errorCode })}</p>
@@ -622,7 +622,7 @@ function Note({ children }: { children: ReactNode }) {
 function Notice({ kind, children }: { kind: "info" | "error"; children: ReactNode }) {
   return (
     <p role={kind === "error" ? "alert" : "status"} className={`flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm ${kind === "error" ? "bg-red-l" : "bg-blue-l"}`}>
-      {kind === "error" ? <AlertTriangleIcon className="mt-0.5 size-4 shrink-0 text-red" aria-hidden /> : <InfoIcon className="mt-0.5 size-4 shrink-0 text-blue" aria-hidden />}
+      {kind === "error" ? <AlertTriangleIcon className="mt-0.5 size-4 shrink-0 text-red-strong" aria-hidden /> : <InfoIcon className="mt-0.5 size-4 shrink-0 text-blue" aria-hidden />}
       <span>{children}</span>
     </p>
   );

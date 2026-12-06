@@ -40,7 +40,7 @@ test("Couleurs d'événements : 7 types, contraste affiché, alerte Succès / É
   expect(errors).toEqual([]);
 });
 
-test("Icônes d'événements : style, icône changée par la bibliothèque et la recherche, icône d'origine", async ({ page }) => {
+test("Icônes d'événements : style, icône changée par la bibliothèque et la recherche, icône d'origine", async ({ page, isMobile }) => {
   await openSection(page, "eventIcons");
   const list = page.getByTestId("event-list");
   await expect(list.getByRole("radio")).toHaveCount(38);
@@ -48,6 +48,14 @@ test("Icônes d'événements : style, icône changée par la bibliothèque et la
   await page.getByTestId("setting-event-icons").getByRole("button", { name: "Stock et achats" }).click();
   await expect(list.getByRole("radio")).toHaveCount(6);
   await list.locator("[data-event=rupture]").click();
+  // Téléphone : la bibliothèque s'ouvre en plein écran (décision E-5)
+  if (isMobile) {
+    const full = page.getByTestId("icon-library-full");
+    await expect(full).toBeVisible();
+    const box = await full.boundingBox();
+    expect(box?.width ?? 0).toBeGreaterThanOrEqual((page.viewportSize()?.width ?? 0) - 2);
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual((page.viewportSize()?.height ?? 0) * 0.98);
+  } else await expect(page.getByTestId("icon-library-full")).toHaveCount(0);
   await expect(list.locator("[data-event=rupture] [data-event-icon]")).toHaveAttribute("data-event-icon", "package-x");
   await page.getByTestId("icon-search").fill("camion");
   await expect(page.getByTestId("icon-library").locator("[data-icon]")).toHaveCount(1);
@@ -55,6 +63,10 @@ test("Icônes d'événements : style, icône changée par la bibliothèque et la
   await expect(list.locator("[data-event=rupture] [data-event-icon]")).toHaveAttribute("data-event-icon", "truck");
   await page.getByTestId("icon-restore").click();
   await expect(list.locator("[data-event=rupture] [data-event-icon]")).toHaveAttribute("data-event-icon", "package-x");
+  if (isMobile) {
+    await page.getByTestId("icon-library-done").click();
+    await expect(page.getByTestId("icon-library-full")).toHaveCount(0);
+  }
   // Style Carré plein : l'illustration suit
   await page.getByTestId("setting-event-icon-style").locator("[data-value=carre]").click();
   await expect(page.getByTestId("event-icons-preview").locator("[data-icon-style=carre]").first()).toBeVisible();
@@ -80,4 +92,15 @@ test("Événements : rien ne déborde sur téléphone", async ({ page, isMobile 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, s).toBeLessThanOrEqual(0);
   }
+});
+
+test("« Annuler les modifications » revient aux valeurs enregistrées (décision E-2)", async ({ page }) => {
+  await openSection(page, "eventColors");
+  const discard = page.getByTestId("events-discard");
+  await expect(discard).toBeDisabled();
+  await page.getByTestId("setting-event-colors").locator("[data-role=succes]").locator("[role=radio][data-color='#047857']").click();
+  await expect(page.getByTestId("events-save")).toBeEnabled();
+  await discard.click();
+  await expect(page.getByTestId("events-save")).toBeDisabled();
+  await expect(page.getByTestId("setting-event-colors").locator("[data-role=succes] [role=radio][data-color='#15803d']")).toHaveAttribute("aria-checked", "true");
 });

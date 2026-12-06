@@ -60,6 +60,8 @@ Dernière mise à jour : 26/11/2026.
 | Un choix qui touche la sécurité de la personne elle-même lui est proposé au moment de l'action plutôt qu'imposé | Déconnecter ou non les autres appareils au changement de mot de passe (05/12) |
 
 - **Chaque ajustement proposé est illustré** (06/12/2026) : pour chaque point du tableau des ajustements, envoyer une capture ou une illustration du rendu « avant / après », pour juger s'il vaut la peine d'être construit.
+- **Réponses proposées courtes et triées** (06/12/2026) : pas de longue liste de points à régler. Ne proposer que ce qui est **important ou urgent** (trois points au plus), classé par priorité, avec une réponse intelligente déjà tranchée ; les détails mineurs sont réglés selon la recommandation et simplement signalés.
+- **Commentaires sur les pages de captures** (06/12/2026) : elle peut répondre en commentant directement les captures (« je valide ») ; les lire avant de reposer une question.
 
 ## 4. Recommandations déjà acceptées (repères)
 

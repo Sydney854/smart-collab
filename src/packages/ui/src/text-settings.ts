@@ -32,7 +32,7 @@ export const FONTS = {
   "nunito-sans": ["Nunito Sans", "'Nunito Sans Variable', 'Nunito Sans'"],
   "dm-sans": ["DM Sans", "'DM Sans Variable', 'DM Sans'"],
   "public-sans": ["Public Sans", "'Public Sans Variable', 'Public Sans'"],
-  atkinson: ["Atkinson Hyperlegible", "'Atkinson Hyperlegible'"],
+  atkinson: ["Atkinson Hyperlegible Next", "'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next'"],
 } as const;
 export type FontKey = keyof typeof FONTS;
 export const FONT_KEYS = Object.keys(FONTS) as FontKey[];
@@ -50,7 +50,7 @@ export const DEFAULT_CONTRAST: ContrastLevel = "std";
  * Couleurs qui servent de texte (texte secondaire, liens or, états, étiquettes) : ajustées par l'« Ajustement automatique »
  * pour atteindre le contraste du niveau choisi.
  */
-export const TEXT_COLOR_TOKENS = ["muted", "ink-2", "accent-text", "green-strong", "amber-strong", "red", "blue", "purple", "teal"] as const;
+export const TEXT_COLOR_TOKENS = ["muted", "ink-2", "accent-text", "green-strong", "amber-strong", "red", "red-strong", "blue", "purple", "teal"] as const;
 
 /** Assombrit (fond clair) ou éclaircit (fond sombre) une couleur par pas de 4 % jusqu'au contraste demandé. */
 export function fitContrast(color: string, background: string, min: number): string {

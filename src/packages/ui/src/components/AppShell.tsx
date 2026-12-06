@@ -797,7 +797,7 @@ export function AppShell({
                 </button>
               </LayoutHover>
               <button type="button" title={twin("close", { name: maximizedLabel })} aria-label={twin("close", { name: maximizedLabel })} onClick={() => closeScreen(maximizedTop)}
-                className="grid size-8 place-items-center rounded-full bg-red-l text-red outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring">
+                className="grid size-8 place-items-center rounded-full bg-red-l text-red-strong outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring">
                 <XIcon className="size-4" />
               </button>
             </div>

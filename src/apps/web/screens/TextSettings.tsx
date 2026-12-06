@@ -140,7 +140,7 @@ export function TextSettings() {
                       {r >= min ? (
                         <CircleCheckIcon className="inline size-3.5 text-green-strong" aria-label={t("readable")} />
                       ) : (
-                        <TriangleAlertIcon className="inline size-3.5 text-red" aria-label={t("tooPale")} />
+                        <TriangleAlertIcon className="inline size-3.5 text-red-strong" aria-label={t("tooPale")} />
                       )}
                     </td>
                   </tr>

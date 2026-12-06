@@ -20,7 +20,7 @@ const TONE_CLASSES = {
   muted: "bg-muted text-ink-2 border-border",
   green: "bg-green-l text-green-strong border-transparent",
   amber: "bg-amber-l text-amber border-transparent",
-  red: "bg-red-l text-red border-transparent",
+  red: "bg-red-l text-red-strong border-transparent",
   blue: "bg-blue-l text-blue border-transparent",
 } as const;
 

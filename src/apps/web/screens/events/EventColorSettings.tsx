@@ -2,7 +2,7 @@
 
 import { ConfirmDialog, EVENT_ROLE_COLORS, EVENT_ROLES, EventGlyph, EVENTS, type EventKey, effectiveEventColor, eventContrast, eventIcon, hueGap, onColor } from "@smart-collab/ui";
 import { Button } from "@smart-collab/ui/components/ui/button";
-import { CheckIcon, CircleCheckIcon, RotateCcwIcon, TriangleAlertIcon } from "lucide-react";
+import { CheckIcon, CircleCheckIcon, RotateCcwIcon, TriangleAlertIcon, Undo2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Setting } from "../settings/Setting";
@@ -27,7 +27,7 @@ const ratio = (n: number, locale: string) => n.toLocaleString(locale, { minimumF
  */
 export function EventColorSettings() {
   const t = useTranslations("settings.events");
-  const { draft, setDraft, dirty, busy, save, reset, preview, contrast, auto, min } = useEventDraft();
+  const { draft, setDraft, dirty, busy, save, reset, discard, preview, contrast, auto, min } = useEventDraft();
   const [confirmReset, setConfirmReset] = useState(false);
   const locale = t("locale");
   const close = hueGap(draft.colors.succes, draft.colors.echec) < 45;
@@ -100,7 +100,7 @@ export function EventColorSettings() {
                       return (
                         <span key={m} className="flex items-center gap-1 whitespace-nowrap">
                           {t(`modes.${m}`)} {ratio(r, locale)} : 1
-                          {r >= min ? <CircleCheckIcon className="size-3.5 text-green-strong" aria-label={t("readable")} /> : <TriangleAlertIcon className="size-3.5 text-red" aria-label={t("tooPale")} />}
+                          {r >= min ? <CircleCheckIcon className="size-3.5 text-green-strong" aria-label={t("readable")} /> : <TriangleAlertIcon className="size-3.5 text-red-strong" aria-label={t("tooPale")} />}
                         </span>
                       );
                     })}
@@ -117,7 +117,7 @@ export function EventColorSettings() {
           )}
           {!auto && <p className="text-xs text-muted-foreground">{t("autoOff")}</p>}
         </Setting>
-        <SaveBar dirty={dirty} busy={busy} onSave={save} onReset={() => setConfirmReset(true)} />
+        <SaveBar dirty={dirty} busy={busy} onSave={save} onDiscard={discard} onReset={() => setConfirmReset(true)} />
       </div>
       <ConfirmDialog open={confirmReset} onOpenChange={setConfirmReset} title={t("resetTitle")} description={t("resetText")} confirmLabel={t("resetConfirm")} onConfirm={reset} />
     </div>
@@ -125,14 +125,19 @@ export function EventColorSettings() {
 }
 
 /** Barre d'enregistrement commune aux deux rubriques d'événements */
-export function SaveBar({ dirty, busy, onSave, onReset }: { dirty: boolean; busy: boolean; onSave: () => void; onReset: () => void }) {
+export function SaveBar({ dirty, busy, onSave, onDiscard, onReset }: { dirty: boolean; busy: boolean; onSave: () => void; onDiscard: () => void; onReset: () => void }) {
   const t = useTranslations("settings.events");
   return (
     <div className="flex flex-wrap items-center gap-3 border-t pt-4">
       <Button onClick={onSave} disabled={busy || !dirty} data-testid="events-save">
         {t("save")}
       </Button>
-      <Button variant="outline" onClick={onReset} disabled={busy} data-testid="events-reset">
+      {/* Retour aux valeurs enregistrées (comme dans Profils et droits, décision G4) */}
+      <Button variant="outline" onClick={onDiscard} disabled={busy || !dirty} data-testid="events-discard">
+        <Undo2Icon />
+        {t("discard")}
+      </Button>
+      <Button variant="ghost" onClick={onReset} disabled={busy} data-testid="events-reset">
         <RotateCcwIcon />
         {t("reset")}
       </Button>

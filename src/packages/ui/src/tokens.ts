@@ -43,6 +43,7 @@ export const COLOR_TOKENS = [
   "amber-strong",
   "red",
   "red-l",
+  "red-strong",
   "purple",
   "purple-l",
   "teal",
@@ -86,6 +87,8 @@ export const colors: Record<ThemeMode, Record<ColorToken, string>> = {
     "amber-strong": "#b45309",
     red: "#ef4444",
     "red-l": "#fdeaea",
+    // Texte rouge lisible sur fond clair (6,5 : 1), pour les erreurs et les montants négatifs (décision A4 du 06/12/2026)
+    "red-strong": "#b91c1c",
     purple: "#7c3aed",
     "purple-l": "#f1ecfe",
     teal: "#0d9488",
@@ -122,6 +125,7 @@ export const colors: Record<ThemeMode, Record<ColorToken, string>> = {
     "amber-strong": "#fbbf24",
     red: "#f87171",
     "red-l": "#3a1717",
+    "red-strong": "#f87171",
     purple: "#a78bfa",
     "purple-l": "#241a3d",
     teal: "#2dd4bf",
@@ -151,7 +155,7 @@ export const SHADCN_MAPPING = {
   "muted-foreground": "muted",
   accent: "hover",
   "accent-foreground": "ink",
-  destructive: "red",
+  destructive: "red-strong",
   border: "line",
   input: "line",
   ring: "accent",
@@ -349,7 +353,7 @@ export const CONTRAST_INKS: Record<"hi" | "max", Record<ThemeMode, Record<string
  * pour le texte, les étiquettes, les icônes et les bandeaux. [couleur par défaut, 5 couleurs proposées]
  */
 export const EVENT_ROLE_COLORS = {
-  action: ["#2f5bd3", ["#2f5bd3", "#c98a1e", "#0f766e", "#7c3aed", "#16213a"]],
+  action: ["#2f5bd3", ["#2f5bd3", "#c98a1e", "#0f766e", "#7c3aed", "#1d4ed8"]],
   evenement: ["#0e7490", ["#0e7490", "#2f5bd3", "#475569", "#0369a1", "#4a5bd0"]],
   alerte: ["#b45309", ["#b45309", "#ea580c", "#ca8a04", "#c2410c", "#a16207"]],
   validation: ["#7c3aed", ["#7c3aed", "#a24e9a", "#4a5bd0", "#0e7490", "#9333ea"]],

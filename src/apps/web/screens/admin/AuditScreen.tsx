@@ -188,7 +188,7 @@ export function AuditScreen() {
           {row.r.oldValue !== null && row.r.newValue !== null ? (
             <dd className="col-span-2 mt-1 grid gap-2 sm:grid-cols-2" data-testid="audit-diff">
               <div className="rounded-lg border border-transparent bg-red-l p-2">
-                <span className="block text-xs font-semibold text-red">{t("before")}</span>
+                <span className="block text-xs font-semibold text-red-strong">{t("before")}</span>
                 <span className="break-words">{value(row.r.oldValue)}</span>
               </div>
               <div className="rounded-lg border border-transparent bg-green-l p-2">
