@@ -11,6 +11,7 @@ import { type InstalledApps, InstalledAppsContext, type Permissions, Permissions
 import { toast } from "sonner";
 import { LAYOUT_COOKIE, writeCookie } from "@/lib/preferences";
 import { useScreens } from "@/screens/registry";
+import { pendingSettingsPage } from "@/screens/settings/SettingsNav";
 import { AccountContext } from "@/lib/account";
 import { HeaderControls } from "./HeaderControls";
 
@@ -103,6 +104,10 @@ function WorkspaceInner({
     const url = new URL(window.location.href);
     if (key) url.searchParams.set("ecran", key);
     else url.searchParams.delete("ecran");
+    // La rubrique de Paramètres n'est dans l'adresse que tant que Paramètres est l'écran courant (décision A3)
+    const rubrique = key === "settings" ? pendingSettingsPage() : null;
+    if (rubrique) url.searchParams.set("rubrique", rubrique);
+    else url.searchParams.delete("rubrique");
     window.history.replaceState(window.history.state, "", url);
     // Dernier écran ouvert, pour la prochaine connexion sur cet appareil (personne et entreprise) ;
     // bureau vide (Mosaïque, tout replié) : on le retrouve vide

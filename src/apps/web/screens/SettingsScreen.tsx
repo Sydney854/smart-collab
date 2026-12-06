@@ -1,7 +1,7 @@
 "use client";
 
 import { ConfirmDialog, hasUnsaved, useScreenKey } from "@smart-collab/ui";
-import { ChevronRightIcon, PaletteIcon, ScrollTextIcon, ShieldCheckIcon, UsersIcon } from "lucide-react";
+import { ArrowLeftIcon, ChevronRightIcon, PaletteIcon, ScrollTextIcon, ShieldCheckIcon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useCan } from "@/lib/permissions";
@@ -9,7 +9,7 @@ import { AuditScreen } from "./admin/AuditScreen";
 import { PeopleScreen } from "./admin/PeopleScreen";
 import { RolesScreen } from "./admin/RolesScreen";
 import { PersonalizationScreen } from "./PersonalizationScreen";
-import { onSettingsRequest, pendingSettingsPage, rememberSettingsPage } from "./settings/SettingsNav";
+import { onSettingsRequest, pendingSettingsPage, rememberSettingsPage, rubriqueFromUrl } from "./settings/SettingsNav";
 
 /** Rubriques ouvertes depuis Paramètres, dans la même fenêtre (décision du 05/12/2026) */
 export type SettingsPage = "personalization" | "people" | "roles" | "audit";
@@ -71,7 +71,7 @@ export function SettingsScreen() {
   });
   useEffect(() => {
     const take = () => {
-      const wanted = pendingSettingsPage();
+      const wanted = pendingSettingsPage() ?? rubriqueFromUrl();
       if (wanted) goSafelyRef.current(wanted);
     };
     take();
@@ -88,6 +88,8 @@ export function SettingsScreen() {
             data-testid="settings-back"
             className="rounded font-medium text-gold-strong outline-none underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
           >
+            {/* Flèche de retour sur téléphone seulement (décision A1 du 06/12/2026) */}
+            <ArrowLeftIcon className="mr-1 inline size-4 align-[-3px] md:hidden" aria-hidden data-testid="settings-back-arrow" />
             {t("title")}
           </button>
           <ChevronRightIcon className="size-3.5 text-muted-foreground" aria-hidden />

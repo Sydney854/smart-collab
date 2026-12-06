@@ -235,7 +235,7 @@ export function cssVariables(accent: AccentPreset = DEFAULT_ACCENT): string {
   const semantic = Object.fromEntries(Object.entries(SHADCN_MAPPING).map(([name, token]) => [name, `var(--sc-${token})`]));
   return [
     // Texte « or » : en mode clair, couleur principale foncée mélangée à l'encre (contraste ≥ 4,5:1, décision R5 du 05/12/2026)
-    block(":root", { ...common, ...prefixed(resolveColors("light", accent)), ...semantic, "sc-accent-text": "color-mix(in oklab, var(--sc-accent-strong) 62%, var(--sc-ink))" }),
+    block(":root", { ...common, ...prefixed(resolveColors("light", accent)), ...semantic, "sc-accent-text": "var(--sc-accent-strong)" }),
     block(':root[data-theme="dark"]', { ...prefixed(resolveColors("dark", accent)), "sc-accent-text": "var(--sc-accent-strong)" }),
     ':root { color-scheme: light; }\n:root[data-theme="dark"] { color-scheme: dark; }',
   ].join("\n");

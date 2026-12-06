@@ -84,6 +84,26 @@ test("Action rapide « Inviter une personne » : Paramètres déjà ouvert passe
   await expect(page.locator("[data-window]")).toHaveCount(0);
 });
 
+test("L'adresse suit la rubrique : recharger garde la rubrique, revenir aux tuiles la retire (décision A3 du 06/12/2026)", async ({ page, isMobile }) => {
+  await page.goto("/?ecran=settings");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.locator("[data-open=audit]").click();
+  await expect(page).toHaveURL(/ecran=settings&rubrique=audit/);
+  await page.reload();
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await expect(page.getByTestId("settings-page")).toHaveAttribute("data-page", "audit");
+  // Flèche de retour sur téléphone seulement (décision A1)
+  if (isMobile) await expect(page.getByTestId("settings-back-arrow")).toBeVisible();
+  else await expect(page.getByTestId("settings-back-arrow")).toBeHidden();
+  await page.getByTestId("settings-back").click();
+  await expect(page.getByTestId("settings-menu")).toBeVisible();
+  await expect(page).not.toHaveURL(/rubrique=/);
+  // Une rubrique inconnue dans l'adresse : les tuiles, sans erreur
+  await page.goto("/?ecran=settings&rubrique=inconnue");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await expect(page.getByTestId("settings-menu")).toBeVisible();
+});
+
 test("Collaborateurs et Profils et droits s'ouvrent depuis Paramètres, pareil dans les deux modes : ni menu, ni tuile (décision G5)", async ({ page, context, isMobile }) => {
   test.skip(isMobile, "Menu latéral vérifié sur ordinateur");
   await page.goto("/");

@@ -25,6 +25,31 @@ export const pendingSettingsPage = () => pending;
  */
 export function rememberSettingsPage(page: SettingsPage | null) {
   pending = page;
+  writeRubrique(page);
+}
+
+/**
+ * L'adresse suit la rubrique (décision A3 du 06/12/2026) : ?ecran=settings&rubrique=audit, pour recharger la page ou
+ * partager le lien sans la perdre. Rouvrir Paramètres par le menu ramène toujours aux tuiles (décision P2).
+ */
+const RUBRIQUES: SettingsPage[] = ["personalization", "people", "roles", "audit"];
+export function writeRubrique(page: SettingsPage | null) {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("ecran") !== "settings") return;
+  if (page) url.searchParams.set("rubrique", page);
+  else url.searchParams.delete("rubrique");
+  window.history.replaceState(window.history.state, "", url);
+}
+
+/** Rubrique lue dans l'adresse, une seule fois, au chargement de la page */
+let urlRead = false;
+export function rubriqueFromUrl(): SettingsPage | null {
+  if (urlRead || typeof window === "undefined") return null;
+  urlRead = true;
+  const params = new URLSearchParams(window.location.search);
+  const r = params.get("rubrique");
+  return params.get("ecran") === "settings" && RUBRIQUES.includes(r as SettingsPage) ? (r as SettingsPage) : null;
 }
 
 /** Écoute les demandes tant que l'écran Paramètres est affiché ; renvoie la fonction pour arrêter */
