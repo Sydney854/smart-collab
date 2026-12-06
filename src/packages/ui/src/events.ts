@@ -30,7 +30,7 @@ export type EventIconKey = keyof typeof EVENT_ICONS;
 export const EVENT_ICON_KEYS = Object.keys(EVENT_ICONS) as EventIconKey[];
 export const isEventIconKey = (v: unknown): v is EventIconKey => typeof v === "string" && Object.hasOwn(EVENT_ICONS, v);
 
-/** Les 38 événements : groupe, couleur par défaut, icône par défaut */
+/** Les 38 événements : groupe, couleur par défaut, icône par défaut. Échec de connexion en orange (Alerte), compte bloqué en rouge : décision du 04/12/2026 */
 export const EVENT_GROUPS = ["status", "sales", "stock", "documents", "people", "security"] as const;
 export type EventGroup = (typeof EVENT_GROUPS)[number];
 export const EVENTS = {
@@ -45,7 +45,7 @@ export const EVENTS = {
   retard: ["documents", "echec", "calendar-x"], export: ["documents", "action", "download"], impression: ["documents", "neutre", "printer"],
   invitation: ["people", "evenement", "user-plus"], mention: ["people", "action", "at-sign"], commentaire: ["people", "evenement", "message-square"],
   assignation: ["people", "validation", "user-check"],
-  connexion: ["security", "evenement", "log-in"], echecco: ["security", "echec", "lock"], bloque: ["security", "echec", "octagon-x"],
+  connexion: ["security", "evenement", "log-in"], echecco: ["security", "alerte", "lock"], bloque: ["security", "echec", "octagon-x"],
   droits: ["security", "alerte", "shield"], horsligne: ["security", "alerte", "wifi-off"], synchro: ["security", "succes", "cloud-check"],
   nouveaute: ["security", "action", "sparkles"],
 } as const satisfies Record<string, readonly [EventGroup, EventRole, EventIconKey]>;

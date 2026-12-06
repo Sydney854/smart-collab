@@ -32,4 +32,9 @@ describe("Événements (couleurs et icônes de l'entreprise)", () => {
     expect(hueGap("#15803d", "#b91c1c")).toBeGreaterThan(45);
     expect(hueGap("#15803d", "#1f9d55")).toBeLessThan(45);
   });
+
+  it("Journal d'audit : échec de connexion en orange, compte bloqué en rouge (décision du 04/12/2026)", () => {
+    expect(EVENTS.echecco[1]).toBe("alerte");
+    expect(EVENTS.bloque[1]).toBe("echec");
+  });
 });
