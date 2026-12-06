@@ -74,3 +74,30 @@ test("Texte : rien ne déborde sur téléphone, même en taille Maximale", async
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("Texte : en anglais et en sombre, contraste Maximal sur fond noir, choix retenus après rechargement, sans erreur", async ({ page, context }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await context.addCookies([
+    { name: "NEXT_LOCALE", value: "en", url: "http://localhost:3100" },
+    { name: "sc-theme", value: "dark", url: "http://localhost:3100" },
+  ]);
+  await openText(page);
+  await expect(page.getByTestId("setting-text-size")).toContainText("Text size");
+  await expect(page.getByTestId("setting-contrast")).toContainText("Enhanced");
+  await page.getByTestId("setting-contrast").locator("[data-value=max]").click();
+  await page.getByTestId("setting-text-weight").locator("[data-value=strong]").click();
+  await page.getByTestId("setting-font").locator("[data-value=lato]").click();
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(await bg()).toBe("rgb(0, 0, 0)");
+  await page.reload();
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await expect(html(page)).toHaveAttribute("data-contrast", "max");
+  await expect(html(page)).toHaveAttribute("data-text-weight", "strong");
+  await expect(html(page)).toHaveAttribute("data-font", "lato");
+  expect(await bg()).toBe("rgb(0, 0, 0)");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
