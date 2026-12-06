@@ -225,7 +225,7 @@ export function DateRangePicker({ value, onChange }: { value: RangeValue; onChan
   const others = shown.filter((p) => !(p in QUARTERS) && p !== "thisYear" && p !== "lastYear");
   const after = shown.filter((p) => p === "thisYear" || p === "lastYear");
   return (
-    <div className="flex max-w-full flex-nowrap items-end gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible" data-testid="range-picker" role="group" aria-label={t("label")}>
+    <div className="flex max-w-full flex-wrap items-end gap-1.5 pb-0.5" data-testid="range-picker" role="group" aria-label={t("label")}>
       <label className="flex flex-col gap-0.5 text-[11px] font-semibold text-muted-foreground">
         {t("shortcut")}
         <select

@@ -111,5 +111,11 @@ test("Journal à 390 px, en anglais et en sombre : sans erreur, sans débordemen
   await expect(screen.getByTestId("audit-reason").filter({ hasText: "5 failures: account locked 15 min" })).toHaveCount(1);
   const [scroll, width] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
   expect(scroll).toBeLessThanOrEqual(width);
+  // Dates « Du » et « Au » entières sur téléphone : elles passent à la ligne au lieu d'être coupées (06/12/2026)
+  const picker = await screen.getByTestId("range-picker").boundingBox();
+  for (const id of ["range-from", "range-to"]) {
+    const b = await screen.getByTestId(id).boundingBox();
+    expect(b!.x + b!.width).toBeLessThanOrEqual(picker!.x + picker!.width + 1);
+  }
   expect(errors).toEqual([]);
 });
