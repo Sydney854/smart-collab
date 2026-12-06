@@ -9,7 +9,7 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${PORT}`, trace: "off" },
   projects: [
     { name: "ordinateur", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
-    { name: "telephone", use: { ...devices["Pixel 7"] } },
+    { name: "telephone", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
   ],
   // Lance l'application construite (pnpm build doit avoir été exécuté avant)
   webServer: {

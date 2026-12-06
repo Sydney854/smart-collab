@@ -1704,7 +1704,13 @@
         "create": "Entreprise créée",
         "configure": "Entreprise configurée"
       },
-      "other": "{action} · {entity}"
+      "other": "{action} · {entity}",
+      "event_theme": {
+        "update": "Couleurs et icônes des événements modifiées"
+      },
+      "email_theme": {
+        "update": "Couleurs des e-mails modifiées"
+      }
     },
     "keys": {
       "permission": "Droit",
