@@ -55,7 +55,9 @@ export function SettingsScreen() {
   const links = groups.flatMap((g) => g.links);
   const current = links.find((l) => l.key === page);
 
-  const go = (next: SettingsPage | null) => {
+  const go = (wanted: SettingsPage | null) => {
+    // Une rubrique non permise n'est ni affichée, ni gardée en mémoire, ni dans l'adresse
+    const next = wanted && links.some((l) => l.key === wanted) ? wanted : null;
     rememberSettingsPage(next); // retrouvée si la fenêtre est recréée (Liste ↔ Mosaïque, téléphone)
     setPage(next);
     top.current?.scrollIntoView({ block: "start" });
