@@ -1,0 +1,80 @@
+import { type Page, expect, test } from "@playwright/test";
+
+/** Couleurs et icônes des événements (maquette « Texte et icônes » du 06/12/2026, onglets 4 et 5) : réglage de l'entreprise. */
+test.beforeEach(async ({ context }) => {
+  await context.clearCookies();
+});
+
+async function openSection(page: Page, section: "eventColors" | "eventIcons") {
+  await page.goto("/?ecran=settings&rubrique=personalization");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByTestId("personalization-nav").locator(`[data-section=${section}]`).click();
+}
+const cssVar = (page: Page, name: string) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name);
+
+test("Couleurs d'événements : 7 types, contraste affiché, alerte Succès / Échec trop proches, enregistrement appliqué partout", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await openSection(page, "eventColors");
+  const box = page.getByTestId("setting-event-colors");
+  await expect(box.locator("[data-role]")).toHaveCount(7);
+  await expect(box.locator("[data-scope=company]")).toHaveText("Entreprise");
+  await expect(page.getByTestId("event-contrast-succes")).toContainText("Clair");
+  expect(await cssVar(page, "--sc-ev-succes")).toBe("#15803d");
+  // Échec en vert : trop proche de Succès
+  await page.getByTestId("event-color-echec").fill("#1f9d55");
+  await expect(page.getByTestId("event-close-warning")).toBeVisible();
+  await box.locator("[data-role=echec]").getByRole("radio", { name: "#be123c" }).click();
+  await expect(page.getByTestId("event-close-warning")).toHaveCount(0);
+  // Succès : autre vert proposé ; rien ne change dans l'application avant l'enregistrement
+  await box.locator("[data-role=succes]").getByRole("radio", { name: "#047857" }).click();
+  expect(await cssVar(page, "--sc-ev-succes")).toBe("#15803d");
+  await page.getByTestId("events-save").click();
+  await expect(page.getByText("Appliqué pour cette démonstration")).toBeVisible();
+  expect(await cssVar(page, "--sc-ev-succes")).toBe("#047857");
+  expect(await cssVar(page, "--sc-ev-echec")).toBe("#be123c");
+  await expect(page.getByTestId("events-save")).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+test("Icônes d'événements : style, icône changée par la bibliothèque et la recherche, icône d'origine", async ({ page }) => {
+  await openSection(page, "eventIcons");
+  const list = page.getByTestId("event-list");
+  await expect(list.getByRole("radio")).toHaveCount(38);
+  // Groupe « Stock et achats » puis Rupture de stock
+  await page.getByTestId("setting-event-icons").getByRole("button", { name: "Stock et achats" }).click();
+  await expect(list.getByRole("radio")).toHaveCount(6);
+  await list.locator("[data-event=rupture]").click();
+  await expect(list.locator("[data-event=rupture] [data-event-icon]")).toHaveAttribute("data-event-icon", "package-x");
+  await page.getByTestId("icon-search").fill("camion");
+  await expect(page.getByTestId("icon-library").locator("[data-icon]")).toHaveCount(1);
+  await page.getByTestId("icon-library").locator("[data-icon=truck]").click();
+  await expect(list.locator("[data-event=rupture] [data-event-icon]")).toHaveAttribute("data-event-icon", "truck");
+  await page.getByTestId("icon-restore").click();
+  await expect(list.locator("[data-event=rupture] [data-event-icon]")).toHaveAttribute("data-event-icon", "package-x");
+  // Style Carré plein : l'illustration suit
+  await page.getByTestId("setting-event-icon-style").locator("[data-value=carre]").click();
+  await expect(page.getByTestId("event-icons-preview").locator("[data-icon-style=carre]").first()).toBeVisible();
+  // Couleurs propres aux icônes
+  await page.getByTestId("event-icons-linked").click();
+  await expect(page.getByTestId("event-icon-color-succes")).toBeVisible();
+  await page.getByTestId("events-save").click();
+  await expect(page.getByText("Appliqué pour cette démonstration")).toBeVisible();
+});
+
+test("Journal d'audit : les étiquettes prennent l'icône et la couleur des événements", async ({ page }) => {
+  await page.goto("/?ecran=settings&rubrique=audit");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  const badge = page.getByTestId("audit-event").locator("[data-event]").first();
+  await expect(badge).toBeVisible();
+  await expect(badge.locator("[data-event-icon]")).toHaveAttribute("data-icon-style", "douce");
+});
+
+test("Événements : rien ne déborde sur téléphone", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "téléphone seulement");
+  for (const s of ["eventColors", "eventIcons"] as const) {
+    await openSection(page, s);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, s).toBeLessThanOrEqual(0);
+  }
+});

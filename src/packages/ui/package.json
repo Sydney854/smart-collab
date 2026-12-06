@@ -12,7 +12,8 @@
     "./components/*": "./src/components/*.tsx",
     "./workspace": "./src/components/workspace/state.ts",
     "./appearance": "./src/icon-settings.ts",
-    "./text-settings": "./src/text-settings.ts"
+    "./text-settings": "./src/text-settings.ts",
+    "./events": "./src/events.ts"
   },
   "scripts": {
     "test": "vitest run",

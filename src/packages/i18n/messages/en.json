@@ -443,7 +443,7 @@
       "people": "Accounts, roles and invitations",
       "roles": "Permissions per role and sensitive data",
       "audit": "Company actions and sign-ins",
-      "personalization": "Icons, text, bars, windows, period, wizard and emails"
+      "personalization": "Icons, text, events, bars, windows, period, wizard and emails"
     },
     "plannedShort": "“{name}” comes in lot {lot}"
   },
@@ -644,13 +644,15 @@
     "personalization": {
       "title": "Personalisation",
       "subtitle": "How your workspace looks, section by section.",
-      "tile": "Icons, text, bars, windows, period, wizard, emails",
+      "tile": "Icons, text, events, bars, windows, period, wizard, emails",
       "sections": "Sections",
       "forMe": "For me",
       "forCompany": "Company",
       "names": {
         "icons": "Icons",
         "text": "Text",
+        "eventColors": "Event colours",
+        "eventIcons": "Event icons",
         "bars": "Bars",
         "windows": "Windows",
         "period": "Period",
@@ -660,6 +662,8 @@
       "hints": {
         "icons": "Module tiles: menu mosaic, App Store and wizard.",
         "text": "Text size, weight, font and contrast, for you.",
+        "eventColors": "One colour per message type, for the whole company.",
+        "eventIcons": "The style and icon of each event, for the whole company.",
         "bars": "In List and Mosaic mode alike.",
         "windows": "Mosaic mode, on computer: windows arrange themselves on every open, close or minimise.",
         "period": "At the top of the Dashboard.",
@@ -753,6 +757,311 @@
       "resetTitle": "Go back to default settings?",
       "resetText": "Normal size, Normal weight, Inter font, Standard contrast with automatic adjustment.",
       "resetConfirm": "Go back to defaults"
+    },
+    "events": {
+      "locale": "en-GB",
+      "journalTitle": "Illustration · event log",
+      "notifTitle": "Illustration · notifications",
+      "toastTitle": "Toast messages",
+      "colorsTitle": "Event colours",
+      "colorsHint": "One colour per message type, for text, labels and icons. The figure on the right is the contrast on light and dark backgrounds (minimum {min}:1 at {level}).",
+      "levels": {
+        "std": "Standard",
+        "hi": "Enhanced",
+        "max": "Maximum"
+      },
+      "modes": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "custom": "Other",
+      "colorOf": "Colour: {role}",
+      "readable": "Readable",
+      "tooPale": "Too pale",
+      "tooClose": "Success and Failure colours are too close: they can only be told apart by their icon.",
+      "autoOff": "Automatic adjustment is off for you (Text section): colours are shown as they are.",
+      "roles": {
+        "action": {
+          "name": "Action",
+          "hint": "links, buttons"
+        },
+        "evenement": {
+          "name": "Event",
+          "hint": "neutral information"
+        },
+        "alerte": {
+          "name": "Alert",
+          "hint": "needs a look"
+        },
+        "validation": {
+          "name": "Approval",
+          "hint": "waiting for approval"
+        },
+        "succes": {
+          "name": "Success",
+          "hint": "operation succeeded"
+        },
+        "echec": {
+          "name": "Failure",
+          "hint": "error, refusal"
+        },
+        "neutre": {
+          "name": "Neutral",
+          "hint": "draft, cancelled, archived"
+        }
+      },
+      "journal": {
+        "evenement": {
+          "title": "Sign-in",
+          "detail": "Mariam Diallo signed in from CAISSE-COCODY-1"
+        },
+        "alerte": {
+          "title": "25% discount",
+          "detail": "Receipt TK-0139 · above the 20% threshold"
+        },
+        "validation": {
+          "title": "To approve",
+          "detail": "Order CF-0231, waiting for Awa Koné"
+        },
+        "succes": {
+          "title": "Approved",
+          "detail": "BL-0087 received · 24 products in stock"
+        },
+        "echec": {
+          "title": "Failure",
+          "detail": "Wave payment declined"
+        },
+        "action": {
+          "title": "Action",
+          "detail": "Koffi Yao exported the log to Excel"
+        }
+      },
+      "notif": {
+        "attente": {
+          "title": "Order CF-0231 to approve",
+          "when": "12 min ago"
+        },
+        "stockbas": {
+          "title": "Low stock: Oil 5 L in Cocody",
+          "when": "40 min ago"
+        },
+        "echecco": {
+          "title": "2 failed sign-ins · Mariam Diallo",
+          "when": "2 h ago"
+        },
+        "mention": {
+          "title": "Koffi Yao mentioned you in TR-0412",
+          "when": "3 h ago"
+        },
+        "retard": {
+          "title": "Invoice FA-0098 overdue",
+          "when": "yesterday"
+        },
+        "inventaire": {
+          "title": "Plateau stock count closed",
+          "when": "yesterday"
+        }
+      },
+      "toast": {
+        "vente": {
+          "title": "Sale recorded",
+          "detail": "Receipt TK-0143"
+        },
+        "payko": {
+          "title": "Payment declined",
+          "detail": "Bank card"
+        },
+        "horsligne": {
+          "title": "Till offline",
+          "detail": "Sales are kept and will be sent"
+        },
+        "export": {
+          "title": "Export ready",
+          "detail": "Download the file"
+        }
+      },
+      "styleTitle": "Icon style",
+      "styleHint": "An icon always comes with a message colour: the event is recognisable even without seeing colours.",
+      "default": "Default",
+      "styles": {
+        "trait": "Line",
+        "douce": "Soft badge",
+        "plein": "Solid badge",
+        "carre": "Solid square"
+      },
+      "iconsTitle": "Icon for each event",
+      "iconsHint": "Choose an event, then its icon from the library. A gold dot marks a changed icon.",
+      "groupFilter": "Event groups",
+      "eventList": "Events",
+      "changed": "Icon changed",
+      "groups": {
+        "all": "All",
+        "status": "General statuses",
+        "sales": "Sales and till",
+        "stock": "Stock and purchasing",
+        "documents": "Documents and follow-up",
+        "people": "People",
+        "security": "Security and system"
+      },
+      "list": {
+        "succes": "Success",
+        "echec": "Failure",
+        "alerte": "Alert",
+        "validation": "To approve",
+        "evenement": "Information",
+        "action": "Action",
+        "vente": "Sale recorded",
+        "payok": "Payment received",
+        "payko": "Payment declined",
+        "momo": "Mobile money payment",
+        "remise": "Discount granted",
+        "avoir": "Credit note or refund",
+        "stockbas": "Low stock",
+        "rupture": "Out of stock",
+        "reception": "Goods received",
+        "transfert": "Transfer between sites",
+        "inventaire": "Stock count closed",
+        "prix": "Price changed",
+        "brouillon": "Draft",
+        "encours": "In progress",
+        "attente": "Pending",
+        "annule": "Cancelled",
+        "archive": "Archived",
+        "echeance": "Due soon",
+        "retard": "Overdue",
+        "export": "Export ready",
+        "impression": "Printing",
+        "invitation": "Person invited",
+        "mention": "Mention",
+        "commentaire": "Comment",
+        "assignation": "Task assigned",
+        "connexion": "Sign-in",
+        "echecco": "Failed sign-in",
+        "bloque": "Account locked",
+        "droits": "Permissions changed",
+        "horsligne": "Offline",
+        "synchro": "Synced",
+        "nouveaute": "What's new in Smart Collab"
+      },
+      "iconFor": "Icon for “{event}”",
+      "restore": "Original icon",
+      "search": "Search an icon",
+      "catFilter": "Icon categories",
+      "library": "Icon library",
+      "noIcon": "No icon matches.",
+      "cats": {
+        "all": "All",
+        "status": "Status",
+        "time": "Time",
+        "people": "People",
+        "documents": "Documents",
+        "money": "Money",
+        "stock": "Stock",
+        "system": "System",
+        "action": "Action"
+      },
+      "icons": {
+        "circle-check": "Check",
+        "circle-x": "Cross",
+        "triangle-alert": "Triangle",
+        "info": "Info",
+        "circle-alert": "Exclamation",
+        "octagon-alert": "Sign",
+        "octagon-x": "Stop",
+        "badge-check": "Verified badge",
+        "circle-help": "Question",
+        "ban": "Forbidden",
+        "star": "Star",
+        "flag": "Flag",
+        "heart": "Heart",
+        "thumbs-up": "Thumbs up",
+        "clock": "Clock",
+        "hourglass": "Hourglass",
+        "alarm-clock": "Alarm",
+        "calendar-x": "Crossed calendar",
+        "calendar": "Calendar",
+        "calendar-clock": "Due date",
+        "timer": "Timer",
+        "history": "History",
+        "loader": "Loading",
+        "user-plus": "Add person",
+        "user-check": "Approved person",
+        "user-x": "Removed person",
+        "user": "Person",
+        "users": "Team",
+        "at-sign": "At sign",
+        "message-square": "Message",
+        "mail": "Email",
+        "send": "Send",
+        "phone": "Phone",
+        "file-pen": "Draft",
+        "file-text": "Document",
+        "file-check": "Approved document",
+        "file-x": "Rejected document",
+        "files": "Documents",
+        "archive": "Archive",
+        "download": "Download",
+        "upload": "Upload",
+        "printer": "Printer",
+        "clipboard-check": "Stock count",
+        "receipt": "Receipt",
+        "banknote": "Banknote",
+        "credit-card": "Bank card",
+        "smartphone": "Mobile money",
+        "percent": "Discount",
+        "undo": "Return",
+        "wallet": "Wallet",
+        "coins": "Coins",
+        "piggy-bank": "Piggy bank",
+        "landmark": "Bank",
+        "hand-coins": "Payment",
+        "tag": "Price tag",
+        "package": "Box",
+        "package-x": "Empty box",
+        "truck": "Truck",
+        "warehouse": "Warehouse",
+        "arrow-left-right": "Transfer",
+        "barcode": "Barcode",
+        "shopping-cart": "Cart",
+        "boxes": "Stock",
+        "scan-line": "Scan",
+        "store": "Shop",
+        "bell": "Bell",
+        "bell-ring": "Ringing bell",
+        "lock": "Lock",
+        "lock-open": "Open lock",
+        "key": "Key",
+        "shield": "Shield",
+        "shield-check": "Verified shield",
+        "shield-alert": "Alert shield",
+        "log-in": "Sign in",
+        "log-out": "Sign out",
+        "refresh": "Refresh",
+        "wifi-off": "Offline",
+        "cloud-check": "Synced",
+        "sliders": "Settings",
+        "zap": "Lightning",
+        "sparkles": "New",
+        "eye": "Eye",
+        "arrow-right": "Arrow",
+        "pointer": "Pointer",
+        "external": "Open elsewhere",
+        "circle-plus": "Add",
+        "circle-minus": "Remove"
+      },
+      "iconColorTitle": "Icon colour",
+      "iconColorHint": "By default, each icon takes the colour of its message type.",
+      "linked": "Same colour as the event text (recommended)",
+      "save": "Save",
+      "reset": "Original colours and icons",
+      "unsaved": "Unsaved changes.",
+      "forEveryone": "Applies to the whole company once saved.",
+      "saved": "Event colours and icons saved.",
+      "savedDemo": "Applied for this demo (not kept without sign-in).",
+      "saveError": "Could not save. Try again.",
+      "resetTitle": "Go back to original colours and icons?",
+      "resetText": "Smart Collab colours, style and icons are restored. Nothing is saved until you click Save.",
+      "resetConfirm": "Restore originals"
     }
   },
   "store": {

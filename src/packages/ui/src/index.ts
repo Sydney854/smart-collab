@@ -6,6 +6,7 @@ export * from "./context";
 export * from "./lib/dates";
 // Composants Smart Collab (05_UI_UX/COMPOSANTS.md)
 export * from "./components/AppShell";
+export * from "./components/EventIcon";
 export * from "./components/KpiCard";
 export * from "./components/ChartCard";
 export * from "./components/DataList";
@@ -32,6 +33,7 @@ export * from "./components/ModuleIcon";
 export * from "./icon-settings";
 export * from "./appearance";
 export * from "./text-settings";
+export * from "./events";
 // Barre du haut : recherche globale et calendrier global (maquette validée le 28/11/2026)
 export * from "./components/SearchDialog";
 export * from "./components/DateRangePicker";

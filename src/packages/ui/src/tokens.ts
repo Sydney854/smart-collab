@@ -343,3 +343,17 @@ export const CONTRAST_INKS: Record<"hi" | "max", Record<ThemeMode, Record<string
     dark: { ink: "#ffffff", "ink-2": "#f0f2f6", muted: "#e2e6ee", line: "#8a93a6", bg: "#000000", card: "#0b0d12" },
   },
 };
+
+/**
+ * Couleurs des événements (maquette « Texte et icônes » du 06/12/2026, onglet 4) : une couleur par type de message,
+ * pour le texte, les étiquettes, les icônes et les bandeaux. [couleur par défaut, 5 couleurs proposées]
+ */
+export const EVENT_ROLE_COLORS = {
+  action: ["#2f5bd3", ["#2f5bd3", "#c98a1e", "#0f766e", "#7c3aed", "#16213a"]],
+  evenement: ["#0e7490", ["#0e7490", "#2f5bd3", "#475569", "#0369a1", "#4a5bd0"]],
+  alerte: ["#b45309", ["#b45309", "#ea580c", "#ca8a04", "#c2410c", "#a16207"]],
+  validation: ["#7c3aed", ["#7c3aed", "#a24e9a", "#4a5bd0", "#0e7490", "#9333ea"]],
+  succes: ["#15803d", ["#15803d", "#2f9a5c", "#047857", "#0f766e", "#4d7c0f"]],
+  echec: ["#b91c1c", ["#b91c1c", "#dc2626", "#be123c", "#c2410c", "#9f1239"]],
+  neutre: ["#475569", ["#475569", "#64748b", "#334155", "#57534e", "#52525b"]],
+} as const satisfies Record<string, readonly [string, readonly string[]]>;

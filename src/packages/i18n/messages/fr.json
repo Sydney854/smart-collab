@@ -443,7 +443,7 @@
       "people": "Comptes, rôles et invitations",
       "roles": "Droits par rôle et données sensibles",
       "audit": "Actions et connexions de l'entreprise",
-      "personalization": "Icônes, texte, barres, fenêtres, période, assistant et e-mails"
+      "personalization": "Icônes, texte, événements, barres, fenêtres, période, assistant et e-mails"
     },
     "plannedShort": "« {name} » arrive au lot {lot}"
   },
@@ -644,13 +644,15 @@
     "personalization": {
       "title": "Personnalisation",
       "subtitle": "L'apparence de votre espace, rubrique par rubrique.",
-      "tile": "Icônes, texte, barres, fenêtres, période, assistant, e-mails",
+      "tile": "Icônes, texte, événements, barres, fenêtres, période, assistant, e-mails",
       "sections": "Rubriques",
       "forMe": "Pour moi",
       "forCompany": "Entreprise",
       "names": {
         "icons": "Icônes",
         "text": "Texte",
+        "eventColors": "Couleurs d'événements",
+        "eventIcons": "Icônes d'événements",
         "bars": "Barres",
         "windows": "Fenêtres",
         "period": "Période",
@@ -660,6 +662,8 @@
       "hints": {
         "icons": "Les tuiles des modules : mosaïque du menu, App Store et assistant.",
         "text": "Taille, épaisseur, police et contraste du texte, pour vous.",
+        "eventColors": "Une couleur par type de message, pour toute l'entreprise.",
+        "eventIcons": "Le style et l'icône de chaque événement, pour toute l'entreprise.",
         "bars": "En mode Liste comme en Mosaïque.",
         "windows": "Mode Mosaïque, sur ordinateur : les fenêtres se rangent seules à chaque ouverture, fermeture ou réduction.",
         "period": "En tête du Tableau de bord.",
@@ -753,6 +757,311 @@
       "resetTitle": "Revenir aux réglages par défaut ?",
       "resetText": "Taille Normale, épaisseur Normale, police Inter, contraste Standard avec ajustement automatique.",
       "resetConfirm": "Revenir aux réglages par défaut"
+    },
+    "events": {
+      "locale": "fr-FR",
+      "journalTitle": "Illustration · journal des événements",
+      "notifTitle": "Illustration · notifications",
+      "toastTitle": "Messages éphémères",
+      "colorsTitle": "Couleurs des événements",
+      "colorsHint": "Une couleur par type de message, pour le texte, les étiquettes et les icônes. Le chiffre à droite est le contraste obtenu sur fond clair et sur fond sombre (minimum {min} : 1 au niveau {level}).",
+      "levels": {
+        "std": "Standard",
+        "hi": "Renforcé",
+        "max": "Maximal"
+      },
+      "modes": {
+        "light": "Clair",
+        "dark": "Sombre"
+      },
+      "custom": "Autre",
+      "colorOf": "Couleur : {role}",
+      "readable": "Lisible",
+      "tooPale": "Trop pâle",
+      "tooClose": "Succès et Échec ont des couleurs trop proches : on ne les distingue plus que par l'icône.",
+      "autoOff": "L'ajustement automatique est désactivé pour vous (rubrique Texte) : les couleurs sont montrées telles quelles.",
+      "roles": {
+        "action": {
+          "name": "Action",
+          "hint": "liens, boutons"
+        },
+        "evenement": {
+          "name": "Événement",
+          "hint": "information neutre"
+        },
+        "alerte": {
+          "name": "Alerte",
+          "hint": "à regarder"
+        },
+        "validation": {
+          "name": "Validation",
+          "hint": "en attente d'approbation"
+        },
+        "succes": {
+          "name": "Succès",
+          "hint": "opération réussie"
+        },
+        "echec": {
+          "name": "Échec",
+          "hint": "erreur, refus"
+        },
+        "neutre": {
+          "name": "Neutre",
+          "hint": "brouillon, annulé, archivé"
+        }
+      },
+      "journal": {
+        "evenement": {
+          "title": "Connexion",
+          "detail": "Mariam Diallo s'est connectée depuis CAISSE-COCODY-1"
+        },
+        "alerte": {
+          "title": "Remise de 25 %",
+          "detail": "Ticket TK-0139 · au-dessus du seuil de 20 %"
+        },
+        "validation": {
+          "title": "À valider",
+          "detail": "Commande CF-0231, en attente d'Awa Koné"
+        },
+        "succes": {
+          "title": "Validé",
+          "detail": "BL-0087 réceptionné · 24 produits mis en stock"
+        },
+        "echec": {
+          "title": "Échec",
+          "detail": "Paiement Wave refusé"
+        },
+        "action": {
+          "title": "Action",
+          "detail": "Koffi Yao a exporté le journal en Excel"
+        }
+      },
+      "notif": {
+        "attente": {
+          "title": "Commande CF-0231 à valider",
+          "when": "il y a 12 min"
+        },
+        "stockbas": {
+          "title": "Stock bas : Huile 5 L à Cocody",
+          "when": "il y a 40 min"
+        },
+        "echecco": {
+          "title": "2 échecs de connexion · Mariam Diallo",
+          "when": "il y a 2 h"
+        },
+        "mention": {
+          "title": "Koffi Yao vous a mentionnée dans TR-0412",
+          "when": "il y a 3 h"
+        },
+        "retard": {
+          "title": "Facture FA-0098 : échéance dépassée",
+          "when": "hier"
+        },
+        "inventaire": {
+          "title": "Inventaire de Plateau clôturé",
+          "when": "hier"
+        }
+      },
+      "toast": {
+        "vente": {
+          "title": "Vente enregistrée",
+          "detail": "Ticket TK-0143"
+        },
+        "payko": {
+          "title": "Paiement refusé",
+          "detail": "Carte bancaire"
+        },
+        "horsligne": {
+          "title": "Caisse hors ligne",
+          "detail": "Les ventes sont gardées et seront envoyées"
+        },
+        "export": {
+          "title": "Export prêt",
+          "detail": "Télécharger le fichier"
+        }
+      },
+      "styleTitle": "Style des icônes",
+      "styleHint": "Une icône accompagne toujours la couleur d'un message : on reconnaît l'événement même sans voir les couleurs.",
+      "default": "Par défaut",
+      "styles": {
+        "trait": "Trait",
+        "douce": "Pastille douce",
+        "plein": "Pastille pleine",
+        "carre": "Carré plein"
+      },
+      "iconsTitle": "Icône de chaque événement",
+      "iconsHint": "Choisissez un événement, puis son icône dans la bibliothèque. Un point or signale une icône changée.",
+      "groupFilter": "Groupes d'événements",
+      "eventList": "Événements",
+      "changed": "Icône changée",
+      "groups": {
+        "all": "Tout",
+        "status": "Statuts généraux",
+        "sales": "Ventes et caisse",
+        "stock": "Stock et achats",
+        "documents": "Documents et suivi",
+        "people": "Personnes",
+        "security": "Sécurité et système"
+      },
+      "list": {
+        "succes": "Succès",
+        "echec": "Échec",
+        "alerte": "Alerte",
+        "validation": "À valider",
+        "evenement": "Information",
+        "action": "Action",
+        "vente": "Vente enregistrée",
+        "payok": "Paiement reçu",
+        "payko": "Paiement refusé",
+        "momo": "Paiement mobile money",
+        "remise": "Remise accordée",
+        "avoir": "Avoir ou remboursement",
+        "stockbas": "Stock bas",
+        "rupture": "Rupture de stock",
+        "reception": "Marchandise reçue",
+        "transfert": "Transfert entre sites",
+        "inventaire": "Inventaire clôturé",
+        "prix": "Prix modifié",
+        "brouillon": "Brouillon",
+        "encours": "En cours",
+        "attente": "En attente",
+        "annule": "Annulé",
+        "archive": "Archivé",
+        "echeance": "Échéance proche",
+        "retard": "Échéance dépassée",
+        "export": "Export prêt",
+        "impression": "Impression",
+        "invitation": "Personne invitée",
+        "mention": "Mention",
+        "commentaire": "Commentaire",
+        "assignation": "Tâche assignée",
+        "connexion": "Connexion",
+        "echecco": "Échec de connexion",
+        "bloque": "Compte bloqué",
+        "droits": "Droits modifiés",
+        "horsligne": "Hors ligne",
+        "synchro": "Synchronisé",
+        "nouveaute": "Nouveauté de Smart Collab"
+      },
+      "iconFor": "Icône de « {event} »",
+      "restore": "Icône d'origine",
+      "search": "Rechercher une icône",
+      "catFilter": "Catégories d'icônes",
+      "library": "Bibliothèque d'icônes",
+      "noIcon": "Aucune icône ne correspond.",
+      "cats": {
+        "all": "Tout",
+        "status": "Statut",
+        "time": "Temps",
+        "people": "Personnes",
+        "documents": "Documents",
+        "money": "Argent",
+        "stock": "Stock",
+        "system": "Système",
+        "action": "Action"
+      },
+      "icons": {
+        "circle-check": "Coche",
+        "circle-x": "Croix",
+        "triangle-alert": "Triangle",
+        "info": "Info",
+        "circle-alert": "Point d'exclamation",
+        "octagon-alert": "Panneau",
+        "octagon-x": "Stop",
+        "badge-check": "Badge validé",
+        "circle-help": "Question",
+        "ban": "Interdit",
+        "star": "Étoile",
+        "flag": "Drapeau",
+        "heart": "Cœur",
+        "thumbs-up": "Pouce levé",
+        "clock": "Horloge",
+        "hourglass": "Sablier",
+        "alarm-clock": "Réveil",
+        "calendar-x": "Calendrier barré",
+        "calendar": "Calendrier",
+        "calendar-clock": "Échéance",
+        "timer": "Minuteur",
+        "history": "Historique",
+        "loader": "Chargement",
+        "user-plus": "Ajout de personne",
+        "user-check": "Personne validée",
+        "user-x": "Personne retirée",
+        "user": "Personne",
+        "users": "Équipe",
+        "at-sign": "Arobase",
+        "message-square": "Message",
+        "mail": "E-mail",
+        "send": "Envoi",
+        "phone": "Téléphone",
+        "file-pen": "Brouillon",
+        "file-text": "Document",
+        "file-check": "Document validé",
+        "file-x": "Document refusé",
+        "files": "Documents",
+        "archive": "Archive",
+        "download": "Téléchargement",
+        "upload": "Envoi de fichier",
+        "printer": "Imprimante",
+        "clipboard-check": "Inventaire",
+        "receipt": "Ticket",
+        "banknote": "Billet",
+        "credit-card": "Carte bancaire",
+        "smartphone": "Mobile money",
+        "percent": "Remise",
+        "undo": "Retour",
+        "wallet": "Portefeuille",
+        "coins": "Pièces",
+        "piggy-bank": "Tirelire",
+        "landmark": "Banque",
+        "hand-coins": "Paiement",
+        "tag": "Étiquette de prix",
+        "package": "Carton",
+        "package-x": "Carton vide",
+        "truck": "Camion",
+        "warehouse": "Entrepôt",
+        "arrow-left-right": "Échange",
+        "barcode": "Code-barres",
+        "shopping-cart": "Panier",
+        "boxes": "Stock",
+        "scan-line": "Scan",
+        "store": "Boutique",
+        "bell": "Cloche",
+        "bell-ring": "Cloche qui sonne",
+        "lock": "Cadenas",
+        "lock-open": "Cadenas ouvert",
+        "key": "Clé",
+        "shield": "Bouclier",
+        "shield-check": "Bouclier validé",
+        "shield-alert": "Bouclier d'alerte",
+        "log-in": "Entrée",
+        "log-out": "Sortie",
+        "refresh": "Actualiser",
+        "wifi-off": "Hors ligne",
+        "cloud-check": "Synchronisé",
+        "sliders": "Réglages",
+        "zap": "Éclair",
+        "sparkles": "Nouveauté",
+        "eye": "Œil",
+        "arrow-right": "Flèche",
+        "pointer": "Pointeur",
+        "external": "Ouvrir ailleurs",
+        "circle-plus": "Ajouter",
+        "circle-minus": "Retirer"
+      },
+      "iconColorTitle": "Couleur des icônes",
+      "iconColorHint": "Par défaut, chaque icône prend la couleur de son type de message.",
+      "linked": "Même couleur que le texte de l'événement (recommandé)",
+      "save": "Enregistrer",
+      "reset": "Couleurs et icônes d'origine",
+      "unsaved": "Modifications non enregistrées.",
+      "forEveryone": "S'applique à toute l'entreprise après enregistrement.",
+      "saved": "Couleurs et icônes des événements enregistrées.",
+      "savedDemo": "Appliqué pour cette démonstration (non gardé sans connexion).",
+      "saveError": "Enregistrement impossible. Réessayez.",
+      "resetTitle": "Revenir aux couleurs et icônes d'origine ?",
+      "resetText": "Les couleurs, le style et les icônes de Smart Collab sont repris. Rien n'est enregistré tant que vous ne cliquez pas sur Enregistrer.",
+      "resetConfirm": "Reprendre l'origine"
     }
   },
   "store": {

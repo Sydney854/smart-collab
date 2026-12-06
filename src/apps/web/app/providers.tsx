@@ -1,6 +1,6 @@
 "use client";
 
-import { APPEARANCE_COOKIES, type Appearance, AppearanceContext, ScThemeContext, contrastCss, textAttributes } from "@smart-collab/ui";
+import { APPEARANCE_COOKIES, type Appearance, AppearanceContext, EventGlyph, EVENTS, type EventTheme, EventThemeContext, ScThemeContext, contrastCss, eventCss, eventIcon, textAttributes } from "@smart-collab/ui";
 import { Toaster } from "@smart-collab/ui/components/ui/sonner";
 import { TooltipProvider } from "@smart-collab/ui/components/ui/tooltip";
 import { type AccentPreset, type ThemeMode, cssVariables } from "@smart-collab/ui/tokens";
@@ -11,16 +11,20 @@ export function Providers({
   initialMode,
   initialAccent,
   initialAppearance,
+  initialEvents,
   children,
 }: {
   initialMode: ThemeMode;
   initialAccent: AccentPreset;
   initialAppearance: Appearance;
+  initialEvents: EventTheme;
   children: ReactNode;
 }) {
   const [mode, setModeState] = useState(initialMode);
   const [accent, setAccentState] = useState(initialAccent);
   const [appearance, setAppearance] = useState(initialAppearance);
+  const [events, setEvents] = useState(initialEvents);
+  const eventsValue = useMemo(() => ({ ...events, set: setEvents }), [events]);
   const appearanceValue = useMemo(
     () => ({
       ...appearance,
@@ -39,7 +43,11 @@ export function Providers({
     for (const [name, value] of Object.entries(textAttributes({ textSize, textWeight, font, contrast, contrastAuto }))) root.setAttribute(name, value);
     const style = document.getElementById("sc-contrast");
     if (style) style.textContent = contrastCss(accent, contrast, contrastAuto === "on");
-  }, [textSize, textWeight, font, contrast, contrastAuto, accent]);
+    const ev = document.getElementById("sc-events");
+    if (ev) ev.textContent = eventCss(events, contrast, contrastAuto === "on");
+  }, [textSize, textWeight, font, contrast, contrastAuto, accent, events]);
+  // Messages éphémères : icônes des événements de l'entreprise (succès, échec, alerte, information)
+  const toastIcon = (key: keyof typeof EVENTS) => <EventGlyph role={EVENTS[key][1]} icon={eventIcon(events, key)} iconStyle={events.iconStyle} className="size-5" />;
 
   // Signal « page prête » (interface active) utilisé par les tests d'écran
   useEffect(() => {
@@ -68,10 +76,16 @@ export function Providers({
   return (
     <ScThemeContext.Provider value={themeValue}>
       <AppearanceContext.Provider value={appearanceValue}>
+      <EventThemeContext.Provider value={eventsValue}>
       <TooltipProvider>
         {children}
-        <Toaster position="bottom-right" richColors={false} />
+        <Toaster
+          position="bottom-right"
+          richColors={false}
+          icons={{ success: toastIcon("succes"), error: toastIcon("echec"), warning: toastIcon("alerte"), info: toastIcon("evenement") }}
+        />
       </TooltipProvider>
+      </EventThemeContext.Provider>
       </AppearanceContext.Provider>
     </ScThemeContext.Provider>
   );

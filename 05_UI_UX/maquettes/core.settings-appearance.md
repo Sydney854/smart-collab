@@ -41,6 +41,19 @@ Deuxième rubrique, après Icônes. Réglages **de chaque personne**, appliqués
 - Bouton **« Réglages par défaut de Smart Collab »**, avec confirmation.
 - Pas encore fait : police choisie par l'entreprise, « Revenir aux réglages de l'entreprise », règle « jamais sous Normale sur la caisse » (pas encore d'écran de caisse).
 
+### Rubriques Couleurs d'événements et Icônes d'événements (maquette « Texte et icônes », onglets T2 et T3)
+
+Troisième et quatrième rubriques. Réglages **de l'entreprise** (droit `core.settings.manage`), enregistrés dans le moteur de configuration (`config_items` thème « events », versions, `audit_log`) par la fonction serveur `set_event_theme` ; lus par `event_theme`. Sans connexion : thème d'origine, l'enregistrement répond « démonstration ».
+
+- **7 rôles** : Action (bleu), Événement (bleu canard), Alerte (ambre), À valider (violet), Succès (vert), Échec (rouge), Neutre (ardoise). Pour chacun : 5 propositions et un sélecteur libre, contraste obtenu en clair et en sombre ; couleurs ajustées par l'« Ajustement automatique » du contraste de chaque personne.
+- **Avertissement** quand deux rôles ont des teintes trop proches (moins de 45°).
+- **Style des icônes** : Trait, Pastille douce (par défaut), Pastille pleine, Carré plein.
+- **38 événements** en 6 groupes (Statuts généraux, Ventes et caisse, Stock et achats, Documents et suivi, Personnes, Sécurité et système) ; pour chacun, une icône Lucide choisie dans une bibliothèque d'environ 87 icônes rangées par catégorie, avec recherche ; un point or signale une icône changée ; « Rétablir » rend l'icône d'origine.
+- **Couleur des icônes** liée à celle du texte (par défaut), ou réglée à part.
+- **Illustrations en direct** : journal (couleurs), notifications et messages éphémères (icônes).
+- Appliqué partout : badges et points du Journal d'audit, icônes des messages éphémères (sonner).
+- Boutons **Enregistrer** et **Annuler les modifications**, avec alerte des modifications non enregistrées.
+
 ## Champs et filtres
 
 | Champ | Type | Obligatoire | Précisions |

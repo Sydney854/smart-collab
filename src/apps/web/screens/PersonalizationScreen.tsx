@@ -30,7 +30,7 @@ import {
 } from "@smart-collab/ui";
 import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
 import { ConfirmDialog, hasUnsaved, useScreenKey } from "@smart-collab/ui";
-import { CalendarDaysIcon, TypeIcon, LayoutGridIcon, ListChecksIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
+import { BellRingIcon, CalendarDaysIcon, PaletteIcon, TypeIcon, LayoutGridIcon, ListChecksIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { useCan } from "@/lib/permissions";
@@ -39,6 +39,8 @@ import { Choice } from "./settings/Choice";
 import { type Section, visibleSections } from "./settings/sections";
 import { Setting } from "./settings/Setting";
 import { BarIllustration, SizeIllustration, WeekIllustration, WizardIllustration } from "./settings/illustrations";
+import { EventColorSettings } from "./events/EventColorSettings";
+import { EventIconSettings } from "./events/EventIconSettings";
 import { TextSettings } from "./TextSettings";
 import { WindowSettings } from "./WindowSettings";
 
@@ -51,6 +53,8 @@ const PALETTE_PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "control", "fina
 const SECTION_ICONS: Record<Section, ReactNode> = {
   icons: <LayoutGridIcon />,
   text: <TypeIcon />,
+  eventColors: <PaletteIcon />,
+  eventIcons: <BellRingIcon />,
   bars: <PanelBottomIcon />,
   windows: <SquareStackIcon />,
   period: <CalendarDaysIcon />,
@@ -154,6 +158,8 @@ export function PersonalizationScreen() {
       </Setting>
     ),
     text: <TextSettings />,
+    eventColors: <EventColorSettings />,
+    eventIcons: <EventIconSettings />,
     windows: <WindowSettings />,
     period: (
       <>
@@ -243,7 +249,7 @@ export function PersonalizationScreen() {
               data-section={s}
               aria-current={section === s ? "page" : undefined}
               onClick={() => go(s)}
-              className="flex shrink-0 items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-sm font-medium whitespace-nowrap outline-none transition hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold @3xl:aria-[current=page]:border-transparent @3xl:aria-[current=page]:shadow-[inset_3px_0_0_var(--color-primary)] [&>svg]:size-4 [&>svg]:text-gold-strong"
+              className="flex shrink-0 items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-sm font-medium whitespace-nowrap outline-none transition hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold @3xl:aria-[current=page]:border-transparent @3xl:aria-[current=page]:shadow-[inset_3px_0_0_var(--color-primary)] [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-gold-strong"
             >
               {SECTION_ICONS[s]}
               {tp(`names.${s}`)}
@@ -271,7 +277,7 @@ export function PersonalizationScreen() {
         />
       </div>
       {/* Texte a sa propre phrase (« Chaque choix s'applique tout de suite… ») : pas de doublon */}
-      {section !== "email" && section !== "text" && <p className="text-sm text-muted-foreground">{t("appearanceHint")}</p>}
+      {!["email", "text", "eventColors", "eventIcons"].includes(section) && <p className="text-sm text-muted-foreground">{t("appearanceHint")}</p>}
     </div>
   );
 }

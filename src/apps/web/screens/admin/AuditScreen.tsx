@@ -1,6 +1,6 @@
 "use client";
 
-import { DateRangePicker, EmptyState, type RangeValue, presetRange, useFormatDate } from "@smart-collab/ui";
+import { DateRangePicker, EmptyState, EventBadge, EVENTS, type EventKey, type RangeValue, presetRange, useFormatDate } from "@smart-collab/ui";
 import { Input } from "@smart-collab/ui/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@smart-collab/ui/components/ui/select";
 import { Skeleton } from "@smart-collab/ui/components/ui/skeleton";
@@ -26,16 +26,11 @@ const KIND_OF: Record<string, string> = {
   invitation: "people", membership: "people", member_roles: "people",
   tenant: "company",
 };
-const ACTION_TONE: Record<string, string> = {
-  install: "bg-green-l text-green-strong", accept: "bg-green-l text-green-strong",
-  uninstall: "bg-red-l text-red", cancel: "bg-red-l text-red",
-  update: "bg-blue-l text-blue", configure: "bg-blue-l text-blue",
-  create: "bg-primary/15 text-gold-strong", replay: "bg-amber-l text-amber-strong",
-};
-const DOT: Record<string, string> = {
-  install: "bg-green", accept: "bg-green", uninstall: "bg-red", cancel: "bg-red", update: "bg-blue", configure: "bg-blue",
-  create: "bg-primary", replay: "bg-amber", login: "bg-muted-foreground", logout: "bg-muted-foreground", role_changed: "bg-blue",
-  login_failed: "bg-amber", locked: "bg-red", password_reset_requested: "bg-blue", password_changed: "bg-blue",
+/** Type d'événement de chaque action ou accès : couleur et icône réglées dans Paramètres → Personnalisation (06/12/2026) */
+const EVENT_OF: Record<string, EventKey> = {
+  install: "succes", accept: "succes", uninstall: "annule", cancel: "annule", update: "evenement", configure: "evenement",
+  create: "action", replay: "alerte", login: "connexion", logout: "connexion", role_changed: "droits",
+  login_failed: "echecco", locked: "bloque", password_reset_requested: "evenement", password_changed: "evenement",
 };
 const isFail = (e: AuditAccess["event"]) => e === "login_failed" || e === "locked";
 const isPassword = (e: AuditAccess["event"]) => e === "password_reset_requested" || e === "password_changed";
@@ -348,7 +343,7 @@ export function AuditScreen() {
                   const badge = row.kind === "action" ? (t.has(`actions.${code}`) ? t(`actions.${code}`) : code) : t(`event.${row.r.event}`);
                   return (
                     <li key={id} className="relative">
-                      <span aria-hidden className={`absolute top-4 -left-[23px] size-2.5 rounded-full ring-4 ring-background ${DOT[code] ?? "bg-muted-foreground"}`} />
+                      <span aria-hidden className="absolute top-4 -left-[23px] size-2.5 rounded-full ring-4 ring-background" style={{ background: `var(--sc-ev-${EVENTS[EVENT_OF[code] ?? "evenement"][1]})` }} />
                       <div className={`rounded-xl border ${fail ? "border-amber/40 bg-amber-l" : "bg-card"}`} data-fail={fail || undefined} data-testid="audit-event">
                         <button
                           type="button"
@@ -358,7 +353,7 @@ export function AuditScreen() {
                         >
                           <span className="w-11 shrink-0 text-xs text-muted-foreground tabular-nums">{fmt(row.at, "HH:mm")}</span>
                           <span className="font-semibold">{row.kind === "action" ? actorOf(row.r) : name(row.r.userId) || row.r.email}</span>
-                          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${row.kind === "action" ? (ACTION_TONE[code] ?? "bg-muted text-muted-foreground") : row.r.event === "locked" ? "bg-red-l text-red" : fail ? "bg-amber-strong/15 text-amber-strong" : "bg-muted text-muted-foreground"}`}>{badge}</span>
+                          <EventBadge event={EVENT_OF[code] ?? "evenement"}>{badge}</EventBadge>
                           <span className="min-w-0 flex-1 basis-48 break-words">
                             {row.kind === "action" ? (
                               <>

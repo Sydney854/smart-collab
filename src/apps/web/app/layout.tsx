@@ -16,6 +16,8 @@ import type { Locale } from "@smart-collab/i18n";
 import { cssVariables } from "@smart-collab/ui/tokens";
 import { readAppearance } from "@smart-collab/ui/appearance";
 import { contrastCss, textAttributes } from "@smart-collab/ui/text-settings";
+import { eventCss } from "@smart-collab/ui/events";
+import { loadEventTheme } from "@/lib/events/actions";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -35,6 +37,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const { mode, accent } = readPreferences((name) => store.get(name)?.value);
   // Réglages d'apparence (Paramètres → Apparence) : style, taille, présentation de l'assistant
   const appearance = readAppearance((name) => store.get(name)?.value);
+  // Couleurs et icônes des événements : réglage de l'entreprise (valeurs d'origine sans connexion)
+  const events = await loadEventTheme();
 
   return (
     <html lang={locale} data-theme={mode} {...textAttributes(appearance)} suppressHydrationWarning>
@@ -43,10 +47,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <style id="sc-tokens" dangerouslySetInnerHTML={{ __html: cssVariables(accent) }} />
         {/* Contraste choisi et couleurs de texte ajustées : après les jetons, rendu côté serveur lui aussi */}
         <style id="sc-contrast" dangerouslySetInnerHTML={{ __html: contrastCss(accent, appearance.contrast, appearance.contrastAuto === "on") }} />
+        <style id="sc-events" dangerouslySetInnerHTML={{ __html: eventCss(events, appearance.contrast, appearance.contrastAuto === "on") }} />
       </head>
       <body>
         <NextIntlClientProvider>
-          <Providers initialMode={mode} initialAccent={accent} initialAppearance={appearance}>
+          <Providers initialMode={mode} initialAccent={accent} initialAppearance={appearance} initialEvents={events}>
             {children}
           </Providers>
         </NextIntlClientProvider>

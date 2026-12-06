@@ -1,7 +1,8 @@
 /** Rubriques de Paramètres → Personnalisation, dans l'ordre validé (décision du 05/12/2026 ; Texte ajouté le 06/12/2026) */
-export const SECTIONS = ["icons", "text", "bars", "windows", "period", "wizard", "email"] as const;
+export const SECTIONS = ["icons", "text", "eventColors", "eventIcons", "bars", "windows", "period", "wizard", "email"] as const;
 export type Section = (typeof SECTIONS)[number];
 
-/** Rubriques visibles : Assistant et E-mails réservés à core.settings.manage (décision P1 du 05/12/2026) */
-export const visibleSections = (can: (p: string) => boolean): Section[] =>
-  SECTIONS.filter((s) => (s !== "email" && s !== "wizard") || can("core.settings.manage"));
+/** Réglages de l'entreprise : Assistant et E-mails (décision P1 du 05/12/2026), couleurs et icônes des événements (06/12/2026) */
+const COMPANY: readonly Section[] = ["eventColors", "eventIcons", "wizard", "email"];
+/** Rubriques visibles : celles de l'entreprise réservées à core.settings.manage */
+export const visibleSections = (can: (p: string) => boolean): Section[] => SECTIONS.filter((s) => !COMPANY.includes(s) || can("core.settings.manage"));
