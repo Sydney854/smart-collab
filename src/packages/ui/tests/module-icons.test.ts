@@ -58,6 +58,12 @@ describe("icônes illustrées des modules", () => {
       periodShortcuts: DEFAULT_PERIOD_SHORTCUTS,
       periodDefault: "thisMonth",
       weekStart: "monday",
+      // Texte (06/12/2026)
+      textSize: "m",
+      textWeight: "normal",
+      font: "inter",
+      contrast: "std",
+      contrastAuto: "on",
     });
     // Pastille retirée (01/12/2026) : un ancien réglage revient au style par défaut ; palettes : liste fermée
     expect(isIconStyle("pill")).toBe(false);

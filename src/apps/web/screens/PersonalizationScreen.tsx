@@ -30,7 +30,7 @@ import {
 } from "@smart-collab/ui";
 import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
 import { ConfirmDialog, hasUnsaved, useScreenKey } from "@smart-collab/ui";
-import { CalendarDaysIcon, LayoutGridIcon, ListChecksIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
+import { CalendarDaysIcon, TypeIcon, LayoutGridIcon, ListChecksIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { useCan } from "@/lib/permissions";
@@ -39,6 +39,7 @@ import { Choice } from "./settings/Choice";
 import { type Section, visibleSections } from "./settings/sections";
 import { Setting } from "./settings/Setting";
 import { BarIllustration, SizeIllustration, WeekIllustration, WizardIllustration } from "./settings/illustrations";
+import { TextSettings } from "./TextSettings";
 import { WindowSettings } from "./WindowSettings";
 
 const PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "pos", "stock", "purchases", "finance"];
@@ -49,6 +50,7 @@ const PALETTE_PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "control", "fina
 
 const SECTION_ICONS: Record<Section, ReactNode> = {
   icons: <LayoutGridIcon />,
+  text: <TypeIcon />,
   bars: <PanelBottomIcon />,
   windows: <SquareStackIcon />,
   period: <CalendarDaysIcon />,
@@ -151,6 +153,7 @@ export function PersonalizationScreen() {
         </div>
       </Setting>
     ),
+    text: <TextSettings />,
     windows: <WindowSettings />,
     period: (
       <>

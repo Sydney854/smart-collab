@@ -1,6 +1,6 @@
 "use client";
 
-import { APPEARANCE_COOKIES, type Appearance, AppearanceContext, ScThemeContext } from "@smart-collab/ui";
+import { APPEARANCE_COOKIES, type Appearance, AppearanceContext, ScThemeContext, contrastCss, textAttributes } from "@smart-collab/ui";
 import { Toaster } from "@smart-collab/ui/components/ui/sonner";
 import { TooltipProvider } from "@smart-collab/ui/components/ui/tooltip";
 import { type AccentPreset, type ThemeMode, cssVariables } from "@smart-collab/ui/tokens";
@@ -31,6 +31,15 @@ export function Providers({
     }),
     [appearance],
   );
+
+  // Texte (taille, épaisseur, police, contraste) : appliqué tout de suite à toute l'application
+  const { textSize, textWeight, font, contrast, contrastAuto } = appearance;
+  useEffect(() => {
+    const root = document.documentElement;
+    for (const [name, value] of Object.entries(textAttributes({ textSize, textWeight, font, contrast, contrastAuto }))) root.setAttribute(name, value);
+    const style = document.getElementById("sc-contrast");
+    if (style) style.textContent = contrastCss(accent, contrast, contrastAuto === "on");
+  }, [textSize, textWeight, font, contrast, contrastAuto, accent]);
 
   // Signal « page prête » (interface active) utilisé par les tests d'écran
   useEffect(() => {

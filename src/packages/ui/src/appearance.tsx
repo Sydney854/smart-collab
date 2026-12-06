@@ -12,10 +12,12 @@ import {
   DEFAULT_ICON_PALETTE,
   DEFAULT_WIZARD_LAYOUT,
 } from "./icon-settings";
+import { DEFAULT_TEXT_SETTINGS } from "./text-settings";
 
 export type AppearanceValue = Appearance & { set: <K extends keyof Appearance>(key: K, value: Appearance[K]) => void };
 
 export const AppearanceContext = createContext<AppearanceValue>({
+  ...DEFAULT_TEXT_SETTINGS,
   iconStyle: DEFAULT_ICON_STYLE,
   iconPalette: DEFAULT_ICON_PALETTE,
   overviewVeil: "clear",

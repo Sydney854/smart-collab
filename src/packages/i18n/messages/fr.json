@@ -650,6 +650,7 @@
       "forCompany": "Entreprise",
       "names": {
         "icons": "Icônes",
+        "text": "Texte",
         "bars": "Barres",
         "windows": "Fenêtres",
         "period": "Période",
@@ -658,6 +659,7 @@
       },
       "hints": {
         "icons": "Les tuiles des modules : mosaïque du menu, App Store et assistant.",
+        "text": "Taille, épaisseur, police et contraste du texte, pour vous.",
         "bars": "En mode Liste comme en Mosaïque.",
         "windows": "Mode Mosaïque, sur ordinateur : les fenêtres se rangent seules à chaque ouverture, fermeture ou réduction.",
         "period": "En tête du Tableau de bord.",
@@ -669,6 +671,85 @@
       "emailColors": "Couleurs des e-mails",
       "default": "Par défaut",
       "deviceOnly": "Enregistré sur cet appareil pour l'instant : le réglage pour toute l'entreprise viendra avec les autres réglages de l'entreprise."
+    },
+    "text": {
+      "locale": "fr-FR",
+      "illustration": "Illustration en direct",
+      "size": "Taille du texte",
+      "sizeHint": "Texte courant : {px} px. Titres, tableaux, menus et étiquettes grandissent dans la même proportion.",
+      "sizes": {
+        "s": "Petite",
+        "m": "Normale",
+        "l": "Grande",
+        "xl": "Très grande",
+        "xxl": "Maximale"
+      },
+      "weight": "Épaisseur",
+      "weightHint": "« Plus marquée » épaissit tout le texte d'un cran : utile sur un écran peu lumineux.",
+      "weights": {
+        "normal": "Normale",
+        "strong": "Plus marquée"
+      },
+      "weightSample": "Texte courant",
+      "weightSampleBold": "titre",
+      "font": "Style du texte (police)",
+      "fontHint": "10 polices libres de droits, avec les accents français et des chiffres de même largeur. Elles sont rangées dans Smart Collab : aucun site extérieur n'est appelé.",
+      "fonts": {
+        "inter": "Conçue pour les écrans d'application",
+        "roboto": "Familière (Android), neutre",
+        "open-sans": "Ouverte, très lisible",
+        "lato": "Chaleureuse, pour le commerce",
+        "source-sans": "Compacte, pour les tableaux denses",
+        "ibm-plex": "Technique, pour le génie électrique",
+        "nunito-sans": "Arrondie, pour le conseil",
+        "dm-sans": "Moderne, géométrique",
+        "public-sans": "Institutionnelle, pour l'audit",
+        "atkinson": "Pour les personnes malvoyantes"
+      },
+      "contrast": "Contraste du texte",
+      "contrasts": {
+        "std": "Standard",
+        "hi": "Renforcé",
+        "max": "Maximal"
+      },
+      "contrastHints": {
+        "std": "Contraste minimum 4,5 : 1 (norme WCAG AA).",
+        "hi": "Contraste minimum 7 : 1 (norme WCAG AAA). Textes secondaires plus foncés, bordures plus marquées.",
+        "max": "Noir sur blanc (ou blanc sur noir), contraste minimum 10 : 1."
+      },
+      "auto": "Ajustement automatique",
+      "autoHint": "Une couleur de texte trop pâle (texte secondaire, lien, alerte, état) est foncée ou éclaircie juste assez pour atteindre le contraste du niveau choisi. Au niveau Standard, l'or des liens garde sa teinte d'origine.",
+      "contrastTable": "Contraste obtenu (minimum {min} : 1)",
+      "rows": {
+        "main": "Texte principal",
+        "secondary": "Texte secondaire",
+        "link": "Lien (or)",
+        "alert": "Alerte"
+      },
+      "readable": "Lisible",
+      "tooPale": "Trop pâle",
+      "scale": {
+        "page": "Titre de page",
+        "block": "Titre de bloc",
+        "body": "Texte courant",
+        "label": "Étiquette",
+        "note": "Note"
+      },
+      "sample": {
+        "product": "Huile de palme 5 L",
+        "reference": "Réf. HP-005 · Épicerie › Huiles",
+        "short": "Réf. HP-005 · Épicerie",
+        "site": "Site",
+        "stock": "En stock",
+        "price": "Prix de vente",
+        "lowStock": "Stock bas à Cocody : 2 restants.",
+        "link": "Voir le fournisseur"
+      },
+      "reset": "Réglages par défaut de Smart Collab",
+      "instant": "Chaque choix s'applique tout de suite, pour vous seulement, sur cet appareil.",
+      "resetTitle": "Revenir aux réglages par défaut ?",
+      "resetText": "Taille Normale, épaisseur Normale, police Inter, contraste Standard avec ajustement automatique.",
+      "resetConfirm": "Revenir aux réglages par défaut"
     }
   },
   "store": {

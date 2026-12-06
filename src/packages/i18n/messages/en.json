@@ -650,6 +650,7 @@
       "forCompany": "Company",
       "names": {
         "icons": "Icons",
+        "text": "Text",
         "bars": "Bars",
         "windows": "Windows",
         "period": "Period",
@@ -658,6 +659,7 @@
       },
       "hints": {
         "icons": "Module tiles: menu mosaic, App Store and wizard.",
+        "text": "Text size, weight, font and contrast, for you.",
         "bars": "In List and Mosaic mode alike.",
         "windows": "Mosaic mode, on computer: windows arrange themselves on every open, close or minimise.",
         "period": "At the top of the Dashboard.",
@@ -669,6 +671,85 @@
       "emailColors": "Email colours",
       "default": "Default",
       "deviceOnly": "Saved on this device for now: the company-wide setting will come with the other company settings."
+    },
+    "text": {
+      "locale": "en-GB",
+      "illustration": "Live illustration",
+      "size": "Text size",
+      "sizeHint": "Body text: {px} px. Titles, tables, menus and labels grow in the same proportion.",
+      "sizes": {
+        "s": "Small",
+        "m": "Normal",
+        "l": "Large",
+        "xl": "Very large",
+        "xxl": "Maximum"
+      },
+      "weight": "Weight",
+      "weightHint": "“Bolder” makes all text one step heavier: useful on a dim screen.",
+      "weights": {
+        "normal": "Normal",
+        "strong": "Bolder"
+      },
+      "weightSample": "Body text",
+      "weightSampleBold": "title",
+      "font": "Text style (font)",
+      "fontHint": "10 free fonts, with French accents and equal-width digits. They are stored inside Smart Collab: no outside site is called.",
+      "fonts": {
+        "inter": "Designed for app screens",
+        "roboto": "Familiar (Android), neutral",
+        "open-sans": "Open, very readable",
+        "lato": "Warm, for retail",
+        "source-sans": "Compact, for dense tables",
+        "ibm-plex": "Technical, for electrical engineering",
+        "nunito-sans": "Rounded, for consulting",
+        "dm-sans": "Modern, geometric",
+        "public-sans": "Institutional, for audit",
+        "atkinson": "For people with low vision"
+      },
+      "contrast": "Text contrast",
+      "contrasts": {
+        "std": "Standard",
+        "hi": "Enhanced",
+        "max": "Maximum"
+      },
+      "contrastHints": {
+        "std": "Minimum contrast 4.5:1 (WCAG AA).",
+        "hi": "Minimum contrast 7:1 (WCAG AAA). Darker secondary text, stronger borders.",
+        "max": "Black on white (or white on black), minimum contrast 10:1."
+      },
+      "auto": "Automatic adjustment",
+      "autoHint": "A text colour that is too pale (secondary text, link, alert, status) is darkened or lightened just enough to reach the chosen level. At Standard, link gold keeps its original shade.",
+      "contrastTable": "Contrast obtained (minimum {min}:1)",
+      "rows": {
+        "main": "Main text",
+        "secondary": "Secondary text",
+        "link": "Link (gold)",
+        "alert": "Alert"
+      },
+      "readable": "Readable",
+      "tooPale": "Too pale",
+      "scale": {
+        "page": "Page title",
+        "block": "Block title",
+        "body": "Body text",
+        "label": "Label",
+        "note": "Note"
+      },
+      "sample": {
+        "product": "Palm oil 5 L",
+        "reference": "Ref. HP-005 · Grocery › Oils",
+        "short": "Ref. HP-005 · Grocery",
+        "site": "Site",
+        "stock": "In stock",
+        "price": "Sale price",
+        "lowStock": "Low stock in Cocody: 2 left.",
+        "link": "View supplier"
+      },
+      "reset": "Smart Collab default settings",
+      "instant": "Each choice applies immediately, for you only, on this device.",
+      "resetTitle": "Go back to default settings?",
+      "resetText": "Normal size, Normal weight, Inter font, Standard contrast with automatic adjustment.",
+      "resetConfirm": "Go back to defaults"
     }
   },
   "store": {

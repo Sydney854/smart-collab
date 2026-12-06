@@ -8,6 +8,7 @@
 
 import type { CSSProperties } from "react";
 import { ICON_PALETTES, type IconPalette } from "./tokens";
+import { DEFAULT_TEXT_SETTINGS, type TextSettings, isContrastLevel, isFontKey, isTextSize, isTextWeight } from "./text-settings";
 
 /** Palettes de marque des icônes (Smart Collab par défaut, décision du 01/12/2026) */
 export const DEFAULT_ICON_PALETTE: IconPalette = "smart";
@@ -92,7 +93,7 @@ export const OVERVIEW_VEILS = ["clear", "light", "strong"] as const;
 export type OverviewVeil = (typeof OVERVIEW_VEILS)[number];
 const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T => typeof v === "string" && (list as readonly string[]).includes(v);
 
-export type Appearance = {
+export type Appearance = TextSettings & {
   iconStyle: IconStyle;
   overviewVeil: OverviewVeil;
   iconPalette: IconPalette;
@@ -110,13 +111,23 @@ export function readAppearance(get: (name: string) => string | undefined, compan
   const style = get(APPEARANCE_COOKIES.iconStyle);
   const palette = get(APPEARANCE_COOKIES.iconPalette);
   const veil = get(APPEARANCE_COOKIES.overviewVeil);
-  const size = get(APPEARANCE_COOKIES.iconSize);
+  const iconSz = get(APPEARANCE_COOKIES.iconSize);
   const wizard = get(APPEARANCE_COOKIES.wizardLayout);
   const bar = get(APPEARANCE_COOKIES.barPosition);
   const shortcuts = parsePeriodShortcuts(get(APPEARANCE_COOKIES.periodShortcuts));
   const def = get(APPEARANCE_COOKIES.periodDefault);
   const week = get(APPEARANCE_COOKIES.weekStart);
+  const size = get(APPEARANCE_COOKIES.textSize);
+  const weight = get(APPEARANCE_COOKIES.textWeight);
+  const font = get(APPEARANCE_COOKIES.font);
+  const contrast = get(APPEARANCE_COOKIES.contrast);
+  const auto = get(APPEARANCE_COOKIES.contrastAuto);
   return {
+    textSize: isTextSize(size) ? size : DEFAULT_TEXT_SETTINGS.textSize,
+    textWeight: isTextWeight(weight) ? weight : DEFAULT_TEXT_SETTINGS.textWeight,
+    font: isFontKey(font) ? font : DEFAULT_TEXT_SETTINGS.font,
+    contrast: isContrastLevel(contrast) ? contrast : DEFAULT_TEXT_SETTINGS.contrast,
+    contrastAuto: auto === "off" ? "off" : "on",
     periodShortcuts: shortcuts.join(","),
     // Le raccourci par défaut doit faire partie des raccourcis affichés
     periodDefault: isPeriodShortcut(def) && shortcuts.includes(def) ? def : shortcuts.includes(DEFAULT_PERIOD_DEFAULT) ? DEFAULT_PERIOD_DEFAULT : (shortcuts[0] as PeriodShortcut),
@@ -125,7 +136,7 @@ export function readAppearance(get: (name: string) => string | undefined, compan
     iconStyle: isIconStyle(style) ? style : companyDefaultStyle,
     iconPalette: isIconPalette(palette) ? palette : DEFAULT_ICON_PALETTE,
     overviewVeil: oneOf(OVERVIEW_VEILS, veil) ? veil : "clear",
-    iconSize: isIconSize(size) ? size : DEFAULT_ICON_SIZE,
+    iconSize: isIconSize(iconSz) ? iconSz : DEFAULT_ICON_SIZE,
     wizardLayout: isWizardLayout(wizard) ? wizard : DEFAULT_WIZARD_LAYOUT,
   };
 }
@@ -140,6 +151,11 @@ export const APPEARANCE_COOKIES = {
   periodShortcuts: "sc-period-shortcuts",
   periodDefault: "sc-period-default",
   weekStart: "sc-week-start",
+  textSize: "sc-text-size",
+  textWeight: "sc-text-weight",
+  font: "sc-text-font",
+  contrast: "sc-contrast",
+  contrastAuto: "sc-contrast-auto",
 } as const;
 
 /** Variables CSS de taille pour un conteneur de tuiles (ramenées à Moyenne sur téléphone par la classe sc-icon-sized). */

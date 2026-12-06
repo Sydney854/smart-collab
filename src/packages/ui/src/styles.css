@@ -22,6 +22,19 @@
 }
 
 @theme inline {
+  /* Taille et épaisseur du texte (Paramètres → Personnalisation → Texte) : toutes les tailles suivent la même proportion */
+  --text-xs: calc(0.75rem * var(--sc-text-scale));
+  --text-sm: calc(0.875rem * var(--sc-text-scale));
+  --text-base: calc(1rem * var(--sc-text-scale));
+  --text-lg: calc(1.125rem * var(--sc-text-scale));
+  --text-xl: calc(1.25rem * var(--sc-text-scale));
+  --text-2xl: calc(1.5rem * var(--sc-text-scale));
+  --text-3xl: calc(1.875rem * var(--sc-text-scale));
+  --text-4xl: calc(2.25rem * var(--sc-text-scale));
+  --font-weight-normal: var(--sc-fw-normal);
+  --font-weight-medium: var(--sc-fw-medium);
+  --font-weight-semibold: var(--sc-fw-semibold);
+  --font-weight-bold: var(--sc-fw-bold);
   --font-sans: var(--sc-font);
   --font-heading: var(--sc-font);
   --radius-sm: calc(var(--radius) * 0.6);
@@ -97,7 +110,42 @@
   --color-overlay: var(--sc-overlay);
 }
 
+/* Texte : valeurs par défaut (Normale, 14 px), puis réglages posés sur <html> (text-settings.ts) */
+:root {
+  --sc-text-scale: 1;
+  --sc-fw-normal: 400;
+  --sc-fw-medium: 500;
+  --sc-fw-semibold: 600;
+  --sc-fw-bold: 700;
+}
+:root[data-text-size="s"] { --sc-text-scale: 0.9286; }
+:root[data-text-size="l"] { --sc-text-scale: 1.1429; }
+:root[data-text-size="xl"] { --sc-text-scale: 1.2857; }
+:root[data-text-size="xxl"] { --sc-text-scale: 1.4286; }
+/* « Plus marquée » : tout le texte prend un cran d'épaisseur */
+:root[data-text-weight="strong"] {
+  --sc-fw-normal: 500;
+  --sc-fw-medium: 600;
+  --sc-fw-semibold: 700;
+  --sc-fw-bold: 800;
+}
+/* Police choisie (liste fermée, polices rangées dans l'application) : remplace celle des jetons */
+:root[data-font="roboto"]:not([data-sc-x]) { --sc-font: "Roboto Variable", Roboto, system-ui, sans-serif; }
+:root[data-font="open-sans"]:not([data-sc-x]) { --sc-font: "Open Sans Variable", "Open Sans", system-ui, sans-serif; }
+:root[data-font="lato"]:not([data-sc-x]) { --sc-font: Lato, system-ui, sans-serif; }
+:root[data-font="source-sans"]:not([data-sc-x]) { --sc-font: "Source Sans 3 Variable", "Source Sans 3", system-ui, sans-serif; }
+:root[data-font="ibm-plex"]:not([data-sc-x]) { --sc-font: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif; }
+:root[data-font="nunito-sans"]:not([data-sc-x]) { --sc-font: "Nunito Sans Variable", "Nunito Sans", system-ui, sans-serif; }
+:root[data-font="dm-sans"]:not([data-sc-x]) { --sc-font: "DM Sans Variable", "DM Sans", system-ui, sans-serif; }
+:root[data-font="public-sans"]:not([data-sc-x]) { --sc-font: "Public Sans Variable", "Public Sans", system-ui, sans-serif; }
+:root[data-font="atkinson"]:not([data-sc-x]) { --sc-font: "Atkinson Hyperlegible", system-ui, sans-serif; }
+
 @layer base {
+  body {
+    font-weight: var(--sc-fw-normal);
+    /* Texte sans taille précisée (titres de réglage…) : suit aussi la taille choisie */
+    font-size: calc(1rem * var(--sc-text-scale));
+  }
   * {
     @apply border-border outline-ring/50;
   }

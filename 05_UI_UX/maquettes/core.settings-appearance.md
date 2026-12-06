@@ -28,6 +28,19 @@ Référence visuelle seulement : la maquette Smart Collab reprend la disposition
 - Modifications non enregistrées (décision E3 du 05/12/2026) : changer de rubrique, fermer l'écran (croix, barre, Alt + F, vue d'ensemble), changer d'affichage Liste ↔ Mosaïque, se déconnecter ou quitter la page demande confirmation (« Retour » garde la saisie). Une fenêtre réduite garde sa saisie.
 - Chaque choix a son dessin (schémas simples aux jetons Smart Collab, clair et sombre, `screens/settings/illustrations.tsx`) ; style et palette montrent les vraies icônes ; la période montre l'aperçu réel de la barre. Chaque réglage porte une pastille « Pour moi » ou « Entreprise » ; « Par défaut » sous la valeur par défaut. Les dessins des voiles montrent l'image d'arrière-plan choisie.
 
+### Rubrique Texte (maquette « Texte et icônes » du 06/12/2026, onglets 1 à 3)
+
+Deuxième rubrique, après Icônes. Réglages **de chaque personne**, appliqués tout de suite à toute l'application et retenus sur l'appareil (cookies `sc-text-size`, `sc-text-weight`, `sc-text-font`, `sc-contrast`, `sc-contrast-auto`).
+
+- **Taille du texte** : Petite 13, Normale 14 (par défaut), Grande 16, Très grande 18, Maximale 20 px. Toutes les tailles de texte suivent la même proportion ; les marges ne changent pas.
+- **Épaisseur** : Normale ou Plus marquée (un cran de plus : 500 / 700 au lieu de 400 / 600).
+- **Police** : 10 polices rangées dans l'application (@fontsource, aucun appel à Google) : Inter (par défaut), Roboto, Open Sans, Lato, Source Sans 3, IBM Plex Sans, Nunito Sans, DM Sans, Public Sans, Atkinson Hyperlegible ; chaque carte est écrite dans sa police, avec sa description.
+- **Contraste** : Standard 4,5 : 1 (couleurs d'origine), Renforcé 7 : 1, Maximal 10 : 1 (noir et blanc, fond noir en sombre).
+- **Ajustement automatique** (coché par défaut) : texte secondaire, liens or, couleurs d'état foncés ou éclaircis juste assez pour atteindre le niveau. Au niveau Standard, l'or des liens garde sa teinte d'origine (décision A5).
+- **Illustration en direct** (fiche produit) : échelle des tailles en px, tableau, alerte, lien, tableau des contrastes obtenus avec icône Lisible / Trop pâle. À droite sur grand écran, en premier sur téléphone.
+- Bouton **« Réglages par défaut de Smart Collab »**, avec confirmation.
+- Pas encore fait : police choisie par l'entreprise, « Revenir aux réglages de l'entreprise », règle « jamais sous Normale sur la caisse » (pas encore d'écran de caisse).
+
 ## Champs et filtres
 
 | Champ | Type | Obligatoire | Précisions |

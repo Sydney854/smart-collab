@@ -328,3 +328,18 @@ export function contrastRatio(a: string, b: string): number {
 }
 /** Texte lisible sur une couleur : blanc ou presque noir, celui qui contraste le plus */
 export const onColor = (hex: string) => (contrastRatio(hex, EMAIL_INKS.paper) >= contrastRatio(hex, EMAIL_INKS.dark) ? EMAIL_INKS.paper : EMAIL_INKS.dark);
+
+/** Noir et blanc purs (ajustement automatique du contraste, Paramètres → Personnalisation → Texte) */
+export const PURE = { black: "#000000", white: "#ffffff" } as const;
+
+/** Contraste Renforcé et Maximal (maquette « Texte et icônes » du 06/12/2026) : couleurs de texte et de bordure propres à chaque niveau (Standard = couleurs d'origine de Smart Collab) */
+export const CONTRAST_INKS: Record<"hi" | "max", Record<ThemeMode, Record<string, string>>> = {
+  hi: {
+    light: { ink: "#0b1220", "ink-2": "#263147", muted: "#3f4a5e", line: "#b8c1cf" },
+    dark: { ink: "#f5f7fb", "ink-2": "#dde2eb", muted: "#c4cbd8", line: "#4a5672" },
+  },
+  max: {
+    light: { ink: "#000000", "ink-2": "#141a24", muted: "#1f2733", line: "#6b7485" },
+    dark: { ink: "#ffffff", "ink-2": "#f0f2f6", muted: "#e2e6ee", line: "#8a93a6", bg: "#000000", card: "#0b0d12" },
+  },
+};

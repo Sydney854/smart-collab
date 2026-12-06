@@ -1,8 +1,21 @@
 import "@fontsource-variable/inter";
+// Polices proposées dans Paramètres → Personnalisation → Texte : rangées dans l'application, téléchargées seulement si choisies
+import "@fontsource-variable/roboto";
+import "@fontsource-variable/open-sans";
+import "@fontsource/lato/400.css";
+import "@fontsource/lato/700.css";
+import "@fontsource-variable/source-sans-3";
+import "@fontsource-variable/ibm-plex-sans";
+import "@fontsource-variable/nunito-sans";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/public-sans";
+import "@fontsource/atkinson-hyperlegible/400.css";
+import "@fontsource/atkinson-hyperlegible/700.css";
 import "./globals.css";
 import type { Locale } from "@smart-collab/i18n";
 import { cssVariables } from "@smart-collab/ui/tokens";
 import { readAppearance } from "@smart-collab/ui/appearance";
+import { contrastCss, textAttributes } from "@smart-collab/ui/text-settings";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -24,10 +37,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const appearance = readAppearance((name) => store.get(name)?.value);
 
   return (
-    <html lang={locale} data-theme={mode} suppressHydrationWarning>
+    <html lang={locale} data-theme={mode} {...textAttributes(appearance)} suppressHydrationWarning>
       <head>
         {/* Variables CSS des jetons : rendues côté serveur, donc aucun « flash » de thème */}
         <style id="sc-tokens" dangerouslySetInnerHTML={{ __html: cssVariables(accent) }} />
+        {/* Contraste choisi et couleurs de texte ajustées : après les jetons, rendu côté serveur lui aussi */}
+        <style id="sc-contrast" dangerouslySetInnerHTML={{ __html: contrastCss(accent, appearance.contrast, appearance.contrastAuto === "on") }} />
       </head>
       <body>
         <NextIntlClientProvider>
