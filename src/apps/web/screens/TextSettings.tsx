@@ -15,6 +15,7 @@ import {
   contrastColors,
   contrastRatio,
   fontStack,
+  formatMoney,
   resolveColors,
   useAppearance,
   useScTheme,
@@ -75,11 +76,14 @@ export function TextSettings() {
       <aside aria-label={t("illustration")} data-testid="text-preview" className="order-first flex flex-col gap-2 @4xl:order-last">
         <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-card @4xl:sticky @4xl:top-4">
           <p className="text-xs font-semibold text-muted-foreground uppercase">{t("illustration")}</p>
-          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1 border-b pb-3" data-testid="text-scale">
+          {/* Base de l'échelle = texte courant (text-sm), pour que chaque taille affichée soit la taille réelle */}
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1 border-b pb-3 text-sm" data-testid="text-scale">
             {SCALE.map(([k, f]) => (
               <div key={k} className="contents">
-                <span className="text-xs text-muted-foreground tabular-nums">{Math.round(px * f)} px</span>
-                <span style={{ fontSize: `${f}em` }} className={k === "page" || k === "block" ? "font-semibold" : undefined}>
+                <span className="text-xs text-muted-foreground tabular-nums" data-px={Math.round(px * f)}>
+                  {Math.round(px * f)} px
+                </span>
+                <span style={{ fontSize: `${f}em` }} data-scale={k} className={k === "page" || k === "block" ? "font-semibold" : undefined}>
                   {t(`scale.${k}`)}
                 </span>
               </div>
@@ -96,18 +100,21 @@ export function TextSettings() {
                   <th className="py-1 font-medium">{t("sample.site")}</th>
                   <th className="py-1 text-right font-medium">{t("sample.stock")}</th>
                   <th className="py-1 text-right font-medium">{t("sample.price")}</th>
+                  <th className="py-1 text-right font-medium">{t("sample.margin")}</th>
                 </tr>
               </thead>
               <tbody className="tabular-nums">
                 <tr className="border-b">
-                  <td className="py-1">Cocody</td>
+                  <td className="py-1">{t("sample.siteA")}</td>
                   <td className="py-1 text-right">2</td>
-                  <td className="py-1 text-right">7 500 F</td>
+                  <td className="py-1 text-right whitespace-nowrap">{formatMoney(7500)}</td>
+                  <td className="py-1 text-right">{new Intl.NumberFormat(locale, { style: "percent" }).format(0.22)}</td>
                 </tr>
                 <tr>
-                  <td className="py-1">Plateau</td>
+                  <td className="py-1">{t("sample.siteB")}</td>
                   <td className="py-1 text-right">18</td>
-                  <td className="py-1 text-right">7 500 F</td>
+                  <td className="py-1 text-right whitespace-nowrap">{formatMoney(7500)}</td>
+                  <td className="py-1 text-right">{new Intl.NumberFormat(locale, { style: "percent" }).format(0.22)}</td>
                 </tr>
               </tbody>
             </table>
@@ -172,7 +179,7 @@ export function TextSettings() {
         <Setting id="set-font" testId="setting-font" title={t("font")} hint={t("fontHint")}>
           <div role="radiogroup" aria-labelledby="set-font" className="grid grid-cols-1 gap-3 @md:grid-cols-2 @3xl:grid-cols-3">
             {FONT_KEYS.map((f: FontKey) => (
-              <Choice key={f} checked={font === f} onSelect={() => set("font", f)} label={FONTS[f][0]} hint={`${t(`fonts.${f}`)}${f === DEFAULT_TEXT_SETTINGS.font ? ` · ${byDefault}` : ""}`} data={{ "data-value": f }}>
+              <Choice key={f} checked={font === f} onSelect={() => set("font", f)} label={FONTS[f][0]} labelStyle={{ fontFamily: fontStack(f) }} hint={`${t(`fonts.${f}`)}${f === DEFAULT_TEXT_SETTINGS.font ? ` · ${byDefault}` : ""}`} data={{ "data-value": f }}>
                 <span aria-hidden className="text-2xl" style={{ fontFamily: fontStack(f) }}>
                   Aa Éé 123
                 </span>

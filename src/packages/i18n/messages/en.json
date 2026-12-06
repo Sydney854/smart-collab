@@ -443,7 +443,7 @@
       "people": "Accounts, roles and invitations",
       "roles": "Permissions per role and sensitive data",
       "audit": "Company actions and sign-ins",
-      "personalization": "Icons, bars, windows, period, wizard and emails"
+      "personalization": "Icons, text, bars, windows, period, wizard and emails"
     },
     "plannedShort": "“{name}” comes in lot {lot}"
   },
@@ -644,7 +644,7 @@
     "personalization": {
       "title": "Personalisation",
       "subtitle": "How your workspace looks, section by section.",
-      "tile": "Icons, bars, windows, period, wizard, emails",
+      "tile": "Icons, text, bars, windows, period, wizard, emails",
       "sections": "Sections",
       "forMe": "For me",
       "forCompany": "Company",
@@ -690,8 +690,8 @@
         "normal": "Normal",
         "strong": "Bolder"
       },
-      "weightSample": "Body text",
-      "weightSampleBold": "title",
+      "weightSample": "Body text and",
+      "weightSampleBold": "bold title",
       "font": "Text style (font)",
       "fontHint": "10 free fonts, with French accents and equal-width digits. They are stored inside Smart Collab: no outside site is called.",
       "fonts": {
@@ -736,14 +736,17 @@
         "note": "Note"
       },
       "sample": {
-        "product": "Palm oil 5 L",
-        "reference": "Ref. HP-005 · Grocery › Oils",
+        "product": "Palm oil 5 L",
+        "reference": "Ref. HP-005 · Grocery › Oils · Supplier Sodeci Distribution",
         "short": "Ref. HP-005 · Grocery",
         "site": "Site",
         "stock": "In stock",
         "price": "Sale price",
         "lowStock": "Low stock in Cocody: 2 left.",
-        "link": "View supplier"
+        "link": "View supplier",
+        "margin": "Margin",
+        "siteA": "Cocody",
+        "siteB": "Plateau"
       },
       "reset": "Smart Collab default settings",
       "instant": "Each choice applies immediately, for you only, on this device.",

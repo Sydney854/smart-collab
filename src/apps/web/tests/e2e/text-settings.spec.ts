@@ -24,6 +24,11 @@ test("Texte : la taille choisie s'applique à toute l'application et reste aprè
   // Le menu des rubriques (texte de 14 px) passe à 20 px, dans la même proportion
   expect(await fontSize(page, "[data-testid=personalization-nav] [data-section=icons]")).toBeCloseTo(20, 0);
   await expect(page.getByTestId("text-scale")).toContainText("20 px");
+  // Chaque taille affichée dans l'échelle est la taille réelle (contrôle d'écran du 06/12/2026)
+  for (const k of ["page", "block", "body", "label", "note"]) {
+    const shown = Number(await page.getByTestId("text-scale").locator(`[data-scale=${k}]`).locator("xpath=preceding-sibling::span[1]").getAttribute("data-px"));
+    expect(await fontSize(page, `[data-testid=text-scale] [data-scale=${k}]`)).toBeCloseTo(shown, 0);
+  }
   await page.reload();
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
   await expect(html(page)).toHaveAttribute("data-text-size", "xxl");

@@ -129,6 +129,11 @@
   --sc-fw-semibold: 700;
   --sc-fw-bold: 800;
 }
+/* Lato et Atkinson Hyperlegible n'ont que les poids 400 et 700 : « Plus marquée » passe le texte courant en 700 */
+:root[data-text-weight="strong"]:is([data-font="lato"], [data-font="atkinson"]) {
+  --sc-fw-normal: 700;
+  --sc-fw-medium: 700;
+}
 /* Police choisie (liste fermée, polices rangées dans l'application) : remplace celle des jetons */
 :root[data-font="roboto"]:not([data-sc-x]) { --sc-font: "Roboto Variable", Roboto, system-ui, sans-serif; }
 :root[data-font="open-sans"]:not([data-sc-x]) { --sc-font: "Open Sans Variable", "Open Sans", system-ui, sans-serif; }

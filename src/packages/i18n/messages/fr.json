@@ -443,7 +443,7 @@
       "people": "Comptes, rôles et invitations",
       "roles": "Droits par rôle et données sensibles",
       "audit": "Actions et connexions de l'entreprise",
-      "personalization": "Icônes, barres, fenêtres, période, assistant et e-mails"
+      "personalization": "Icônes, texte, barres, fenêtres, période, assistant et e-mails"
     },
     "plannedShort": "« {name} » arrive au lot {lot}"
   },
@@ -644,7 +644,7 @@
     "personalization": {
       "title": "Personnalisation",
       "subtitle": "L'apparence de votre espace, rubrique par rubrique.",
-      "tile": "Icônes, barres, fenêtres, période, assistant, e-mails",
+      "tile": "Icônes, texte, barres, fenêtres, période, assistant, e-mails",
       "sections": "Rubriques",
       "forMe": "Pour moi",
       "forCompany": "Entreprise",
@@ -690,8 +690,8 @@
         "normal": "Normale",
         "strong": "Plus marquée"
       },
-      "weightSample": "Texte courant",
-      "weightSampleBold": "titre",
+      "weightSample": "Texte courant et",
+      "weightSampleBold": "titre en gras",
       "font": "Style du texte (police)",
       "fontHint": "10 polices libres de droits, avec les accents français et des chiffres de même largeur. Elles sont rangées dans Smart Collab : aucun site extérieur n'est appelé.",
       "fonts": {
@@ -736,14 +736,17 @@
         "note": "Note"
       },
       "sample": {
-        "product": "Huile de palme 5 L",
-        "reference": "Réf. HP-005 · Épicerie › Huiles",
+        "product": "Huile de palme 5 L",
+        "reference": "Réf. HP-005 · Épicerie › Huiles · Fournisseur Sodeci Distribution",
         "short": "Réf. HP-005 · Épicerie",
         "site": "Site",
         "stock": "En stock",
         "price": "Prix de vente",
         "lowStock": "Stock bas à Cocody : 2 restants.",
-        "link": "Voir le fournisseur"
+        "link": "Voir le fournisseur",
+        "margin": "Marge",
+        "siteA": "Cocody",
+        "siteB": "Plateau"
       },
       "reset": "Réglages par défaut de Smart Collab",
       "instant": "Chaque choix s'applique tout de suite, pour vous seulement, sur cet appareil.",

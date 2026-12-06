@@ -270,7 +270,8 @@ export function PersonalizationScreen() {
           }}
         />
       </div>
-      {section !== "email" && <p className="text-sm text-muted-foreground">{t("appearanceHint")}</p>}
+      {/* Texte a sa propre phrase (« Chaque choix s'applique tout de suite… ») : pas de doublon */}
+      {section !== "email" && section !== "text" && <p className="text-sm text-muted-foreground">{t("appearanceHint")}</p>}
     </div>
   );
 }
