@@ -32,3 +32,7 @@ Termes de référence : licences ThemeForest Regular / Extended, et rubrique « 
 ## Bibliothèques open source
 
 Tailwind CSS, shadcn/ui, Radix UI, Lucide, ApexCharts, TanStack Table, react-hook-form, zod, sonner, date-fns, Next.js, React, Redux Toolkit, Supabase (client) : licences libres (MIT, Apache 2.0…). Leur liste et leurs avis de licence sont générés à chaque livraison (fichier des licences tierces dans `src/`).
+
+## Polices
+
+Inter, Roboto, Open Sans, Lato, Source Sans 3, IBM Plex Sans, Nunito Sans, DM Sans, Public Sans et Atkinson Hyperlegible (paquets @fontsource) : licence libre **SIL Open Font License 1.1**, utilisable dans un produit vendu. Les polices sont intégrées à l'application et ne sont jamais revendues seules (décision du 06/12/2026).

@@ -53,3 +53,14 @@ describe("Texte : niveau Standard avec ajustement automatique", () => {
     }
   });
 });
+
+describe("Texte : cookie trafiqué", () => {
+  it("un cookie conçu pour casser la balise de style revient aux réglages par défaut", () => {
+    const evil = "std}</style><script>alert(1)</script>{";
+    const a = readAppearance(() => evil);
+    expect([a.textSize, a.textWeight, a.font, a.contrast]).toEqual(["m", "normal", "inter", "std"]);
+    const css = contrastCss("gold", a.contrast, a.contrastAuto === "on");
+    expect(css).not.toMatch(/<|script|alert/);
+    expect(Object.values(textAttributes(a)).join(" ")).not.toMatch(/[<>"{}]/);
+  });
+});
