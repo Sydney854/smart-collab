@@ -516,7 +516,8 @@
       "bi": "A · Flat two-tone",
       "multi": "B · Multicolour",
       "grad": "C · Soft gradient",
-      "duo": "D · Tinted outline"
+      "duo": "D · Tinted outline",
+      "pill": "E · Soft badge"
     },
     "iconPalette": "Icon palette",
     "iconPaletteHint": "The colours of the module icons, in your brand colours. The drawings stay the same. In Line style, icons follow the interface's main colour.",

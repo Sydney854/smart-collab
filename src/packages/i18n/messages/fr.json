@@ -516,7 +516,8 @@
       "bi": "A · Plat bicolore",
       "multi": "B · Multicolore",
       "grad": "C · Dégradé doux",
-      "duo": "D · Contour teinté"
+      "duo": "D · Contour teinté",
+      "pill": "E · Pastille douce"
     },
     "iconPalette": "Palette des icônes",
     "iconPaletteHint": "Les couleurs des icônes de modules, aux couleurs de votre marque. Le dessin ne change pas. En style Trait, les icônes suivent la couleur principale de l'interface.",

@@ -104,7 +104,7 @@ export function PersonalizationScreen() {
     icons: (
       <>
         <Setting id="set-style" testId="setting-style" title={t("iconStyle")} hint={t("iconStyleHint")}>
-          <div role="radiogroup" aria-labelledby="set-style" className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @4xl:grid-cols-5">
+          <div role="radiogroup" aria-labelledby="set-style" className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @5xl:grid-cols-6">
             {ICON_STYLES.map((s: IconStyle) => (
               <Choice key={s} checked={iconStyle === s} onSelect={() => set("iconStyle", s)} label={t(`styles.${s}`)} hint={s === DEFAULT_ICON_STYLE ? byDefault : undefined}>
                 <span className="flex gap-1.5 rounded-lg bg-muted p-1.5">

@@ -397,7 +397,7 @@ export function paintFor(
   const ink = ICON_INKS[mode];
   const as = (color: string): Paint => (line ? { fill: "none", stroke: color } : { fill: color });
   // Vert de validation (coche) : même vert partout, contour en Trait
-  if (role === "ok" && style !== "trait" && style !== "duo") return as(ICON_OK);
+  if (role === "ok" && style !== "trait" && style !== "duo") return as(style === "pill" ? ink.white : ICON_OK);
 
   switch (style) {
     case "trait":
@@ -423,6 +423,12 @@ export function paintFor(
       // Teinte opaque : la forme de devant cache celle de derrière (décision du 01/12/2026)
       return { fill: mixHex(c, ink.hole, 0.8), stroke, strokeWidth: 2.4 };
     }
+    case "pill":
+      // Pastille douce : dessin blanc (plus ou moins opaque selon le rôle) sur un carré arrondi de la couleur du module ;
+      // les trous prennent la couleur du module (maquette « Texte et icônes », onglet 6, décision T4 du 06/12/2026)
+      if (line) return { fill: "none", stroke: role === "w" ? c : ink.white };
+      if (role === "w") return { fill: c };
+      return { fill: ink.white, fillOpacity: { p: 1, s: 0.7, t: 0.5, n: 0.88, ok: 1 }[role] };
   }
 }
 
@@ -476,6 +482,22 @@ export function ModuleIcon({
     </defs>
   );
 
+  if (iconStyle === "pill") {
+    const c = colors[def.color];
+    const bg = `${gid}-bg`;
+    return (
+      <svg viewBox="0 0 48 48" aria-hidden data-icon-style={iconStyle} data-palette={paletteKey} data-module={module} {...props}>
+        <defs>
+          <linearGradient id={bg} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor={tintHex(c, 0.18)} />
+            <stop offset="1" stopColor={shadeHex(c, 0.14)} />
+          </linearGradient>
+        </defs>
+        <rect width="48" height="48" rx="12" fill={`url(#${bg})`} />
+        <g transform="translate(10.5 10.5) scale(.5625)">{shapes}</g>
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 48 48" aria-hidden data-icon-style={iconStyle} data-palette={paletteKey} data-module={module} style={overlay ? { isolation: "isolate" } : undefined} {...props}>
       {grads.length > 0 && defs()}

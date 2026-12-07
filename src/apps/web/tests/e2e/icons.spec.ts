@@ -14,10 +14,10 @@ async function open(page: Page, path = "/", cookies: Record<string, string> = {}
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
 }
 
-test("mosaïque : cadre autour de l'icône seule, nom dessous, sans description, style B par défaut", async ({ page }) => {
+test("mosaïque : cadre autour de l'icône seule, nom dessous, sans description, Pastille douce par défaut (décision T4 du 06/12/2026)", async ({ page }) => {
   await open(page, "/", { "sc-layout": "mosaic" });
   const tile = page.locator("[data-tile=sales]");
-  await expect(tile.locator("[data-slot=tile-frame] svg[data-module=sales]")).toHaveAttribute("data-icon-style", "multi");
+  await expect(tile.locator("[data-slot=tile-frame] svg[data-module=sales]")).toHaveAttribute("data-icon-style", "pill");
   await expect(tile).toHaveText("Ventes");
   const frame = (await tile.locator("[data-slot=tile-frame]").boundingBox())!;
   const name = (await tile.getByText("Ventes").boundingBox())!;
@@ -26,8 +26,9 @@ test("mosaïque : cadre autour de l'icône seule, nom dessous, sans description,
 
 test("Paramètres → Personnalisation : le style choisi s'applique aux tuiles et reste après rechargement", async ({ page }) => {
   await open(page, "/?ecran=personalization");
-  // Pastille retirée le 01/12/2026 : cinq styles
-  await expect(page.getByTestId("setting-style").getByRole("radio")).toHaveCount(5);
+  // Pastille douce rétablie le 06/12/2026 : six styles, la Pastille douce cochée par défaut
+  await expect(page.getByTestId("setting-style").getByRole("radio")).toHaveCount(6);
+  await expect(page.getByTestId("setting-style").getByRole("radio", { name: /E · Pastille douce/ })).toHaveAttribute("aria-checked", "true");
   await page.getByTestId("setting-style").getByRole("radio", { name: /D · Contour teinté/ }).click();
   await expect(page.getByTestId("setting-style").getByRole("radio", { name: /D · Contour teinté/ })).toHaveAttribute("aria-checked", "true");
   await page.context().addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
@@ -60,7 +61,7 @@ test("Paramètres → Personnalisation : la taille change les tuiles ; sur tél�
 
 test("un réglage hors liste est ignoré", async ({ page }) => {
   await open(page, "/", { "sc-layout": "mosaic", "sc-icon-style": "toString", "sc-icon-size": "énorme" });
-  await expect(page.locator("[data-tile=sales] svg[data-module=sales]")).toHaveAttribute("data-icon-style", "multi");
+  await expect(page.locator("[data-tile=sales] svg[data-module=sales]")).toHaveAttribute("data-icon-style", "pill");
 });
 
 test("Mosaïque : une tuile par module seulement (pas de tuile pour l'assistant de démonstration)", async ({ page }) => {
@@ -169,13 +170,16 @@ test("mode Liste : le menu reprend les icônes illustrées, au style choisi dans
   await expect(page.getByRole("button", { name: "Tableau de bord", exact: true }).locator("svg[data-module=dashboard]")).toHaveAttribute("data-icon-style", "trait");
 });
 
-test("ancien réglage « Pastille » (retirée le 01/12/2026) : retour au Multicolore, sans erreur", async ({ page }) => {
+test("un style choisi (Multicolore) est gardé ; la Pastille douce dessine un carré arrondi de la couleur du module", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await open(page, "/", { "sc-layout": "mosaic", "sc-icon-style": "pill" });
+  await open(page, "/", { "sc-layout": "mosaic", "sc-icon-style": "multi" });
   await expect(page.locator("[data-tile=sales] svg[data-module=sales]")).toHaveAttribute("data-icon-style", "multi");
   await page.goto("/?ecran=personalization");
   await expect(page.getByTestId("setting-style").getByRole("radio", { name: /B · Multicolore/ })).toHaveAttribute("aria-checked", "true");
+  await page.getByTestId("setting-style").getByRole("radio", { name: /E · Pastille douce/ }).click();
+  const pill = page.getByTestId("setting-style").locator("svg[data-icon-style=pill]").first();
+  await expect(pill.locator("rect[rx='12']").first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 

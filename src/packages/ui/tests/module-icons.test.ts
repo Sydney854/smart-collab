@@ -49,7 +49,7 @@ describe("icônes illustrées des modules", () => {
       expect(isWizardLayout(bad), bad).toBe(false);
     }
     expect(readAppearance(() => "toString")).toEqual({
-      iconStyle: "multi",
+      iconStyle: "pill",
       iconPalette: "smart",
       overviewVeil: "clear",
       iconSize: "l",
@@ -65,9 +65,9 @@ describe("icônes illustrées des modules", () => {
       contrast: "std",
       contrastAuto: "on",
     });
-    // Pastille retirée (01/12/2026) : un ancien réglage revient au style par défaut ; palettes : liste fermée
-    expect(isIconStyle("pill")).toBe(false);
-    expect(readAppearance((n) => ({ "sc-icon-style": "pill", "sc-icon-palette": "lagune" })[n]).iconStyle).toBe("multi");
+    // Pastille douce rétablie et choisie par défaut (décision T4 du 06/12/2026) ; un choix enregistré est gardé ; palettes : liste fermée
+    expect(isIconStyle("pill")).toBe(true);
+    expect(readAppearance((n) => ({ "sc-icon-style": "multi", "sc-icon-palette": "lagune" })[n]).iconStyle).toBe("multi");
     expect(readAppearance((n) => ({ "sc-icon-palette": "eclat" })[n]).iconPalette).toBe("eclat");
     // Palettes retirées le 02/12/2026 : retour à Smart Collab
     for (const gone of ["lagune", "marine-or", "kente"]) expect(readAppearance((n) => ({ "sc-icon-palette": gone })[n]).iconPalette).toBe("smart");
