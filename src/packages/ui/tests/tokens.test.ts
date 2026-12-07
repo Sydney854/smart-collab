@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ACCENT_PRESETS, COLOR_TOKENS, SHADCN_MAPPING, colors, cssVariables, resolveColors } from "../src/tokens";
+import { ACCENT_PRESETS, COLOR_TOKENS, EVENT_ROLE_COLORS, SHADCN_MAPPING, colors, contrastRatio, cssVariables, resolveColors } from "../src/tokens";
+import { eventContrast } from "../src/events";
 
 describe("jetons de design", () => {
   const doc = readFileSync(new URL("../../../../05_UI_UX/DESIGN_TOKENS.md", import.meta.url), "utf8");
@@ -94,5 +95,15 @@ describe("lisibilité des textes verts en mode clair (décision R5 du 05/12/2026
     expect(ratio(colors.light["green-strong"], colors.light.card)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(colors.light["green-strong"], colors.light["green-l"])).toBeGreaterThanOrEqual(4.5);
     expect(ratio(colors.dark["green-strong"], colors.dark["green-l"])).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("couleurs lisibles (décisions A4 et E-4 du 06/12/2026)", () => {
+  it("le rouge des textes atteint 4,5 : 1 sur les fonds clair et sombre", () => {
+    for (const mode of ["light", "dark"] as const) expect(contrastRatio(colors[mode]["red-strong"], colors[mode].card), mode).toBeGreaterThanOrEqual(4.5);
+  });
+  it("le 5e bleu proposé pour Action est lisible en sombre", () => {
+    const blue = EVENT_ROLE_COLORS.action[1][4];
+    expect(eventContrast(blue, "dark")).toBeGreaterThanOrEqual(4.5);
   });
 });

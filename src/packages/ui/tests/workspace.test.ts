@@ -84,3 +84,15 @@ describe("cadre à 2 modes", () => {
     }
   });
 });
+
+describe("changement d'affichage depuis un écran (07/12/2026)", () => {
+  it("l'écran d'où l'on choisit reste ouvert au premier plan, en Mosaïque comme en Liste", () => {
+    let s = openAll(["a", "settings"], "list");
+    s = workspaceReducer(s, { type: "setMode", mode: "mosaic", desk, fallback: "a", keep: "settings" });
+    expect(s.current).toBe("settings");
+    expect(s.open.find((o) => o.key === "settings")?.minimized).toBe(false);
+    expect(s.open.find((o) => o.key === "a")?.minimized).toBe(true);
+    s = workspaceReducer(s, { type: "setMode", mode: "list", desk, fallback: "a", keep: "settings" });
+    expect(s.current).toBe("settings");
+  });
+});
