@@ -313,7 +313,7 @@ export function AppShell({
   const screen = (key: string | null) => screens.find((s) => s.key === key);
   // Modifications non enregistrées (décision du 05/12/2026, E3) : fermer l'écran demande confirmation
   const [pendingClose, setPendingClose] = useState<string | null>(null);
-  const [pendingMode, setPendingMode] = useState<LayoutMode | null>(null);
+  const [pendingMode, setPendingMode] = useState<{ mode: LayoutMode; keep?: string } | null>(null);
   const [pendingSignOut, setPendingSignOut] = useState(false);
   const closeScreen = (key: string) => (hasUnsaved(key) ? setPendingClose(key) : dispatch({ type: "close", key, fallback }));
   const tu = useTranslations("ui.unsaved");
@@ -387,16 +387,16 @@ export function AppShell({
     setAssist(null);
   }
 
-  function setMode(mode: LayoutMode) {
+  function setMode(mode: LayoutMode, keep?: string) {
     // Changer d'affichage reconstruit les écrans : confirmation s'il reste des modifications non enregistrées (E3)
     if (mode !== state.mode && hasUnsaved()) {
-      setPendingMode(mode);
+      setPendingMode({ mode, keep });
       return;
     }
-    applyMode(mode);
+    applyMode(mode, keep);
   }
-  function applyMode(mode: LayoutMode) {
-    dispatch({ type: "setMode", mode, desk: deskSize(), fallback });
+  function applyMode(mode: LayoutMode, keep?: string) {
+    dispatch({ type: "setMode", mode, desk: deskSize(), fallback, keep });
     onModeChange?.(mode);
   }
 
@@ -626,7 +626,7 @@ export function AppShell({
         confirmLabel={tu("modeConfirm")}
         danger
         onConfirm={() => {
-          if (pendingMode) applyMode(pendingMode);
+          if (pendingMode) applyMode(pendingMode.mode, pendingMode.keep);
           setPendingMode(null);
         }}
       />

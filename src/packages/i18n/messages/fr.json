@@ -891,7 +891,7 @@
         "carre": "Carré plein"
       },
       "iconsTitle": "Icône de chaque événement",
-      "iconsHint": "Choisissez un événement, puis son icône dans la bibliothèque. Un point or signale une icône changée.",
+      "iconsHint": "Choisissez un événement pour changer son icône. Un point or signale une icône changée.",
       "groupFilter": "Groupes d'événements",
       "eventList": "Événements",
       "changed": "Icône changée",
@@ -949,6 +949,7 @@
       "search": "Rechercher une icône",
       "catFilter": "Catégories d'icônes",
       "library": "Bibliothèque d'icônes",
+      "libraryHint": "Cherchez ou filtrez, puis touchez l'icône voulue. « Terminé » revient à la liste des événements.",
       "noIcon": "Aucune icône ne correspond.",
       "cats": {
         "all": "Tout",

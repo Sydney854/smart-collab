@@ -90,6 +90,13 @@ test("Menu principal : Mosaïque par défaut, Liste ou Mosaïque au choix dans P
   await expect(setting.locator("[data-value=mosaic]")).toHaveAttribute("aria-checked", "true");
   await setting.locator("[data-value=list]").click();
   await expect(page.locator("[data-layout=list]")).toBeVisible();
+  // La personne reste sur Personnalisation → Menu et barres après son choix (07/12/2026)
+  await expect(page.getByTestId("setting-layout").locator("[data-value=list]")).toHaveAttribute("aria-checked", "true");
+  await page.getByTestId("setting-layout").locator("[data-value=mosaic]").click();
+  await expect(page.locator("[data-layout=mosaic]")).toBeVisible();
+  await expect(page.getByTestId("setting-layout")).toBeVisible();
+  await page.getByTestId("setting-layout").locator("[data-value=list]").click();
+  await expect(page.getByTestId("setting-layout").locator("[data-value=list]")).toHaveAttribute("aria-checked", "true");
   // Retenu pour la prochaine visite
   await page.goto("/");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });

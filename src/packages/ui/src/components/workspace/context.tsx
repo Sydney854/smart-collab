@@ -23,7 +23,7 @@ export function useOpenScreen() {
 }
 
 /** Mode du menu principal (Liste ou Mosaïque) et son changement, pour Paramètres → Personnalisation (décision du 06/12/2026) */
-export const LayoutModeContext = createContext<{ mode: LayoutMode; set: (mode: LayoutMode) => void } | null>(null);
+export const LayoutModeContext = createContext<{ mode: LayoutMode; set: (mode: LayoutMode, keep?: string) => void } | null>(null);
 export function useLayoutMode() {
   return useContext(LayoutModeContext);
 }

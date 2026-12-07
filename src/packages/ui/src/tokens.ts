@@ -353,7 +353,7 @@ export const CONTRAST_INKS: Record<"hi" | "max", Record<ThemeMode, Record<string
  * pour le texte, les étiquettes, les icônes et les bandeaux. [couleur par défaut, 5 couleurs proposées]
  */
 export const EVENT_ROLE_COLORS = {
-  action: ["#2f5bd3", ["#2f5bd3", "#c98a1e", "#0f766e", "#7c3aed", "#1d4ed8"]],
+  action: ["#2f5bd3", ["#2f5bd3", "#c98a1e", "#0f766e", "#7c3aed", "#3b82f6"]],
   evenement: ["#0e7490", ["#0e7490", "#2f5bd3", "#475569", "#0369a1", "#4a5bd0"]],
   alerte: ["#b45309", ["#b45309", "#ea580c", "#ca8a04", "#c2410c", "#a16207"]],
   validation: ["#7c3aed", ["#7c3aed", "#a24e9a", "#4a5bd0", "#0e7490", "#9333ea"]],

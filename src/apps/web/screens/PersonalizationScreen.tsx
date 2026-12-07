@@ -44,6 +44,7 @@ import { EventColorSettings } from "./events/EventColorSettings";
 import { EventIconSettings } from "./events/EventIconSettings";
 import { TextSettings } from "./TextSettings";
 import { WindowSettings } from "./WindowSettings";
+import { rememberSettingsPlace, takeSettingsSection } from "./settings/resume";
 
 const PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "pos", "stock", "purchases", "finance"];
 /** Aperçu des palettes : des icônes qui couvrent la plupart des couleurs */
@@ -82,7 +83,10 @@ export function PersonalizationScreen() {
   const [pendingSection, setPendingSection] = useState<Section | null>(null);
   const tu = useTranslations("ui.unsaved");
   const go = (s: Section) => (s !== section && hasUnsaved(screenKey) ? setPendingSection(s) : setSection(s));
-  const [chosen, setSection] = useState<Section>("icons");
+  const [chosen, setSection] = useState<Section>(() => {
+    const back = takeSettingsSection();
+    return back && (sections as readonly string[]).includes(back) ? (back as Section) : "icons";
+  });
   // Rubrique devenue interdite (droit retiré) : retour à la première
   const section = sections.includes(chosen) ? chosen : sections[0];
   const shortcuts = parsePeriodShortcuts(periodShortcuts);
@@ -155,7 +159,10 @@ export function PersonalizationScreen() {
           <Setting id="set-layout" testId="setting-layout" title={t("layoutMode")} hint={t("layoutModeHint")}>
             <div role="radiogroup" aria-labelledby="set-layout" className="grid grid-cols-2 gap-3 @2xl:max-w-xl">
               {LAYOUT_MODES.map((m) => (
-                <Choice key={m} checked={layout.mode === m} onSelect={() => layout.set(m)} label={t(`layoutModes.${m}`)} hint={m === DEFAULT_LAYOUT_MODE ? byDefault : undefined} data={{ "data-value": m }}>
+                <Choice key={m} checked={layout.mode === m} onSelect={() => {
+                  if (m !== layout.mode) rememberSettingsPlace("personalization", section);
+                  layout.set(m, screenKey || undefined);
+                }} label={t(`layoutModes.${m}`)} hint={m === DEFAULT_LAYOUT_MODE ? byDefault : undefined} data={{ "data-value": m }}>
                   <span aria-hidden className="grid h-10 place-items-center text-muted-foreground [&>svg]:size-7">
                     {m === "mosaic" ? <LayoutGridIcon /> : <ListIcon />}
                   </span>

@@ -33,7 +33,7 @@ Référence visuelle seulement : la maquette Smart Collab reprend la disposition
 Deuxième rubrique, après Icônes. Réglages **de chaque personne**, appliqués tout de suite à toute l'application et retenus sur l'appareil (cookies `sc-text-size`, `sc-text-weight`, `sc-text-font`, `sc-contrast`, `sc-contrast-auto`).
 
 - **Taille du texte** : Petite 13, Normale 14 (par défaut), Grande 16, Très grande 18, Maximale 20 px. Toutes les tailles de texte suivent la même proportion ; les marges ne changent pas.
-- **Épaisseur** : Normale ou Plus marquée (un cran de plus : 500 / 700 au lieu de 400 / 600).
+- **Épaisseur** : Normale ou Plus marquée (un cran de plus : 500 / 700 au lieu de 400 / 600 ; Lato, qui n'a pas de 500 ni de 600, passe à 700 / 900, décision T-E du 06/12/2026).
 - **Police** : 10 polices rangées dans l'application (@fontsource, aucun appel à Google) : Inter (par défaut), Roboto, Open Sans, Lato, Source Sans 3, IBM Plex Sans, Nunito Sans, DM Sans, Public Sans, Atkinson Hyperlegible Next ; chaque carte est écrite dans sa police, avec sa description.
 - **Contraste** : Standard 4,5 : 1 (couleurs d'origine), Renforcé 7 : 1, Maximal 10 : 1 (noir et blanc, fond noir en sombre).
 - **Ajustement automatique** (coché par défaut) : texte secondaire, liens or, couleurs d'état foncés ou éclaircis juste assez pour atteindre le niveau. Au niveau Standard, l'or des liens garde sa teinte d'origine (décision A5).
@@ -59,7 +59,7 @@ Troisième et quatrième rubriques. Réglages **de l'entreprise** (droit `core.s
 
 | Champ | Type | Obligatoire | Précisions |
 |---|---|---|---|
-| Style des icônes | choix | oui | Trait, A à D (Pastille retirée le 01/12/2026) ; par défaut B · Multicolore (valeur par défaut fixée par l'entreprise) |
+| Style des icônes | choix | oui | Trait, A à D et E · Pastille douce (rétablie et choisie par défaut, décision T4 du 06/12/2026) ; valeur par défaut fixée par l'entreprise |
 | Palette des icônes | choix | oui | Smart Collab (par défaut), Éclat, Ivoire (trois palettes, décision du 02/12/2026) ; aperçu en Multicolore quand le style est Trait. Textes fr / en : « Palette des icônes » / « Icon palette » ; noms des palettes identiques dans les deux langues (Smart Collab, Éclat, Ivoire) |
 | Taille des icônes | choix | oui | Petite 44, Moyenne 56, Grande 72 (par défaut), Très grande 88 px |
 | Présentation de l'assistant | choix | oui | Proposition 1 (par défaut) ou 2 ; réglage de l'entreprise |

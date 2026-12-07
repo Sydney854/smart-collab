@@ -891,7 +891,7 @@
         "carre": "Solid square"
       },
       "iconsTitle": "Icon for each event",
-      "iconsHint": "Choose an event, then its icon from the library. A gold dot marks a changed icon.",
+      "iconsHint": "Choose an event to change its icon. A gold dot marks a changed icon.",
       "groupFilter": "Event groups",
       "eventList": "Events",
       "changed": "Icon changed",
@@ -949,6 +949,7 @@
       "search": "Search an icon",
       "catFilter": "Icon categories",
       "library": "Icon library",
+      "libraryHint": "Search or filter, then tap the icon you want. “Done” returns to the list of events.",
       "noIcon": "No icon matches.",
       "cats": {
         "all": "All",

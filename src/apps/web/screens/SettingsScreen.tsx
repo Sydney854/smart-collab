@@ -10,6 +10,7 @@ import { PeopleScreen } from "./admin/PeopleScreen";
 import { RolesScreen } from "./admin/RolesScreen";
 import { PersonalizationScreen } from "./PersonalizationScreen";
 import { onSettingsRequest, pendingSettingsPage, rememberSettingsPage, rubriqueFromUrl } from "./settings/SettingsNav";
+import { resumeSettingsPage } from "./settings/resume";
 
 /** Rubriques ouvertes depuis Paramètres, dans la même fenêtre (décision du 05/12/2026) */
 export type SettingsPage = "personalization" | "people" | "roles" | "audit";
@@ -31,7 +32,8 @@ export function SettingsScreen() {
   const tu = useTranslations("ui.unsaved");
   const can = useCan();
   const screenKey = useScreenKey() ?? "";
-  const [page, setPage] = useState<SettingsPage | null>(null);
+  // Retour sur Personnalisation après un changement Liste ↔ Mosaïque fait depuis cette page (07/12/2026)
+  const [page, setPage] = useState<SettingsPage | null>(() => (resumeSettingsPage() === "personalization" ? "personalization" : null));
   // Changement de rubrique en attente de confirmation (modifications non enregistrées) : vers le menu (null) ou une rubrique
   const [leaving, setLeaving] = useState<{ to: SettingsPage | null } | null>(null);
   const top = useRef<HTMLDivElement>(null);

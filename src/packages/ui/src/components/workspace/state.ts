@@ -30,7 +30,7 @@ export type WorkspaceAction =
   | { type: "minimizeAll" }
   | { type: "toggleMaximize"; key: string }
   | { type: "place"; key: string; rect: Placement }
-  | { type: "setMode"; mode: LayoutMode; desk: { w: number; h: number }; fallback: string };
+  | { type: "setMode"; mode: LayoutMode; desk: { w: number; h: number }; fallback: string; keep?: string };
 
 /** Taille minimale d'une fenêtre : en dessous, le contenu des écrans ne s'affiche plus correctement (décision du 26/11/2026). */
 export const MIN_WINDOW = { w: 640, h: 440 };
@@ -125,8 +125,12 @@ export function workspaceReducer(state: WorkspaceState, action: WorkspaceAction)
       if (action.mode === state.mode) return state;
       if (action.mode === "mosaic") {
         // Tous les écrans ouverts se replient dans la barre du bas ; le bureau (tuiles) apparaît (décision du 28/11/2026)
-        const open = state.open.map((o, i) => ({ ...o, ...cascadeRect(i, action.desk), maximized: false, minimized: true }));
-        return { mode: "mosaic", open, current: null, zTop: state.zTop };
+        // Choix fait depuis un écran (Paramètres → Personnalisation) : cet écran reste ouvert au premier plan (07/12/2026)
+        const keep = action.keep && state.open.some((o) => o.key === action.keep) ? action.keep : null;
+        const open = state.open.map((o, i) => ({ ...o, ...cascadeRect(i, action.desk), maximized: false, minimized: o.key !== keep }));
+        if (!keep) return { mode: "mosaic", open, current: null, zTop: state.zTop };
+        const zTop = state.zTop + 1;
+        return { mode: "mosaic", open: open.map((o) => (o.key === keep ? { ...o, z: zTop } : o)), current: keep, zTop };
       }
       // Retour en Liste : les fenêtres redeviennent des écrans ouverts ; le Tableau de bord s'affiche (décision du 28/11/2026)
       const open = state.open.map((o) => ({ ...o, minimized: false, maximized: false }));
@@ -134,7 +138,7 @@ export function workspaceReducer(state: WorkspaceState, action: WorkspaceAction)
       if (!open.some((o) => o.key === action.fallback) && open.length < MAX_OPEN) {
         open.unshift({ ...open[0], key: action.fallback, minimized: false, maximized: false });
       }
-      const current = open.some((o) => o.key === action.fallback) ? action.fallback : (state.current ?? open[open.length - 1].key);
+      const current = action.keep && open.some((o) => o.key === action.keep) ? action.keep : open.some((o) => o.key === action.fallback) ? action.fallback : (state.current ?? open[open.length - 1].key);
       return { ...state, mode: "list", open, current };
     }
   }

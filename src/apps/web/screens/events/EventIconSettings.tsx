@@ -20,7 +20,7 @@ import {
 } from "@smart-collab/ui";
 import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
 import { Button } from "@smart-collab/ui/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@smart-collab/ui/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@smart-collab/ui/components/ui/dialog";
 import { Input } from "@smart-collab/ui/components/ui/input";
 import { useIsMobile } from "@smart-collab/ui/hooks/use-mobile";
 import { RotateCcwIcon, SearchIcon } from "lucide-react";
@@ -67,8 +67,9 @@ export function EventIconSettings() {
   const selRole = EVENTS[selected][1];
   const chip = "rounded-full border px-2.5 py-1 text-xs font-medium outline-none hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-primary/10";
 
-  const libraryPanel = (
-          <div className="flex flex-col gap-3 rounded-xl border bg-muted/50 p-3" data-testid="icon-library">
+  // En plein écran (téléphone) la grille prend toute la hauteur restante (07/12/2026)
+  const libraryPanel = (full: boolean) => (
+          <div className={`flex flex-col gap-3 rounded-xl border bg-muted/50 p-3 ${full ? "min-h-0 flex-1" : ""}`} data-testid="icon-library">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="flex items-center gap-2 text-sm font-semibold">
                 {glyph(selected)}
@@ -91,7 +92,7 @@ export function EventIconSettings() {
                 </button>
               ))}
             </div>
-            <div role="radiogroup" aria-label={t("library")} className="grid max-h-80 grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-1.5 overflow-y-auto p-0.5">
+            <div role="radiogroup" aria-label={t("library")} className={`grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] content-start gap-1.5 overflow-y-auto p-0.5 ${full ? "min-h-0 flex-1" : "max-h-80"}`}>
               {library.map((k) => {
                 const Icon = EVENT_ICON_COMPONENTS[k];
                 const on = eventIcon(draft, selected) === k;
@@ -196,18 +197,19 @@ export function EventIconSettings() {
 
           {phone ? (
             <Dialog open={libOpen} onOpenChange={setLibOpen}>
-              <DialogContent showCloseButton={false} className="flex h-dvh w-screen max-w-none flex-col gap-3 overflow-y-auto rounded-none p-4 sm:max-w-none" data-testid="icon-library-full">
+              <DialogContent showCloseButton={false} className="flex h-dvh w-screen max-w-none flex-col gap-3 overflow-hidden rounded-none p-4 sm:max-w-none" data-testid="icon-library-full">
                 <div className="flex items-center justify-between gap-2">
                   <DialogTitle>{t("library")}</DialogTitle>
                   <Button size="sm" onClick={() => setLibOpen(false)} data-testid="icon-library-done">
                     {t("done")}
                   </Button>
                 </div>
-                {libraryPanel}
+                <DialogDescription className="sr-only">{t("libraryHint")}</DialogDescription>
+                {libraryPanel(true)}
               </DialogContent>
             </Dialog>
           ) : (
-            libraryPanel
+            libraryPanel(false)
           )}
         </Setting>
 

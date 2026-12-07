@@ -57,6 +57,9 @@ test("Icônes d'événements : style, icône changée par la bibliothèque et la
     const box = await full.boundingBox();
     expect(box?.width ?? 0).toBeGreaterThanOrEqual((page.viewportSize()?.width ?? 0) * 0.98);
     expect(box?.height ?? 0).toBeGreaterThanOrEqual((page.viewportSize()?.height ?? 0) * 0.98);
+    // La grille d'icônes descend jusqu'en bas de l'écran (pas de grand vide, 07/12/2026)
+    const grid = await full.getByRole("radiogroup").boundingBox();
+    expect((grid?.y ?? 0) + (grid?.height ?? 0)).toBeGreaterThan((page.viewportSize()?.height ?? 0) * 0.9);
   } else await expect(page.getByTestId("icon-library-full")).toHaveCount(0);
   await expect(list.locator("[data-event=rupture] [data-event-icon]")).toHaveAttribute("data-event-icon", "package-x");
   await page.getByTestId("icon-search").fill("camion");

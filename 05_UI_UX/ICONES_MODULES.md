@@ -13,7 +13,7 @@ Maquette de référence interactive : `references/icones-modules.html` (s'ouvre 
 
 Les icônes illustrées sont des SVG propres à Smart Collab, dessinés pour le projet. Aucune n'est reprise d'Odoo ni d'une autre suite. Elles n'ajoutent aucune bibliothèque.
 
-## 2. Cinq styles au choix
+## 2. Six styles au choix
 
 Les six styles sont **tous disponibles** (la Pastille, retirée le 01/12/2026, est rétablie le 06/12/2026 sous le nom **E · Pastille douce** et devient le style **par défaut**, décision T4) ; le choix se fait dans **Paramètres → Personnalisation → Icônes**.
 
@@ -24,17 +24,17 @@ Les six styles sont **tous disponibles** (la Pastille, retirée le 01/12/2026, e
 | `multi` | B · Multicolore | Trois couleurs par icône, formes superposées |
 | `grad` | C · Dégradé doux | Dégradé léger sur chaque forme |
 | `duo` | D · Contour teinté | Contour de la couleur du module, intérieur teinté **opaque** : la forme de devant cache celle de derrière (01/12/2026) |
-| `pill` | E · Pastille douce (**par défaut**, 06/12/2026) | Carré arrondi en dégradé de la couleur du module, dessin blanc plus ou moins opaque selon le rôle, trous à la couleur du module |
+| `pill` | E · Pastille douce (**par défaut**, 06/12/2026) | Carré arrondi en dégradé de la couleur du module, dessin blanc plus ou moins opaque selon le rôle, trous à la couleur du module ; les traits fins restent blancs (les flèches d'Achats restent visibles) |
 
 - **Un seul dessin par module, six rendus.** Chaque icône est décrite une fois (formes SVG sur une grille de 48 × 48) et chaque forme porte un **rôle** : `p` principal, `s` second, `t` troisième, `n` sombre, `w` blanc (trous, fenêtres). Le style choisi transforme les rôles en couleurs : on ne dessine jamais cinq fois la même icône.
 - Chaque module a une **couleur propre** (A, D) et un **trio de couleurs** (B, C), choisis dans une palette tenue, cohérente avec l'or et le bleu marine. La palette fait partie des jetons (`DESIGN_TOKENS.md`), pas du code des écrans.
-- **Palettes de marque (01/12/2026)** : Paramètres → Apparence propose trois palettes (décision du 02/12/2026) : Smart Collab (par défaut), Éclat (couleurs des icônes Présences et RH) et Ivoire. Une palette redonne une teinte à chaque couleur des icônes ; le dessin ne change pas. Les teintes sont dans `references/icones-modules-valides.json` (`palettes`) et dans les jetons (`ICON_PALETTES`). En Trait, les icônes suivent la couleur principale de l'interface.
+- **Palettes de marque (01/12/2026)** : Paramètres → Personnalisation propose trois palettes (décision du 02/12/2026) : Smart Collab (par défaut), Éclat (couleurs des icônes Présences et RH) et Ivoire. Une palette redonne une teinte à chaque couleur des icônes ; le dessin ne change pas. Les teintes sont dans `references/icones-modules-valides.json` (`palettes`) et dans les jetons (`ICON_PALETTES`). En Trait, les icônes suivent la couleur principale de l'interface.
 - Thème sombre : mêmes dessins ; le bleu marine des rôles `s`/`n` est éclairci pour rester lisible.
 - Tout nouveau module livre son icône (géométrie + rôles + couleurs) avec son manifeste (`16_CONTRAT_APPLICATION.md`).
 
 ## 3. Taille réglable
 
-Réglée dans **Paramètres → Apparence**, appliquée à la mosaïque, à l'App Store et à l'assistant.
+Réglée dans **Paramètres → Personnalisation**, appliquée à la mosaïque, à l'App Store et à l'assistant.
 
 | Réglage | Cadre | Dessin |
 |---|---|---|
@@ -61,7 +61,7 @@ Sur téléphone (moins de 560 px de large), la taille est ramenée à Moyenne po
 
 ### Assistant de première connexion : choix des modules
 
-Deux propositions validées, **toutes les deux disponibles** ; le choix se fait dans **Paramètres → Apparence**. À la toute première connexion (avant tout réglage), l'assistant utilise la **proposition 1**.
+Deux propositions validées, **toutes les deux disponibles** ; le choix se fait dans **Paramètres → Personnalisation**. À la toute première connexion (avant tout réglage), l'assistant utilise la **proposition 1**.
 
 Dans les deux :
 - modules regroupés par **famille du catalogue** (`01_DOCUMENTATION/catalogue/CATALOGUE_MODULES.md`), avec le titre de la famille ;
@@ -77,7 +77,7 @@ Dans les deux :
 
 La proposition 3 de la maquette (liste avec interrupteurs) est **écartée**.
 
-## 5. Paramètres → Apparence
+## 5. Paramètres → Personnalisation
 
 | Réglage | Valeurs | Par défaut | Portée |
 |---|---|---|---|
