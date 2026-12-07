@@ -23,6 +23,8 @@ test("Paramètres → Sécurité ouvre le Journal d'audit, ni menu ni tuile", as
     await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
     await expect(page.locator("[data-tile=audit]")).toHaveCount(0);
     await context.clearCookies();
+    // Ces tests partent du mode Liste (la Mosaïque est le mode par défaut depuis le 06/12/2026, testée à part)
+    await context.addCookies([{ name: "sc-layout", value: "list", url: "http://localhost:3100" }]);
   }
   await openAudit(page);
   await expect(page.getByText("Démonstration : journal fictif.")).toBeVisible();

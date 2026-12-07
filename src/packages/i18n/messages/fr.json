@@ -653,7 +653,7 @@
         "text": "Texte",
         "eventColors": "Couleurs d'événements",
         "eventIcons": "Icônes d'événements",
-        "bars": "Barres",
+        "bars": "Menu et barres",
         "windows": "Fenêtres",
         "period": "Période",
         "wizard": "Assistant",
@@ -1065,6 +1065,12 @@
       "proposal": "Proposition {n} sur {total}",
       "discard": "Annuler les modifications",
       "done": "Terminé"
+    },
+    "layoutMode": "Affichage du menu principal",
+    "layoutModeHint": "Mosaïque : une tuile par module, chaque écran s'ouvre dans une fenêtre. Liste : les modules à gauche, l'écran à droite. Le bouton de l'en-tête permet aussi de passer de l'un à l'autre.",
+    "layoutModes": {
+      "list": "Liste",
+      "mosaic": "Mosaïque"
     }
   },
   "store": {

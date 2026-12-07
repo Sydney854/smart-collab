@@ -14,7 +14,12 @@ const ADMIN = "d0000000-0000-4000-8000-00000000b000";
 
 export function demoAuditData(from: Date, to: Date): AuditData {
   const now = Date.now();
-  const ago = (d: number, h: number, m: number) => new Date(now - ((d * 24 + h) * 60 + m) * 60000).toISOString();
+  // Les actions « du jour » (6 h 01 au plus) restent dans la journée en cours, même juste après minuit : leurs écarts sont
+  // alors resserrés dans le temps écoulé depuis minuit, dans le même ordre
+  const midnight = new Date(now);
+  midnight.setHours(0, 0, 0, 0);
+  const todayScale = Math.min(1, (now - midnight.getTime()) / (361 * 60000));
+  const ago = (d: number, h: number, m: number) => new Date(now - (d * 24 * 60 + (h * 60 + m) * (d === 0 ? todayScale : 1)) * 60000).toISOString();
   const act = (id: number, at: string, userId: string | null, action: string, entity: string, entityId: string, extra: Partial<AuditAction> = {}): AuditAction => ({
     id: `demo-a${id}`,
     at,

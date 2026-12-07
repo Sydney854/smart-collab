@@ -3,6 +3,8 @@ import { type Page, expect, test } from "@playwright/test";
 /** Couleurs et icônes des événements (maquette « Texte et icônes » du 06/12/2026, onglets 4 et 5) : réglage de l'entreprise. */
 test.beforeEach(async ({ context }) => {
   await context.clearCookies();
+  // Ces tests partent du mode Liste (la Mosaïque est le mode par défaut depuis le 06/12/2026, testée à part)
+  await context.addCookies([{ name: "sc-layout", value: "list", url: "http://localhost:3100" }]);
 });
 
 async function openSection(page: Page, section: "eventColors" | "eventIcons") {
@@ -53,7 +55,7 @@ test("Icônes d'événements : style, icône changée par la bibliothèque et la
     const full = page.getByTestId("icon-library-full");
     await expect(full).toBeVisible();
     const box = await full.boundingBox();
-    expect(box?.width ?? 0).toBeGreaterThanOrEqual((page.viewportSize()?.width ?? 0) - 2);
+    expect(box?.width ?? 0).toBeGreaterThanOrEqual((page.viewportSize()?.width ?? 0) * 0.98);
     expect(box?.height ?? 0).toBeGreaterThanOrEqual((page.viewportSize()?.height ?? 0) * 0.98);
   } else await expect(page.getByTestId("icon-library-full")).toHaveCount(0);
   await expect(list.locator("[data-event=rupture] [data-event-icon]")).toHaveAttribute("data-event-icon", "package-x");

@@ -653,7 +653,7 @@
         "text": "Text",
         "eventColors": "Event colours",
         "eventIcons": "Event icons",
-        "bars": "Bars",
+        "bars": "Menu and bars",
         "windows": "Windows",
         "period": "Period",
         "wizard": "Wizard",
@@ -1065,6 +1065,12 @@
       "proposal": "Option {n} of {total}",
       "discard": "Discard changes",
       "done": "Done"
+    },
+    "layoutMode": "Main menu display",
+    "layoutModeHint": "Mosaic: one tile per module, each screen opens in a window. List: modules on the left, the screen on the right. The header button also switches between them.",
+    "layoutModes": {
+      "list": "List",
+      "mosaic": "Mosaic"
     }
   },
   "store": {

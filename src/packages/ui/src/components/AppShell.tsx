@@ -61,7 +61,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "./ui/sidebar";
-import { OpenScreenContext, ScreenContainerContext } from "./workspace/context";
+import { LayoutModeContext, OpenScreenContext, ScreenContainerContext } from "./workspace/context";
 import { ScreenKeyContext, hasUnsaved } from "./workspace/unsaved";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { MinimizedBar } from "./workspace/MinimizedBar";
@@ -705,6 +705,7 @@ export function AppShell({
     return (
       <OpenScreenContext.Provider value={open}>
       <ShellSearchContext.Provider value={() => setSearchOpen(true)}>
+      <LayoutModeContext.Provider value={{ mode: state.mode, set: setMode }}>
       <div className="flex h-dvh flex-col bg-background" data-layout="mosaic">
         {topBar(
           <>
@@ -807,6 +808,7 @@ export function AppShell({
       </div>
       {searchDialog}
       {keyboardOverlays}
+      </LayoutModeContext.Provider>
       </ShellSearchContext.Provider>
       </OpenScreenContext.Provider>
     );
@@ -816,6 +818,7 @@ export function AppShell({
   return (
     <OpenScreenContext.Provider value={open}>
     <ShellSearchContext.Provider value={() => setSearchOpen(true)}>
+      <LayoutModeContext.Provider value={{ mode: state.mode, set: setMode }}>
     <SidebarProvider defaultOpen={defaultSidebarOpen} data-layout="list">
       <Sidebar collapsible="icon" aria-label={t("navigation")}>
         <SidebarHeader>
@@ -861,7 +864,8 @@ export function AppShell({
     </SidebarProvider>
     {searchDialog}
     {keyboardOverlays}
-    </ShellSearchContext.Provider>
+    </LayoutModeContext.Provider>
+      </ShellSearchContext.Provider>
     </OpenScreenContext.Provider>
   );
 }

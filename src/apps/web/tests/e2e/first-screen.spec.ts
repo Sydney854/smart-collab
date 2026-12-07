@@ -4,6 +4,8 @@ import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ context }) => {
   await context.clearCookies();
+  // Ces tests partent du mode Liste (la Mosaïque est le mode par défaut depuis le 06/12/2026, testée à part)
+  await context.addCookies([{ name: "sc-layout", value: "list", url: "http://localhost:3100" }]);
 });
 
 const ready = (page: import("@playwright/test").Page) => page.locator("html[data-ready=true]").waitFor({ state: "attached" });

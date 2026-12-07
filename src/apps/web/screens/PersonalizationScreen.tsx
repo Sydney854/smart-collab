@@ -29,8 +29,9 @@ import {
   type WizardLayout,
 } from "@smart-collab/ui";
 import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
-import { ConfirmDialog, hasUnsaved, useScreenKey } from "@smart-collab/ui";
-import { BellRingIcon, CalendarDaysIcon, PaletteIcon, TypeIcon, LayoutGridIcon, ListChecksIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
+import { ConfirmDialog, hasUnsaved, useLayoutMode, useScreenKey } from "@smart-collab/ui";
+import { DEFAULT_LAYOUT_MODE, LAYOUT_MODES } from "@smart-collab/ui/workspace";
+import { BellRingIcon, CalendarDaysIcon, PaletteIcon, TypeIcon, LayoutGridIcon, ListChecksIcon, ListIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { useCan } from "@/lib/permissions";
@@ -89,6 +90,8 @@ export function PersonalizationScreen() {
   const [manual, setManual] = useState<{ from: PeriodShortcut; value: RangeValue } | null>(null);
   const preview: RangeValue = manual && manual.from === periodDefault ? manual.value : { preset: periodDefault, ...presetRange(periodDefault) };
   const byDefault = tp("default");
+  // Menu principal Liste / Mosaïque (choix de chaque personne, Mosaïque par défaut)
+  const layout = useLayoutMode();
   const toggleShortcut = (p: PeriodShortcut, on: boolean) => {
     const next = PERIOD_SHORTCUTS.filter((x) => (x === p ? on : shortcuts.includes(x)));
     if (next.length === 0) return; // au moins un raccourci reste affiché
@@ -147,6 +150,20 @@ export function PersonalizationScreen() {
       </>
     ),
     bars: (
+      <>
+        {layout && (
+          <Setting id="set-layout" testId="setting-layout" title={t("layoutMode")} hint={t("layoutModeHint")}>
+            <div role="radiogroup" aria-labelledby="set-layout" className="grid grid-cols-2 gap-3 @2xl:max-w-xl">
+              {LAYOUT_MODES.map((m) => (
+                <Choice key={m} checked={layout.mode === m} onSelect={() => layout.set(m)} label={t(`layoutModes.${m}`)} hint={m === DEFAULT_LAYOUT_MODE ? byDefault : undefined} data={{ "data-value": m }}>
+                  <span aria-hidden className="grid h-10 place-items-center text-muted-foreground [&>svg]:size-7">
+                    {m === "mosaic" ? <LayoutGridIcon /> : <ListIcon />}
+                  </span>
+                </Choice>
+              ))}
+            </div>
+          </Setting>
+        )}
       <Setting id="set-bar" testId="setting-bar" title={t("barPosition")} hint={t("barPositionHint")}>
         <div role="radiogroup" aria-labelledby="set-bar" className="grid grid-cols-2 gap-3 @2xl:max-w-xl">
           {BAR_POSITIONS.map((p: BarPosition) => (
@@ -156,6 +173,7 @@ export function PersonalizationScreen() {
           ))}
         </div>
       </Setting>
+      </>
     ),
     text: <TextSettings />,
     eventColors: <EventColorSettings />,

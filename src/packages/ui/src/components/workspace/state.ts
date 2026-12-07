@@ -9,6 +9,8 @@
 export const LAYOUT_MODES = ["list", "mosaic"] as const;
 export type LayoutMode = (typeof LAYOUT_MODES)[number];
 export const MAX_OPEN = 6;
+/** Menu principal en Mosaïque par défaut ; chacun peut choisir Liste (décision du 06/12/2026) */
+export const DEFAULT_LAYOUT_MODE: LayoutMode = "mosaic";
 
 export function isLayoutMode(value: unknown): value is LayoutMode {
   return typeof value === "string" && (LAYOUT_MODES as readonly string[]).includes(value);

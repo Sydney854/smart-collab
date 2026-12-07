@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import type { LayoutMode } from "./state";
 
 /** Où l'écran est affiché : dans la page (mode Liste) ou dans une fenêtre (mode Mosaïque). */
 export type ScreenContainer = "page" | "window";
@@ -19,4 +20,10 @@ export function useScreenContainer() {
 export const OpenScreenContext = createContext<(key: string) => void>(() => {});
 export function useOpenScreen() {
   return useContext(OpenScreenContext);
+}
+
+/** Mode du menu principal (Liste ou Mosaïque) et son changement, pour Paramètres → Personnalisation (décision du 06/12/2026) */
+export const LayoutModeContext = createContext<{ mode: LayoutMode; set: (mode: LayoutMode) => void } | null>(null);
+export function useLayoutMode() {
+  return useContext(LayoutModeContext);
 }

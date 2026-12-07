@@ -1,4 +1,4 @@
-import { isLayoutMode } from "@smart-collab/ui/workspace";
+import { DEFAULT_LAYOUT_MODE, isLayoutMode } from "@smart-collab/ui/workspace";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Workspace } from "@/components/Workspace";
@@ -58,7 +58,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       // Démonstration sans connexion : tous les écrans ; sinon les droits lus dans la base
       permissions={account ? account.permissions : demoWithoutAuth ? "all" : []}
       installedApps={account ? account.installedApps : demoWithoutAuth ? "all" : []}
-      initialMode={isLayoutMode(layout) ? layout : "list"}
+      initialMode={isLayoutMode(layout) ? layout : DEFAULT_LAYOUT_MODE}
       initialScreen={ecran}
       // Sans écran dans l'adresse : première fenêtre de la personne (étape 6), sinon son dernier écran sur cet appareil
       firstScreens={ecran ? undefined : (account?.firstScreens ?? { person: null, roles: [] })}

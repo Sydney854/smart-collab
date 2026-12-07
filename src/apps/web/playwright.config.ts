@@ -6,7 +6,12 @@ export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
   reporter: [["list"]],
-  use: { baseURL: `http://localhost:${PORT}`, trace: "off" },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: "off",
+    // Les tests partent du mode Liste ; la Mosaïque (mode par défaut depuis le 06/12/2026) a ses propres tests
+    storageState: { cookies: [{ name: "sc-layout", value: "list", domain: "localhost", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" }], origins: [] },
+  },
   projects: [
     { name: "ordinateur", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "telephone", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
