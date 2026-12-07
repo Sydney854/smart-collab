@@ -106,3 +106,4 @@ Dernière mise à jour : 26/11/2026.
 - Un écran qui ne ressemble pas à ce qu'elle a validé (placement, taille, cadre) : elle corrige au détail près.
 - Un choix fait à sa place sans le signaler.
 - Un élément affiché mais non fonctionnel.
+- Les actions secondaires sur un élément (ex. « définir comme choix par défaut ») passent par un **clic droit** (appui long sur téléphone), pas par un bouton de plus sur l'élément (07/12/2026).
