@@ -76,7 +76,7 @@ export function AuditScreen() {
     const role = name(r.entityId) || r.entityId;
     // Comme la maquette B : le droit ou le champ changé sur la ligne (« Caissier · Voir les applications », « Prix d'achat · Caissier »)
     const v = (r.newValue ?? r.oldValue) as { permission?: unknown; entity?: unknown; field?: unknown } | null;
-    if (r.entity === "role_permission" && typeof v?.permission === "string") return `${role} · ${name(v.permission) || v.permission}`;
+    if (r.entity === "role_permission" && typeof v?.permission === "string") return `${t("roleNamed", { role })} · ${name(v.permission) || v.permission}`;
     if (r.entity === "field_mask" && typeof v?.field === "string") {
       const key = typeof v.entity === "string" ? `${v.entity}.${v.field}` : v.field;
       return `${name(key) || v.field} · ${role}`;

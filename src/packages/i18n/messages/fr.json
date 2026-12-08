@@ -1646,6 +1646,7 @@
     "removed": "écran retiré"
   },
   "audit": {
+    "roleNamed": "Profil {role}",
     "title": "Journal d'audit",
     "unavailable": "Disponible une fois connecté à une entreprise, avec le droit « Consulter les journaux ».",
     "tabs": {

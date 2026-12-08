@@ -1646,6 +1646,7 @@
     "removed": "removed screen"
   },
   "audit": {
+    "roleNamed": "Role {role}",
     "title": "Audit log",
     "unavailable": "Available once signed in to a company, with the “View logs” permission.",
     "tabs": {

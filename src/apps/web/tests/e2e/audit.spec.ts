@@ -124,6 +124,6 @@ test("Journal à 390 px, en anglais et en sombre : sans erreur, sans débordemen
 
 test("la ligne nomme le droit ou le champ changé, comme la maquette B (décision du 08/12/2026)", async ({ page }) => {
   await openAudit(page);
-  await expect(page.getByTestId("audit-timeline")).toContainText("Droit modifié · Caissier · Voir les applications");
+  await expect(page.getByTestId("audit-timeline")).toContainText("Droit modifié · Profil Caissier · Voir les applications");
   await expect(page.getByTestId("audit-timeline")).toContainText("Masque de champ modifié · Prix d'achat · Caissier");
 });
