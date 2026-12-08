@@ -171,7 +171,7 @@ export function EventIconSettings() {
               </button>
             ))}
           </div>
-          <div role="radiogroup" aria-label={t("eventList")} className="grid grid-cols-1 gap-1.5 @md:grid-cols-2 @3xl:grid-cols-3" data-testid="event-list">
+          <div role="radiogroup" aria-label={t("eventList")} className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-1.5" data-testid="event-list">
             {events.map((ev) => (
               <button
                 key={ev}

@@ -214,7 +214,7 @@ test("fenêtre étroite : les aperçus des styles d'icônes restent dans leur ca
   await inside("setting-style");
   await nav(page).locator("[data-section=eventIcons]").click();
   await inside("setting-event-icon-style");
-  // Trait : le cercle dessiné occupe toute la case, comme une pastille
-  const [box, draw] = await page.locator("[data-testid=setting-event-icon-style] [data-icon-style=trait]").first().evaluate((el) => [el.getBoundingClientRect().width, (el.querySelector("svg") as SVGElement).getBoundingClientRect().width * (20 / 24)]);
+  // Trait : le bord visible du cercle (épaisseur comprise) occupe toute la case, comme une pastille
+  const [box, draw] = await page.locator("[data-testid=setting-event-icon-style] [data-icon-style=trait]").first().evaluate((el) => [el.getBoundingClientRect().width, (el.querySelector("svg") as SVGElement).getBoundingClientRect().width * (22.2 / 24)]);
   expect(Math.abs(draw - box)).toBeLessThanOrEqual(1);
 });

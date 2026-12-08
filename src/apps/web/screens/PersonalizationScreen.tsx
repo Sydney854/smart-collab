@@ -125,7 +125,7 @@ export function PersonalizationScreen() {
           <div role="radiogroup" aria-labelledby="set-style" className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3">
             {ICON_STYLES.map((s: IconStyle) => (
               <Choice key={s} checked={iconStyle === s} onSelect={() => set("iconStyle", s)} label={t(`styles.${s}`)} setting="iconStyle" value={s}>
-                <span className="flex max-w-full gap-1.5 rounded-lg bg-muted p-1.5">
+                <span className="mr-4 flex max-w-[calc(100%-1rem)] gap-1.5 rounded-lg bg-muted p-1.5">
                   {(["dashboard", "sales", "stock"] as ModuleIconKey[]).map((k) => (
                     <ModuleIcon key={k} module={k} iconStyle={s} className="size-9 min-w-0 shrink" />
                   ))}
