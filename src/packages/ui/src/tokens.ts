@@ -178,11 +178,12 @@ export type ShadcnColor = keyof typeof SHADCN_MAPPING;
 /**
  * Couleur principale = couleur de sélection (fusion du 08/12/2026) : un seul réglage colore les boutons principaux,
  * les liens et tout ce qui est choisi. Vert par défaut. Une teinte pour le clair et une pour le sombre (texte ≥ 4,5:1).
- * L'Or garde exactement les couleurs d'origine de Smart Collab.
+ * L'Or a une seule teinte (#b5842b, un peu plus foncée que l'or d'origine) pour que la bordure de sélection reste
+ * visible (3,3:1) ; ses liens gardent la teinte d'origine (décision A5 du 06/12/2026).
  */
 export const ACCENT_PRESETS = {
   green: { accent: "#15803d", strong: "#166534", on: "#ffffff", dark: "#4ade80", darkStrong: "#4ade80", onDark: "#052e16" },
-  gold: { accent: "#d9a441", strong: "#c08d2e", on: "#16233a", dark: "#d9a441", darkStrong: "#e6b65a", onDark: "#16233a" },
+  gold: { accent: "#b5842b", strong: "#c08d2e", on: "#16233a", dark: "#d9a441", darkStrong: "#e6b65a", onDark: "#16233a" },
   blue: { accent: "#2563eb", strong: "#1d4ed8", on: "#ffffff", dark: "#60a5fa", darkStrong: "#60a5fa", onDark: "#0b1a33" },
   teal: { accent: "#0f766e", strong: "#115e59", on: "#ffffff", dark: "#2dd4bf", darkStrong: "#2dd4bf", onDark: "#042f2e" },
   purple: { accent: "#7c3aed", strong: "#6d28d9", on: "#ffffff", dark: "#a78bfa", darkStrong: "#a78bfa", onDark: "#1e1036" },
@@ -196,20 +197,17 @@ export const DEFAULT_ACCENT: AccentPreset = "green";
  * en cours, interrupteurs, cases cochées, onglet actif… Réglable dans Paramètres → Personnalisation, vert par défaut ;
  * l'administrateur peut en faire le choix par défaut de l'entreprise (clic droit).
  */
-export const SELECTION_COLORS = {
-  // Une teinte pour le thème clair et une pour le sombre : texte ≥ 4,5:1 sur la couleur, bordure ≥ 3:1 sur les cartes
-  green: { color: "#15803d", on: "#ffffff", dark: "#4ade80", onDark: "#052e16" },
-  gold: { color: "#b5842b", on: "#16233a", dark: "#d9a441", onDark: "#16233a" },
-  blue: { color: "#2563eb", on: "#ffffff", dark: "#60a5fa", onDark: "#0b1a33" },
-  teal: { color: "#0f766e", on: "#ffffff", dark: "#2dd4bf", onDark: "#042f2e" },
-  purple: { color: "#7c3aed", on: "#ffffff", dark: "#a78bfa", onDark: "#1e1036" },
-  coral: { color: "#c2410c", on: "#ffffff", dark: "#fb923c", onDark: "#2a1205" },
-} as const satisfies Record<AccentPreset, { color: string; on: string; dark: string; onDark: string }>;
+export const SELECTION_COLORS = Object.fromEntries(
+  // Une seule liste : la couleur de sélection est la couleur principale (fusion du 08/12/2026)
+  (Object.keys(ACCENT_PRESETS) as AccentPreset[]).map((k) => {
+    const p = ACCENT_PRESETS[k];
+    return [k, { color: p.accent, on: p.on, dark: p.dark, onDark: p.onDark }];
+  }),
+) as Record<AccentPreset, { color: string; on: string; dark: string; onDark: string }>;
 export type SelectionColor = AccentPreset;
 export const DEFAULT_SELECTION: SelectionColor = "green";
 export function isSelectionColor(value: unknown): value is SelectionColor {
-  // Même liste que les couleurs principales (fusion du 08/12/2026) : les deux tableaux ont exactement les mêmes clés
-  return typeof value === "string" && Object.hasOwn(ACCENT_PRESETS, value) && Object.hasOwn(SELECTION_COLORS, value);
+  return typeof value === "string" && Object.hasOwn(ACCENT_PRESETS, value);
 }
 /** Variables CSS de la couleur de sélection : choisie par l'attribut data-selection sur <html> */
 export function selectionCss(): string {

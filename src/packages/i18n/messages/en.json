@@ -564,7 +564,7 @@
     },
     "wizardsHint": {
       "1": "Horizontal tiles, green tick on the icon, greyed icon when not chosen.",
-      "2": "Square cards, gold check, “Your selection” panel."
+      "2": "Square cards, tick in the main colour, “Your selection” panel."
     },
     "otherSettings": "Company settings will come later.",
     "barPosition": "Open screens bar",
@@ -742,7 +742,7 @@
       "rows": {
         "main": "Main text",
         "secondary": "Secondary text",
-        "link": "Link (gold)",
+        "link": "Link (main colour)",
         "alert": "Alert"
       },
       "readable": "Readable",

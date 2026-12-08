@@ -25,7 +25,7 @@ import {
   type WizardLayout,
 } from "@smart-collab/ui";
 import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
-import { ConfirmDialog, hasUnsaved, useLayoutMode, useScreenKey } from "@smart-collab/ui";
+import { ConfirmDialog, hasUnsaved, useLayoutMode, useScreenKey, useScTheme } from "@smart-collab/ui";
 import { SELECTION_COLORS, type SelectionColor } from "@smart-collab/ui/tokens";
 import { LAYOUT_MODES } from "@smart-collab/ui/workspace";
 import { BellRingIcon, CalendarDaysIcon, CheckIcon, MousePointerClickIcon, PaletteIcon, TypeIcon, LayoutGridIcon, ListChecksIcon, ListIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
@@ -88,6 +88,8 @@ export function PersonalizationScreen() {
   const tp = useTranslations("settings.personalization");
   const tr = useTranslations("ui.range");
   const can = useCan();
+  // Pastilles de la couleur principale : la teinte réellement appliquée dans le thème en cours
+  const dark = useScTheme().mode === "dark";
   const { iconStyle, iconPalette, iconSize, wizardLayout, barPosition, periodShortcuts, periodDefault, weekStart, selection, set } = useAppearance();
   // Les couleurs des e-mails sont un réglage de l'entreprise : rubrique masquée sans le droit
   // Les réglages de l'entreprise (assistant, e-mails) : rubriques masquées sans le droit (décision du 05/12/2026, P1)
@@ -203,7 +205,7 @@ export function PersonalizationScreen() {
         <div role="radiogroup" aria-labelledby="set-selection" className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @4xl:grid-cols-6">
           {(Object.keys(SELECTION_COLORS) as SelectionColor[]).map((c) => (
             <Choice key={c} checked={selection === c} onSelect={() => set("selection", c)} label={t(`selectionColors.${c}`)} setting="selection" value={c} data={{ "data-value": c }}>
-              <SelectionSwatch color={SELECTION_COLORS[c].color} on={SELECTION_COLORS[c].on} />
+              <SelectionSwatch color={dark ? SELECTION_COLORS[c].dark : SELECTION_COLORS[c].color} on={dark ? SELECTION_COLORS[c].onDark : SELECTION_COLORS[c].on} />
             </Choice>
           ))}
         </div>

@@ -19,7 +19,7 @@ Les six styles sont **tous disponibles** (la Pastille, retirée le 01/12/2026, e
 
 | Code | Style | Rendu |
 |---|---|---|
-| `trait` | Actuel (trait) | Contour à la couleur principale de l'interface (or par défaut), fond de la tuile à l'intérieur de chaque forme : la forme de devant cache celle de derrière (décisions du 26/11 et du 01/12/2026) |
+| `trait` | Actuel (trait) | Contour à la couleur principale de l'interface (vert par défaut depuis le 08/12/2026), fond de la tuile à l'intérieur de chaque forme : la forme de devant cache celle de derrière (décisions du 26/11 et du 01/12/2026) |
 | `bi` | A · Plat bicolore | Couleur du module + bleu marine, aplats |
 | `multi` | B · Multicolore | Trois couleurs par icône, formes superposées |
 | `grad` | C · Dégradé doux | Dégradé léger sur chaque forme |

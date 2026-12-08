@@ -123,7 +123,7 @@ function UserMenuContent({ user, side, actions }: { user: ShellUser; side: "bott
 
 function ColorsSubMenu() {
   const tt = useTranslations("ui.theme");
-  const { accent, setAccent } = useScTheme();
+  const { accent, setAccent, mode } = useScTheme();
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
@@ -140,7 +140,7 @@ function ColorsSubMenu() {
               aria-label={tt(`accents.${key}`)}
               title={tt(`accents.${key}`)}
               onClick={() => setAccent(key)}
-              style={{ background: ACCENT_PRESETS[key].accent, color: ACCENT_PRESETS[key].on }}
+              style={mode === "dark" ? { background: ACCENT_PRESETS[key].dark, color: ACCENT_PRESETS[key].onDark } : { background: ACCENT_PRESETS[key].accent, color: ACCENT_PRESETS[key].on }}
               className="flex size-7 items-center justify-center rounded-full ring-offset-2 ring-offset-popover outline-none focus-visible:ring-2 focus-visible:ring-foreground"
             >
               {accent === key && <CheckIcon className="size-4" aria-hidden />}

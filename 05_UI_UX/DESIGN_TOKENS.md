@@ -9,8 +9,8 @@
 | `--nav-1` | `#0c1e37` | Menu latéral (haut du dégradé) |
 | `--nav-2` | `#132a4b` | Menu latéral (bas du dégradé) |
 | `--nav-text` | `#a7b6cc` | Texte du menu |
-| `--accent` | `#d9a441` | Or : élément actif, bouton principal |
-| `--accent-strong` | `#c08d2e` | Or appuyé (survol) |
+| `--accent` | `#d9a441` | Valeur de base (Or). La couleur principale effective suit le réglage de Personnalisation : Vert `#15803d` par défaut, liste plus bas (fusion du 08/12/2026) |
+| `--accent-strong` | `#c08d2e` | Valeur de base, appuyée (survol, liens) ; Vert effectif `#166534` |
 | `--ink` | `#16233a` | Texte principal |
 | `--ink-2` | `#3d4d66` | Texte secondaire |
 | `--muted` | `#7b8aa1` | Libellés discrets |
@@ -44,7 +44,7 @@ shadcn/ui utilise ses propres noms ; ils pointent vers nos jetons :
 | Nom shadcn (classe Tailwind) | Notre jeton | Usage |
 |------------------------------|-------------|-------|
 | `primary` (`bg-primary`) | `--accent` (or) | Bouton principal, élément actif |
-| `primary-foreground` | `--on-accent` | Texte sur l'or |
+| `primary-foreground` | `--on-accent` | Texte sur la couleur principale |
 | `background` / `foreground` | `--bg` / `--ink` | Fond de page / texte principal |
 | `card`, `popover` | `--card` | Cartes, menus, fenêtres |
 | `muted` / `muted-foreground` | `--bg` / `--muted` | Fond discret / texte discret |
@@ -61,7 +61,7 @@ shadcn/ui utilise ses propres noms ; ils pointent vers nos jetons :
 
 | Jeton | Clair | Sombre | Usage |
 |-------|-------|--------|-------|
-| `--on-accent` | `#16233a` | `#16233a` | Texte posé sur l'or (le blanc sur or est illisible : contraste 2,1 / 1) |
+| `--on-accent` | `#16233a` | `#16233a` | Valeur de base (texte sur l'Or). Effectif : blanc sur Vert, Bleu, Turquoise, Violet, Corail ; ≥ 4,5 / 1 dans chaque couleur, en clair et en sombre |
 | `--nav-text-active` | `#ffffff` | `#ffffff` | Texte du menu au survol |
 | `--overlay` | noir bleuté 45 % | noir 60 % | Fond derrière les fenêtres |
 | `--hover` | `#eef2f8` | `#1b2639` | Fond de survol (menus, lignes) |
@@ -73,7 +73,7 @@ shadcn/ui utilise ses propres noms ; ils pointent vers nos jetons :
 | Jeton | Valeur sombre |
 |-------|---------------|
 | `--nav-1` / `--nav-2` | `#08152a` / `#0d1d36` |
-| `--accent` / `--accent-strong` | `#d9a441` / `#e6b65a` |
+| `--accent` / `--accent-strong` | `#d9a441` / `#e6b65a` (base ; Vert effectif en sombre `#4ade80`, une teinte sombre par couleur) |
 | `--ink` / `--ink-2` | `#e6edf7` / `#b8c4d6` |
 | `--muted` / `--faint` | `#8a99b0` / `#5f6f87` |
 | `--bg` / `--card` / `--line` | `#0b1220` / `#131c2e` / `#24324a` |
@@ -86,7 +86,7 @@ shadcn/ui utilise ses propres noms ; ils pointent vers nos jetons :
 
 ### Couleurs principales du sélecteur (validées le 25/11/2026)
 
-Or (défaut) `#d9a441`, Bleu `#2563eb`, Vert `#0d9488`, Violet `#7c3aed`, Rouge `#dc2626`.
+Couleur principale, un seul réglage dans Personnalisation (fusion du 08/12/2026) : Vert (défaut) `#15803d` / sombre `#4ade80`, Or `#b5842b` / `#d9a441`, Bleu `#2563eb` / `#60a5fa`, Turquoise `#0f766e` / `#2dd4bf`, Violet `#7c3aed` / `#a78bfa`, Corail `#c2410c` / `#fb923c`. Rouge retiré.
 
 ## Couleurs des modules (icônes illustrées, validées le 26/11/2026)
 

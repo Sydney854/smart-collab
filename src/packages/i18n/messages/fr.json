@@ -564,7 +564,7 @@
     },
     "wizardsHint": {
       "1": "Tuiles horizontales, coche verte sur l'icône, icône grisée si non choisie.",
-      "2": "Cartes carrées, case dorée, panneau « Votre sélection »."
+      "2": "Cartes carrées, case cochée de la couleur principale, panneau « Votre sélection »."
     },
     "otherSettings": "Les paramètres de la société arriveront plus tard.",
     "barPosition": "Barre des écrans ouverts",
@@ -742,7 +742,7 @@
       "rows": {
         "main": "Texte principal",
         "secondary": "Texte secondaire",
-        "link": "Lien (or)",
+        "link": "Lien (couleur principale)",
         "alert": "Alerte"
       },
       "readable": "Lisible",
