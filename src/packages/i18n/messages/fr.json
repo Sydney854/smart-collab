@@ -237,11 +237,12 @@
       "dark": "Sombre",
       "color": "Couleur principale",
       "accents": {
+        "green": "Vert",
         "gold": "Or",
         "blue": "Bleu",
-        "green": "Vert",
+        "teal": "Turquoise",
         "purple": "Violet",
-        "red": "Rouge"
+        "coral": "Corail"
       }
     },
     "status": {
@@ -511,8 +512,8 @@
     "appearanceHint": "Ces réglages sont retenus dans ce navigateur ; ils passeront dans votre profil avec la connexion (lot 1).",
     "iconStyle": "Style des icônes de modules",
     "iconStyleHint": "Mosaïque du menu, App Store et assistant. Le style par défaut est fixé par l'entreprise.",
-    "selection": "Couleur de sélection",
-    "selectionHint": "La couleur qui montre ce qui est choisi : bordure et coche des cartes, rubrique et menu en cours, cases cochées, interrupteurs, onglet actif. Clic droit sur une couleur pour en faire le choix par défaut de l'entreprise.",
+    "selection": "Couleur principale",
+    "selectionHint": "Boutons principaux, liens, et tout ce qui est choisi : bordure et coche des cartes, rubrique et menu en cours, cases cochées, interrupteurs, onglet actif. Clic droit sur une couleur pour en faire le choix par défaut de l'entreprise.",
     "selectionColors": {
       "green": "Vert",
       "gold": "Or",
@@ -663,7 +664,7 @@
       "names": {
         "icons": "Icônes",
         "text": "Texte",
-        "selection": "Couleur de sélection",
+        "selection": "Couleur principale",
         "eventColors": "Couleurs d'événements",
         "eventIcons": "Icônes d'événements",
         "bars": "Menu et barres",
@@ -675,7 +676,7 @@
       "hints": {
         "icons": "Les tuiles des modules : mosaïque du menu, App Store et assistant.",
         "text": "Taille, épaisseur, police et contraste du texte, pour vous.",
-        "selection": "La couleur de ce qui est choisi, partout dans l'application.",
+        "selection": "La couleur des boutons principaux, des liens et de tout ce qui est choisi, partout dans l'application.",
         "eventColors": "Une couleur par type de message, pour toute l'entreprise.",
         "eventIcons": "Le style et l'icône de chaque événement, pour toute l'entreprise.",
         "bars": "En mode Liste comme en Mosaïque.",
@@ -736,7 +737,7 @@
         "max": "Noir sur blanc (ou blanc sur noir), contraste minimum 10 : 1."
       },
       "auto": "Ajustement automatique",
-      "autoHint": "Une couleur de texte trop pâle (texte secondaire, lien, alerte, état) est foncée ou éclaircie juste assez pour atteindre le contraste du niveau choisi. Au niveau Standard, l'or des liens garde sa teinte d'origine.",
+      "autoHint": "Une couleur de texte trop pâle (texte secondaire, lien, alerte, état) est foncée ou éclaircie juste assez pour atteindre le contraste du niveau choisi. Au niveau Standard, la couleur principale des liens garde sa teinte d'origine.",
       "contrastTable": "Contraste obtenu (minimum {min} : 1)",
       "rows": {
         "main": "Texte principal",
@@ -904,7 +905,7 @@
         "carre": "Carré plein"
       },
       "iconsTitle": "Icône de chaque événement",
-      "iconsHint": "Choisissez un événement pour changer son icône. Un point or signale une icône changée.",
+      "iconsHint": "Choisissez un événement pour changer son icône. Un point de couleur signale une icône changée.",
       "groupFilter": "Groupes d'événements",
       "eventList": "Événements",
       "changed": "Icône changée",
@@ -1108,7 +1109,7 @@
         "textWeight": "Épaisseur du texte",
         "font": "Police",
         "contrast": "Contraste",
-        "selection": "Couleur de sélection"
+        "selection": "Couleur principale"
       }
     }
   },
@@ -1510,7 +1511,7 @@
     "modules": {
       "title": "Vos modules",
       "sub": "Pré-cochés pour le métier « {domain} », parmi les modules de votre formule {plan}. Vous pourrez changer plus tard depuis Applications.",
-      "count": "{count, plural, one {# module sera installé} other {# modules seront installés}}, dont le socle. Les modules nécessaires à un autre s'ajoutent seuls et sont signalés en or.",
+      "count": "{count, plural, one {# module sera installé} other {# modules seront installés}}, dont le socle. Les modules nécessaires à un autre s'ajoutent seuls et sont signalés en couleur.",
       "alwaysOn": "Toujours actif",
       "needed": "Ajouté car nécessaire",
       "selection": "Votre sélection",

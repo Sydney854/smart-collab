@@ -175,16 +175,21 @@ export const SHADCN_MAPPING = {
 } as const satisfies Record<string, ColorToken>;
 export type ShadcnColor = keyof typeof SHADCN_MAPPING;
 
-/** Couleurs principales proposées par le sélecteur de thème (chaque entreprise peut choisir). */
+/**
+ * Couleur principale = couleur de sélection (fusion du 08/12/2026) : un seul réglage colore les boutons principaux,
+ * les liens et tout ce qui est choisi. Vert par défaut. Une teinte pour le clair et une pour le sombre (texte ≥ 4,5:1).
+ * L'Or garde exactement les couleurs d'origine de Smart Collab.
+ */
 export const ACCENT_PRESETS = {
-  gold: { accent: "#d9a441", strong: "#c08d2e", on: "#16233a" },
-  blue: { accent: "#2563eb", strong: "#1d4ed8", on: "#ffffff" },
-  green: { accent: "#0d9488", strong: "#0f766e", on: "#ffffff" },
-  purple: { accent: "#7c3aed", strong: "#6d28d9", on: "#ffffff" },
-  red: { accent: "#dc2626", strong: "#b91c1c", on: "#ffffff" },
+  green: { accent: "#15803d", strong: "#166534", on: "#ffffff", dark: "#4ade80", darkStrong: "#4ade80", onDark: "#052e16" },
+  gold: { accent: "#d9a441", strong: "#c08d2e", on: "#16233a", dark: "#d9a441", darkStrong: "#e6b65a", onDark: "#16233a" },
+  blue: { accent: "#2563eb", strong: "#1d4ed8", on: "#ffffff", dark: "#60a5fa", darkStrong: "#60a5fa", onDark: "#0b1a33" },
+  teal: { accent: "#0f766e", strong: "#115e59", on: "#ffffff", dark: "#2dd4bf", darkStrong: "#2dd4bf", onDark: "#042f2e" },
+  purple: { accent: "#7c3aed", strong: "#6d28d9", on: "#ffffff", dark: "#a78bfa", darkStrong: "#a78bfa", onDark: "#1e1036" },
+  coral: { accent: "#c2410c", strong: "#9a3412", on: "#ffffff", dark: "#fb923c", darkStrong: "#fb923c", onDark: "#2a1205" },
 } as const;
 export type AccentPreset = keyof typeof ACCENT_PRESETS;
-export const DEFAULT_ACCENT: AccentPreset = "gold";
+export const DEFAULT_ACCENT: AccentPreset = "green";
 
 /**
  * Couleur de sélection (décision du 08/12/2026) : bordure et coche des cartes choisies, rubrique et élément du menu
@@ -200,7 +205,7 @@ export const SELECTION_COLORS = {
   purple: { color: "#7c3aed", on: "#ffffff", dark: "#a78bfa", onDark: "#1e1036" },
   coral: { color: "#c2410c", on: "#ffffff", dark: "#fb923c", onDark: "#2a1205" },
 } as const;
-export type SelectionColor = keyof typeof SELECTION_COLORS;
+export type SelectionColor = AccentPreset;
 export const DEFAULT_SELECTION: SelectionColor = "green";
 export function isSelectionColor(value: unknown): value is SelectionColor {
   return typeof value === "string" && Object.hasOwn(SELECTION_COLORS, value);
@@ -237,12 +242,13 @@ export function isAccentPreset(value: unknown): value is AccentPreset {
 
 /** Palette effective : thème + couleur principale choisie. */
 export function resolveColors(mode: ThemeMode, accent: AccentPreset = DEFAULT_ACCENT) {
-  const preset = ACCENT_PRESETS[accent];
+  const p = ACCENT_PRESETS[accent];
+  const dark = mode === "dark";
   return {
     ...colors[mode],
-    accent: preset.accent,
-    "accent-strong": accent === DEFAULT_ACCENT ? colors[mode]["accent-strong"] : preset.strong,
-    "on-accent": preset.on,
+    accent: dark ? p.dark : p.accent,
+    "accent-strong": dark ? p.darkStrong : p.strong,
+    "on-accent": dark ? p.onDark : p.on,
   } satisfies Record<ColorToken, string>;
 }
 

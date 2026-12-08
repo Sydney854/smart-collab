@@ -35,11 +35,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = (await getLocale()) as Locale;
   const store = await cookies();
-  const { mode, accent } = readPreferences((name) => store.get(name)?.value);
+  const { mode } = readPreferences((name) => store.get(name)?.value);
   // Réglages d'apparence (Paramètres → Apparence) : style, taille, présentation de l'assistant
   // Sans choix de la personne : le choix par défaut de l'entreprise (clic droit, 07/12/2026), sinon la valeur d'origine
   const defaults = await loadCompanyDefaults();
   const appearance = readAppearance((name) => store.get(name)?.value, defaults);
+  // Couleur principale = couleur de sélection (fusion du 08/12/2026)
+  const accent = appearance.selection;
   // Couleurs et icônes des événements : réglage de l'entreprise (valeurs d'origine sans connexion)
   const events = await loadEventTheme();
 
@@ -54,7 +56,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body>
         <NextIntlClientProvider>
-          <Providers initialMode={mode} initialAccent={accent} initialAppearance={appearance} initialEvents={events} initialDefaults={defaults}>
+          <Providers initialMode={mode} initialAppearance={appearance} initialEvents={events} initialDefaults={defaults}>
             {children}
           </Providers>
         </NextIntlClientProvider>

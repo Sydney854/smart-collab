@@ -139,5 +139,5 @@ Le style « trait » utilise l'or de l'interface (`--accent-strong`), il suit do
 | Rayon des champs et boutons | 8 px |
 | Ombre des cartes | `0 1px 2px rgba(16,35,64,.04), 0 1px 3px rgba(16,35,64,.06)` |
 | Largeur du menu latéral | 240 px (réductible en icônes ; 222 px dans le prototype, élargi le 25/11/2026 pour le nom de l'entreprise) |
-| Écran actif du menu et tout ce qui est choisi | Couleur de sélection (`--sc-selection`, texte `--sc-on-selection`), réglable dans Personnalisation, vert par défaut (08/12/2026) ; une teinte claire et une sombre par couleur |
+| Couleur principale (boutons, liens, écran actif du menu, tout ce qui est choisi) | Un seul réglage « Couleur principale » dans Personnalisation, vert par défaut (fusion du 08/12/2026) : `--accent` et `--sc-selection` ; une teinte claire et une sombre par couleur, l'Or garde les couleurs d'origine |
 | Montants | Francs entiers à l'affichage (`12 500 F`), séparateur d'espace, devise de l'entreprise |

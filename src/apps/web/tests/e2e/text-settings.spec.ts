@@ -36,7 +36,9 @@ test("Texte : la taille choisie s'applique à toute l'application et reste aprè
   await expect(html(page)).toHaveAttribute("data-text-size", "xxl");
 });
 
-test("Texte : épaisseur plus marquée, police choisie, contraste renforcé", async ({ page }) => {
+test("Texte : épaisseur plus marquée, police choisie, contraste renforcé", async ({ page, context }) => {
+  // Couleur principale Or (liens à 2,8:1) : le cas où l'ajustement automatique du contraste sert vraiment
+  await context.addCookies([{ name: "sc-selection", value: "gold", url: "http://localhost:3100" }]);
   await openText(page);
   const weight = () => page.locator("body").evaluate((el) => getComputedStyle(el).fontWeight);
   expect(await weight()).toBe("400");
@@ -57,7 +59,7 @@ test("Texte : épaisseur plus marquée, police choisie, contraste renforcé", as
   expect(await muted()).toBe("#3f4a5e");
   expect(std).not.toBe("#3f4a5e");
   await expect(page.getByTestId("text-contrast-table").getByLabel("Trop pâle")).toHaveCount(0);
-  // Sans ajustement automatique, l'or des liens ne suit plus le niveau Renforcé
+  // Sans ajustement automatique, la couleur des liens ne suit plus le niveau Renforcé
   await page.getByTestId("setting-contrast-auto").click();
   await expect(page.getByTestId("text-contrast-table").locator("[data-row=link]").getByLabel("Trop pâle")).toBeVisible();
 

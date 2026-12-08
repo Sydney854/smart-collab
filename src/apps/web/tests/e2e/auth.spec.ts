@@ -89,3 +89,23 @@ test("écrans de connexion à 390 px, en anglais et en sombre : sans erreur, san
   }
   expect(errors).toEqual([]);
 });
+
+test("bouton œil du mot de passe : ne bouge pas quand on clique, reste centré dans le champ (08/12/2026)", async ({ page }) => {
+  await page.goto("/connexion");
+  const eye = page.getByTestId("password-eye");
+  const field = page.locator("input[type=password]");
+  const before = await eye.boundingBox();
+  const input = await field.boundingBox();
+  if (!before || !input) throw new Error("œil ou champ introuvable");
+  // Centré verticalement dans le champ
+  expect(Math.abs(before.y + before.height / 2 - (input.y + input.height / 2))).toBeLessThanOrEqual(1);
+  // Pendant l'appui puis après : même place (l'effet « enfoncé » ne doit déplacer que d'un pixel au plus)
+  await eye.hover();
+  await page.mouse.down();
+  const pressed = await eye.boundingBox();
+  await page.mouse.up();
+  const after = await eye.boundingBox();
+  expect(Math.abs((pressed?.y ?? 0) - before.y)).toBeLessThanOrEqual(1.5);
+  expect(Math.abs((after?.y ?? 0) - before.y)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs((after?.x ?? 0) - before.x)).toBeLessThanOrEqual(0.5);
+});

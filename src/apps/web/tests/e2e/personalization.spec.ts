@@ -13,7 +13,7 @@ test("Personnalisation : ouverte par la tuile de Paramètres, rubriques dans l'o
   await expect(page.getByTestId("setting-style")).toHaveCount(0);
   await page.locator("[data-open=personalization]").click();
   await expect(page.getByRole("heading", { level: 1, name: "Personnalisation" })).toBeVisible();
-  await expect(nav(page).locator("[data-section]")).toHaveText(["Icônes", "Texte", "Couleur de sélection", "Couleurs d'événements", "Icônes d'événements", "Menu et barres", "Fenêtres", "Période", "Assistant", "E-mails"]);
+  await expect(nav(page).locator("[data-section]")).toHaveText(["Icônes", "Texte", "Couleur principale", "Couleurs d'événements", "Icônes d'événements", "Menu et barres", "Fenêtres", "Période", "Assistant", "E-mails"]);
   await expect(nav(page).locator("[data-section=icons]")).toHaveAttribute("aria-current", "page");
   // Barres : deux dessins, la barre en bas puis en haut
   await nav(page).locator("[data-section=bars]").click();
@@ -63,7 +63,7 @@ test("Personnalisation en anglais, sombre, sur téléphone : rubriques en pastil
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?ecran=personalization");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
-  await expect(nav(page).locator("[data-section]")).toHaveText(["Icons", "Text", "Selection colour", "Event colours", "Event icons", "Menu and bars", "Windows", "Period", "Wizard", "Emails"]);
+  await expect(nav(page).locator("[data-section]")).toHaveText(["Icons", "Text", "Main colour", "Event colours", "Event icons", "Menu and bars", "Windows", "Period", "Wizard", "Emails"]);
   for (const s of ["icons", "selection", "bars", "windows", "period", "wizard", "email"]) {
     await nav(page).locator(`[data-section=${s}]`).click();
     await expect(page.getByTestId("personalization-content")).toHaveAttribute("data-section", s);
@@ -160,7 +160,7 @@ test("couleur de sélection : vert par défaut, au choix dans Personnalisation, 
   // Clic droit : le violet devient le choix par défaut de l'entreprise
   await nav(page).locator("[data-section=selection]").click();
   await card("Violet").click({ button: "right" });
-  await expect(page.getByTestId("default-menu")).toContainText("Couleur de sélection · Violet");
+  await expect(page.getByTestId("default-menu")).toContainText("Couleur principale · Violet");
   await page.getByTestId("default-menu-set").click();
   await expect(card("Violet")).toHaveAttribute("data-default", "true");
   await card("Violet").click({ button: "right" });

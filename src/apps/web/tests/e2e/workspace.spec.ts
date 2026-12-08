@@ -403,5 +403,8 @@ test("la palette ne propose que les couleurs ; le clair / sombre a son bouton", 
   await page.getByRole("menuitem", { name: "Couleur principale" }).click();
   await expect(page.getByRole("radio", { name: "Sombre" })).toHaveCount(0);
   await expect(page.getByRole("radio", { name: "Clair" })).toHaveCount(0);
-  await expect(page.getByRole("radio", { name: "Or" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Or", exact: true })).toBeVisible();
+  // Même couleur que Personnalisation → Couleur principale (fusion du 08/12/2026) : 6 couleurs, Vert choisi par défaut
+  await expect(page.getByRole("menu").getByRole("radio")).toHaveCount(6);
+  await expect(page.getByRole("radio", { name: "Vert", exact: true })).toHaveAttribute("aria-checked", "true");
 });

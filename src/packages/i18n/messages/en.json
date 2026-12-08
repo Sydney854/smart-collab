@@ -237,11 +237,12 @@
       "dark": "Dark",
       "color": "Main colour",
       "accents": {
+        "green": "Green",
         "gold": "Gold",
         "blue": "Blue",
-        "green": "Green",
+        "teal": "Teal",
         "purple": "Purple",
-        "red": "Red"
+        "coral": "Coral"
       }
     },
     "status": {
@@ -511,8 +512,8 @@
     "appearanceHint": "These settings are kept in this browser; they will move to your profile with sign-in (lot 1).",
     "iconStyle": "Module icon style",
     "iconStyleHint": "Menu mosaic, App Store and setup wizard. The default style is set by the company.",
-    "selection": "Selection colour",
-    "selectionHint": "The colour that shows what is chosen: card border and tick, current section and menu item, ticked boxes, switches, active tab. Right-click a colour to make it the company default.",
+    "selection": "Main colour",
+    "selectionHint": "Main buttons, links, and everything that is chosen: card border and tick, current section and menu item, ticked boxes, switches, active tab. Right-click a colour to make it the company default.",
     "selectionColors": {
       "green": "Green",
       "gold": "Gold",
@@ -663,7 +664,7 @@
       "names": {
         "icons": "Icons",
         "text": "Text",
-        "selection": "Selection colour",
+        "selection": "Main colour",
         "eventColors": "Event colours",
         "eventIcons": "Event icons",
         "bars": "Menu and bars",
@@ -675,7 +676,7 @@
       "hints": {
         "icons": "Module tiles: menu mosaic, App Store and wizard.",
         "text": "Text size, weight, font and contrast, for you.",
-        "selection": "The colour of what is chosen, everywhere in the app.",
+        "selection": "The colour of main buttons, links and everything that is chosen, everywhere in the app.",
         "eventColors": "One colour per message type, for the whole company.",
         "eventIcons": "The style and icon of each event, for the whole company.",
         "bars": "In List and Mosaic mode alike.",
@@ -736,7 +737,7 @@
         "max": "Black on white (or white on black), minimum contrast 10:1."
       },
       "auto": "Automatic adjustment",
-      "autoHint": "A text colour that is too pale (secondary text, link, alert, status) is darkened or lightened just enough to reach the chosen level. At Standard, link gold keeps its original shade.",
+      "autoHint": "A text colour that is too pale (secondary text, link, alert, status) is darkened or lightened just enough to reach the chosen level. At Standard, links keep the main colour's original shade.",
       "contrastTable": "Contrast obtained (minimum {min}:1)",
       "rows": {
         "main": "Main text",
@@ -904,7 +905,7 @@
         "carre": "Solid square"
       },
       "iconsTitle": "Icon for each event",
-      "iconsHint": "Choose an event to change its icon. A gold dot marks a changed icon.",
+      "iconsHint": "Choose an event to change its icon. A coloured dot marks a changed icon.",
       "groupFilter": "Event groups",
       "eventList": "Events",
       "changed": "Icon changed",
@@ -1108,7 +1109,7 @@
         "textWeight": "Text weight",
         "font": "Font",
         "contrast": "Contrast",
-        "selection": "Selection colour"
+        "selection": "Main colour"
       }
     }
   },
@@ -1510,7 +1511,7 @@
     "modules": {
       "title": "Your modules",
       "sub": "Pre-selected for “{domain}”, among the modules of your {plan} plan. You can change them later from Apps.",
-      "count": "{count, plural, one {# module will be installed} other {# modules will be installed}}, including the core. Modules needed by another are added automatically and shown in gold.",
+      "count": "{count, plural, one {# module will be installed} other {# modules will be installed}}, including the core. Modules needed by another are added automatically and highlighted in colour.",
       "alwaysOn": "Always on",
       "needed": "Added because needed",
       "selection": "Your selection",

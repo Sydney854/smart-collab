@@ -6,25 +6,22 @@ import { TooltipProvider } from "@smart-collab/ui/components/ui/tooltip";
 import { type AccentPreset, type ThemeMode, cssVariables } from "@smart-collab/ui/tokens";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { saveCompanyDefault } from "@/lib/appearance-defaults/actions";
-import { ACCENT_COOKIE, THEME_COOKIE, writeCookie } from "@/lib/preferences";
+import { THEME_COOKIE, writeCookie } from "@/lib/preferences";
 
 export function Providers({
   initialMode,
-  initialAccent,
   initialAppearance,
   initialEvents,
   initialDefaults,
   children,
 }: {
   initialMode: ThemeMode;
-  initialAccent: AccentPreset;
   initialAppearance: Appearance;
   initialEvents: EventTheme;
   initialDefaults: CompanyDefaults;
   children: ReactNode;
 }) {
   const [mode, setModeState] = useState(initialMode);
-  const [accent, setAccentState] = useState(initialAccent);
   const [appearance, setAppearance] = useState(initialAppearance);
   const [events, setEvents] = useState(initialEvents);
   const eventsValue = useMemo(() => ({ ...events, set: setEvents }), [events]);
@@ -52,6 +49,14 @@ export function Providers({
     [appearance],
   );
 
+  // Couleur principale = couleur de sélection (fusion du 08/12/2026, vert par défaut) : appliquée tout de suite partout
+  const { selection } = appearance;
+  const accent: AccentPreset = selection;
+  useEffect(() => {
+    document.documentElement.dataset.selection = selection;
+    const style = document.getElementById("sc-tokens");
+    if (style) style.textContent = cssVariables(selection);
+  }, [selection]);
   // Texte (taille, épaisseur, police, contraste) : appliqué tout de suite à toute l'application
   const { textSize, textWeight, font, contrast, contrastAuto } = appearance;
   useEffect(() => {
@@ -62,11 +67,6 @@ export function Providers({
     const ev = document.getElementById("sc-events");
     if (ev) ev.textContent = eventCss(events, contrast, contrastAuto === "on");
   }, [textSize, textWeight, font, contrast, contrastAuto, accent, events]);
-  // Couleur de sélection (vert par défaut, 08/12/2026) : appliquée tout de suite à toute l'application
-  const { selection } = appearance;
-  useEffect(() => {
-    document.documentElement.dataset.selection = selection;
-  }, [selection]);
   // Messages éphémères : icônes des événements de l'entreprise (succès, échec, alerte, information)
   const toastIcon = (key: keyof typeof EVENTS) => <EventGlyph role={EVENTS[key][1]} icon={eventIcon(events, key)} iconStyle={events.iconStyle} className="size-5" />;
 
@@ -84,14 +84,10 @@ export function Providers({
         document.documentElement.dataset.theme = next;
         writeCookie(THEME_COOKIE, next);
       },
-      setAccent: (next: AccentPreset) => {
-        setAccentState(next);
-        const style = document.getElementById("sc-tokens");
-        if (style) style.textContent = cssVariables(next);
-        writeCookie(ACCENT_COOKIE, next);
-      },
+      // Le menu « Couleur » du profil change la même couleur que Personnalisation → Couleur principale
+      setAccent: (next: AccentPreset) => appearanceValue.set("selection", next),
     }),
-    [mode, accent],
+    [mode, accent, appearanceValue],
   );
 
   return (

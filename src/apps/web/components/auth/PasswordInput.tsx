@@ -21,16 +21,21 @@ export const PasswordInput = forwardRef<HTMLInputElement, ComponentProps<typeof 
           className="pr-10 max-sm:h-11"
           onKeyUp={(e) => setCaps(e.getModifierState?.("CapsLock") ?? false)}
         />
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="absolute top-1/2 right-1 size-8 -translate-y-1/2"
-          aria-label={shown ? t("hidePassword") : t("showPassword")}
-          onClick={() => setShown((s) => !s)}
-        >
-          {shown ? <EyeOffIcon /> : <EyeIcon />}
-        </Button>
+        {/* L'œil est centré par la case qui l'entoure, pas par un décalage : l'effet « enfoncé » des boutons au clic
+            remplaçait ce décalage et faisait sauter l'œil vers le bas (08/12/2026) */}
+        <span className="absolute inset-y-0 right-1 flex items-center">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-8"
+            aria-label={shown ? t("hidePassword") : t("showPassword")}
+            onClick={() => setShown((s) => !s)}
+            data-testid="password-eye"
+          >
+            {shown ? <EyeOffIcon /> : <EyeIcon />}
+          </Button>
+        </span>
       </div>
       {caps && <p className="mt-1 text-xs text-muted-foreground">{t("capsLock")}</p>}
     </div>
