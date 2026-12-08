@@ -1660,7 +1660,7 @@
       "allEvents": "All events",
       "failures": "Failures and lockouts",
       "logins": "Successful sign-ins",
-      "search": "Search…",
+      "search": "Search (app, role, email address…)",
       "passwords": "Password"
     },
     "kinds": {

@@ -1660,7 +1660,7 @@
       "allEvents": "Tous les événements",
       "failures": "Échecs et blocages",
       "logins": "Connexions réussies",
-      "search": "Rechercher…",
+      "search": "Rechercher (application, rôle, adresse e-mail…)",
       "passwords": "Mot de passe"
     },
     "kinds": {

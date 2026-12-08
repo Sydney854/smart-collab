@@ -4,7 +4,7 @@ import { DateRangePicker, EmptyState, EventBadge, EVENTS, type EventKey, type Ra
 import { Input } from "@smart-collab/ui/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@smart-collab/ui/components/ui/select";
 import { Skeleton } from "@smart-collab/ui/components/ui/skeleton";
-import { ChevronRightIcon, SearchIcon } from "lucide-react";
+import { SearchIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { loadAuditLog } from "@/lib/audit/actions";
@@ -260,7 +260,7 @@ export function AuditScreen() {
             className="-mb-px flex items-center gap-2 border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-selected:border-selection aria-selected:text-foreground"
           >
             {t(`tabs.${k}`)}
-            <span className="rounded-full bg-muted px-2 text-xs tabular-nums">{data ? (k === "actions" ? data.actions.length : data.access.length) : "…"}</span>
+            <span className="rounded-full bg-border px-2 text-xs tabular-nums">{data ? (k === "actions" ? data.actions.length : data.access.length) : "…"}</span>
           </button>
         ))}
       </div>
@@ -341,8 +341,8 @@ export function AuditScreen() {
         <div className="flex flex-col gap-4" data-testid="audit-timeline">
           {groups.map((g) => (
             <section key={g.label} aria-label={g.label}>
-              <h2 className="mb-2 text-sm font-semibold text-muted-foreground first-letter:uppercase">{g.label}</h2>
-              <ol className="flex flex-col gap-2 border-l-2 border-border pl-4">
+              <h2 className="mb-2 text-sm font-semibold text-muted-foreground">{g.label}</h2>
+              <ol className="flex flex-col gap-2 border-l-2 border-muted-foreground/40 pl-4">
                 {g.items.map((row) => {
                   const id = `${row.kind}-${row.r.id}`;
                   const expanded = open === id;
@@ -371,7 +371,6 @@ export function AuditScreen() {
                               [row.r.ip, row.r.userAgent].filter(Boolean).join(" · ")
                             )}
                           </span>
-                          <ChevronRightIcon aria-hidden className={`size-4 shrink-0 text-muted-foreground transition-transform ${expanded ? "rotate-90" : ""}`} />
                           {row.kind === "access" && row.r.reason && (
                             <span className="basis-full sm:pl-[3.375rem] text-xs text-foreground" data-testid="audit-reason">
                               {reasonOf(row.r)}
