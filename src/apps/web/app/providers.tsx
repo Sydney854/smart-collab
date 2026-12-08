@@ -1,10 +1,11 @@
 "use client";
 
-import { APPEARANCE_COOKIES, type Appearance, AppearanceContext, EventGlyph, EVENTS, type EventTheme, EventThemeContext, ScThemeContext, contrastCss, eventCss, eventIcon, textAttributes } from "@smart-collab/ui";
+import { APPEARANCE_COOKIES, type Appearance, AppearanceContext, type CompanyDefaultKey, type CompanyDefaults, CompanyDefaultsContext, EventGlyph, EVENTS, type EventTheme, EventThemeContext, ScThemeContext, contrastCss, eventCss, eventIcon, textAttributes } from "@smart-collab/ui";
 import { Toaster } from "@smart-collab/ui/components/ui/sonner";
 import { TooltipProvider } from "@smart-collab/ui/components/ui/tooltip";
 import { type AccentPreset, type ThemeMode, cssVariables } from "@smart-collab/ui/tokens";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { saveCompanyDefault } from "@/lib/appearance-defaults/actions";
 import { ACCENT_COOKIE, THEME_COOKIE, writeCookie } from "@/lib/preferences";
 
 export function Providers({
@@ -12,12 +13,14 @@ export function Providers({
   initialAccent,
   initialAppearance,
   initialEvents,
+  initialDefaults,
   children,
 }: {
   initialMode: ThemeMode;
   initialAccent: AccentPreset;
   initialAppearance: Appearance;
   initialEvents: EventTheme;
+  initialDefaults: CompanyDefaults;
   children: ReactNode;
 }) {
   const [mode, setModeState] = useState(initialMode);
@@ -25,6 +28,19 @@ export function Providers({
   const [appearance, setAppearance] = useState(initialAppearance);
   const [events, setEvents] = useState(initialEvents);
   const eventsValue = useMemo(() => ({ ...events, set: setEvents }), [events]);
+  // Choix par défaut de l'entreprise (clic droit sur une carte de choix, 07/12/2026)
+  const [defaults, setDefaults] = useState(initialDefaults);
+  const defaultsValue = useMemo(
+    () => ({
+      defaults,
+      set: async (key: CompanyDefaultKey, value: string | null) => {
+        const r = await saveCompanyDefault(key, value);
+        if (r.ok && r.defaults) setDefaults(r.defaults);
+        return r.ok;
+      },
+    }),
+    [defaults],
+  );
   const appearanceValue = useMemo(
     () => ({
       ...appearance,
@@ -76,6 +92,7 @@ export function Providers({
   return (
     <ScThemeContext.Provider value={themeValue}>
       <AppearanceContext.Provider value={appearanceValue}>
+      <CompanyDefaultsContext.Provider value={defaultsValue}>
       <EventThemeContext.Provider value={eventsValue}>
       <TooltipProvider>
         {children}
@@ -86,6 +103,7 @@ export function Providers({
         />
       </TooltipProvider>
       </EventThemeContext.Provider>
+      </CompanyDefaultsContext.Provider>
       </AppearanceContext.Provider>
     </ScThemeContext.Provider>
   );

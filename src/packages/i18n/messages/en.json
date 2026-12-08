@@ -524,7 +524,7 @@
     "palettes": {
       "smart": {
         "name": "Smart Collab",
-        "hint": "The original colours (default)"
+        "hint": "The original colours"
       },
       "eclat": {
         "name": "Éclat",
@@ -1073,6 +1073,29 @@
     "layoutModes": {
       "list": "List",
       "mosaic": "Mosaic"
+    },
+    "defaults": {
+      "choose": "Choose for me",
+      "set": "Make it the default",
+      "company": "Company",
+      "origin": "Restore the original default",
+      "adminOnly": "Only an administrator can change the company default.",
+      "setDone": "“{label}” is now the company default.",
+      "originDone": "Smart Collab's original choice restored.",
+      "error": "The default could not be saved.",
+      "keys": {
+        "iconStyle": "Icon style",
+        "iconPalette": "Icon palette",
+        "iconSize": "Icon size",
+        "layoutMode": "Main menu",
+        "barPosition": "Open screens bar",
+        "overviewVeil": "Window veil",
+        "weekStart": "First day of the week",
+        "textSize": "Text size",
+        "textWeight": "Weight",
+        "font": "Font",
+        "contrast": "Contrast"
+      }
     }
   },
   "store": {
@@ -1720,6 +1743,9 @@
       },
       "email_theme": {
         "update": "E-mail colours changed"
+      },
+      "appearance_defaults": {
+        "update": "Default choice changed"
       }
     },
     "keys": {

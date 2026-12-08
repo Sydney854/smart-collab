@@ -11,6 +11,8 @@ import {
   DEFAULT_ICON_STYLE,
   DEFAULT_ICON_PALETTE,
   DEFAULT_WIZARD_LAYOUT,
+  type CompanyDefaultKey,
+  type CompanyDefaults,
 } from "./icon-settings";
 import { DEFAULT_TEXT_SETTINGS } from "./text-settings";
 
@@ -32,4 +34,18 @@ export const AppearanceContext = createContext<AppearanceValue>({
 
 export function useAppearance() {
   return useContext(AppearanceContext);
+}
+
+/**
+ * Choix par défaut de l'entreprise (clic droit sur une carte de choix, décision du 07/12/2026) :
+ * `set(key, value)` en fait le choix par défaut, `set(key, null)` revient à la valeur d'origine.
+ * Réservé à l'administrateur ; la base revérifie le droit.
+ */
+export type CompanyDefaultsValue = {
+  defaults: CompanyDefaults;
+  set: (key: CompanyDefaultKey, value: string | null) => Promise<boolean>;
+};
+export const CompanyDefaultsContext = createContext<CompanyDefaultsValue>({ defaults: {}, set: async () => false });
+export function useCompanyDefaults() {
+  return useContext(CompanyDefaultsContext);
 }

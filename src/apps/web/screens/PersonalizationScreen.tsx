@@ -3,10 +3,6 @@
 import {
   BAR_POSITIONS,
   type BarPosition,
-  DEFAULT_BAR_POSITION,
-  DEFAULT_ICON_SIZE,
-  DEFAULT_ICON_STYLE,
-  DEFAULT_WEEK_START,
   DateRangePicker,
   ICON_PALETTES,
   ICON_SIZES,
@@ -30,7 +26,7 @@ import {
 } from "@smart-collab/ui";
 import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
 import { ConfirmDialog, hasUnsaved, useLayoutMode, useScreenKey } from "@smart-collab/ui";
-import { DEFAULT_LAYOUT_MODE, LAYOUT_MODES } from "@smart-collab/ui/workspace";
+import { LAYOUT_MODES } from "@smart-collab/ui/workspace";
 import { BellRingIcon, CalendarDaysIcon, PaletteIcon, TypeIcon, LayoutGridIcon, ListChecksIcon, ListIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
@@ -93,7 +89,6 @@ export function PersonalizationScreen() {
   // Aperçu de la barre de période : repart du raccourci par défaut chaque fois qu'il change
   const [manual, setManual] = useState<{ from: PeriodShortcut; value: RangeValue } | null>(null);
   const preview: RangeValue = manual && manual.from === periodDefault ? manual.value : { preset: periodDefault, ...presetRange(periodDefault) };
-  const byDefault = tp("default");
   // Menu principal Liste / Mosaïque (choix de chaque personne, Mosaïque par défaut)
   const layout = useLayoutMode();
   const toggleShortcut = (p: PeriodShortcut, on: boolean) => {
@@ -110,7 +105,7 @@ export function PersonalizationScreen() {
         <Setting id="set-style" testId="setting-style" title={t("iconStyle")} hint={t("iconStyleHint")}>
           <div role="radiogroup" aria-labelledby="set-style" className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @5xl:grid-cols-6">
             {ICON_STYLES.map((s: IconStyle) => (
-              <Choice key={s} checked={iconStyle === s} onSelect={() => set("iconStyle", s)} label={t(`styles.${s}`)} hint={s === DEFAULT_ICON_STYLE ? byDefault : undefined}>
+              <Choice key={s} checked={iconStyle === s} onSelect={() => set("iconStyle", s)} label={t(`styles.${s}`)} setting="iconStyle" value={s}>
                 <span className="flex gap-1.5 rounded-lg bg-muted p-1.5">
                   {(["dashboard", "sales", "stock"] as ModuleIconKey[]).map((k) => (
                     <ModuleIcon key={k} module={k} iconStyle={s} className="size-9" />
@@ -123,7 +118,7 @@ export function PersonalizationScreen() {
         <Setting id="set-palette" testId="setting-palette" title={t("iconPalette")} hint={t("iconPaletteHint")}>
           <div role="radiogroup" aria-labelledby="set-palette" className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
             {(Object.keys(ICON_PALETTES) as IconPalette[]).map((p) => (
-              <Choice key={p} checked={iconPalette === p} onSelect={() => set("iconPalette", p)} label={t(`palettes.${p}.name`)} hint={t(`palettes.${p}.hint`)}>
+              <Choice key={p} checked={iconPalette === p} onSelect={() => set("iconPalette", p)} label={t(`palettes.${p}.name`)} hint={t(`palettes.${p}.hint`)} setting="iconPalette" value={p}>
                 <span className="flex flex-wrap justify-center gap-1.5 rounded-lg bg-muted p-1.5">
                   {PALETTE_PREVIEW.map((k) => (
                     // En Trait, les icônes suivent la couleur de l'interface : l'aperçu montre la palette en Multicolore
@@ -137,7 +132,7 @@ export function PersonalizationScreen() {
         <Setting id="set-size" testId="setting-size" title={t("iconSize")} hint={t("iconSizeHint")}>
           <div role="radiogroup" aria-labelledby="set-size" className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
             {(Object.keys(ICON_SIZES) as IconSize[]).map((z) => (
-              <Choice key={z} checked={iconSize === z} onSelect={() => set("iconSize", z)} label={`${t(`sizes.${z}`)} · ${ICON_SIZES[z][0]} px`} hint={z === DEFAULT_ICON_SIZE ? byDefault : undefined}>
+              <Choice key={z} checked={iconSize === z} onSelect={() => set("iconSize", z)} label={`${t(`sizes.${z}`)} · ${ICON_SIZES[z][0]} px`} setting="iconSize" value={z}>
                 <SizeIllustration size={z} />
               </Choice>
             ))}
@@ -162,7 +157,7 @@ export function PersonalizationScreen() {
                 <Choice key={m} checked={layout.mode === m} onSelect={() => {
                   if (m !== layout.mode) rememberSettingsPlace("personalization", section);
                   layout.set(m, screenKey || undefined);
-                }} label={t(`layoutModes.${m}`)} hint={m === DEFAULT_LAYOUT_MODE ? byDefault : undefined} data={{ "data-value": m }}>
+                }} label={t(`layoutModes.${m}`)} setting="layoutMode" value={m} data={{ "data-value": m }}>
                   <span aria-hidden className="grid h-10 place-items-center text-muted-foreground [&>svg]:size-7">
                     {m === "mosaic" ? <LayoutGridIcon /> : <ListIcon />}
                   </span>
@@ -174,7 +169,7 @@ export function PersonalizationScreen() {
       <Setting id="set-bar" testId="setting-bar" title={t("barPosition")} hint={t("barPositionHint")}>
         <div role="radiogroup" aria-labelledby="set-bar" className="grid grid-cols-2 gap-3 @2xl:max-w-xl">
           {BAR_POSITIONS.map((p: BarPosition) => (
-            <Choice key={p} checked={barPosition === p} onSelect={() => set("barPosition", p)} label={t(`barPositions.${p}`)} hint={p === DEFAULT_BAR_POSITION ? byDefault : undefined}>
+            <Choice key={p} checked={barPosition === p} onSelect={() => set("barPosition", p)} label={t(`barPositions.${p}`)} setting="barPosition" value={p}>
               <BarIllustration position={p} />
             </Choice>
           ))}
@@ -224,7 +219,7 @@ export function PersonalizationScreen() {
         <Setting id="set-week" testId="setting-week" title={t("weekStart")} hint={tp("weekHint")}>
           <div role="radiogroup" aria-labelledby="set-week" className="grid grid-cols-2 gap-3 @2xl:max-w-xl">
             {WEEK_STARTS.map((w: WeekStart) => (
-              <Choice key={w} checked={weekStart === w} onSelect={() => set("weekStart", w)} label={t(`weekStarts.${w}`)} hint={w === DEFAULT_WEEK_START ? byDefault : undefined}>
+              <Choice key={w} checked={weekStart === w} onSelect={() => set("weekStart", w)} label={t(`weekStarts.${w}`)} setting="weekStart" value={w}>
                 <WeekIllustration start={w} letters={letters} />
               </Choice>
             ))}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PERIOD_LIST, DEFAULT_PERIOD_SHORTCUTS, ICON_SIZES, ICON_STYLES, isIconSize, isIconStyle, isWizardLayout, parsePeriodShortcuts, readAppearance } from "../src/icon-settings";
+import { companyDefault, normalizeCompanyDefaults, originDefault, DEFAULT_PERIOD_LIST, DEFAULT_PERIOD_SHORTCUTS, ICON_SIZES, ICON_STYLES, isIconSize, isIconStyle, isWizardLayout, parsePeriodShortcuts, readAppearance } from "../src/icon-settings";
 import { MODULE_ICONS, type ModuleIconDef, paintFor } from "../src/components/ModuleIcon";
 import { ICON_INKS, ICON_PALETTES, MODULE_PALETTE, paletteColors } from "../src/tokens";
 
@@ -90,5 +90,23 @@ describe("icônes illustrées des modules", () => {
     expect(paletteColors("smart")).toEqual(MODULE_PALETTE);
     const def = MODULE_ICONS.reports as ModuleIconDef;
     expect(paintFor(def, "p", "multi", "light", false, "g", [], paletteColors("eclat"))?.fill).toBe(ICON_PALETTES.eclat.red);
+  });
+});
+
+describe("choix par défaut de l'entreprise (clic droit, 07/12/2026)", () => {
+  it("ne garde que les réglages connus avec une valeur proposée", () => {
+    expect(normalizeCompanyDefaults({ iconStyle: "multi", textSize: "l", font: "<script>", autre: "x", __proto__: { iconSize: "s" } })).toEqual({ iconStyle: "multi", textSize: "l" });
+    for (const bad of [null, "multi", [], 3]) expect(normalizeCompanyDefaults(bad)).toEqual({});
+  });
+  it("sans choix de la personne, le choix par défaut de l'entreprise s'applique ; un choix enregistré l'emporte", () => {
+    const defaults = { iconStyle: "multi", textSize: "l", layoutMode: "list" };
+    const a = readAppearance(() => undefined, defaults);
+    expect(a.iconStyle).toBe("multi");
+    expect(a.textSize).toBe("l");
+    expect(a.iconSize).toBe("l");
+    expect(readAppearance((n) => ({ "sc-icon-style": "grad" })[n], defaults).iconStyle).toBe("grad");
+    expect(companyDefault(defaults, "layoutMode")).toBe("list");
+    expect(companyDefault({}, "layoutMode")).toBe("mosaic");
+    expect(originDefault("iconStyle")).toBe("pill");
   });
 });

@@ -102,3 +102,36 @@ test("Menu principal : Mosaïque par défaut, Liste ou Mosaïque au choix dans P
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
   await expect(page.locator("[data-layout=list]")).toBeVisible();
 });
+
+test("clic droit sur une carte de choix : en faire le choix par défaut de l'entreprise, puis revenir à l'origine (décision du 07/12/2026)", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/?ecran=settings&rubrique=personalization");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  const card = (name: string) => page.getByTestId("setting-style").getByRole("radio", { name });
+  await expect(card("E · Pastille douce")).toHaveAttribute("data-default", "true");
+  // Clic droit sur B · Multicolore : menu avec les trois lignes
+  await card("B · Multicolore").click({ button: "right" });
+  const menu = page.getByTestId("default-menu");
+  await expect(menu).toContainText("Style des icônes · B · Multicolore");
+  await expect(page.getByTestId("default-menu-origin")).toHaveAttribute("data-disabled", "");
+  await page.getByTestId("default-menu-set").click();
+  await expect(page.getByText("« B · Multicolore » est le choix par défaut de l'entreprise.")).toBeVisible();
+  await expect(card("B · Multicolore")).toHaveAttribute("data-default", "true");
+  await expect(card("E · Pastille douce")).not.toHaveAttribute("data-default");
+  // Le choix de la personne ne change pas ; le choix par défaut est retenu
+  await expect(card("E · Pastille douce")).toHaveAttribute("aria-checked", "true");
+  await page.reload();
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await expect(card("B · Multicolore")).toHaveAttribute("data-default", "true");
+  // Retour au choix d'origine de Smart Collab
+  await card("B · Multicolore").click({ button: "right" });
+  await expect(page.getByTestId("default-menu-set")).toHaveAttribute("data-disabled", "");
+  await page.getByTestId("default-menu-origin").click();
+  await expect(card("E · Pastille douce")).toHaveAttribute("data-default", "true");
+  // « Choisir pour moi » depuis le menu
+  await card("C · Dégradé doux").click({ button: "right" });
+  await page.getByTestId("default-menu-choose").click();
+  await expect(card("C · Dégradé doux")).toHaveAttribute("aria-checked", "true");
+  expect(errors).toEqual([]);
+});

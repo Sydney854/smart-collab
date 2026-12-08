@@ -8,6 +8,7 @@
 
 import type { CSSProperties } from "react";
 import { ICON_PALETTES, type IconPalette } from "./tokens";
+import { DEFAULT_LAYOUT_MODE, isLayoutMode } from "./components/workspace/state";
 import { DEFAULT_TEXT_SETTINGS, type TextSettings, isContrastLevel, isFontKey, isTextSize, isTextWeight } from "./text-settings";
 
 /** Palettes de marque des icônes (Smart Collab par défaut, décision du 01/12/2026) */
@@ -106,8 +107,57 @@ export type Appearance = TextSettings & {
   weekStart: WeekStart;
 };
 
-/** Lit les réglages (cookies ou autre source), valeurs par défaut sinon. */
-export function readAppearance(get: (name: string) => string | undefined, companyDefaultStyle: IconStyle = DEFAULT_ICON_STYLE): Appearance {
+/**
+ * Choix par défaut de l'entreprise (décision du 07/12/2026) : un clic droit sur une carte de choix de la Personnalisation
+ * permet à l'administrateur d'en faire le choix par défaut de toute l'entreprise. Il s'applique à chaque personne
+ * tant qu'elle n'a rien choisi ; un réglage absent suit la valeur d'origine de l'application.
+ */
+export const COMPANY_DEFAULT_KEYS = ["iconStyle", "iconPalette", "iconSize", "layoutMode", "barPosition", "overviewVeil", "weekStart", "textSize", "textWeight", "font", "contrast"] as const;
+export type CompanyDefaultKey = (typeof COMPANY_DEFAULT_KEYS)[number];
+export type CompanyDefaults = Partial<Record<CompanyDefaultKey, string>>;
+const COMPANY_DEFAULT_RULES: Record<CompanyDefaultKey, [origin: string, valid: (v: unknown) => boolean]> = {
+  iconStyle: [DEFAULT_ICON_STYLE, isIconStyle],
+  iconPalette: [DEFAULT_ICON_PALETTE, isIconPalette],
+  iconSize: [DEFAULT_ICON_SIZE, isIconSize],
+  layoutMode: [DEFAULT_LAYOUT_MODE, isLayoutMode],
+  barPosition: [DEFAULT_BAR_POSITION, isBarPosition],
+  overviewVeil: ["clear", (v) => oneOf(OVERVIEW_VEILS, v)],
+  weekStart: [DEFAULT_WEEK_START, isWeekStart],
+  textSize: [DEFAULT_TEXT_SETTINGS.textSize, isTextSize],
+  textWeight: [DEFAULT_TEXT_SETTINGS.textWeight, isTextWeight],
+  font: [DEFAULT_TEXT_SETTINGS.font, isFontKey],
+  contrast: [DEFAULT_TEXT_SETTINGS.contrast, isContrastLevel],
+};
+export function isCompanyDefaultKey(value: unknown): value is CompanyDefaultKey {
+  return typeof value === "string" && (COMPANY_DEFAULT_KEYS as readonly string[]).includes(value);
+}
+/** La valeur fait-elle partie des choix proposés pour ce réglage ? */
+export function isCompanyDefaultValue(key: CompanyDefaultKey, value: unknown): value is string {
+  return COMPANY_DEFAULT_RULES[key][1](value);
+}
+/** Valeur d'origine de l'application (celle de Smart Collab), pour « Rétablir le défaut d'origine » */
+export function originDefault(key: CompanyDefaultKey): string {
+  return COMPANY_DEFAULT_RULES[key][0];
+}
+/** Garde seulement les réglages connus avec une valeur proposée ; tout le reste est ignoré */
+export function normalizeCompanyDefaults(raw: unknown): CompanyDefaults {
+  const out: CompanyDefaults = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const key of COMPANY_DEFAULT_KEYS) {
+    const v = (raw as Record<string, unknown>)[key];
+    if (Object.hasOwn(raw, key) && isCompanyDefaultValue(key, v)) out[key] = v;
+  }
+  return out;
+}
+/** Choix par défaut en vigueur : celui de l'entreprise, sinon la valeur d'origine */
+export function companyDefault(defaults: CompanyDefaults, key: CompanyDefaultKey): string {
+  return defaults[key] ?? originDefault(key);
+}
+
+/** Lit les réglages (cookies ou autre source), sinon les choix par défaut de l'entreprise, sinon les valeurs d'origine. */
+export function readAppearance(get: (name: string) => string | undefined, defaults: CompanyDefaults = {}): Appearance {
+  const d = normalizeCompanyDefaults(defaults);
+  const def = <T extends string>(key: CompanyDefaultKey) => companyDefault(d, key) as T;
   const style = get(APPEARANCE_COOKIES.iconStyle);
   const palette = get(APPEARANCE_COOKIES.iconPalette);
   const veil = get(APPEARANCE_COOKIES.overviewVeil);
@@ -115,7 +165,7 @@ export function readAppearance(get: (name: string) => string | undefined, compan
   const wizard = get(APPEARANCE_COOKIES.wizardLayout);
   const bar = get(APPEARANCE_COOKIES.barPosition);
   const shortcuts = parsePeriodShortcuts(get(APPEARANCE_COOKIES.periodShortcuts));
-  const def = get(APPEARANCE_COOKIES.periodDefault);
+  const periodDef = get(APPEARANCE_COOKIES.periodDefault);
   const week = get(APPEARANCE_COOKIES.weekStart);
   const size = get(APPEARANCE_COOKIES.textSize);
   const weight = get(APPEARANCE_COOKIES.textWeight);
@@ -123,20 +173,20 @@ export function readAppearance(get: (name: string) => string | undefined, compan
   const contrast = get(APPEARANCE_COOKIES.contrast);
   const auto = get(APPEARANCE_COOKIES.contrastAuto);
   return {
-    textSize: isTextSize(size) ? size : DEFAULT_TEXT_SETTINGS.textSize,
-    textWeight: isTextWeight(weight) ? weight : DEFAULT_TEXT_SETTINGS.textWeight,
-    font: isFontKey(font) ? font : DEFAULT_TEXT_SETTINGS.font,
-    contrast: isContrastLevel(contrast) ? contrast : DEFAULT_TEXT_SETTINGS.contrast,
+    textSize: isTextSize(size) ? size : def("textSize"),
+    textWeight: isTextWeight(weight) ? weight : def("textWeight"),
+    font: isFontKey(font) ? font : def("font"),
+    contrast: isContrastLevel(contrast) ? contrast : def("contrast"),
     contrastAuto: auto === "off" ? "off" : "on",
     periodShortcuts: shortcuts.join(","),
     // Le raccourci par défaut doit faire partie des raccourcis affichés
-    periodDefault: isPeriodShortcut(def) && shortcuts.includes(def) ? def : shortcuts.includes(DEFAULT_PERIOD_DEFAULT) ? DEFAULT_PERIOD_DEFAULT : (shortcuts[0] as PeriodShortcut),
-    weekStart: isWeekStart(week) ? week : DEFAULT_WEEK_START,
-    barPosition: isBarPosition(bar) ? bar : DEFAULT_BAR_POSITION,
-    iconStyle: isIconStyle(style) ? style : companyDefaultStyle,
-    iconPalette: isIconPalette(palette) ? palette : DEFAULT_ICON_PALETTE,
-    overviewVeil: oneOf(OVERVIEW_VEILS, veil) ? veil : "clear",
-    iconSize: isIconSize(iconSz) ? iconSz : DEFAULT_ICON_SIZE,
+    periodDefault: isPeriodShortcut(periodDef) && shortcuts.includes(periodDef) ? periodDef : shortcuts.includes(DEFAULT_PERIOD_DEFAULT) ? DEFAULT_PERIOD_DEFAULT : (shortcuts[0] as PeriodShortcut),
+    weekStart: isWeekStart(week) ? week : def("weekStart"),
+    barPosition: isBarPosition(bar) ? bar : def("barPosition"),
+    iconStyle: isIconStyle(style) ? style : def("iconStyle"),
+    iconPalette: isIconPalette(palette) ? palette : def("iconPalette"),
+    overviewVeil: oneOf(OVERVIEW_VEILS, veil) ? veil : def("overviewVeil"),
+    iconSize: isIconSize(iconSz) ? iconSz : def("iconSize"),
     wizardLayout: isWizardLayout(wizard) ? wizard : DEFAULT_WIZARD_LAYOUT,
   };
 }

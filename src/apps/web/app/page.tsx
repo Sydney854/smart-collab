@@ -1,8 +1,10 @@
-import { DEFAULT_LAYOUT_MODE, isLayoutMode } from "@smart-collab/ui/workspace";
+import { companyDefault } from "@smart-collab/ui/appearance";
+import { type LayoutMode, isLayoutMode } from "@smart-collab/ui/workspace";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Workspace } from "@/components/Workspace";
 import { LAST_SCREEN_COOKIE, lastScreenFor } from "@/lib/first-screen";
+import { loadCompanyDefaults } from "@/lib/appearance-defaults/actions";
 import { LAYOUT_COOKIE } from "@/lib/preferences";
 import { authConfigured, demoWithoutAuth } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -52,13 +54,15 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const layout = store.get(LAYOUT_COOKIE)?.value;
   const account = await currentAccount();
   if (account && !account.configured) redirect("/configuration");
+  // Sans choix de la personne : Liste ou Mosaïque selon le choix par défaut de l'entreprise (Mosaïque à l'origine)
+  const companyLayout = companyDefault(await loadCompanyDefaults(), "layoutMode") as LayoutMode;
   return (
     <Workspace
       account={account}
       // Démonstration sans connexion : tous les écrans ; sinon les droits lus dans la base
       permissions={account ? account.permissions : demoWithoutAuth ? "all" : []}
       installedApps={account ? account.installedApps : demoWithoutAuth ? "all" : []}
-      initialMode={isLayoutMode(layout) ? layout : DEFAULT_LAYOUT_MODE}
+      initialMode={isLayoutMode(layout) ? layout : companyLayout}
       initialScreen={ecran}
       // Sans écran dans l'adresse : première fenêtre de la personne (étape 6), sinon son dernier écran sur cet appareil
       firstScreens={ecran ? undefined : (account?.firstScreens ?? { person: null, roles: [] })}

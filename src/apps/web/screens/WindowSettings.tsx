@@ -79,7 +79,7 @@ export function WindowSettings() {
         <div role="radiogroup" aria-labelledby="set-veil" className="grid grid-cols-2 gap-3 @2xl:grid-cols-3" data-testid="setting-veil">
           {OVERVIEW_VEILS.map((v: OverviewVeil) => (
             // Le dessin montre l'image d'arrière-plan choisie sous le voile, dès qu'il y en a une (décision du 05/12/2026)
-            <Choice key={v} checked={overviewVeil === v} onSelect={() => set("overviewVeil", v)} label={t(`windows.veils.${v}`)} hint={v === "clear" ? t("personalization.default") : undefined}>
+            <Choice key={v} checked={overviewVeil === v} onSelect={() => set("overviewVeil", v)} label={t(`windows.veils.${v}`)} setting="overviewVeil" value={v}>
               <VeilIllustration veil={v} image={bg} />
             </Choice>
           ))}

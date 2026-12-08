@@ -47,12 +47,10 @@ const ratio = (n: number, locale: string) => n.toLocaleString(locale, { minimumF
  */
 export function TextSettings() {
   const t = useTranslations("settings.text");
-  const tp = useTranslations("settings.personalization");
   const { textSize, textWeight, font, contrast, contrastAuto, set } = useAppearance();
   const { mode, accent } = useScTheme();
   const [confirmReset, setConfirmReset] = useState(false);
   const locale = t("locale");
-  const byDefault = tp("default");
   const px = TEXT_SIZES[textSize];
 
   // Contraste obtenu, pour le tableau de l'illustration (mode clair ou sombre en cours)
@@ -155,7 +153,7 @@ export function TextSettings() {
         <Setting id="set-text-size" testId="setting-text-size" title={t("size")} hint={t("sizeHint", { px })}>
           <div role="radiogroup" aria-labelledby="set-text-size" className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @3xl:grid-cols-5">
             {SIZE_KEYS.map((s) => (
-              <Choice key={s} checked={textSize === s} onSelect={() => set("textSize", s)} label={t(`sizes.${s}`)} hint={`${TEXT_SIZES[s]} px${s === DEFAULT_TEXT_SETTINGS.textSize ? ` · ${byDefault}` : ""}`} data={{ "data-value": s }}>
+              <Choice key={s} checked={textSize === s} onSelect={() => set("textSize", s)} label={t(`sizes.${s}`)} hint={`${TEXT_SIZES[s]} px`} setting="textSize" value={s} data={{ "data-value": s }}>
                 <span aria-hidden className="grid h-10 place-items-center font-semibold" style={{ fontSize: `${TEXT_SIZES[s] * 1.5}px` }}>
                   Aa
                 </span>
@@ -167,7 +165,7 @@ export function TextSettings() {
         <Setting id="set-text-weight" testId="setting-text-weight" title={t("weight")} hint={t("weightHint")}>
           <div role="radiogroup" aria-labelledby="set-text-weight" className="grid grid-cols-2 gap-3 @2xl:max-w-xl">
             {TEXT_WEIGHTS.map((w: TextWeight) => (
-              <Choice key={w} checked={textWeight === w} onSelect={() => set("textWeight", w)} label={t(`weights.${w}`)} hint={w === DEFAULT_TEXT_SETTINGS.textWeight ? byDefault : undefined} data={{ "data-value": w }}>
+              <Choice key={w} checked={textWeight === w} onSelect={() => set("textWeight", w)} label={t(`weights.${w}`)} setting="textWeight" value={w} data={{ "data-value": w }}>
                 <span aria-hidden className="text-base" style={{ fontWeight: w === "strong" ? 500 : 400 }}>
                   {t("weightSample")} <b style={{ fontWeight: w === "strong" ? 700 : 600 }}>{t("weightSampleBold")}</b>
                 </span>
@@ -179,7 +177,7 @@ export function TextSettings() {
         <Setting id="set-font" testId="setting-font" title={t("font")} hint={t("fontHint")}>
           <div role="radiogroup" aria-labelledby="set-font" className="grid grid-cols-1 gap-3 @md:grid-cols-2 @3xl:grid-cols-3">
             {FONT_KEYS.map((f: FontKey) => (
-              <Choice key={f} checked={font === f} onSelect={() => set("font", f)} label={FONTS[f][0]} labelStyle={{ fontFamily: fontStack(f) }} hint={`${t(`fonts.${f}`)}${f === DEFAULT_TEXT_SETTINGS.font ? ` · ${byDefault}` : ""}`} data={{ "data-value": f }}>
+              <Choice key={f} checked={font === f} onSelect={() => set("font", f)} label={FONTS[f][0]} labelStyle={{ fontFamily: fontStack(f) }} hint={t(`fonts.${f}`)} setting="font" value={f} data={{ "data-value": f }}>
                 <span aria-hidden className="text-2xl" style={{ fontFamily: fontStack(f) }}>
                   Aa Éé 123
                 </span>
@@ -193,7 +191,7 @@ export function TextSettings() {
             {LEVELS.map((c) => {
               const colors = { ...resolveColors(mode, accent), ...contrastColors(mode, accent, c, false) };
               return (
-                <Choice key={c} checked={contrast === c} onSelect={() => set("contrast", c)} label={t(`contrasts.${c}`)} hint={`${ratio(CONTRASTS[c], locale)} : 1${c === DEFAULT_TEXT_SETTINGS.contrast ? ` · ${byDefault}` : ""}`} data={{ "data-value": c }}>
+                <Choice key={c} checked={contrast === c} onSelect={() => set("contrast", c)} label={t(`contrasts.${c}`)} hint={`${ratio(CONTRASTS[c], locale)} : 1`} setting="contrast" value={c} data={{ "data-value": c }}>
                   <span aria-hidden className="flex w-full flex-col gap-0.5 rounded-lg border-2 p-2 text-left" style={{ background: colors.card, borderColor: colors.line }}>
                     <span className="text-sm font-semibold" style={{ color: colors.ink }}>
                       {t("sample.product")}
