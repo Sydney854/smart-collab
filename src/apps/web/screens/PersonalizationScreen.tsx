@@ -25,12 +25,12 @@ import {
   type WizardLayout,
 } from "@smart-collab/ui";
 import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
-import { ConfirmDialog, hasUnsaved, useLayoutMode, useScreenKey, useScTheme } from "@smart-collab/ui";
+import { ConfirmDialog, hasUnsaved, useBackStep, useLayoutMode, useScreenKey, useScTheme } from "@smart-collab/ui";
 import { SELECTION_COLORS, type SelectionColor } from "@smart-collab/ui/tokens";
 import { LAYOUT_MODES } from "@smart-collab/ui/workspace";
 import { BellRingIcon, CalendarDaysIcon, CheckIcon, MousePointerClickIcon, PaletteIcon, TypeIcon, LayoutGridIcon, ListChecksIcon, ListIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { useCan } from "@/lib/permissions";
 import { EmailSettings } from "./EmailSettings";
 import { Choice } from "./settings/Choice";
@@ -99,12 +99,29 @@ export function PersonalizationScreen() {
   const [pendingSection, setPendingSection] = useState<Section | null>(null);
   const tu = useTranslations("ui.unsaved");
   const go = (s: Section) => (s !== section && hasUnsaved(screenKey) ? setPendingSection(s) : setSection(s));
-  const [chosen, setSection] = useState<Section>(() => {
+  const [chosen, setChosen] = useState<Section>(() => {
     const back = takeSettingsSection();
     return back && (sections as readonly string[]).includes(back) ? (back as Section) : "icons";
   });
   // Rubrique devenue interdite (droit retiré) : retour à la première
   const section = sections.includes(chosen) ? chosen : sections[0];
+  // Rubriques visitées : la flèche de retour de la fenêtre revient à la précédente (demande du 08/12/2026)
+  const visited = useRef<Section[]>([]);
+  const returning = useRef(false);
+  const setSection = (s: Section) => {
+    if (s === section) return;
+    if (!returning.current) visited.current.push(section);
+    returning.current = false;
+    setChosen(s);
+  };
+  useBackStep(() => {
+    let prev = visited.current.pop();
+    while (prev && (prev === section || !sections.includes(prev))) prev = visited.current.pop();
+    if (!prev) return false;
+    returning.current = true;
+    go(prev);
+    return true;
+  }, 1);
   const shortcuts = parsePeriodShortcuts(periodShortcuts);
   // Aperçu de la barre de période : repart du raccourci par défaut chaque fois qu'il change
   const [manual, setManual] = useState<{ from: PeriodShortcut; value: RangeValue } | null>(null);
@@ -318,7 +335,11 @@ export function PersonalizationScreen() {
         </div>
         <ConfirmDialog
           open={pendingSection !== null}
-          onOpenChange={(v) => !v && setPendingSection(null)}
+          onOpenChange={(v) => {
+            if (v) return;
+            returning.current = false;
+            setPendingSection(null);
+          }}
           title={tu("title")}
           description={tu("switch")}
           confirmLabel={tu("switchConfirm")}

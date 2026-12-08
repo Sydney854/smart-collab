@@ -152,7 +152,7 @@ export function EventIconSettings() {
           {/* Autant de cartes par ligne que la place le permet, en fenêtre comme en plein écran : l'aperçu ne déborde jamais */}
           <div role="radiogroup" aria-labelledby="set-ev-style" className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3">
             {EVENT_ICON_STYLES.map((st) => (
-              <Choice key={st} checked={draft.iconStyle === st} onSelect={() => setDraft({ ...draft, iconStyle: st })} label={t(`styles.${st}`)} hint={st === "douce" ? t("default") : undefined} data={{ "data-value": st }}>
+              <Choice key={st} checked={draft.iconStyle === st} onSelect={() => setDraft({ ...draft, iconStyle: st })} label={t(`styles.${st}`)} setting="eventIconStyle" value={st} data={{ "data-value": st }}>
                 <span className="flex max-w-full gap-1.5 pr-4" aria-hidden>
                   {(["succes", "alerte", "echec"] as EventKey[]).map((ev) => (
                     <EventGlyph key={ev} role={EVENTS[ev][1]} icon={eventIcon(draft, ev)} iconStyle={st} colors={preview[EVENTS[ev][1]]} className="size-7 min-w-0 shrink" />

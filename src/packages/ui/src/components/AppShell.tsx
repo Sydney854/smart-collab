@@ -63,6 +63,7 @@ import {
 } from "./ui/sidebar";
 import { LayoutModeContext, OpenScreenContext, ScreenContainerContext } from "./workspace/context";
 import { ScreenKeyContext, hasUnsaved } from "./workspace/unsaved";
+import { stepBack } from "./workspace/back";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { MinimizedBar } from "./workspace/MinimizedBar";
 import { ModeSwitch } from "./workspace/ModeSwitch";
@@ -791,7 +792,8 @@ export function AppShell({
               data-testid="maximized-tools"
               className="absolute top-2 right-3 z-[9999] flex flex-col gap-1.5 rounded-full border bg-card/90 p-1 shadow-card backdrop-blur"
             >
-              <button type="button" title={twin("home")} aria-label={twin("home")} onClick={() => dispatch({ type: "minimizeAll" })}
+              {/* Retour : d'abord en arrière dans l'écran (rubriques), puis l'écran d'accueil (demande du 08/12/2026) */}
+              <button type="button" title={twin("home")} aria-label={twin("home")} data-testid="maximized-back" onClick={() => stepBack(maximizedTop) || dispatch({ type: "minimizeAll" })}
                 className="grid size-8 place-items-center rounded-full bg-primary/15 text-gold-strong outline-none hover:bg-primary/25 focus-visible:ring-2 focus-visible:ring-ring">
                 <ArrowLeftIcon className="size-4" />
               </button>

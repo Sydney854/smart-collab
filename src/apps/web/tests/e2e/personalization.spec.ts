@@ -214,7 +214,34 @@ test("fenêtre étroite : les aperçus des styles d'icônes restent dans leur ca
   await inside("setting-style");
   await nav(page).locator("[data-section=eventIcons]").click();
   await inside("setting-event-icon-style");
-  // Trait : le bord visible du cercle (épaisseur comprise) occupe toute la case, comme une pastille
-  const [box, draw] = await page.locator("[data-testid=setting-event-icon-style] [data-icon-style=trait]").first().evaluate((el) => [el.getBoundingClientRect().width, (el.querySelector("svg") as SVGElement).getBoundingClientRect().width * (22.2 / 24)]);
-  expect(Math.abs(draw - box)).toBeLessThanOrEqual(1);
+  // Trait : le dessin a la même taille que dans les pastilles (demande du 08/12/2026)
+  const drawOf = (st: string) =>
+    page.locator(`[data-testid=setting-event-icon-style] [data-icon-style=${st}]`).first().evaluate((el) => (el.querySelector("svg") as SVGElement).getBoundingClientRect().width);
+  const [trait, douce, plein, carre] = [await drawOf("trait"), await drawOf("douce"), await drawOf("plein"), await drawOf("carre")];
+  for (const other of [douce, plein, carre]) expect(Math.abs(trait - other)).toBeLessThanOrEqual(0.5);
+});
+
+test("icônes d'événements : clic droit sur un style pour en faire le défaut de l'entreprise, repris par « par défaut » (demande du 08/12/2026)", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/?ecran=settings&rubrique=personalization");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByTestId("personalization-nav").locator("[data-section=eventIcons]").click();
+  const card = (v: string) => page.getByTestId("setting-event-icon-style").locator(`[data-value=${v}]`);
+  await expect(card("douce")).toHaveAttribute("data-default", "true");
+  await card("carre").click({ button: "right" });
+  await expect(page.getByTestId("default-menu")).toContainText("Style des icônes d'événements");
+  await expect(page.getByTestId("default-menu-choose")).toContainText("Choisir (puis Enregistrer)");
+  await page.getByTestId("default-menu-set").click();
+  await expect(card("carre")).toHaveAttribute("data-default", "true");
+  await expect(card("douce")).not.toHaveAttribute("data-default");
+  await page.reload();
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByTestId("personalization-nav").locator("[data-section=eventIcons]").click();
+  await expect(card("carre")).toHaveAttribute("data-default", "true");
+  // Retour à l'origine (Pastille douce)
+  await card("carre").click({ button: "right" });
+  await page.getByTestId("default-menu-origin").click();
+  await expect(card("douce")).toHaveAttribute("data-default", "true");
+  expect(errors).toEqual([]);
 });

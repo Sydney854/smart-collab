@@ -9,6 +9,7 @@
 import type { CSSProperties } from "react";
 import { DEFAULT_SELECTION, ICON_PALETTES, type IconPalette, type SelectionColor, isSelectionColor } from "./tokens";
 import { DEFAULT_LAYOUT_MODE, isLayoutMode } from "./components/workspace/state";
+import { EVENT_ICON_STYLES } from "./events";
 import { DEFAULT_TEXT_SETTINGS, type TextSettings, isContrastLevel, isFontKey, isTextSize, isTextWeight } from "./text-settings";
 
 /** Palettes de marque des icônes (Smart Collab par défaut, décision du 01/12/2026) */
@@ -114,7 +115,7 @@ export type Appearance = TextSettings & {
  * permet à l'administrateur d'en faire le choix par défaut de toute l'entreprise. Il s'applique à chaque personne
  * tant qu'elle n'a rien choisi ; un réglage absent suit la valeur d'origine de l'application.
  */
-export const COMPANY_DEFAULT_KEYS = ["iconStyle", "iconPalette", "iconSize", "layoutMode", "barPosition", "overviewVeil", "weekStart", "textSize", "textWeight", "font", "contrast", "selection"] as const;
+export const COMPANY_DEFAULT_KEYS = ["iconStyle", "iconPalette", "iconSize", "layoutMode", "barPosition", "overviewVeil", "weekStart", "textSize", "textWeight", "font", "contrast", "selection", "eventIconStyle"] as const;
 export type CompanyDefaultKey = (typeof COMPANY_DEFAULT_KEYS)[number];
 export type CompanyDefaults = Partial<Record<CompanyDefaultKey, string>>;
 const COMPANY_DEFAULT_RULES: Record<CompanyDefaultKey, [origin: string, valid: (v: unknown) => boolean]> = {
@@ -130,6 +131,8 @@ const COMPANY_DEFAULT_RULES: Record<CompanyDefaultKey, [origin: string, valid: (
   font: [DEFAULT_TEXT_SETTINGS.font, isFontKey],
   contrast: [DEFAULT_TEXT_SETTINGS.contrast, isContrastLevel],
   selection: [DEFAULT_SELECTION, isSelectionColor],
+  // Style des icônes d'événements (clic droit, demande du 08/12/2026) : repris par « Revenir aux réglages par défaut »
+  eventIconStyle: ["douce", (v) => oneOf(EVENT_ICON_STYLES, v)],
 };
 export function isCompanyDefaultKey(value: unknown): value is CompanyDefaultKey {
   return typeof value === "string" && (COMPANY_DEFAULT_KEYS as readonly string[]).includes(value);

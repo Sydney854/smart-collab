@@ -29,10 +29,10 @@ export async function loadAuditLog(from: string, to: string): Promise<AuditData 
   const { data: claimsData } = await supabase.auth.getClaims();
   const tenant = (claimsData?.claims as { tenant_id?: string } | undefined)?.tenant_id;
   if (!tenant) return null;
-  const { data: mine } = await supabase.rpc("my_permissions");
-  if (!((mine as string[] | null) ?? []).includes("core.audit.view")) return null;
-
-  const [audit, access, members, roles, apps, invitations, perms, company, userRoles, auditRoles] = await Promise.all([
+  // Droit core.audit.view vérifié par la base dans la même vague de lectures (rapidité, 08/12/2026) :
+  // audit_access refuse sans le droit, et la règle RLS d'audit_log ne rend alors aucune ligne
+  const [mine, audit, access, members, roles, apps, invitations, perms, company, userRoles, auditRoles] = await Promise.all([
+    supabase.rpc("my_permissions"),
     supabase
       .from("audit_log")
       .select("id, occurred_at, user_id, app_id, action, entity, entity_id, old_value, new_value, reason, severity, actor_roles")
@@ -52,7 +52,7 @@ export async function loadAuditLog(from: string, to: string): Promise<AuditData 
     supabase.from("user_roles").select("user_id, role_id").eq("tenant_id", tenant),
     supabase.from("role_permissions").select("roles(code)").eq("tenant_id", tenant).eq("permission", "core.audit.view"),
   ]);
-  if (audit.error || access.error) return null;
+  if (audit.error || access.error || !(mine.data as string[] | null)?.includes("core.audit.view")) return null;
 
   // Noms lisibles : personnes, profils, applications, invitations, droits (ce que la base laisse voir)
   const people = new Map<string, { name: string; email: string }>();

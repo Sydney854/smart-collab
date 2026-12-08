@@ -79,7 +79,8 @@ function DefaultMenu({ setting, value, label, isDefault, onSelect }: { setting: 
       <ContextMenuSeparator />
       <ContextMenuItem onSelect={onSelect} data-testid="default-menu-choose">
         <CheckIcon />
-        {t("choose")}
+        {/* Style des icônes d'événements : réglage de l'entreprise, choisi puis enregistré (pas un choix personnel) */}
+        {t(setting === "eventIconStyle" ? "chooseDraft" : "choose")}
       </ContextMenuItem>
       {manage ? (
         <>

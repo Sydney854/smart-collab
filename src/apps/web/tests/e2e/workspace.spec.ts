@@ -106,7 +106,7 @@ test("Mosaïque : une tuile ouvre une fenêtre qu'on réduit, restaure, agrandit
     await restore(page, "sales");
     await expect(win(page, "sales")).toHaveAttribute("data-maximized", "true");
     // Retour à l'écran d'accueil : toutes les fenêtres se replient
-    await page.getByTestId("maximized-tools").getByRole("button", { name: "Retour à l'écran d'accueil" }).click();
+    await page.getByTestId("maximized-tools").getByTestId("maximized-back").click();
     await expect(win(page, "sales")).toHaveCount(0);
     await expect(tile(page, "sales")).toBeVisible();
     await restore(page, "sales");
@@ -407,4 +407,28 @@ test("la palette ne propose que les couleurs ; le clair / sombre a son bouton", 
   // Même couleur que Personnalisation → Couleur principale (fusion du 08/12/2026) : 6 couleurs, Vert choisi par défaut
   await expect(page.getByRole("menu").getByRole("radio")).toHaveCount(6);
   await expect(page.getByRole("radio", { name: "Vert", exact: true })).toHaveAttribute("aria-checked", "true");
+});
+
+test("fenêtre agrandie : la flèche de retour revient d'abord en arrière dans Paramètres, puis réduit (demande du 08/12)", async ({ page, context, isMobile }) => {
+  test.skip(isMobile, "ordinateur seulement (barre de la fenêtre agrandie)");
+  // Mode Mosaïque : les écrans s'ouvrent en fenêtres, qu'on peut agrandir
+  await context.addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
+  await page.goto("/?ecran=settings");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await win(page, "settings").getByRole("button", { name: "Agrandir Paramètres" }).click();
+  await page.getByTestId("settings-menu").getByRole("button", { name: /^Personnalisation/ }).click();
+  const nav = page.getByTestId("personalization-nav");
+  await nav.locator("[data-section=text]").click();
+  await nav.locator("[data-section=selection]").click();
+  const back = page.getByTestId("maximized-back");
+  await back.click();
+  await expect(page.getByTestId("personalization-content")).toHaveAttribute("data-section", "text");
+  await back.click();
+  await expect(page.getByTestId("personalization-content")).toHaveAttribute("data-section", "icons");
+  await back.click();
+  await expect(page.getByTestId("settings-menu")).toBeVisible();
+  await expect(win(page, "settings")).toBeVisible();
+  // Plus d'étape en arrière : la fenêtre se réduit
+  await back.click();
+  await expect(win(page, "settings")).toHaveCount(0);
 });

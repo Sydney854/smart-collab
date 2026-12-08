@@ -4,10 +4,13 @@ import {
   CONTRASTS,
   DEFAULT_EVENT_THEME,
   EVENT_ROLES,
+  type EventIconStyle,
+  companyDefault,
   type EventRole,
   type EventTheme,
   effectiveEventColor,
   useAppearance,
+  useCompanyDefaults,
   useEventTheme,
   useScTheme,
   useUnsavedChanges,
@@ -24,6 +27,8 @@ import { saveEventTheme } from "@/lib/events/actions";
 export function useEventDraft() {
   const t = useTranslations("settings.events");
   const current = useEventTheme();
+  // Style choisi par clic droit comme choix par défaut de l'entreprise (08/12/2026)
+  const { defaults } = useCompanyDefaults();
   const { contrast, contrastAuto } = useAppearance();
   const { mode } = useScTheme();
   const saved: EventTheme = { colors: current.colors, iconStyle: current.iconStyle, icons: current.icons, iconsLinked: current.iconsLinked, iconColors: current.iconColors };
@@ -53,5 +58,5 @@ export function useEventDraft() {
     toast.success(r.demo ? t("savedDemo") : t("saved"));
   };
 
-  return { draft, setDraft, dirty, busy, save, reset: () => setDraft(DEFAULT_EVENT_THEME), discard: () => setDraft(saved), preview, mode, contrast, auto, min };
+  return { draft, setDraft, dirty, busy, save, reset: () => setDraft({ ...DEFAULT_EVENT_THEME, iconStyle: companyDefault(defaults, "eventIconStyle") as EventIconStyle }), discard: () => setDraft(saved), preview, mode, contrast, auto, min };
 }

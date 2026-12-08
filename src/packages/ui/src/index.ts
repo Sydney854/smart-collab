@@ -27,6 +27,7 @@ export * from "./components/Toast";
 export * from "./components/workspace/state";
 export * from "./components/workspace/context";
 export * from "./components/workspace/unsaved";
+export * from "./components/workspace/back";
 export type { ScreenDef } from "./components/workspace/types";
 // Icônes illustrées des modules et réglages d'apparence
 export * from "./components/ModuleIcon";

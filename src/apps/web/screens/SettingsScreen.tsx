@@ -1,6 +1,6 @@
 "use client";
 
-import { ConfirmDialog, hasUnsaved, useScreenKey } from "@smart-collab/ui";
+import { ConfirmDialog, hasUnsaved, useBackStep, useScreenKey } from "@smart-collab/ui";
 import { ArrowLeftIcon, ChevronRightIcon, PaletteIcon, ScrollTextIcon, ShieldCheckIcon, UsersIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -67,6 +67,12 @@ export function SettingsScreen() {
   // Changer de rubrique ou revenir au menu : confirmation s'il reste des modifications non enregistrées (décision E3)
   const goSafely = (to: SettingsPage | null) => (to !== page && hasUnsaved(screenKey) ? setLeaving({ to }) : go(to));
   const back = () => goSafely(null);
+  // Flèche de retour de la fenêtre : d'une rubrique vers le menu de Paramètres, avant de réduire (demande du 08/12/2026)
+  useBackStep(() => {
+    if (!page) return false;
+    back();
+    return true;
+  }, 0);
   // Rubrique demandée de l'extérieur (adresse directe, recherche, action rapide)
   // (demande faite avant l'ouverture de la fenêtre, puis chaque nouvelle demande)
   const goSafelyRef = useRef(goSafely);

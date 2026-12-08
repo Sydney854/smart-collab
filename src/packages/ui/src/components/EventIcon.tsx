@@ -57,9 +57,8 @@ export function EventGlyph({ role, icon, iconStyle, className = "size-6", label,
       className={cn(
         // Taille donnée par className (size-…) ; le dessin occupe 64 % d'une pastille (une marge en % suivrait la largeur du parent)
         "inline-grid shrink-0 place-items-center",
-        // Trait : le cercle Lucide, épaisseur comprise, n'occupe que 22,2/24 de sa case ; agrandi à 108 % pour que son bord
-        // visible ait la même taille que les pastilles (08/12/2026)
-        iconStyle === "trait" ? "[&>svg]:size-[108%]" : "[&>svg]:size-[64%]",
+        // Trait : même taille de dessin que dans les pastilles, 64 % de la case, sans fond (demande du 08/12/2026)
+        "[&>svg]:size-[64%]",
         iconStyle === "carre" ? "rounded-[26%]" : "rounded-full",
         className,
       )}
