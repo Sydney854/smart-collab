@@ -119,7 +119,7 @@ export function StoreLive({ initial }: { initial: StoreData }) {
     ) : null;
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6" data-testid="store-live">
+    <div className="sc-page flex flex-col gap-6" data-testid="store-live">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>

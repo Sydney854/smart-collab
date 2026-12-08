@@ -144,14 +144,14 @@ export function RolesScreen() {
 
   if (data === undefined)
     return (
-      <div className="mx-auto flex max-w-7xl flex-col gap-3" aria-busy>
+      <div className="sc-page flex flex-col gap-3" aria-busy>
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-64 w-full" />
       </div>
     );
   if (data === null)
     return (
-      <div className="mx-auto flex max-w-6xl flex-col gap-5">
+      <div className="sc-page flex flex-col gap-5">
         <h1 className="text-2xl font-semibold tracking-tight">{t("rolesTitle")}</h1>
         <EmptyState description={t("signedOutOnly")} />
       </div>
@@ -169,7 +169,7 @@ export function RolesScreen() {
   const membersOf = (r: Role) => data.members.filter((m) => m.isActive && m.roleIds.includes(r.id)).length;
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-5" data-testid="roles-screen">
+    <div className="sc-page flex flex-col gap-5" data-testid="roles-screen">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{t("rolesTitle")}</h1>

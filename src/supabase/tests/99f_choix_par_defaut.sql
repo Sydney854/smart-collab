@@ -9,11 +9,15 @@ begin
   assert public.appearance_defaults() is null, 'Choix par défaut présents avant tout changement';
   perform public.set_appearance_default('iconStyle', 'multi');
   perform public.set_appearance_default('textSize', 'l');
+  -- Couleur de sélection (08/12/2026) : réglage accepté, puis retiré
+  perform public.set_appearance_default('selection', 'blue');
+  assert public.appearance_defaults() ->> 'selection' = 'blue', 'Couleur de sélection non enregistrée';
+  perform public.set_appearance_default('selection', null);
   assert public.appearance_defaults() = '{"iconStyle":"multi","textSize":"l"}'::jsonb, 'Choix par défaut mal enregistrés';
   -- Retour à la valeur d'origine pour un seul réglage
   perform public.set_appearance_default('iconStyle', null);
   assert public.appearance_defaults() = '{"textSize":"l"}'::jsonb, 'Retour à l''origine non appliqué';
-  assert (select count(*) from public.audit_log where entity = 'appearance_defaults') = 3, 'Changement non tracé';
+  assert (select count(*) from public.audit_log where entity = 'appearance_defaults') = 5, 'Changement non tracé';
   assert (select new_value from public.audit_log where entity = 'appearance_defaults' and entity_id = 'textSize') = '{"textSize":"l"}'::jsonb, 'Trace incomplète';
   begin perform public.set_appearance_default('autre', 'x'); assert false, 'Réglage inconnu accepté';
   exception when check_violation then null; end;

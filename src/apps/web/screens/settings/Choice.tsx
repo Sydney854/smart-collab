@@ -35,10 +35,10 @@ export function Choice({ checked, onSelect, label, hint, children, data, labelSt
       onClick={onSelect}
       {...data}
       data-default={isDefault || undefined}
-      className="relative flex min-w-0 flex-col items-center gap-2 rounded-xl border-2 bg-card p-2.5 text-center text-sm font-medium outline-none transition hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-primary aria-checked:bg-primary/5 data-[state=open]:border-dashed data-[state=open]:border-primary"
+      className="relative flex min-w-0 flex-col items-center gap-2 rounded-xl border-2 bg-card p-2.5 text-center text-sm font-medium outline-none transition hover:border-selection/60 focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-selection aria-checked:bg-selection/5 data-[state=open]:border-dashed data-[state=open]:border-selection"
     >
       {checked && (
-        <span className="absolute top-2 right-2 z-10 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground">
+        <span className="absolute top-2 right-2 z-10 grid size-5 place-items-center rounded-full bg-selection text-selection-foreground">
           <CheckIcon className="size-3" aria-hidden />
         </span>
       )}

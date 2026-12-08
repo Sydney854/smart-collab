@@ -45,14 +45,14 @@ export function PeopleScreen() {
 
   if (data === undefined)
     return (
-      <div className="mx-auto flex max-w-6xl flex-col gap-3" aria-busy>
+      <div className="sc-page flex flex-col gap-3" aria-busy>
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-48 w-full" />
       </div>
     );
   if (data === null)
     return (
-      <div className="mx-auto flex max-w-6xl flex-col gap-5">
+      <div className="sc-page flex flex-col gap-5">
         <h1 className="text-2xl font-semibold tracking-tight">{t("peopleTitle")}</h1>
         <EmptyState description={t("signedOutOnly")} />
       </div>
@@ -94,7 +94,7 @@ export function PeopleScreen() {
   const invitableRoles = data.roles.filter((r) => r.isActive && (r.code !== "admin" || can("core.roles.manage")));
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-5" data-testid="people-screen">
+    <div className="sc-page flex flex-col gap-5" data-testid="people-screen">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{t("peopleTitle")}</h1>

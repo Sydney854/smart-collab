@@ -511,6 +511,17 @@
     "appearanceHint": "These settings are kept in this browser; they will move to your profile with sign-in (lot 1).",
     "iconStyle": "Module icon style",
     "iconStyleHint": "Menu mosaic, App Store and setup wizard. The default style is set by the company.",
+    "selection": "Selection colour",
+    "selectionHint": "The colour that shows what is chosen: card border and tick, current section and menu item, ticked boxes, switches, active tab. Right-click a colour to make it the company default.",
+    "selectionColors": {
+      "green": "Green",
+      "gold": "Gold",
+      "blue": "Blue",
+      "teal": "Teal",
+      "purple": "Purple",
+      "coral": "Coral"
+    },
+    "selectionPreview": "Preview",
     "styles": {
       "trait": "Current (outline)",
       "bi": "A · Flat two-tone",
@@ -652,6 +663,7 @@
       "names": {
         "icons": "Icons",
         "text": "Text",
+        "selection": "Selection colour",
         "eventColors": "Event colours",
         "eventIcons": "Event icons",
         "bars": "Menu and bars",
@@ -663,6 +675,7 @@
       "hints": {
         "icons": "Module tiles: menu mosaic, App Store and wizard.",
         "text": "Text size, weight, font and contrast, for you.",
+        "selection": "The colour of what is chosen, everywhere in the app.",
         "eventColors": "One colour per message type, for the whole company.",
         "eventIcons": "The style and icon of each event, for the whole company.",
         "bars": "In List and Mosaic mode alike.",
@@ -1094,7 +1107,8 @@
         "textSize": "Text size",
         "textWeight": "Text weight",
         "font": "Font",
-        "contrast": "Contrast"
+        "contrast": "Contrast",
+        "selection": "Selection colour"
       }
     }
   },

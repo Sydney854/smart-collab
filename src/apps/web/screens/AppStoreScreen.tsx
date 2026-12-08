@@ -35,7 +35,7 @@ export function AppStoreScreen() {
   // Chargement : cartes en squelettes (fiche core.apps, états)
   if (live === undefined)
     return (
-      <div className="mx-auto grid max-w-7xl gap-3 @xl:grid-cols-2 @4xl:grid-cols-3" data-testid="store-loading" aria-busy>
+      <div className="sc-page grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3" data-testid="store-loading" aria-busy>
         {Array.from({ length: 6 }, (_, i) => (
           <Skeleton key={i} className="h-44 rounded-2xl" />
         ))}
@@ -67,7 +67,7 @@ function AppStoreDemo() {
   const [installed, setInstalled] = useState(() => new Set(CATALOG.filter((m) => m.installed).map((m) => m.key)));
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6">
+    <div className="sc-page flex flex-col gap-6">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="mt-1 text-muted-foreground">{t("subtitle")}</p>

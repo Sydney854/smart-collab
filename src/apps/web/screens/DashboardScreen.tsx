@@ -168,7 +168,7 @@ function DashboardDemo() {
 
   return (
     <>
-      <div className="mx-auto flex max-w-7xl flex-col gap-6">
+      <div className="sc-page flex flex-col gap-6">
         {/* Période en petit, à droite du titre (demande du 30/11/2026) */}
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>

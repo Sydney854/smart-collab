@@ -186,6 +186,34 @@ export const ACCENT_PRESETS = {
 export type AccentPreset = keyof typeof ACCENT_PRESETS;
 export const DEFAULT_ACCENT: AccentPreset = "gold";
 
+/**
+ * Couleur de sélection (décision du 08/12/2026) : bordure et coche des cartes choisies, rubrique et élément du menu
+ * en cours, interrupteurs, cases cochées, onglet actif… Réglable dans Paramètres → Personnalisation, vert par défaut ;
+ * l'administrateur peut en faire le choix par défaut de l'entreprise (clic droit).
+ */
+export const SELECTION_COLORS = {
+  green: { color: "#16a34a", on: "#ffffff" },
+  gold: { color: "#d9a441", on: "#16233a" },
+  blue: { color: "#2563eb", on: "#ffffff" },
+  teal: { color: "#0d9488", on: "#ffffff" },
+  purple: { color: "#7c3aed", on: "#ffffff" },
+  coral: { color: "#e2674a", on: "#ffffff" },
+} as const;
+export type SelectionColor = keyof typeof SELECTION_COLORS;
+export const DEFAULT_SELECTION: SelectionColor = "green";
+export function isSelectionColor(value: unknown): value is SelectionColor {
+  return typeof value === "string" && Object.hasOwn(SELECTION_COLORS, value);
+}
+/** Variables CSS de la couleur de sélection : choisie par l'attribut data-selection sur <html> */
+export function selectionCss(): string {
+  return (Object.keys(SELECTION_COLORS) as SelectionColor[])
+    .map((k) => {
+      const sel = k === DEFAULT_SELECTION ? `:root, :root[data-selection="${k}"]` : `:root[data-selection="${k}"]`;
+      return `${sel} { --sc-selection: ${SELECTION_COLORS[k].color}; --sc-on-selection: ${SELECTION_COLORS[k].on}; }`;
+    })
+    .join("\n");
+}
+
 export const shape = {
   fontFamily:
     "'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
@@ -242,6 +270,7 @@ export function cssVariables(accent: AccentPreset = DEFAULT_ACCENT): string {
     block(":root", { ...common, ...prefixed(resolveColors("light", accent)), ...semantic, "sc-accent-text": "var(--sc-accent-strong)" }),
     block(':root[data-theme="dark"]', { ...prefixed(resolveColors("dark", accent)), "sc-accent-text": "var(--sc-accent-strong)" }),
     ':root { color-scheme: light; }\n:root[data-theme="dark"] { color-scheme: dark; }',
+    selectionCss(),
   ].join("\n");
 }
 

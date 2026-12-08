@@ -65,7 +65,7 @@ export function EventIconSettings() {
   const library = EVENT_ICON_KEYS.filter((k) => (cat === "all" || EVENT_ICONS[k] === cat) && (!q || norm(t(`icons.${k}`)).includes(q) || k.includes(q)));
   const events = EVENT_KEYS.filter((k) => group === "all" || EVENTS[k][0] === group);
   const selRole = EVENTS[selected][1];
-  const chip = "rounded-full border px-2.5 py-1 text-xs font-medium outline-none hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-primary/10";
+  const chip = "rounded-full border px-2.5 py-1 text-xs font-medium outline-none hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-selection aria-pressed:bg-selection/10";
 
   // En plein écran (téléphone) la grille prend toute la hauteur restante (07/12/2026)
   const libraryPanel = (full: boolean) => (
@@ -104,7 +104,7 @@ export function EventIconSettings() {
                     aria-checked={on}
                     data-icon={k}
                     onClick={() => pick(k)}
-                    className="flex flex-col items-center gap-1 rounded-lg border bg-card p-2 text-center text-xs outline-none hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-primary aria-checked:bg-primary/10"
+                    className="flex flex-col items-center gap-1 rounded-lg border bg-card p-2 text-center text-xs outline-none hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-selection aria-checked:bg-selection/10"
                   >
                     <Icon className="size-5" style={{ color: preview[selRole].icon }} aria-hidden />
                     <span className="leading-tight">{t(`icons.${k}`)}</span>
@@ -182,7 +182,7 @@ export function EventIconSettings() {
                   setSelected(ev);
                   if (phone) setLibOpen(true);
                 }}
-                className="flex items-center gap-2 rounded-lg border bg-card px-2.5 py-2 text-left text-sm outline-none hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-primary aria-checked:bg-primary/5"
+                className="flex items-center gap-2 rounded-lg border bg-card px-2.5 py-2 text-left text-sm outline-none hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-selection aria-checked:bg-selection/5"
               >
                 {glyph(ev, "size-5")}
                 <span className="min-w-0 flex-1">{t(`list.${ev}`)}</span>

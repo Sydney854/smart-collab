@@ -15,6 +15,7 @@ import {
   type CompanyDefaults,
 } from "./icon-settings";
 import { DEFAULT_TEXT_SETTINGS } from "./text-settings";
+import { DEFAULT_SELECTION } from "./tokens";
 
 export type AppearanceValue = Appearance & { set: <K extends keyof Appearance>(key: K, value: Appearance[K]) => void };
 
@@ -26,6 +27,7 @@ export const AppearanceContext = createContext<AppearanceValue>({
   iconSize: DEFAULT_ICON_SIZE,
   wizardLayout: DEFAULT_WIZARD_LAYOUT,
   barPosition: DEFAULT_BAR_POSITION,
+  selection: DEFAULT_SELECTION,
   periodShortcuts: DEFAULT_PERIOD_SHORTCUTS,
   periodDefault: DEFAULT_PERIOD_DEFAULT,
   weekStart: DEFAULT_WEEK_START,

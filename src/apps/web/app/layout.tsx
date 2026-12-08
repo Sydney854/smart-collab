@@ -44,7 +44,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const events = await loadEventTheme();
 
   return (
-    <html lang={locale} data-theme={mode} {...textAttributes(appearance)} suppressHydrationWarning>
+    <html lang={locale} data-theme={mode} data-selection={appearance.selection} {...textAttributes(appearance)} suppressHydrationWarning>
       <head>
         {/* Variables CSS des jetons : rendues côté serveur, donc aucun « flash » de thème */}
         <style id="sc-tokens" dangerouslySetInnerHTML={{ __html: cssVariables(accent) }} />

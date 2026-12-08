@@ -303,7 +303,7 @@ export function SetupWizard({
                 setPeople(people.map((p) => ({ ...p, role: "" })));
                 setDomainMsg(t("domain.changed"));
               }}
-              className="flex min-w-0 flex-col gap-2 rounded-2xl border-2 bg-card p-4 text-left outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-primary aria-checked:bg-primary/5"
+              className="flex min-w-0 flex-col gap-2 rounded-2xl border-2 bg-card p-4 text-left outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-selection aria-checked:bg-selection/5"
             >
               <span className="grid size-12 place-items-center rounded-xl border bg-card shadow-card">
                 <ModuleIcon module={DOMAIN_ICONS[d]} iconStyle={iconStyle} className="size-8" />
@@ -373,8 +373,8 @@ export function SetupWizard({
       );
     return (
       <div key={a.id} data-app={a.id} data-on={on} {...props}
-        className="relative flex min-w-0 cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-border/60 bg-muted/40 px-2.5 pt-5 pb-3 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring data-[on=true]:border-primary/60 data-[on=true]:bg-primary/5 aria-disabled:cursor-default">
-        <span aria-hidden data-on={on} className="absolute top-2 right-2 grid size-5 place-items-center rounded-full border-2 bg-card text-primary-foreground data-[on=true]:border-primary data-[on=true]:bg-primary">
+        className="relative flex min-w-0 cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-border/60 bg-muted/40 px-2.5 pt-5 pb-3 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring data-[on=true]:border-selection/60 data-[on=true]:bg-selection/5 aria-disabled:cursor-default">
+        <span aria-hidden data-on={on} className="absolute top-2 right-2 grid size-5 place-items-center rounded-full border-2 bg-card text-primary-foreground data-[on=true]:border-selection data-[on=true]:bg-selection">
           {on && <CheckIcon className="size-3" strokeWidth={3} />}
         </span>
         <span className="grid size-[var(--sc-icon-box)] place-items-center rounded-[22%] border bg-card shadow-card">{icon}</span>

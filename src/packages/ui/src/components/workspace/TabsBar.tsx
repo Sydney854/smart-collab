@@ -38,7 +38,7 @@ export function TabsBar({
           data-tab={item.key}
           data-active={item.active}
           data-minimized={item.minimized}
-          className="flex h-8 max-w-56 shrink-0 items-center rounded-lg border bg-background text-sm shadow-card hover:border-primary data-[active=true]:border-primary data-[active=true]:bg-primary/10 data-[active=true]:font-medium max-sm:h-11"
+          className="flex h-8 max-w-56 shrink-0 items-center rounded-lg border bg-background text-sm shadow-card hover:border-primary data-[active=true]:border-selection data-[active=true]:bg-selection/10 data-[active=true]:font-medium max-sm:h-11"
         >
           <button
             type="button"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CASCADE_STEP, MAX_OPEN, MIN_VISIBLE, canOpen, cascadeRect, clampRect, initialWorkspace, workspaceReducer } from "../src/components/workspace/state";
+import { MAX_OPEN, MIN_VISIBLE, canOpen, cascadeRect, clampRect, initialWorkspace, workspaceReducer } from "../src/components/workspace/state";
 
 const desk = { w: 1200, h: 800 };
 const openAll = (keys: string[], mode: "list" | "mosaic" = "mosaic") =>
@@ -55,8 +55,8 @@ describe("cadre à 2 modes", () => {
     expect(first.w).toBe(Math.round(desk.w * 0.7));
     expect(first.h).toBe(Math.round(desk.h * 0.8));
     // Centre de la fenêtre proche du centre du bureau
-    expect(Math.abs(first.x + first.w / 2 - desk.w / 2)).toBeLessThanOrEqual(CASCADE_STEP.x);
-    expect(Math.abs(first.y + first.h / 2 - desk.h / 2)).toBeLessThanOrEqual(CASCADE_STEP.y);
+    expect(Math.abs(first.x + first.w / 2 - desk.w / 2)).toBeLessThanOrEqual(1);
+    expect(Math.abs(first.y + first.h / 2 - desk.h / 2)).toBeLessThanOrEqual(1);
     const second = cascadeRect(1, desk);
     expect(second.x - first.x).toBeGreaterThan(10);
     expect(second.y - first.y).toBeGreaterThan(10);

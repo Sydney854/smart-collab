@@ -64,6 +64,8 @@ describe("icônes illustrées des modules", () => {
       font: "inter",
       contrast: "std",
       contrastAuto: "on",
+      // Couleur de sélection (08/12/2026) : vert par défaut
+      selection: "green",
     });
     // Pastille douce rétablie et choisie par défaut (décision T4 du 06/12/2026) ; un choix enregistré est gardé ; palettes : liste fermée
     expect(isIconStyle("pill")).toBe(true);

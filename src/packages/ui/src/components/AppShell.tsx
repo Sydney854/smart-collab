@@ -24,7 +24,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useReducer, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useAppearance } from "../appearance";
 import { useScTheme } from "../context";
@@ -68,7 +68,7 @@ import { MinimizedBar } from "./workspace/MinimizedBar";
 import { ModeSwitch } from "./workspace/ModeSwitch";
 import { MosaicTiles } from "./workspace/MosaicTiles";
 import { ScreenWindow } from "./workspace/ScreenWindow";
-import { type LayoutMode, MAX_OPEN, canOpen, initialWorkspace, workspaceReducer } from "./workspace/state";
+import { type LayoutMode, MAX_OPEN, canOpen, cascadeRect, initialWorkspace, workspaceReducer } from "./workspace/state";
 import { isTyping, screenForLetter, shortcutFor } from "./workspace/keyboard";
 
 /** Délai entre le relâchement d'Alt et l'ouverture de la fenêtre choisie : immédiat (décision du 02/12/2026, tour 2) */
@@ -230,7 +230,7 @@ function AppNav({ screens, current, onOpen }: { screens: ScreenDef[]; current: s
               tooltip={s.label}
               isActive={s.key === current}
               // Écran actif en or, comme dans le prototype
-              className="data-[active=true]:bg-sidebar-primary data-[active=true]:font-medium data-[active=true]:text-sidebar-primary-foreground"
+              className="data-[active=true]:bg-selection data-[active=true]:font-medium data-[active=true]:text-selection-foreground"
               onClick={() => {
                 onOpen(s.key);
                 if (isMobile) setOpenMobile(false);
@@ -310,6 +310,14 @@ export function AppShell({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, au premier affichage
   }, []);
   const desktopRef = useRef<HTMLDivElement>(null);
+  // Fenêtre ouverte par défaut (Mosaïque) : centrée sur le bureau réel, mesuré au premier affichage (décision du 08/12/2026)
+  useLayoutEffect(() => {
+    const desk = desktopRef.current;
+    const first = state.open[0];
+    if (!desk || state.mode !== "mosaic" || state.open.length !== 1 || first.maximized) return;
+    dispatch({ type: "place", key: first.key, rect: cascadeRect(0, { w: desk.clientWidth, h: desk.clientHeight }) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, au premier affichage
+  }, []);
   const screen = (key: string | null) => screens.find((s) => s.key === key);
   // Modifications non enregistrées (décision du 05/12/2026, E3) : fermer l'écran demande confirmation
   const [pendingClose, setPendingClose] = useState<string | null>(null);

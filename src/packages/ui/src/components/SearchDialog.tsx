@@ -211,7 +211,7 @@ function SearchPanel({
                     type="button"
                     aria-pressed={scope === s.key}
                     onClick={() => setScope(scope === s.key ? null : s.key)}
-                    className="rounded-lg border px-2.5 py-1 text-sm font-medium outline-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:text-gold-strong"
+                    className="rounded-lg border px-2.5 py-1 text-sm font-medium outline-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-selection aria-pressed:bg-selection/15 aria-pressed:text-selection"
                   >
                     {s.label}
                   </button>

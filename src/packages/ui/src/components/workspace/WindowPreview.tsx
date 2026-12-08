@@ -76,7 +76,7 @@ export function WindowPreview({
         )}
       </span>
       <span
-        className="relative block overflow-hidden rounded-lg border-2 border-transparent bg-background text-foreground shadow-lg group-hover:border-primary group-aria-selected:border-primary group-aria-selected:ring-4 group-aria-selected:ring-primary/40"
+        className="relative block overflow-hidden rounded-lg border-2 border-transparent bg-background text-foreground shadow-lg group-hover:border-primary group-aria-selected:border-selection group-aria-selected:ring-4 group-aria-selected:ring-selection/40"
         style={{ height: Math.round(VH * scale) }}
       >
         <span inert aria-hidden className="pointer-events-none absolute top-0 left-0 block origin-top-left p-6" style={{ width: VW, height: VH, transform: `scale(${scale})` }}>

@@ -85,7 +85,7 @@ export function SettingsScreen() {
   if (current) {
     return (
       <div ref={top} className="flex flex-col gap-4" data-testid="settings-page" data-page={current.key}>
-        <nav aria-label={t("title")} className="mx-auto flex w-full max-w-6xl items-center gap-1 text-sm">
+        <nav aria-label={t("title")} className="sc-page flex items-center gap-1 text-sm">
           <button
             type="button"
             onClick={back}
@@ -131,7 +131,7 @@ export function SettingsScreen() {
   }
 
   return (
-    <div ref={top} className="mx-auto flex max-w-5xl flex-col gap-6" data-testid="settings-menu">
+    <div ref={top} className="sc-page flex flex-col gap-6" data-testid="settings-menu">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="mt-1 text-muted-foreground">{t("subtitle")}</p>

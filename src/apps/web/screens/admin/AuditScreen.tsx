@@ -91,7 +91,7 @@ export function AuditScreen() {
 
   if (data === null)
     return (
-      <div className="mx-auto flex max-w-5xl flex-col gap-5">
+      <div className="sc-page flex flex-col gap-5">
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
         <EmptyState description={t("unavailable")} />
       </div>
@@ -232,7 +232,7 @@ export function AuditScreen() {
   ];
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-4" data-testid="audit-screen">
+    <div className="sc-page flex flex-col gap-4" data-testid="audit-screen">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="mt-1 text-muted-foreground" data-testid="audit-subtitle">
@@ -249,7 +249,7 @@ export function AuditScreen() {
             aria-selected={tab === k}
             data-tab={k}
             onClick={() => switchTab(k)}
-            className="-mb-px flex items-center gap-2 border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-selected:border-primary aria-selected:text-foreground"
+            className="-mb-px flex items-center gap-2 border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-selected:border-selection aria-selected:text-foreground"
           >
             {t(`tabs.${k}`)}
             <span className="rounded-full bg-muted px-2 text-xs tabular-nums">{data ? (k === "actions" ? data.actions.length : data.access.length) : "…"}</span>
@@ -309,7 +309,7 @@ export function AuditScreen() {
               aria-pressed={k.key === "people" ? undefined : kpi === k.key}
               data-kpi={k.key}
               onClick={() => (k.key === "people" ? setPeopleOpen(true) : pickKpi(k.key))}
-              className="flex flex-col items-start rounded-xl border bg-card p-3 text-left shadow-card outline-none transition hover:border-primary focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:ring-2 aria-pressed:ring-primary/60"
+              className="flex flex-col items-start rounded-xl border bg-card p-3 text-left shadow-card outline-none transition hover:border-primary focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-selection aria-pressed:bg-selection/10 aria-pressed:ring-2 aria-pressed:ring-selection/60"
             >
               <span className={`text-2xl font-semibold tabular-nums ${warn ? "text-amber-strong" : ""}`}>{n ?? "…"}</span>
               <span className="text-sm text-muted-foreground">{k.label}</span>

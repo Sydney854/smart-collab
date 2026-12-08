@@ -35,7 +35,7 @@ export function MinimizedBar({
           data-minimized-window={item.key}
           data-maximized={item.maximized ? "true" : undefined}
           data-state={item.state ?? "minimized"}
-          className="flex h-8 max-w-56 shrink-0 max-sm:h-11 items-center rounded-lg border bg-background text-sm shadow-card hover:border-primary data-[state=front]:border-primary data-[state=front]:bg-primary/10 data-[state=front]:font-medium data-[state=minimized]:opacity-80"
+          className="flex h-8 max-w-56 shrink-0 max-sm:h-11 items-center rounded-lg border bg-background text-sm shadow-card hover:border-primary data-[state=front]:border-selection data-[state=front]:bg-selection/10 data-[state=front]:font-medium data-[state=minimized]:opacity-80"
         >
           <button
             type="button"

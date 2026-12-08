@@ -7,7 +7,7 @@
  */
 
 import type { CSSProperties } from "react";
-import { ICON_PALETTES, type IconPalette } from "./tokens";
+import { DEFAULT_SELECTION, ICON_PALETTES, type IconPalette, type SelectionColor, isSelectionColor } from "./tokens";
 import { DEFAULT_LAYOUT_MODE, isLayoutMode } from "./components/workspace/state";
 import { DEFAULT_TEXT_SETTINGS, type TextSettings, isContrastLevel, isFontKey, isTextSize, isTextWeight } from "./text-settings";
 
@@ -101,6 +101,8 @@ export type Appearance = TextSettings & {
   iconSize: IconSize;
   wizardLayout: WizardLayout;
   barPosition: BarPosition;
+  /** Couleur de sélection (vert par défaut, décision du 08/12/2026) */
+  selection: SelectionColor;
   /** Raccourcis de la barre de période, séparés par des virgules (voir parsePeriodShortcuts) */
   periodShortcuts: string;
   periodDefault: PeriodShortcut;
@@ -112,7 +114,7 @@ export type Appearance = TextSettings & {
  * permet à l'administrateur d'en faire le choix par défaut de toute l'entreprise. Il s'applique à chaque personne
  * tant qu'elle n'a rien choisi ; un réglage absent suit la valeur d'origine de l'application.
  */
-export const COMPANY_DEFAULT_KEYS = ["iconStyle", "iconPalette", "iconSize", "layoutMode", "barPosition", "overviewVeil", "weekStart", "textSize", "textWeight", "font", "contrast"] as const;
+export const COMPANY_DEFAULT_KEYS = ["iconStyle", "iconPalette", "iconSize", "layoutMode", "barPosition", "overviewVeil", "weekStart", "textSize", "textWeight", "font", "contrast", "selection"] as const;
 export type CompanyDefaultKey = (typeof COMPANY_DEFAULT_KEYS)[number];
 export type CompanyDefaults = Partial<Record<CompanyDefaultKey, string>>;
 const COMPANY_DEFAULT_RULES: Record<CompanyDefaultKey, [origin: string, valid: (v: unknown) => boolean]> = {
@@ -127,6 +129,7 @@ const COMPANY_DEFAULT_RULES: Record<CompanyDefaultKey, [origin: string, valid: (
   textWeight: [DEFAULT_TEXT_SETTINGS.textWeight, isTextWeight],
   font: [DEFAULT_TEXT_SETTINGS.font, isFontKey],
   contrast: [DEFAULT_TEXT_SETTINGS.contrast, isContrastLevel],
+  selection: [DEFAULT_SELECTION, isSelectionColor],
 };
 export function isCompanyDefaultKey(value: unknown): value is CompanyDefaultKey {
   return typeof value === "string" && (COMPANY_DEFAULT_KEYS as readonly string[]).includes(value);
@@ -172,7 +175,9 @@ export function readAppearance(get: (name: string) => string | undefined, defaul
   const font = get(APPEARANCE_COOKIES.font);
   const contrast = get(APPEARANCE_COOKIES.contrast);
   const auto = get(APPEARANCE_COOKIES.contrastAuto);
+  const selection = get(APPEARANCE_COOKIES.selection);
   return {
+    selection: isSelectionColor(selection) ? selection : def("selection"),
     textSize: isTextSize(size) ? size : def("textSize"),
     textWeight: isTextWeight(weight) ? weight : def("textWeight"),
     font: isFontKey(font) ? font : def("font"),
@@ -206,6 +211,7 @@ export const APPEARANCE_COOKIES = {
   font: "sc-text-font",
   contrast: "sc-contrast",
   contrastAuto: "sc-contrast-auto",
+  selection: "sc-selection",
 } as const;
 
 /** Variables CSS de taille pour un conteneur de tuiles (ramenées à Moyenne sur téléphone par la classe sc-icon-sized). */

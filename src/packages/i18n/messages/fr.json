@@ -511,6 +511,17 @@
     "appearanceHint": "Ces réglages sont retenus dans ce navigateur ; ils passeront dans votre profil avec la connexion (lot 1).",
     "iconStyle": "Style des icônes de modules",
     "iconStyleHint": "Mosaïque du menu, App Store et assistant. Le style par défaut est fixé par l'entreprise.",
+    "selection": "Couleur de sélection",
+    "selectionHint": "La couleur qui montre ce qui est choisi : bordure et coche des cartes, rubrique et menu en cours, cases cochées, interrupteurs, onglet actif. Clic droit sur une couleur pour en faire le choix par défaut de l'entreprise.",
+    "selectionColors": {
+      "green": "Vert",
+      "gold": "Or",
+      "blue": "Bleu",
+      "teal": "Turquoise",
+      "purple": "Violet",
+      "coral": "Corail"
+    },
+    "selectionPreview": "Aperçu",
     "styles": {
       "trait": "Actuel (trait)",
       "bi": "A · Plat bicolore",
@@ -652,6 +663,7 @@
       "names": {
         "icons": "Icônes",
         "text": "Texte",
+        "selection": "Couleur de sélection",
         "eventColors": "Couleurs d'événements",
         "eventIcons": "Icônes d'événements",
         "bars": "Menu et barres",
@@ -663,6 +675,7 @@
       "hints": {
         "icons": "Les tuiles des modules : mosaïque du menu, App Store et assistant.",
         "text": "Taille, épaisseur, police et contraste du texte, pour vous.",
+        "selection": "La couleur de ce qui est choisi, partout dans l'application.",
         "eventColors": "Une couleur par type de message, pour toute l'entreprise.",
         "eventIcons": "Le style et l'icône de chaque événement, pour toute l'entreprise.",
         "bars": "En mode Liste comme en Mosaïque.",
@@ -1094,7 +1107,8 @@
         "textSize": "Taille du texte",
         "textWeight": "Épaisseur du texte",
         "font": "Police",
-        "contrast": "Contraste"
+        "contrast": "Contraste",
+        "selection": "Couleur de sélection"
       }
     }
   },

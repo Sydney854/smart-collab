@@ -115,7 +115,7 @@ function DayField({ label, value, onPick, min, testId }: { label: string; value:
         }}
       >
         <PopoverTrigger asChild>
-          <Button variant="outline" size="sm" className="h-7 min-w-28 justify-between gap-1.5 bg-card px-2 text-xs font-medium text-foreground tabular-nums data-[state=open]:border-primary [&_svg]:size-3.5" aria-label={t("dateLabel", { label, date: formatDate(value, "dd/MM/yyyy") })} data-testid={testId}>
+          <Button variant="outline" size="sm" className="h-7 min-w-28 justify-between gap-1.5 bg-card px-2 text-xs font-medium text-foreground tabular-nums data-[state=open]:border-selection [&_svg]:size-3.5" aria-label={t("dateLabel", { label, date: formatDate(value, "dd/MM/yyyy") })} data-testid={testId}>
             {formatDate(value, "dd/MM/yyyy")}
             <CalendarIcon aria-hidden />
           </Button>
@@ -175,7 +175,7 @@ function DayField({ label, value, onPick, min, testId }: { label: string; value:
                       setMonth(d);
                       setShowMonths(false);
                     }}
-                    className="h-8 w-[4.5rem] rounded-md border text-xs font-semibold outline-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border data-[today]:ring-2 data-[today]:ring-foreground data-[today]:ring-inset aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:text-primary-foreground"
+                    className="h-8 w-[4.5rem] rounded-md border text-xs font-semibold outline-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border data-[today]:ring-2 data-[today]:ring-foreground data-[today]:ring-inset aria-[current]:border-selection aria-[current]:bg-selection aria-[current]:text-selection-foreground"
                   >
                     {capital(formatDate(d, "MMM"))}
                   </button>

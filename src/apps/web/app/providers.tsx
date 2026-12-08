@@ -62,6 +62,11 @@ export function Providers({
     const ev = document.getElementById("sc-events");
     if (ev) ev.textContent = eventCss(events, contrast, contrastAuto === "on");
   }, [textSize, textWeight, font, contrast, contrastAuto, accent, events]);
+  // Couleur de sélection (vert par défaut, 08/12/2026) : appliquée tout de suite à toute l'application
+  const { selection } = appearance;
+  useEffect(() => {
+    document.documentElement.dataset.selection = selection;
+  }, [selection]);
   // Messages éphémères : icônes des événements de l'entreprise (succès, échec, alerte, information)
   const toastIcon = (key: keyof typeof EVENTS) => <EventGlyph role={EVENTS[key][1]} icon={eventIcon(events, key)} iconStyle={events.iconStyle} className="size-5" />;
 

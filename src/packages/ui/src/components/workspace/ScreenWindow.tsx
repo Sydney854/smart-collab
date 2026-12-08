@@ -211,7 +211,7 @@ export function ScreenWindow({ win, title, icon, active, fullScreen, onFocus, on
       data-window={win.key}
       data-active={active}
       data-maximized={win.maximized}
-      className="flex size-full flex-col rounded-xl border bg-background shadow-lg data-[active=true]:ring-2 data-[active=true]:ring-primary/40 data-[maximized=true]:rounded-none data-[maximized=true]:border-0 data-[maximized=true]:shadow-none data-[maximized=true]:ring-0"
+      className="flex size-full flex-col rounded-xl border bg-background shadow-lg data-[active=true]:ring-2 data-[active=true]:ring-selection/40 data-[maximized=true]:rounded-none data-[maximized=true]:border-0 data-[maximized=true]:shadow-none data-[maximized=true]:ring-0"
       onPointerDownCapture={onFocus}
     >
       {!bare && <TitleBar

@@ -13,7 +13,7 @@ test("Personnalisation : ouverte par la tuile de Paramètres, rubriques dans l'o
   await expect(page.getByTestId("setting-style")).toHaveCount(0);
   await page.locator("[data-open=personalization]").click();
   await expect(page.getByRole("heading", { level: 1, name: "Personnalisation" })).toBeVisible();
-  await expect(nav(page).locator("[data-section]")).toHaveText(["Icônes", "Texte", "Couleurs d'événements", "Icônes d'événements", "Menu et barres", "Fenêtres", "Période", "Assistant", "E-mails"]);
+  await expect(nav(page).locator("[data-section]")).toHaveText(["Icônes", "Texte", "Couleur de sélection", "Couleurs d'événements", "Icônes d'événements", "Menu et barres", "Fenêtres", "Période", "Assistant", "E-mails"]);
   await expect(nav(page).locator("[data-section=icons]")).toHaveAttribute("aria-current", "page");
   // Barres : deux dessins, la barre en bas puis en haut
   await nav(page).locator("[data-section=bars]").click();
@@ -63,7 +63,7 @@ test("Personnalisation en anglais, sombre, sur téléphone : rubriques en pastil
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?ecran=personalization");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
-  await expect(nav(page).locator("[data-section]")).toHaveText(["Icons", "Text", "Event colours", "Event icons", "Menu and bars", "Windows", "Period", "Wizard", "Emails"]);
+  await expect(nav(page).locator("[data-section]")).toHaveText(["Icons", "Text", "Selection colour", "Event colours", "Event icons", "Menu and bars", "Windows", "Period", "Wizard", "Emails"]);
   for (const s of ["icons", "bars", "windows", "period", "wizard", "email"]) {
     await nav(page).locator(`[data-section=${s}]`).click();
     await expect(page.getByTestId("personalization-content")).toHaveAttribute("data-section", s);
@@ -134,4 +134,60 @@ test("clic droit sur une carte de choix : en faire le choix par défaut de l'ent
   await page.getByTestId("default-menu-choose").click();
   await expect(card("C · Dégradé doux")).toHaveAttribute("aria-checked", "true");
   expect(errors).toEqual([]);
+});
+
+test("couleur de sélection : vert par défaut, au choix dans Personnalisation, clic droit pour l'entreprise (décision du 08/12/2026)", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/?ecran=settings&rubrique=personalization");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  const selColor = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--sc-selection").trim());
+  expect(await selColor()).toBe("#16a34a");
+  await nav(page).locator("[data-section=selection]").click();
+  const card = (name: string) => page.getByTestId("setting-selection").getByRole("radio", { name });
+  await expect(card("Vert")).toHaveAttribute("aria-checked", "true");
+  await expect(card("Vert")).toHaveAttribute("data-default", "true");
+  // La carte choisie et la rubrique en cours prennent la couleur de sélection
+  const border = await card("Vert").evaluate((el) => getComputedStyle(el).borderTopColor);
+  expect(border).toBe("rgb(22, 163, 74)");
+  // Choisir le bleu : appliqué tout de suite, retenu après rechargement
+  await card("Bleu").click();
+  expect(await selColor()).toBe("#2563eb");
+  await page.reload();
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await expect(page.locator("html")).toHaveAttribute("data-selection", "blue");
+  // Clic droit : le violet devient le choix par défaut de l'entreprise
+  await nav(page).locator("[data-section=selection]").click();
+  await card("Violet").click({ button: "right" });
+  await expect(page.getByTestId("default-menu")).toContainText("Couleur de sélection · Violet");
+  await page.getByTestId("default-menu-set").click();
+  await expect(card("Violet")).toHaveAttribute("data-default", "true");
+  await card("Violet").click({ button: "right" });
+  await page.getByTestId("default-menu-origin").click();
+  await expect(card("Vert")).toHaveAttribute("data-default", "true");
+  expect(errors).toEqual([]);
+});
+
+test("pleine largeur, marges proportionnelles (variante D, 08/12/2026) : plus de largeur maximale, marge selon l'écran", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Sur téléphone, bord à bord");
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/?ecran=settings&rubrique=personalization");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  const page_ = page.locator(".sc-page").first();
+  const [w, parent] = await page_.evaluate((el) => [el.getBoundingClientRect().width, (el.parentElement as HTMLElement).clientWidth]);
+  // Plus large que l'ancienne limite (1 152 px) et marges égales à un quart de l'excédent au-delà de 1 200 px (160 px au plus)
+  expect(w).toBeGreaterThan(1152);
+  expect(parent - w).toBeLessThanOrEqual(2 * 160 + 64);
+});
+
+test("fenêtre ouverte par défaut : centrée sur le bureau (décision du 08/12/2026)", async ({ page, context, isMobile }) => {
+  test.skip(isMobile, "Fenêtres sur ordinateur seulement");
+  await context.addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
+  await page.goto("/?ecran=settings");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  const desk = await page.locator("main[aria-label]").last().boundingBox();
+  const win = await page.locator("[data-window]").first().boundingBox();
+  if (!desk || !win) throw new Error("bureau ou fenêtre introuvable");
+  expect(Math.abs(win.x + win.width / 2 - (desk.x + desk.width / 2))).toBeLessThanOrEqual(2);
+  expect(Math.abs(win.y + win.height / 2 - (desk.y + desk.height / 2))).toBeLessThanOrEqual(2);
 });

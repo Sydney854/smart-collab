@@ -51,14 +51,14 @@ export function clampRect(rect: Rect, desk: { w: number; h: number }): Rect {
 }
 
 /**
- * Position d'une nouvelle fenêtre : grande (70 % × 80 % du bureau), **au centre** du bureau (décision du 02/12/2026),
- * les suivantes légèrement décalées en cascade autour du centre.
+ * Position d'une nouvelle fenêtre : grande (70 % × 80 % du bureau), **au centre** du bureau (décision du 02/12/2026) ;
+ * la première exactement centrée (décision du 08/12/2026), les suivantes légèrement décalées en cascade autour du centre.
  */
 export function cascadeRect(index: number, desk: { w: number; h: number }): Rect {
   const w = Math.max(MIN_WINDOW.w, Math.round(desk.w * WINDOW_SHARE.w));
   const h = Math.max(MIN_WINDOW.h, Math.round(desk.h * WINDOW_SHARE.h));
-  // 6 places distinctes (autant que de fenêtres ouvertes au plus), autour du centre
-  const off = [-0.9, -0.3, 0.3, 0.9, -0.6, 0.6][index % 6];
+  // 6 places distinctes (autant que de fenêtres ouvertes au plus) : la première au centre exact, les autres autour
+  const off = [0, 0.6, -0.6, 1.2, -1.2, 0.3][index % 6];
   return clampRect({ x: Math.round((desk.w - w) / 2 + CASCADE_STEP.x * off), y: Math.max(0, Math.round((desk.h - h) / 2 + CASCADE_STEP.y * off)), w, h }, desk);
 }
 

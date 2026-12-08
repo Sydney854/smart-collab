@@ -85,7 +85,7 @@ export function ComponentsScreen() {
 
   return (
     <>
-      <div className="mx-auto flex max-w-7xl flex-col gap-10">
+      <div className="sc-page flex flex-col gap-10">
         <header>
           <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="mt-1 max-w-3xl text-ink-2">{t("intro")}</p>

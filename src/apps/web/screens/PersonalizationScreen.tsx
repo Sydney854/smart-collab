@@ -26,8 +26,9 @@ import {
 } from "@smart-collab/ui";
 import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
 import { ConfirmDialog, hasUnsaved, useLayoutMode, useScreenKey } from "@smart-collab/ui";
+import { SELECTION_COLORS, type SelectionColor } from "@smart-collab/ui/tokens";
 import { LAYOUT_MODES } from "@smart-collab/ui/workspace";
-import { BellRingIcon, CalendarDaysIcon, PaletteIcon, TypeIcon, LayoutGridIcon, ListChecksIcon, ListIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
+import { BellRingIcon, CalendarDaysIcon, CheckIcon, MousePointerClickIcon, PaletteIcon, TypeIcon, LayoutGridIcon, ListChecksIcon, ListIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { useCan } from "@/lib/permissions";
@@ -42,6 +43,22 @@ import { TextSettings } from "./TextSettings";
 import { WindowSettings } from "./WindowSettings";
 import { rememberSettingsPlace, takeSettingsSection } from "./settings/resume";
 
+/** Dessin d'une couleur de sélection : une carte choisie (bordure et coche) et un interrupteur allumé */
+function SelectionSwatch({ color, on }: { color: string; on: string }) {
+  return (
+    <span aria-hidden className="flex h-14 w-full items-center justify-center gap-2 rounded-lg bg-muted p-2">
+      <span className="relative h-9 w-12 rounded-md border-2 bg-card" style={{ borderColor: color }}>
+        <span className="absolute -top-1.5 -right-1.5 grid size-4 place-items-center rounded-full" style={{ background: color, color: on }}>
+          <CheckIcon className="size-2.5" />
+        </span>
+      </span>
+      <span className="flex h-5 w-9 items-center justify-end rounded-full p-0.5" style={{ background: color }}>
+        <span className="size-4 rounded-full bg-card" />
+      </span>
+    </span>
+  );
+}
+
 const PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "pos", "stock", "purchases", "finance"];
 /** Aperçu des palettes : des icônes qui couvrent la plupart des couleurs */
 const PALETTE_PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "control", "finance", "reports", "sites"];
@@ -51,6 +68,7 @@ const PALETTE_PREVIEW: ModuleIconKey[] = ["dashboard", "sales", "control", "fina
 const SECTION_ICONS: Record<Section, ReactNode> = {
   icons: <LayoutGridIcon />,
   text: <TypeIcon />,
+  selection: <MousePointerClickIcon />,
   eventColors: <PaletteIcon />,
   eventIcons: <BellRingIcon />,
   bars: <PanelBottomIcon />,
@@ -70,7 +88,7 @@ export function PersonalizationScreen() {
   const tp = useTranslations("settings.personalization");
   const tr = useTranslations("ui.range");
   const can = useCan();
-  const { iconStyle, iconPalette, iconSize, wizardLayout, barPosition, periodShortcuts, periodDefault, weekStart, set } = useAppearance();
+  const { iconStyle, iconPalette, iconSize, wizardLayout, barPosition, periodShortcuts, periodDefault, weekStart, selection, set } = useAppearance();
   // Les couleurs des e-mails sont un réglage de l'entreprise : rubrique masquée sans le droit
   // Les réglages de l'entreprise (assistant, e-mails) : rubriques masquées sans le droit (décision du 05/12/2026, P1)
   const sections = visibleSections(can);
@@ -178,6 +196,18 @@ export function PersonalizationScreen() {
       </>
     ),
     text: <TextSettings />,
+    // Couleur de sélection (décision du 08/12/2026) : vert par défaut, clic droit pour le choix par défaut de l'entreprise
+    selection: (
+      <Setting id="set-selection" testId="setting-selection" title={t("selection")} hint={t("selectionHint")}>
+        <div role="radiogroup" aria-labelledby="set-selection" className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @4xl:grid-cols-6">
+          {(Object.keys(SELECTION_COLORS) as SelectionColor[]).map((c) => (
+            <Choice key={c} checked={selection === c} onSelect={() => set("selection", c)} label={t(`selectionColors.${c}`)} setting="selection" value={c} data={{ "data-value": c }}>
+              <SelectionSwatch color={SELECTION_COLORS[c].color} on={SELECTION_COLORS[c].on} />
+            </Choice>
+          ))}
+        </div>
+      </Setting>
+    ),
     eventColors: <EventColorSettings />,
     eventIcons: <EventIconSettings />,
     windows: <WindowSettings />,
@@ -247,7 +277,7 @@ export function PersonalizationScreen() {
   };
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-5">
+    <div className="sc-page flex flex-col gap-5">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">{tp("title")}</h1>
         <p className="mt-1 text-muted-foreground">{tp("subtitle")}</p>
@@ -269,7 +299,7 @@ export function PersonalizationScreen() {
               data-section={s}
               aria-current={section === s ? "page" : undefined}
               onClick={() => go(s)}
-              className="flex shrink-0 items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-sm font-medium whitespace-nowrap text-left outline-none transition hover:bg-primary/10 @3xl:whitespace-normal focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold @3xl:aria-[current=page]:border-transparent @3xl:aria-[current=page]:shadow-[inset_3px_0_0_var(--color-primary)] [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-gold-strong"
+              className="flex shrink-0 items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-sm font-medium whitespace-nowrap text-left outline-none transition hover:bg-primary/10 @3xl:whitespace-normal focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-selection aria-[current=page]:bg-selection/10 aria-[current=page]:font-semibold @3xl:aria-[current=page]:border-transparent @3xl:aria-[current=page]:shadow-[inset_3px_0_0_var(--color-selection)] [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-gold-strong"
             >
               {SECTION_ICONS[s]}
               {tp(`names.${s}`)}

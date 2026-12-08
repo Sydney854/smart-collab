@@ -165,7 +165,7 @@ export function SetupWizardScreen() {
                     data-module={m.key}
                     data-on={on}
                     {...checkboxProps(m.key)}
-                    className="relative flex min-w-0 cursor-pointer flex-col items-center gap-2.5 rounded-2xl border-2 border-border/60 bg-muted/40 px-2.5 pt-5 pb-3.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring data-[on=true]:border-primary/60 data-[on=true]:bg-primary/5 aria-disabled:cursor-default"
+                    className="relative flex min-w-0 cursor-pointer flex-col items-center gap-2.5 rounded-2xl border-2 border-border/60 bg-muted/40 px-2.5 pt-5 pb-3.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring data-[on=true]:border-selection/60 data-[on=true]:bg-selection/5 aria-disabled:cursor-default"
                   >
                     {m.core && (
                       <span className="absolute top-2 left-2 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
@@ -183,7 +183,7 @@ export function SetupWizardScreen() {
                     {!m.example && (
                       <span
                         aria-hidden
-                        className="absolute top-2 right-2 grid size-[22px] place-items-center rounded-full border-2 bg-card text-primary-foreground data-[on=true]:border-primary data-[on=true]:bg-primary"
+                        className="absolute top-2 right-2 grid size-[22px] place-items-center rounded-full border-2 bg-card text-primary-foreground data-[on=true]:border-selection data-[on=true]:bg-selection"
                         data-on={on}
                       >
                         {on && <CheckIcon className="size-3" strokeWidth={3} />}
@@ -233,7 +233,7 @@ export function SetupWizardScreen() {
 
   return (
     <div
-      className="sc-icon-sized mx-auto flex max-w-7xl flex-col gap-5"
+      className="sc-icon-sized sc-page flex flex-col gap-5"
       style={iconSizeVars(iconSize)}
       data-wizard={wizardLayout}
     >

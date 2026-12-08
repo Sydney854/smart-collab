@@ -57,6 +57,9 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  /* Couleur de sélection (Paramètres → Personnalisation, vert par défaut, 08/12/2026) */
+  --color-selection: var(--sc-selection);
+  --color-selection-foreground: var(--sc-on-selection);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -196,4 +199,13 @@
     --sc-icon-box: 56px !important;
     --sc-icon-draw: 40px !important;
   }
+}
+
+/* Pleine largeur, variante D « marges proportionnelles » (décision du 08/12/2026) : plus de largeur maximale ;
+   bord à bord jusqu'à 1 200 px, puis une marge qui grandit avec l'écran (un quart de l'excédent, 160 px au plus).
+   Tous les écrans sauf la page d'accueil. */
+.sc-page {
+  width: auto;
+  min-width: 0;
+  margin-inline: clamp(0px, calc((100% - 1200px) / 4), 160px);
 }
