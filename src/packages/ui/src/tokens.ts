@@ -204,11 +204,12 @@ export const SELECTION_COLORS = {
   teal: { color: "#0f766e", on: "#ffffff", dark: "#2dd4bf", onDark: "#042f2e" },
   purple: { color: "#7c3aed", on: "#ffffff", dark: "#a78bfa", onDark: "#1e1036" },
   coral: { color: "#c2410c", on: "#ffffff", dark: "#fb923c", onDark: "#2a1205" },
-} as const;
+} as const satisfies Record<AccentPreset, { color: string; on: string; dark: string; onDark: string }>;
 export type SelectionColor = AccentPreset;
 export const DEFAULT_SELECTION: SelectionColor = "green";
 export function isSelectionColor(value: unknown): value is SelectionColor {
-  return typeof value === "string" && Object.hasOwn(SELECTION_COLORS, value);
+  // Même liste que les couleurs principales (fusion du 08/12/2026) : les deux tableaux ont exactement les mêmes clés
+  return typeof value === "string" && Object.hasOwn(ACCENT_PRESETS, value) && Object.hasOwn(SELECTION_COLORS, value);
 }
 /** Variables CSS de la couleur de sélection : choisie par l'attribut data-selection sur <html> */
 export function selectionCss(): string {

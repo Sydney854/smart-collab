@@ -1,16 +1,11 @@
-import { type AccentPreset, DEFAULT_ACCENT, type ThemeMode, isAccentPreset, isThemeMode } from "@smart-collab/ui/tokens";
+import { type ThemeMode, isThemeMode } from "@smart-collab/ui/tokens";
 
 export const THEME_COOKIE = "sc-theme";
-export const ACCENT_COOKIE = "sc-accent";
 
-/** Lit le thème et la couleur principale enregistrés (valeurs par défaut sinon). */
-export function readPreferences(get: (name: string) => string | undefined): { mode: ThemeMode; accent: AccentPreset } {
+/** Lit le thème enregistré (clair par défaut). La couleur principale est un réglage de Personnalisation (fusion du 08/12/2026). */
+export function readPreferences(get: (name: string) => string | undefined): { mode: ThemeMode } {
   const mode = get(THEME_COOKIE);
-  const accent = get(ACCENT_COOKIE);
-  return {
-    mode: isThemeMode(mode) ? mode : "light",
-    accent: isAccentPreset(accent) ? accent : DEFAULT_ACCENT,
-  };
+  return { mode: isThemeMode(mode) ? mode : "light" };
 }
 
 /** Enregistre une préférence dans un cookie valable un an (côté navigateur). */
