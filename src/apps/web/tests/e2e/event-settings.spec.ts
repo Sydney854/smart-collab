@@ -54,9 +54,9 @@ test("Icônes d'événements : style, icône changée par la bibliothèque et la
   if (isMobile) {
     const full = page.getByTestId("icon-library-full");
     await expect(full).toBeVisible();
-    const box = await full.boundingBox();
-    expect(box?.width ?? 0).toBeGreaterThanOrEqual((page.viewportSize()?.width ?? 0) * 0.98);
-    expect(box?.height ?? 0).toBeGreaterThanOrEqual((page.viewportSize()?.height ?? 0) * 0.98);
+    // Mesure après la fin de l'animation d'ouverture (le panneau grandit pendant quelques images)
+    await expect.poll(async () => (await full.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual((page.viewportSize()?.width ?? 0) * 0.98);
+    await expect.poll(async () => (await full.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual((page.viewportSize()?.height ?? 0) * 0.98);
     // La grille d'icônes descend jusqu'en bas de l'écran (pas de grand vide, 07/12/2026)
     const grid = await full.getByRole("radiogroup").boundingBox();
     expect((grid?.y ?? 0) + (grid?.height ?? 0)).toBeGreaterThan((page.viewportSize()?.height ?? 0) * 0.9);

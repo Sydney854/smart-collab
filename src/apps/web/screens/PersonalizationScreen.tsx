@@ -121,12 +121,13 @@ export function PersonalizationScreen() {
     icons: (
       <>
         <Setting id="set-style" testId="setting-style" title={t("iconStyle")} hint={t("iconStyleHint")}>
-          <div role="radiogroup" aria-labelledby="set-style" className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @5xl:grid-cols-6">
+          {/* Autant de cartes par ligne que la place le permet, en fenêtre comme en plein écran : l'aperçu ne déborde jamais */}
+          <div role="radiogroup" aria-labelledby="set-style" className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3">
             {ICON_STYLES.map((s: IconStyle) => (
               <Choice key={s} checked={iconStyle === s} onSelect={() => set("iconStyle", s)} label={t(`styles.${s}`)} setting="iconStyle" value={s}>
-                <span className="flex gap-1.5 rounded-lg bg-muted p-1.5">
+                <span className="flex max-w-full gap-1.5 rounded-lg bg-muted p-1.5">
                   {(["dashboard", "sales", "stock"] as ModuleIconKey[]).map((k) => (
-                    <ModuleIcon key={k} module={k} iconStyle={s} className="size-9" />
+                    <ModuleIcon key={k} module={k} iconStyle={s} className="size-9 min-w-0 shrink" />
                   ))}
                 </span>
               </Choice>

@@ -192,3 +192,29 @@ test("fenêtre ouverte par défaut : centrée sur le bureau (décision du 08/12/
   expect(Math.abs(win.x + win.width / 2 - (desk.x + desk.width / 2))).toBeLessThanOrEqual(2);
   expect(Math.abs(win.y + win.height / 2 - (desk.y + desk.height / 2))).toBeLessThanOrEqual(2);
 });
+
+test("fenêtre étroite : les aperçus des styles d'icônes restent dans leur carte ; Trait à la taille des pastilles (08/12/2026)", async ({ page, context, isMobile }) => {
+  test.skip(isMobile, "Fenêtres sur ordinateur seulement");
+  await context.addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
+  await page.setViewportSize({ width: 1560, height: 760 });
+  await page.goto("/?ecran=settings&rubrique=personalization");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  const inside = async (testId: string) => {
+    for (const card of await page.getByTestId(testId).getByRole("radio").all()) {
+      const [c, kids] = await card.evaluate((el) => {
+        const lr = (r: DOMRect) => ({ left: r.left, right: r.right });
+        return [lr(el.getBoundingClientRect()), [...el.querySelectorAll("[aria-hidden] > *, span > svg, span > span")].map((k) => k.getBoundingClientRect()).filter((r) => r.width > 0).map(lr)] as const;
+      });
+      for (const k of kids) {
+        expect(k.left, testId).toBeGreaterThanOrEqual(c.left - 1);
+        expect(k.right, testId).toBeLessThanOrEqual(c.right + 1);
+      }
+    }
+  };
+  await inside("setting-style");
+  await nav(page).locator("[data-section=eventIcons]").click();
+  await inside("setting-event-icon-style");
+  // Trait : le cercle dessiné occupe toute la case, comme une pastille
+  const [box, draw] = await page.locator("[data-testid=setting-event-icon-style] [data-icon-style=trait]").first().evaluate((el) => [el.getBoundingClientRect().width, (el.querySelector("svg") as SVGElement).getBoundingClientRect().width * (20 / 24)]);
+  expect(Math.abs(draw - box)).toBeLessThanOrEqual(1);
+});

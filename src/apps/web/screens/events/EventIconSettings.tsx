@@ -149,12 +149,13 @@ export function EventIconSettings() {
 
       <div className="flex min-w-0 flex-col gap-7">
         <Setting id="set-ev-style" testId="setting-event-icon-style" title={t("styleTitle")} hint={t("styleHint")} scope="company">
-          <div role="radiogroup" aria-labelledby="set-ev-style" className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
+          {/* Autant de cartes par ligne que la place le permet, en fenêtre comme en plein écran : l'aperçu ne déborde jamais */}
+          <div role="radiogroup" aria-labelledby="set-ev-style" className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3">
             {EVENT_ICON_STYLES.map((st) => (
               <Choice key={st} checked={draft.iconStyle === st} onSelect={() => setDraft({ ...draft, iconStyle: st })} label={t(`styles.${st}`)} hint={st === "douce" ? t("default") : undefined} data={{ "data-value": st }}>
-                <span className="flex gap-1.5 pr-4" aria-hidden>
+                <span className="flex max-w-full gap-1.5 pr-4" aria-hidden>
                   {(["succes", "alerte", "echec"] as EventKey[]).map((ev) => (
-                    <EventGlyph key={ev} role={EVENTS[ev][1]} icon={eventIcon(draft, ev)} iconStyle={st} colors={preview[EVENTS[ev][1]]} className="size-7" />
+                    <EventGlyph key={ev} role={EVENTS[ev][1]} icon={eventIcon(draft, ev)} iconStyle={st} colors={preview[EVENTS[ev][1]]} className="size-7 min-w-0 shrink" />
                   ))}
                 </span>
               </Choice>
