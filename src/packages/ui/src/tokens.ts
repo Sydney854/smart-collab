@@ -192,12 +192,13 @@ export const DEFAULT_ACCENT: AccentPreset = "gold";
  * l'administrateur peut en faire le choix par défaut de l'entreprise (clic droit).
  */
 export const SELECTION_COLORS = {
-  green: { color: "#16a34a", on: "#ffffff" },
-  gold: { color: "#d9a441", on: "#16233a" },
-  blue: { color: "#2563eb", on: "#ffffff" },
-  teal: { color: "#0d9488", on: "#ffffff" },
-  purple: { color: "#7c3aed", on: "#ffffff" },
-  coral: { color: "#e2674a", on: "#ffffff" },
+  // Une teinte pour le thème clair et une pour le sombre : texte ≥ 4,5:1 sur la couleur, bordure ≥ 3:1 sur les cartes
+  green: { color: "#15803d", on: "#ffffff", dark: "#4ade80", onDark: "#052e16" },
+  gold: { color: "#c08d2e", on: "#16233a", dark: "#d9a441", onDark: "#16233a" },
+  blue: { color: "#2563eb", on: "#ffffff", dark: "#60a5fa", onDark: "#0b1a33" },
+  teal: { color: "#0f766e", on: "#ffffff", dark: "#2dd4bf", onDark: "#042f2e" },
+  purple: { color: "#7c3aed", on: "#ffffff", dark: "#a78bfa", onDark: "#1e1036" },
+  coral: { color: "#c2410c", on: "#ffffff", dark: "#fb923c", onDark: "#2a1205" },
 } as const;
 export type SelectionColor = keyof typeof SELECTION_COLORS;
 export const DEFAULT_SELECTION: SelectionColor = "green";
@@ -207,9 +208,11 @@ export function isSelectionColor(value: unknown): value is SelectionColor {
 /** Variables CSS de la couleur de sélection : choisie par l'attribut data-selection sur <html> */
 export function selectionCss(): string {
   return (Object.keys(SELECTION_COLORS) as SelectionColor[])
-    .map((k) => {
-      const sel = k === DEFAULT_SELECTION ? `:root, :root[data-selection="${k}"]` : `:root[data-selection="${k}"]`;
-      return `${sel} { --sc-selection: ${SELECTION_COLORS[k].color}; --sc-on-selection: ${SELECTION_COLORS[k].on}; }`;
+    .flatMap((k) => {
+      const c = SELECTION_COLORS[k];
+      const light = k === DEFAULT_SELECTION ? `:root, :root[data-selection="${k}"]` : `:root[data-selection="${k}"]`;
+      const dark = k === DEFAULT_SELECTION ? `:root[data-theme="dark"], :root[data-theme="dark"][data-selection="${k}"]` : `:root[data-theme="dark"][data-selection="${k}"]`;
+      return [`${light} { --sc-selection: ${c.color}; --sc-on-selection: ${c.on}; }`, `${dark} { --sc-selection: ${c.dark}; --sc-on-selection: ${c.onDark}; }`];
     })
     .join("\n");
 }

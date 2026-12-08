@@ -142,14 +142,14 @@ test("couleur de sélection : vert par défaut, au choix dans Personnalisation, 
   await page.goto("/?ecran=settings&rubrique=personalization");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
   const selColor = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--sc-selection").trim());
-  expect(await selColor()).toBe("#16a34a");
+  expect(await selColor()).toBe("#15803d");
   await nav(page).locator("[data-section=selection]").click();
   const card = (name: string) => page.getByTestId("setting-selection").getByRole("radio", { name });
   await expect(card("Vert")).toHaveAttribute("aria-checked", "true");
   await expect(card("Vert")).toHaveAttribute("data-default", "true");
   // La carte choisie et la rubrique en cours prennent la couleur de sélection
   const border = await card("Vert").evaluate((el) => getComputedStyle(el).borderTopColor);
-  expect(border).toBe("rgb(22, 163, 74)");
+  expect(border).toBe("rgb(21, 128, 61)");
   // Choisir le bleu : appliqué tout de suite, retenu après rechargement
   await card("Bleu").click();
   expect(await selColor()).toBe("#2563eb");

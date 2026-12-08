@@ -183,7 +183,7 @@ export function SetupWizardScreen() {
                     {!m.example && (
                       <span
                         aria-hidden
-                        className="absolute top-2 right-2 grid size-[22px] place-items-center rounded-full border-2 bg-card text-primary-foreground data-[on=true]:border-selection data-[on=true]:bg-selection"
+                        className="absolute top-2 right-2 grid size-[22px] place-items-center rounded-full border-2 bg-card text-selection-foreground data-[on=true]:border-selection data-[on=true]:bg-selection"
                         data-on={on}
                       >
                         {on && <CheckIcon className="size-3" strokeWidth={3} />}

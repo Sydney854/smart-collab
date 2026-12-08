@@ -374,7 +374,7 @@ export function SetupWizard({
     return (
       <div key={a.id} data-app={a.id} data-on={on} {...props}
         className="relative flex min-w-0 cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-border/60 bg-muted/40 px-2.5 pt-5 pb-3 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring data-[on=true]:border-selection/60 data-[on=true]:bg-selection/5 aria-disabled:cursor-default">
-        <span aria-hidden data-on={on} className="absolute top-2 right-2 grid size-5 place-items-center rounded-full border-2 bg-card text-primary-foreground data-[on=true]:border-selection data-[on=true]:bg-selection">
+        <span aria-hidden data-on={on} className="absolute top-2 right-2 grid size-5 place-items-center rounded-full border-2 bg-card text-selection-foreground data-[on=true]:border-selection data-[on=true]:bg-selection">
           {on && <CheckIcon className="size-3" strokeWidth={3} />}
         </span>
         <span className="grid size-[var(--sc-icon-box)] place-items-center rounded-[22%] border bg-card shadow-card">{icon}</span>
