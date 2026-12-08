@@ -31,7 +31,7 @@ export async function loadAuditLog(from: string, to: string): Promise<AuditData 
   if (!tenant) return null;
   // Droit core.audit.view vérifié par la base dans la même vague de lectures (rapidité, 08/12/2026) :
   // audit_access refuse sans le droit, et la règle RLS d'audit_log ne rend alors aucune ligne
-  const [mine, audit, access, members, roles, apps, invitations, perms, company, userRoles, auditRoles] = await Promise.all([
+  const [mine, audit, access, members, roles, apps, invitations, perms, company, userRoles, auditRoles, fields] = await Promise.all([
     supabase.rpc("my_permissions"),
     supabase
       .from("audit_log")
@@ -51,6 +51,8 @@ export async function loadAuditLog(from: string, to: string): Promise<AuditData 
     supabase.from("tenants").select("id, legal_name").eq("id", tenant).maybeSingle(),
     supabase.from("user_roles").select("user_id, role_id").eq("tenant_id", tenant),
     supabase.from("role_permissions").select("roles(code)").eq("tenant_id", tenant).eq("permission", "core.audit.view"),
+    // Champs sensibles : nom lisible du champ masqué ou affiché (« Prix d'achat »), sur la ligne comme dans la maquette B
+    supabase.from("sensitive_fields").select("entity, field, label"),
   ]);
   if (audit.error || access.error || !(mine.data as string[] | null)?.includes("core.audit.view")) return null;
 
@@ -68,6 +70,7 @@ export async function loadAuditLog(from: string, to: string): Promise<AuditData 
   for (const [id, v] of people) names[id] = v.name;
   for (const pm of perms.data ?? []) names[pm.code as string] = pm.label as Label;
   if (company.data) names[company.data.id as string] = company.data.legal_name as string;
+  for (const f of fields.data ?? []) names[`${f.entity}.${f.field}`] = f.label as Label;
 
   const actions: AuditAction[] = (audit.data ?? []).slice(0, MAX_ROWS).map((r) => ({
     id: String(r.id),
@@ -111,6 +114,9 @@ export async function loadAuditLog(from: string, to: string): Promise<AuditData 
     [a.userId, a.entityId, a.oldValue, a.newValue].forEach(walk);
     // Pont entre deux applications (« pos_crm ») : les deux noms
     if (a.entity === "bridge") a.entityId.split("_").forEach(walk);
+    // Champ masqué : enregistré en deux parties (entity, field), nommé d'un seul tenant
+    const v = a.newValue as { entity?: unknown; field?: unknown } | null;
+    if (a.entity === "field_mask" && typeof v?.entity === "string" && typeof v.field === "string") walk(`${v.entity}.${v.field}`);
   }
   for (const a of accessRows) walk(a.userId);
   // Profils des personnes vues (« Par : Awa Koné (Administrateur) »)

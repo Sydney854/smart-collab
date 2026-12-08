@@ -71,8 +71,18 @@ export function AuditScreen() {
     const v = data.names[id];
     return typeof v === "string" ? v : v ? ((v as Label)[locale] ?? (v as Label).fr) : "";
   };
-  const objectOf = (r: AuditAction) =>
-    r.entity === "bridge" ? r.entityId.split("_").map((p) => name(p) || p).join(" ↔ ") : name(r.entityId) || r.entityId;
+  const objectOf = (r: AuditAction) => {
+    if (r.entity === "bridge") return r.entityId.split("_").map((p) => name(p) || p).join(" ↔ ");
+    const role = name(r.entityId) || r.entityId;
+    // Comme la maquette B : le droit ou le champ changé sur la ligne (« Caissier · Voir les applications », « Prix d'achat · Caissier »)
+    const v = (r.newValue ?? r.oldValue) as { permission?: unknown; entity?: unknown; field?: unknown } | null;
+    if (r.entity === "role_permission" && typeof v?.permission === "string") return `${role} · ${name(v.permission) || v.permission}`;
+    if (r.entity === "field_mask" && typeof v?.field === "string") {
+      const key = typeof v.entity === "string" ? `${v.entity}.${v.field}` : v.field;
+      return `${name(key) || v.field} · ${role}`;
+    }
+    return role;
+  };
   const whatOf = (r: AuditAction) => (t.has(`what.${r.entity}.${r.action}`) ? t(`what.${r.entity}.${r.action}`) : t("what.other", { action: r.action, entity: r.entity }));
   const actorOf = (r: AuditAction) => (r.userId ? name(r.userId) || t("unknownPerson") : t("system"));
   // Détail : la personne avec son profil au moment de l'action (décision du 05/12/2026) ;

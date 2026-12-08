@@ -75,6 +75,7 @@ export function demoAuditData(from: Date, to: Date): AuditData {
       pos: { fr: "Point de vente", en: "Point of sale" },
       transfers: { fr: "Transferts & Sites", en: "Transfers & Sites" },
       "core.apps.view": { fr: "Voir les applications", en: "View applications" },
+      "products.purchase_price": { fr: "Prix d'achat", en: "Purchase price" },
       [ADMIN]: { fr: "Administrateur", en: "Administrator" },
     },
     truncated: false,
