@@ -194,7 +194,7 @@ export const DEFAULT_ACCENT: AccentPreset = "gold";
 export const SELECTION_COLORS = {
   // Une teinte pour le thème clair et une pour le sombre : texte ≥ 4,5:1 sur la couleur, bordure ≥ 3:1 sur les cartes
   green: { color: "#15803d", on: "#ffffff", dark: "#4ade80", onDark: "#052e16" },
-  gold: { color: "#c08d2e", on: "#16233a", dark: "#d9a441", onDark: "#16233a" },
+  gold: { color: "#b5842b", on: "#16233a", dark: "#d9a441", onDark: "#16233a" },
   blue: { color: "#2563eb", on: "#ffffff", dark: "#60a5fa", onDark: "#0b1a33" },
   teal: { color: "#0f766e", on: "#ffffff", dark: "#2dd4bf", onDark: "#042f2e" },
   purple: { color: "#7c3aed", on: "#ffffff", dark: "#a78bfa", onDark: "#1e1036" },
