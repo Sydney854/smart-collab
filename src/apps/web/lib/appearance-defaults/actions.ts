@@ -1,7 +1,8 @@
 "use server";
 
-import { type CompanyDefaults, isCompanyDefaultKey, isCompanyDefaultValue, normalizeCompanyDefaults } from "@smart-collab/ui/appearance";
+import { COMPANY_DEFAULT_KEYS, type CompanyDefaults, isCompanyDefaultValue, normalizeCompanyDefaults } from "@smart-collab/ui/appearance";
 import { cookies } from "next/headers";
+import { z } from "zod";
 import { authConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,8 +29,15 @@ export async function loadCompanyDefaults(): Promise<CompanyDefaults> {
 }
 
 /** `value` null : retour à la valeur d'origine de l'application pour ce réglage. Valeur inconnue : refus. */
-export async function saveCompanyDefault(key: unknown, value: unknown): Promise<{ ok: boolean; defaults?: CompanyDefaults }> {
-  if (!isCompanyDefaultKey(key) || (value !== null && !isCompanyDefaultValue(key, value))) return { ok: false };
+const input = z
+  .object({ key: z.enum(COMPANY_DEFAULT_KEYS), value: z.string().nullable() })
+  .strict()
+  .refine(({ key, value }) => value === null || isCompanyDefaultValue(key, value));
+
+export async function saveCompanyDefault(rawKey: unknown, rawValue: unknown): Promise<{ ok: boolean; defaults?: CompanyDefaults }> {
+  const parsed = input.safeParse({ key: rawKey, value: rawValue });
+  if (!parsed.success) return { ok: false };
+  const { key, value } = parsed.data;
   if (!authConfigured) {
     const store = await cookies();
     const current = await loadCompanyDefaults();

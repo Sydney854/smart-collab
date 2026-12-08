@@ -1077,7 +1077,7 @@
     "defaults": {
       "choose": "Choisir pour moi",
       "set": "Définir comme choix par défaut",
-      "company": "Entreprise",
+      "company": "entreprise",
       "origin": "Rétablir le défaut d'origine",
       "adminOnly": "Seul un administrateur peut changer le choix par défaut de l'entreprise.",
       "setDone": "« {label} » est le choix par défaut de l'entreprise.",
@@ -1092,7 +1092,7 @@
         "overviewVeil": "Voile des fenêtres",
         "weekStart": "Premier jour de la semaine",
         "textSize": "Taille du texte",
-        "textWeight": "Épaisseur",
+        "textWeight": "Épaisseur du texte",
         "font": "Police",
         "contrast": "Contraste"
       }

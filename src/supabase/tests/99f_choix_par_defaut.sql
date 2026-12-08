@@ -28,6 +28,15 @@ select set_config('request.jwt.claims', '{"sub":"b2000000-0000-0000-0000-0000000
 set local role authenticated;
 do $$ begin
   assert public.appearance_defaults() is null, 'Choix par défaut d''une autre entreprise visibles';
+  -- Son administrateur écrit ses propres choix, sans toucher à ceux de l'entreprise A
+  perform public.set_appearance_default('textSize', 's');
+  assert public.appearance_defaults() = '{"textSize":"s"}'::jsonb, 'Choix de l''entreprise B mal enregistrés';
+end $$;
+reset role;
+select set_config('request.jwt.claims', '{"sub":"a1000000-0000-0000-0000-000000000001","tenant_id":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
+set local role authenticated;
+do $$ begin
+  assert public.appearance_defaults() = '{"textSize":"l"}'::jsonb, 'Une autre entreprise a modifié les choix par défaut';
 end $$;
 reset role;
 -- Caissier de la même entreprise : lit les choix par défaut, ne peut pas les changer

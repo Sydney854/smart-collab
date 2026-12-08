@@ -1077,7 +1077,7 @@
     "defaults": {
       "choose": "Choose for me",
       "set": "Make it the default",
-      "company": "Company",
+      "company": "company",
       "origin": "Restore the original default",
       "adminOnly": "Only an administrator can change the company default.",
       "setDone": "“{label}” is now the company default.",
@@ -1092,7 +1092,7 @@
         "overviewVeil": "Window veil",
         "weekStart": "First day of the week",
         "textSize": "Text size",
-        "textWeight": "Weight",
+        "textWeight": "Text weight",
         "font": "Font",
         "contrast": "Contrast"
       }
