@@ -64,7 +64,7 @@ test("Personnalisation en anglais, sombre, sur téléphone : rubriques en pastil
   await page.goto("/?ecran=personalization");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
   await expect(nav(page).locator("[data-section]")).toHaveText(["Icons", "Text", "Selection colour", "Event colours", "Event icons", "Menu and bars", "Windows", "Period", "Wizard", "Emails"]);
-  for (const s of ["icons", "bars", "windows", "period", "wizard", "email"]) {
+  for (const s of ["icons", "selection", "bars", "windows", "period", "wizard", "email"]) {
     await nav(page).locator(`[data-section=${s}]`).click();
     await expect(page.getByTestId("personalization-content")).toHaveAttribute("data-section", s);
     const [scroll, width] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
@@ -139,6 +139,7 @@ test("clic droit sur une carte de choix : en faire le choix par défaut de l'ent
 test("couleur de sélection : vert par défaut, au choix dans Personnalisation, clic droit pour l'entreprise (décision du 08/12/2026)", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto("/?ecran=settings&rubrique=personalization");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
   const selColor = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--sc-selection").trim());

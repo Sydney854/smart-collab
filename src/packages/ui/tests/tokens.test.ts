@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ACCENT_PRESETS, COLOR_TOKENS, EVENT_ROLE_COLORS, SHADCN_MAPPING, colors, contrastRatio, cssVariables, resolveColors } from "../src/tokens";
+import { ACCENT_PRESETS, COLOR_TOKENS, EVENT_ROLE_COLORS, SHADCN_MAPPING, DEFAULT_SELECTION, SELECTION_COLORS, colors, contrastRatio, cssVariables, resolveColors, selectionCss } from "../src/tokens";
 import { eventContrast } from "../src/events";
 
 describe("jetons de design", () => {
@@ -105,5 +105,21 @@ describe("couleurs lisibles (décisions A4 et E-4 du 06/12/2026)", () => {
   it("le 5e bleu proposé pour Action est lisible en sombre", () => {
     const blue = EVENT_ROLE_COLORS.action[1][4];
     expect(eventContrast(blue, "dark")).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("couleur de sélection (08/12/2026)", () => {
+  it("vert par défaut ; texte lisible (≥ 4,5:1) et bordure visible (≥ 3:1) en clair et en sombre, pour chaque couleur", () => {
+    expect(DEFAULT_SELECTION).toBe("green");
+    for (const [k, c] of Object.entries(SELECTION_COLORS)) {
+      expect(contrastRatio(c.color, c.on), `${k} clair`).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(c.dark, c.onDark), `${k} sombre`).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(c.color, colors.light.card), `${k} bordure claire`).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(c.dark, colors.dark.card), `${k} bordure sombre`).toBeGreaterThanOrEqual(3);
+    }
+    // La feuille de style donne une teinte par thème, la valeur par défaut sans attribut
+    const css = selectionCss();
+    expect(css).toContain(`:root, :root[data-selection="green"] { --sc-selection: ${SELECTION_COLORS.green.color};`);
+    expect(css).toContain(`:root[data-theme="dark"][data-selection="purple"] { --sc-selection: ${SELECTION_COLORS.purple.dark};`);
   });
 });
