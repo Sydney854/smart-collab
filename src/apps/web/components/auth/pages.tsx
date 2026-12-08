@@ -1,5 +1,6 @@
 "use client";
 
+import { clearAuditMemory } from "@/lib/audit/memory";
 import { Button } from "@smart-collab/ui/components/ui/button";
 import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
 import { Input } from "@smart-collab/ui/components/ui/input";
@@ -58,7 +59,10 @@ function SignOutLink() {
   const t = useTranslations("auth");
   const { pending, run } = useAuthAction();
   return (
-    <Button type="button" variant="link" className="self-center" disabled={pending} onClick={() => run(signOut)}>
+    <Button type="button" variant="link" className="self-center" disabled={pending} onClick={() => {
+      clearAuditMemory();
+      run(signOut);
+    }}>
       {t("signOut")}
     </Button>
   );

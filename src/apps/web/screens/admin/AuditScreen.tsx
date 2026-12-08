@@ -8,6 +8,7 @@ import { ChevronRightIcon, SearchIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { loadAuditLog } from "@/lib/audit/actions";
+import { auditMemory } from "@/lib/audit/memory";
 import { PermissionsContext } from "@/lib/permissions";
 import type { AuditAccess, AuditAction, AuditData, Label } from "@/lib/audit/types";
 
@@ -36,11 +37,6 @@ const EVENT_OF: Record<string, EventKey> = {
 const isFail = (e: AuditAccess["event"]) => e === "login_failed" || e === "locked";
 const isPassword = (e: AuditAccess["event"]) => e === "password_reset_requested" || e === "password_changed";
 
-// Dernier chargement gardé en mémoire (rapidité, 08/12/2026) : à la réouverture, le journal s'affiche tout de suite
-// puis se met à jour ; seulement pour la même période et la même session (droits lus à l'ouverture de la page :
-// une autre connexion fournit d'autres droits, donc n'affiche jamais le journal précédent)
-let lastLoad: { key: string; owner: unknown; data: AuditData } | null = null;
-
 export function AuditScreen() {
   const t = useTranslations("audit");
   const locale = useLocale() as "fr" | "en";
@@ -48,7 +44,7 @@ export function AuditScreen() {
   const [range, setRange] = useState<RangeValue>(() => ({ preset: "last7", ...presetRange("last7") }));
   const owner = useContext(PermissionsContext);
   const rangeKey = (r: RangeValue) => `${r.from.toISOString()}|${r.to.toISOString()}`;
-  const [data, setData] = useState<AuditData | null | undefined>(() => (lastLoad && lastLoad.owner === owner && lastLoad.key === rangeKey(range) ? lastLoad.data : undefined));
+  const [data, setData] = useState<AuditData | null | undefined>(() => (auditMemory.last && auditMemory.last.owner === owner && auditMemory.last.key === rangeKey(range) ? auditMemory.last.data : undefined));
   const [tab, setTab] = useState<Tab>("actions");
   const [kpi, setKpi] = useState<Kpi>("");
   const [who, setWho] = useState("");
@@ -62,7 +58,7 @@ export function AuditScreen() {
     let live = true;
     const key = rangeKey(range);
     loadAuditLog(range.from.toISOString(), range.to.toISOString()).then((d) => {
-      lastLoad = d ? { key, owner, data: d } : null;
+      auditMemory.last = d ? { key, owner, data: d } : null;
       if (live) setData(d);
     });
     return () => {

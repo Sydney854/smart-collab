@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
 import { type FirstScreenChoices, LAST_SCREEN_COOKIE, pickFirstScreen } from "@/lib/first-screen";
+import { clearAuditMemory } from "@/lib/audit/memory";
 import { signOut } from "@/lib/auth/actions";
 import { type InstalledApps, InstalledAppsContext, type Permissions, PermissionsContext } from "@/lib/permissions";
 import { toast } from "sonner";
@@ -139,6 +140,7 @@ function WorkspaceInner({
           ? async () => {
               // Poste partagé : l'historique de recherche de la personne part avec elle
               clearRecentSearches(account.scope ?? "demo");
+              clearAuditMemory();
               const result = await signOut();
               if (result.redirect) {
                 router.replace(result.redirect);
