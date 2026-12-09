@@ -62,13 +62,15 @@ Les clés ne sont jamais écrites dans le dépôt : variables secrètes de Verce
 
 #### Points de vigilance liés à ces choix
 
-1. **Installation chez le client** (mode de vente décidé le 22/11/2026) : Vercel n'existe qu'en ligne. Pour ce mode, l'application Next.js est livrée en conteneur Docker et Supabase est auto-hébergé (version open source). À prévoir dès le lot 1 pour ne pas dépendre de fonctions propres à Vercel.
+1. **Installation chez le client** — *abandonnée le 09/12/2026 : remplacée par le mode hors ligne du chapitre 9 du cahier des charges, sur Vercel + Supabase ; le texte ci-dessous est gardé pour mémoire.* (mode de vente décidé le 22/11/2026) : Vercel n'existe qu'en ligne. Pour ce mode, l'application Next.js est livrée en conteneur Docker et Supabase est auto-hébergé (version open source). À prévoir dès le lot 1 pour ne pas dépendre de fonctions propres à Vercel.
 2. **Paiements** : un compte Stripe doit appartenir à une société d'un pays pris en charge par Stripe ; une société de droit ivoirien seule peut ne pas y avoir accès. Paystack, filiale de Stripe, annonce une couverture en Côte d'Ivoire avec mobile money : à vérifier. Wave et Orange Money se branchent par leurs API marchandes ou par un agrégateur (CinetPay, PayDunya). À distinguer : le paiement de l'abonnement Smart Collab, et les modes de règlement des ventes des clients en caisse (registre configurable).
 3. **Localisation des données** : choisir la région Supabase de Paris et la même région pour les fonctions Vercel ; l'autorisation de transfert ARTCI reste nécessaire (voir l'hébergement ci-dessous).
 4. **Scripts SQL existants** (`sql/001`, `sql/002`) : l'entreprise courante est lue dans `app.tenant_id` ; avec Supabase, elle sera lue dans le jeton de connexion (`auth.jwt()`) et la table `users` sera reliée à `auth.users`. Adaptation à faire au lot 1.
 5. **Limites de Vercel** : durée maximale des fonctions ; les traitements longs (gros exports, génération de nombreux bulletins) passent par des tâches planifiées ou des fonctions Supabase.
 
 ### Hébergement et installation chez le client (proposition à valider)
+
+> **Mise à jour du 09/12/2026** : un seul mode, en ligne (Vercel + Supabase, région Paris). Les coupures d'internet sont couvertes par le mode hors ligne (cahier des charges, chapitre 9) ; la ligne « Installation chez le client » ci-dessous n'est plus prévue.
 
 Le même logiciel tourne dans les deux modes de vente. En ligne : Vercel et Supabase (région Paris). Chez le client : application en conteneur Docker et Supabase auto-hébergé.
 
