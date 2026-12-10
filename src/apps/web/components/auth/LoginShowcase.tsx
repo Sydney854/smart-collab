@@ -90,7 +90,10 @@ export function LoginShowcase({ showcase, company, still = false }: { showcase: 
       <ul key={current} className="grid max-w-md gap-3 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-700 sm:grid-cols-2" data-testid="showcase-group">
         {group.map((m) => (
           <li key={m} data-module={m} className="flex items-center gap-3 rounded-2xl bg-sidebar-foreground/8 p-3 ring-1 ring-sidebar-foreground/10">
-            <ModuleIcon module={m} iconStyle={icons.style} palette={icons.palette} mode="dark" className="size-11 shrink-0" />
+            {/* Tuile claire comme dans le menu : les parties bleu marine des icônes restent visibles sur le panneau */}
+            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-on-strong shadow-sm">
+              <ModuleIcon module={m} iconStyle={icons.style} palette={icons.palette} mode="light" className="size-9" />
+            </span>
             <span className="min-w-0">
               <span className="block truncate font-semibold">{ts(`modules.${m}.name`)}</span>
               <span className="block text-xs leading-snug text-sidebar-foreground/70">{ts(`modules.${m}.desc`)}</span>
