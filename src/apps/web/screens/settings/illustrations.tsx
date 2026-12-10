@@ -201,3 +201,29 @@ export function MailIllustration({ primary, accent }: { primary: string; accent:
     </Svg>
   );
 }
+
+/** Page de connexion : panneau de gauche actuel, en images ou en modules ; formulaire à droite (10/12/2026) */
+export function LoginPanelIllustration({ mode }: { mode: "current" | "images" | "modules" }) {
+  return (
+    <Svg>
+      <rect width="160" height="100" rx="8" className="fill-muted" />
+      <rect x="6" y="6" width="62" height="88" rx="5" className="fill-nav-1 dark:fill-muted-foreground" />
+      {mode === "images" && (
+        <g>
+          <circle cx="50" cy="28" r="8" className="fill-amber" />
+          <path d="M6 76 L28 50 L44 66 L54 56 L68 72 V89 a5 5 0 0 1 -5 5 H11 a5 5 0 0 1 -5 -5z" className="fill-teal" />
+        </g>
+      )}
+      {mode === "modules" &&
+        [0, 1, 2, 3].map((i) => (
+          <rect key={i} x={13 + (i % 2) * 25} y={30 + Math.floor(i / 2) * 24} width="20" height="20" rx="5" className={["fill-amber", "fill-teal", "fill-blue", "fill-purple"][i]} />
+        ))}
+      {mode === "current" && <rect x="13" y="70" width="40" height="5" rx="2" className="fill-card/60" />}
+      <rect x="12" y="12" width="9" height="9" rx="3" className="fill-amber" />
+      <rect x="86" y="30" width="52" height="7" rx="3" className="fill-border" />
+      <rect x="86" y="44" width="58" height="9" rx="3" className="fill-card stroke-border" />
+      <rect x="86" y="58" width="58" height="9" rx="3" className="fill-card stroke-border" />
+      <rect x="86" y="74" width="58" height="10" rx="4" className="fill-primary" />
+    </Svg>
+  );
+}

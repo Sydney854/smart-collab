@@ -31,3 +31,20 @@ grant execute on function auth.jwt(), auth.uid() to public;
 alter default privileges for role postgres in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges for role postgres in schema public grant all on functions to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;
+-- Stockage de fichiers (page de connexion, 10/12/2026) : tables et fonction lues par les règles de Smart Collab
+create schema if not exists storage;
+create table if not exists storage.buckets (id text primary key, name text not null, public boolean default false,
+  file_size_limit bigint, allowed_mime_types text[]);
+create table if not exists storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets(id),
+  name text not null, owner uuid default auth.uid(), created_at timestamptz default now(), unique (bucket_id, name));
+alter table storage.objects enable row level security;
+create or replace function storage.foldername(name text) returns text[] language sql immutable as $$
+  select (string_to_array(name, '/'))[1:greatest(array_length(string_to_array(name, '/'), 1) - 1, 0)]
+$$;
+grant usage on schema storage to postgres, anon, authenticated, service_role;
+grant all on storage.buckets, storage.objects to postgres;
+grant select, insert, delete on storage.objects to authenticated;
+grant select on storage.buckets to anon, authenticated;
+alter table storage.objects owner to postgres;
+alter table storage.buckets owner to postgres;
+grant execute on function storage.foldername(text) to public;

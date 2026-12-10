@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { LOGIN_TENANT_COOKIE } from "@/lib/login-page/demo";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, authConfigured, demoWithoutAuth, isPublicPath } from "@/lib/supabase/config";
 
 /**
@@ -44,6 +45,10 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims as { tenant_id?: string; aal?: string } | undefined;
   const wanted = `${path}${request.nextUrl.search}`;
+  // L'appareil retient la dernière entreprise connectée : sa page de connexion s'affiche la fois suivante (10/12/2026)
+  if (claims?.tenant_id && request.cookies.get(LOGIN_TENANT_COOKIE)?.value !== claims.tenant_id) {
+    response.cookies.set(LOGIN_TENANT_COOKIE, claims.tenant_id, { path: "/", maxAge: 60 * 60 * 24 * 400, sameSite: "lax", httpOnly: true, secure: request.nextUrl.protocol === "https:" });
+  }
 
   if (!claims) {
     return isPublicPath(path) ? response : redirect(`/connexion?suite=${encodeURIComponent(wanted)}`);

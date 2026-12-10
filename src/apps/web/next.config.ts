@@ -17,7 +17,8 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  // Images de la page de connexion : stockage public Supabase (10/12/2026)
+  `img-src 'self' data: blob:${supabase ? ` ${supabase}` : ""}`,
   "font-src 'self' data:",
   `connect-src 'self'${supabase ? ` ${supabase} ${supabaseWs}` : ""}`,
   "frame-ancestors 'none'",

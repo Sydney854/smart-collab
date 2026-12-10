@@ -671,7 +671,8 @@
         "windows": "Fenêtres",
         "period": "Période",
         "wizard": "Assistant",
-        "email": "E-mails"
+        "email": "E-mails",
+        "loginPage": "Page de connexion"
       },
       "hints": {
         "icons": "Les tuiles des modules : mosaïque du menu, App Store et assistant.",
@@ -683,13 +684,16 @@
         "windows": "Mode Mosaïque, sur ordinateur : les fenêtres se rangent seules à chaque ouverture, fermeture ou réduction.",
         "period": "En tête du Tableau de bord.",
         "wizard": "Le choix des modules proposé aux nouveaux utilisateurs.",
-        "email": "Les e-mails envoyés par Smart Collab à vos collaborateurs."
+        "email": "Les e-mails envoyés par Smart Collab à vos collaborateurs.",
+        "loginPage": "L'écran de connexion de votre entreprise : seul le panneau de gauche change."
       },
       "weekHint": "La première colonne du calendrier de la période.",
       "weekLetters": "L,M,M,J,V,S,D",
       "emailColors": "Couleurs des e-mails",
       "default": "Par défaut",
-      "deviceOnly": "Enregistré sur cet appareil pour l'instant : le réglage pour toute l'entreprise viendra avec les autres réglages de l'entreprise."
+      "deviceOnly": "Enregistré sur cet appareil pour l'instant : le réglage pour toute l'entreprise viendra avec les autres réglages de l'entreprise.",
+      "loginPanel": "Panneau de gauche",
+      "loginPanelHint": "Affiché sur cet appareil et sur ceux où une personne de l'entreprise s'est déjà connectée."
     },
     "text": {
       "locale": "fr-FR",
@@ -1113,6 +1117,47 @@
         "selection": "Couleur principale",
         "eventIconStyle": "Style des icônes d'événements"
       }
+    },
+    "loginPage": {
+      "title": "Page de connexion",
+      "mode": "Panneau de gauche",
+      "modes": {
+        "current": "Actuel",
+        "images": "Images",
+        "modules": "Modules"
+      },
+      "modesHint": {
+        "current": "Le panneau bleu marine de Smart Collab",
+        "images": "Vos images, dans un ordre au hasard",
+        "modules": "Des groupes de modules, à tour de rôle"
+      },
+      "images": "Images ({count} / {max})",
+      "imagesHint": "JPG, PNG ou WebP, 4 Mo au plus. Au moins {advised} images conseillées pour un défilement varié.",
+      "imagesDemo": "Démonstration : les images ne peuvent pas être déposées (aucun stockage).",
+      "imageAlt": "Image {n}",
+      "removeImage": "Retirer l'image {n}",
+      "addImages": "Ajouter des images",
+      "uploading": "Envoi de {count, plural, one {# image} other {# images}}…",
+      "tooMany": "{max} images au plus : les suivantes n'ont pas été ajoutées.",
+      "badType": "« {name} » : format refusé (JPG, PNG ou WebP).",
+      "tooBig": "« {name} » dépasse 4 Mo.",
+      "uploadError": "« {name} » n'a pas pu être envoyée. Réessayez.",
+      "veil": "Voile bleu marine",
+      "groups": "{count, plural, one {# groupe} other {# groupes}}",
+      "groupsHint": "Un groupe au hasard à chaque ouverture, puis les suivants. {max} modules au plus par groupe.",
+      "group": "Groupe {n} · {count, plural, one {# module} other {# modules}}",
+      "removeGroup": "Retirer le groupe",
+      "addGroup": "Ajouter un groupe",
+      "emptyGroup": "Choisissez au moins un module.",
+      "delay": "Changement toutes les",
+      "seconds": "{n} s",
+      "preview": "Aperçu",
+      "previewHint": "Sur la vraie page, l'ordre est tiré au hasard à chaque ouverture. Le panneau s'affiche sur les écrans larges (ordinateur).",
+      "save": "Enregistrer",
+      "cancel": "Annuler les changements",
+      "saved": "Page de connexion enregistrée.",
+      "savedDemo": "Page de connexion enregistrée (démonstration : dans ce navigateur seulement).",
+      "error": "La page de connexion n'a pas pu être enregistrée. Vos choix restent affichés."
     }
   },
   "store": {
@@ -1828,6 +1873,94 @@
       "button": "Ce n'était pas moi",
       "validity": "Si vous êtes à l'origine de ce changement, vous n'avez rien à faire.",
       "ignore": "Ce n'était pas vous ? Le bouton ci-dessus vous permet de demander tout de suite un lien pour choisir un nouveau mot de passe ; prévenez ensuite votre administrateur."
+    }
+  },
+  "loginShowcase": {
+    "modules": {
+      "dashboard": {
+        "name": "Tableau de bord",
+        "desc": "Chiffres clés de l'entreprise"
+      },
+      "sales": {
+        "name": "Ventes",
+        "desc": "Devis, factures, avoirs"
+      },
+      "pos": {
+        "name": "Caisse",
+        "desc": "Encaissement en boutique"
+      },
+      "stock": {
+        "name": "Stock",
+        "desc": "Produits et inventaires"
+      },
+      "purchases": {
+        "name": "Achats",
+        "desc": "Commandes et réceptions"
+      },
+      "partners": {
+        "name": "Tiers",
+        "desc": "Clients et fournisseurs"
+      },
+      "crm": {
+        "name": "CRM & Clients",
+        "desc": "Prospects et relation client"
+      },
+      "finance": {
+        "name": "Finance",
+        "desc": "Trésorerie et paiements"
+      },
+      "accounting": {
+        "name": "Comptabilité",
+        "desc": "Écritures SYSCOHADA"
+      },
+      "billing": {
+        "name": "Facturation",
+        "desc": "Factures et relances"
+      },
+      "reports": {
+        "name": "Rapports & BI",
+        "desc": "Tableaux et analyses"
+      },
+      "hr-employees": {
+        "name": "Employés",
+        "desc": "Fiches et départements"
+      },
+      "hr-attendance": {
+        "name": "Présence",
+        "desc": "Pointage et heures"
+      },
+      "hr-payroll": {
+        "name": "Paie",
+        "desc": "Bulletins et charges"
+      },
+      "timesheets": {
+        "name": "Feuilles de temps",
+        "desc": "Temps passé par tâche"
+      },
+      "project": {
+        "name": "Projets",
+        "desc": "Tâches et échéances"
+      },
+      "worksite": {
+        "name": "Chantiers",
+        "desc": "Suivi des chantiers"
+      },
+      "sites": {
+        "name": "Sites & Entrepôts",
+        "desc": "Boutiques et dépôts"
+      },
+      "transfers": {
+        "name": "Transferts",
+        "desc": "Entre sites et entrepôts"
+      },
+      "control": {
+        "name": "Centre de contrôle",
+        "desc": "Alertes et validations"
+      },
+      "studio": {
+        "name": "Studio",
+        "desc": "Écrans et champs sur mesure"
+      }
     }
   }
 }

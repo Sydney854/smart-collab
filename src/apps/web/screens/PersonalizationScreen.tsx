@@ -28,11 +28,12 @@ import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
 import { ConfirmDialog, hasUnsaved, useBackStep, useLayoutMode, useScreenKey, useScTheme } from "@smart-collab/ui";
 import { SELECTION_COLORS, type SelectionColor } from "@smart-collab/ui/tokens";
 import { LAYOUT_MODES } from "@smart-collab/ui/workspace";
-import { BellRingIcon, CalendarDaysIcon, CheckIcon, MousePointerClickIcon, PaletteIcon, TypeIcon, LayoutGridIcon, ListChecksIcon, ListIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
+import { BellRingIcon, CalendarDaysIcon, CheckIcon, MousePointerClickIcon, PaletteIcon, TypeIcon, LayoutGridIcon, ListChecksIcon, ListIcon, LogInIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useRef, useState } from "react";
 import { useCan } from "@/lib/permissions";
 import { EmailSettings } from "./EmailSettings";
+import { LoginPageSettings } from "./LoginPageSettings";
 import { Choice } from "./settings/Choice";
 import { type Section, visibleSections } from "./settings/sections";
 import { Setting } from "./settings/Setting";
@@ -76,6 +77,7 @@ const SECTION_ICONS: Record<Section, ReactNode> = {
   period: <CalendarDaysIcon />,
   wizard: <ListChecksIcon />,
   email: <MailIcon />,
+  loginPage: <LogInIcon />,
 };
 
 /**
@@ -294,6 +296,11 @@ export function PersonalizationScreen() {
         <EmailSettings />
       </Setting>
     ),
+    loginPage: (
+      <Setting id="set-login-page" testId="setting-login" title={tp("loginPanel")} hint={tp("loginPanelHint")} scope="company">
+        <LoginPageSettings />
+      </Setting>
+    ),
   };
 
   return (
@@ -351,7 +358,7 @@ export function PersonalizationScreen() {
         />
       </div>
       {/* Texte a sa propre phrase (« Chaque choix s'applique tout de suite… ») : pas de doublon */}
-      {!["email", "text", "eventColors", "eventIcons"].includes(section) && <p className="text-sm text-muted-foreground">{t("appearanceHint")}</p>}
+      {!["email", "text", "eventColors", "eventIcons", "loginPage"].includes(section) && <p className="text-sm text-muted-foreground">{t("appearanceHint")}</p>}
     </div>
   );
 }

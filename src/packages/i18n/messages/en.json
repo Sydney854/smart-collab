@@ -671,7 +671,8 @@
         "windows": "Windows",
         "period": "Period",
         "wizard": "Wizard",
-        "email": "Emails"
+        "email": "Emails",
+        "loginPage": "Sign-in page"
       },
       "hints": {
         "icons": "Module tiles: menu mosaic, App Store and wizard.",
@@ -683,13 +684,16 @@
         "windows": "Mosaic mode, on computer: windows arrange themselves on every open, close or minimise.",
         "period": "At the top of the Dashboard.",
         "wizard": "The module choice offered to new users.",
-        "email": "Emails Smart Collab sends to your team."
+        "email": "Emails Smart Collab sends to your team.",
+        "loginPage": "Your company's sign-in screen: only the left panel changes."
       },
       "weekHint": "The first column of the period calendar.",
       "weekLetters": "M,T,W,T,F,S,S",
       "emailColors": "Email colours",
       "default": "Default",
-      "deviceOnly": "Saved on this device for now: the company-wide setting will come with the other company settings."
+      "deviceOnly": "Saved on this device for now: the company-wide setting will come with the other company settings.",
+      "loginPanel": "Left panel",
+      "loginPanelHint": "Shown on devices where someone from your company has already signed in."
     },
     "text": {
       "locale": "en-GB",
@@ -1113,6 +1117,47 @@
         "selection": "Main colour",
         "eventIconStyle": "Event icon style"
       }
+    },
+    "loginPage": {
+      "title": "Sign-in page",
+      "mode": "Left panel",
+      "modes": {
+        "current": "Current",
+        "images": "Images",
+        "modules": "Modules"
+      },
+      "modesHint": {
+        "current": "The Smart Collab navy panel",
+        "images": "Your images, in random order",
+        "modules": "Groups of modules, in turn"
+      },
+      "images": "Images ({count} / {max})",
+      "imagesHint": "JPG, PNG or WebP, 4 MB at most. At least {advised} images advised for a varied slideshow.",
+      "imagesDemo": "Demo: images cannot be uploaded (no storage).",
+      "imageAlt": "Image {n}",
+      "removeImage": "Remove image {n}",
+      "addImages": "Add images",
+      "uploading": "Uploading {count, plural, one {# image} other {# images}}…",
+      "tooMany": "{max} images at most: the others were not added.",
+      "badType": "“{name}”: format not accepted (JPG, PNG or WebP).",
+      "tooBig": "“{name}” is larger than 4 MB.",
+      "uploadError": "“{name}” could not be uploaded. Try again.",
+      "veil": "Navy veil",
+      "groups": "{count, plural, one {# group} other {# groups}}",
+      "groupsHint": "A random group each time, then the next ones. {max} modules at most per group.",
+      "group": "Group {n} · {count, plural, one {# module} other {# modules}}",
+      "removeGroup": "Remove group",
+      "addGroup": "Add a group",
+      "emptyGroup": "Choose at least one module.",
+      "delay": "Change every",
+      "seconds": "{n} s",
+      "preview": "Preview",
+      "previewHint": "On the real page, the order is random each time. The panel shows on wide screens (computer).",
+      "save": "Save",
+      "cancel": "Discard changes",
+      "saved": "Sign-in page saved.",
+      "savedDemo": "Sign-in page saved (demo: in this browser only).",
+      "error": "The sign-in page could not be saved. Your choices are still shown."
     }
   },
   "store": {
@@ -1828,6 +1873,94 @@
       "button": "This wasn't me",
       "validity": "If you made this change, there is nothing to do.",
       "ignore": "Wasn't you? The button above lets you request a link right away to choose a new password; then tell your administrator."
+    }
+  },
+  "loginShowcase": {
+    "modules": {
+      "dashboard": {
+        "name": "Dashboard",
+        "desc": "Key figures at a glance"
+      },
+      "sales": {
+        "name": "Sales",
+        "desc": "Quotes, invoices, credit notes"
+      },
+      "pos": {
+        "name": "Point of sale",
+        "desc": "In-store checkout"
+      },
+      "stock": {
+        "name": "Stock",
+        "desc": "Products and inventories"
+      },
+      "purchases": {
+        "name": "Purchases",
+        "desc": "Orders and receipts"
+      },
+      "partners": {
+        "name": "Partners",
+        "desc": "Customers and suppliers"
+      },
+      "crm": {
+        "name": "CRM & Customers",
+        "desc": "Leads and customer care"
+      },
+      "finance": {
+        "name": "Finance",
+        "desc": "Cash and payments"
+      },
+      "accounting": {
+        "name": "Accounting",
+        "desc": "SYSCOHADA entries"
+      },
+      "billing": {
+        "name": "Invoicing",
+        "desc": "Invoices and reminders"
+      },
+      "reports": {
+        "name": "Reports & BI",
+        "desc": "Tables and analyses"
+      },
+      "hr-employees": {
+        "name": "Employees",
+        "desc": "Records and departments"
+      },
+      "hr-attendance": {
+        "name": "Attendance",
+        "desc": "Clock-in and hours"
+      },
+      "hr-payroll": {
+        "name": "Payroll",
+        "desc": "Payslips and contributions"
+      },
+      "timesheets": {
+        "name": "Timesheets",
+        "desc": "Time spent per task"
+      },
+      "project": {
+        "name": "Projects",
+        "desc": "Tasks and deadlines"
+      },
+      "worksite": {
+        "name": "Worksites",
+        "desc": "Worksite follow-up"
+      },
+      "sites": {
+        "name": "Sites & Warehouses",
+        "desc": "Shops and depots"
+      },
+      "transfers": {
+        "name": "Transfers",
+        "desc": "Between sites and warehouses"
+      },
+      "control": {
+        "name": "Control center",
+        "desc": "Alerts and approvals"
+      },
+      "studio": {
+        "name": "Studio",
+        "desc": "Custom screens and fields"
+      }
     }
   }
 }

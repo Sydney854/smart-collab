@@ -20,6 +20,7 @@ import {
   signOut,
   verifyTotp,
 } from "@/lib/auth/actions";
+import type { LoginShowcase as LoginShowcaseConfig } from "@/lib/login-page/config";
 import { AuthLayout, FormError } from "./AuthLayout";
 import { LoginForm } from "./LoginForm";
 import { PasswordInput } from "./PasswordInput";
@@ -46,10 +47,10 @@ function useAuthAction() {
   return { pending, error, run };
 }
 
-export function LoginPage({ next, changed }: { next: string; changed?: boolean }) {
+export function LoginPage({ next, changed, showcase }: { next: string; changed?: boolean; showcase?: LoginShowcaseConfig | null }) {
   const t = useTranslations("auth");
   return (
-    <AuthLayout title={t("signInTitle")}>
+    <AuthLayout title={t("signInTitle")} showcase={showcase}>
       <LoginForm next={next} changed={changed} />
     </AuthLayout>
   );
