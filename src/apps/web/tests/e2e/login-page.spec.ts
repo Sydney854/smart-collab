@@ -57,6 +57,10 @@ test("page de connexion : groupes de modules, enregistrés puis tirés au hasard
     seen.add((await panel.getAttribute("data-group")) ?? "");
   }
   expect(seen.size).toBeGreaterThan(1);
+  // Icônes : choix par défaut de l'entreprise ; rien de choisi en démonstration → Multicolore et Ivoire
+  const icon = page.getByTestId("showcase-group").locator("svg[data-module]").first();
+  await expect(icon).toHaveAttribute("data-icon-style", "multi");
+  await expect(icon).toHaveAttribute("data-palette", "ivoire");
   await expect(page.getByTestId("showcase-dots").locator("span")).toHaveCount(4);
   // Puis le groupe suivant après le délai choisi
   const before = await page.getByTestId("login-showcase").getAttribute("data-group");

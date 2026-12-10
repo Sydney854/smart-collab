@@ -404,9 +404,9 @@ test("la palette ne propose que les couleurs ; le clair / sombre a son bouton", 
   await expect(page.getByRole("radio", { name: "Sombre" })).toHaveCount(0);
   await expect(page.getByRole("radio", { name: "Clair" })).toHaveCount(0);
   await expect(page.getByRole("radio", { name: "Or", exact: true })).toBeVisible();
-  // Même couleur que Personnalisation → Couleur principale (fusion du 08/12/2026) : 6 couleurs, Vert choisi par défaut
+  // Même couleur que Personnalisation → Couleur principale (fusion du 08/12/2026) : 6 couleurs, Turquoise choisi par défaut (10/12/2026)
   await expect(page.getByRole("menu").getByRole("radio")).toHaveCount(6);
-  await expect(page.getByRole("radio", { name: "Vert", exact: true })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("radio", { name: "Turquoise", exact: true })).toHaveAttribute("aria-checked", "true");
 });
 
 test("fenêtre agrandie : la flèche de retour revient d'abord en arrière dans Paramètres, puis réduit (demande du 08/12)", async ({ page, context, isMobile }) => {

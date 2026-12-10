@@ -4,7 +4,7 @@ import { ModuleIcon } from "@smart-collab/ui";
 import { PackageIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { imageUrl, type LoginShowcase as Showcase } from "@/lib/login-page/config";
+import { imageUrl, LOGIN_ICONS_FALLBACK, type LoginShowcase as Showcase } from "@/lib/login-page/config";
 
 /**
  * Panneau de gauche personnalisé de la page de connexion (décision du 10/12/2026) :
@@ -28,6 +28,7 @@ export function LoginShowcase({ showcase, company, still = false }: { showcase: 
   }, [still, count, delay]);
 
   const current = showcase.order[step % count] ?? 0;
+  const icons = showcase.icons ?? LOGIN_ICONS_FALLBACK;
   const brand = (
     <div className="relative flex items-center gap-3">
       <span className="grid size-10 place-items-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
@@ -89,7 +90,7 @@ export function LoginShowcase({ showcase, company, still = false }: { showcase: 
       <ul key={current} className="grid max-w-md gap-3 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-700 sm:grid-cols-2" data-testid="showcase-group">
         {group.map((m) => (
           <li key={m} data-module={m} className="flex items-center gap-3 rounded-2xl bg-sidebar-foreground/8 p-3 ring-1 ring-sidebar-foreground/10">
-            <ModuleIcon module={m} iconStyle="pill" mode="dark" className="size-11 shrink-0" />
+            <ModuleIcon module={m} iconStyle={icons.style} palette={icons.palette} mode="dark" className="size-11 shrink-0" />
             <span className="min-w-0">
               <span className="block truncate font-semibold">{ts(`modules.${m}.name`)}</span>
               <span className="block text-xs leading-snug text-sidebar-foreground/70">{ts(`modules.${m}.desc`)}</span>

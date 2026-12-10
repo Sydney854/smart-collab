@@ -43,3 +43,12 @@ describe("page de connexion (10/12/2026)", () => {
     expect(prepareShowcase(DEFAULT_LOGIN_PAGE)).toBeNull();
   });
 });
+
+describe("icônes de la page de connexion (10/12/2026)", () => {
+  it("choix par défaut de l'entreprise, sinon Multicolore et Ivoire", async () => {
+    const { loginIcons } = await import("../../lib/login-page/config");
+    expect(loginIcons(null)).toEqual({ style: "multi", palette: "ivoire" });
+    expect(loginIcons({ iconStyle: "grad" })).toEqual({ style: "grad", palette: "ivoire" });
+    expect(loginIcons({ iconStyle: "inconnu", iconPalette: "eclat" })).toEqual({ style: "multi", palette: "eclat" });
+  });
+});

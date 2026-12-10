@@ -49,8 +49,9 @@ describe("icônes illustrées des modules", () => {
       expect(isWizardLayout(bad), bad).toBe(false);
     }
     expect(readAppearance(() => "toString")).toEqual({
-      iconStyle: "pill",
-      iconPalette: "smart",
+      // Multicolore, Ivoire et Turquoise par défaut (décision du 10/12/2026)
+      iconStyle: "multi",
+      iconPalette: "ivoire",
       overviewVeil: "clear",
       iconSize: "l",
       wizardLayout: "1",
@@ -64,16 +65,16 @@ describe("icônes illustrées des modules", () => {
       font: "inter",
       contrast: "std",
       contrastAuto: "on",
-      // Couleur de sélection (08/12/2026) : vert par défaut
-      selection: "green",
+      // Couleur principale : turquoise par défaut (10/12/2026)
+      selection: "teal",
     });
     // Pastille douce rétablie et choisie par défaut (décision T4 du 06/12/2026) ; un choix enregistré est gardé ; palettes : liste fermée
     expect(isIconStyle("pill")).toBe(true);
     expect(readAppearance((n) => ({ "sc-icon-style": "multi", "sc-icon-palette": "lagune" })[n]).iconStyle).toBe("multi");
     expect(readAppearance((n) => ({ "sc-icon-palette": "eclat" })[n]).iconPalette).toBe("eclat");
     // Palettes retirées le 02/12/2026 : retour à Smart Collab
-    for (const gone of ["lagune", "marine-or", "kente"]) expect(readAppearance((n) => ({ "sc-icon-palette": gone })[n]).iconPalette).toBe("smart");
-    expect(readAppearance((n) => ({ "sc-icon-palette": "__proto__" })[n]).iconPalette).toBe("smart");
+    for (const gone of ["lagune", "marine-or", "kente"]) expect(readAppearance((n) => ({ "sc-icon-palette": gone })[n]).iconPalette).toBe("ivoire");
+    expect(readAppearance((n) => ({ "sc-icon-palette": "__proto__" })[n]).iconPalette).toBe("ivoire");
     // Barre de période (30/11/2026) : valeurs inconnues ignorées ; le raccourci par défaut fait partie de la liste
     const cookies: Record<string, string> = { "sc-period-shortcuts": "today,inconnu,q1", "sc-period-default": "thisYear", "sc-week-start": "sunday" };
     const a = readAppearance((n) => cookies[n]);
@@ -101,14 +102,16 @@ describe("choix par défaut de l'entreprise (clic droit, 07/12/2026)", () => {
     for (const bad of [null, "multi", [], 3]) expect(normalizeCompanyDefaults(bad)).toEqual({});
   });
   it("sans choix de la personne, le choix par défaut de l'entreprise s'applique ; un choix enregistré l'emporte", () => {
-    const defaults = { iconStyle: "multi", textSize: "l", layoutMode: "list" };
+    const defaults = { iconStyle: "duo", textSize: "l", layoutMode: "list" };
     const a = readAppearance(() => undefined, defaults);
-    expect(a.iconStyle).toBe("multi");
+    expect(a.iconStyle).toBe("duo");
     expect(a.textSize).toBe("l");
     expect(a.iconSize).toBe("l");
     expect(readAppearance((n) => ({ "sc-icon-style": "grad" })[n], defaults).iconStyle).toBe("grad");
     expect(companyDefault(defaults, "layoutMode")).toBe("list");
     expect(companyDefault({}, "layoutMode")).toBe("mosaic");
-    expect(originDefault("iconStyle")).toBe("pill");
+    expect(originDefault("iconStyle")).toBe("multi");
+    expect(originDefault("iconPalette")).toBe("ivoire");
+    expect(originDefault("selection")).toBe("teal");
   });
 });

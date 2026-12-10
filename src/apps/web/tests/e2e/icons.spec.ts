@@ -14,10 +14,11 @@ async function open(page: Page, path = "/", cookies: Record<string, string> = {}
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
 }
 
-test("mosaïque : cadre autour de l'icône seule, nom dessous, sans description, Pastille douce par défaut (décision T4 du 06/12/2026)", async ({ page }) => {
+test("mosaïque : cadre autour de l'icône seule, nom dessous, sans description, Multicolore et Ivoire par défaut (décision du 10/12/2026)", async ({ page }) => {
   await open(page, "/", { "sc-layout": "mosaic" });
   const tile = page.locator("[data-tile=sales]");
-  await expect(tile.locator("[data-slot=tile-frame] svg[data-module=sales]")).toHaveAttribute("data-icon-style", "pill");
+  await expect(tile.locator("[data-slot=tile-frame] svg[data-module=sales]")).toHaveAttribute("data-icon-style", "multi");
+  await expect(tile.locator("[data-slot=tile-frame] svg[data-module=sales]")).toHaveAttribute("data-palette", "ivoire");
   await expect(tile).toHaveText("Ventes");
   const frame = (await tile.locator("[data-slot=tile-frame]").boundingBox())!;
   const name = (await tile.getByText("Ventes").boundingBox())!;
@@ -26,9 +27,9 @@ test("mosaïque : cadre autour de l'icône seule, nom dessous, sans description,
 
 test("Paramètres → Personnalisation : le style choisi s'applique aux tuiles et reste après rechargement", async ({ page }) => {
   await open(page, "/?ecran=personalization");
-  // Pastille douce rétablie le 06/12/2026 : six styles, la Pastille douce cochée par défaut
+  // Six styles, Multicolore coché par défaut (décision du 10/12/2026)
   await expect(page.getByTestId("setting-style").getByRole("radio")).toHaveCount(6);
-  await expect(page.getByTestId("setting-style").getByRole("radio", { name: /E · Pastille douce/ })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("setting-style").getByRole("radio", { name: /B · Multicolore/ })).toHaveAttribute("aria-checked", "true");
   await page.getByTestId("setting-style").getByRole("radio", { name: /D · Contour teinté/ }).click();
   await expect(page.getByTestId("setting-style").getByRole("radio", { name: /D · Contour teinté/ })).toHaveAttribute("aria-checked", "true");
   await page.context().addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
@@ -40,7 +41,7 @@ test("Paramètres → Personnalisation : la palette choisie s'applique aux tuile
   await open(page, "/?ecran=personalization");
   const group = page.getByTestId("setting-palette");
   await expect(group.getByRole("radio")).toHaveCount(3);
-  await expect(group.getByRole("radio", { name: /Smart Collab/ })).toHaveAttribute("aria-checked", "true");
+  await expect(group.getByRole("radio", { name: /Ivoire/ })).toHaveAttribute("aria-checked", "true");
   await group.getByRole("radio", { name: /Éclat/ }).click();
   await expect(group.getByRole("radio", { name: /Éclat/ })).toHaveAttribute("aria-checked", "true");
   await page.context().addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
@@ -61,7 +62,7 @@ test("Paramètres → Personnalisation : la taille change les tuiles ; sur tél�
 
 test("un réglage hors liste est ignoré", async ({ page }) => {
   await open(page, "/", { "sc-layout": "mosaic", "sc-icon-style": "toString", "sc-icon-size": "énorme" });
-  await expect(page.locator("[data-tile=sales] svg[data-module=sales]")).toHaveAttribute("data-icon-style", "pill");
+  await expect(page.locator("[data-tile=sales] svg[data-module=sales]")).toHaveAttribute("data-icon-style", "multi");
 });
 
 test("Mosaïque : une tuile par module seulement (pas de tuile pour l'assistant de démonstration)", async ({ page }) => {
@@ -190,11 +191,11 @@ test("la palette choisie s'applique aussi dans l'App Store", async ({ page }) =>
   for (const p of await icons.evaluateAll((els) => els.map((e) => e.getAttribute("data-palette")))) expect(p).toBe("eclat");
 });
 
-test("ancienne palette (retirée le 02/12/2026) : retour à Smart Collab", async ({ page }) => {
+test("ancienne palette (retirée le 02/12/2026) : retour à la palette par défaut (Ivoire depuis le 10/12/2026)", async ({ page }) => {
   await open(page, "/", { "sc-layout": "mosaic", "sc-icon-palette": "lagune" });
-  await expect(page.locator("[data-tile=sales] svg[data-module=sales]")).toHaveAttribute("data-palette", "smart");
+  await expect(page.locator("[data-tile=sales] svg[data-module=sales]")).toHaveAttribute("data-palette", "ivoire");
   await page.goto("/?ecran=personalization");
-  await expect(page.getByTestId("setting-palette").getByRole("radio", { name: /Smart Collab/ })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("setting-palette").getByRole("radio", { name: /Ivoire/ })).toHaveAttribute("aria-checked", "true");
 });
 
 test("la palette Ivoire s'applique aux tuiles et à l'App Store", async ({ page }) => {

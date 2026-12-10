@@ -1,4 +1,5 @@
-import type { ModuleIconKey } from "@smart-collab/ui";
+import { DEFAULT_ICON_PALETTE, DEFAULT_ICON_STYLE, isIconPalette, isIconStyle } from "@smart-collab/ui/appearance";
+import type { IconPalette, IconStyle, ModuleIconKey } from "@smart-collab/ui";
 import { z } from "zod";
 import { SUPABASE_URL } from "../supabase/config";
 
@@ -91,8 +92,20 @@ export function shuffle<T>(list: readonly T[], random: () => number = Math.rando
   return out;
 }
 
+/**
+ * Icônes des tuiles de la page de connexion : style et palette choisis par défaut par l'entreprise
+ * (Personnalisation → Icônes, clic droit) ; sans choix : Multicolore et Ivoire (décision du 10/12/2026).
+ */
+export type LoginIcons = { style: IconStyle; palette: IconPalette };
+export const LOGIN_ICONS_FALLBACK: LoginIcons = { style: DEFAULT_ICON_STYLE, palette: DEFAULT_ICON_PALETTE };
+export function loginIcons(defaults: { iconStyle?: unknown; iconPalette?: unknown } | null | undefined): LoginIcons {
+  const style = defaults?.iconStyle;
+  const palette = defaults?.iconPalette;
+  return { style: isIconStyle(style) ? style : LOGIN_ICONS_FALLBACK.style, palette: isIconPalette(palette) ? palette : LOGIN_ICONS_FALLBACK.palette };
+}
+
 /** Ce que reçoit la page de connexion : réglage + point de départ tiré au hasard côté serveur (aucun saut à l'affichage) */
-export type LoginShowcase = LoginPageConfig & { order: number[] };
+export type LoginShowcase = LoginPageConfig & { order: number[]; icons?: LoginIcons };
 
 export function prepareShowcase(page: LoginPageConfig, random: () => number = Math.random): LoginShowcase | null {
   if (page.mode === "images" && page.images.length) return { ...page, order: shuffle(page.images.map((_, i) => i), random) };

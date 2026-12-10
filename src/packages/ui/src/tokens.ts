@@ -190,11 +190,11 @@ export const ACCENT_PRESETS = {
   coral: { accent: "#c2410c", strong: "#9a3412", on: "#ffffff", dark: "#fb923c", darkStrong: "#fb923c", onDark: "#2a1205" },
 } as const;
 export type AccentPreset = keyof typeof ACCENT_PRESETS;
-export const DEFAULT_ACCENT: AccentPreset = "green";
+export const DEFAULT_ACCENT: AccentPreset = "teal";
 
 /**
  * Couleur de sélection (décision du 08/12/2026) : bordure et coche des cartes choisies, rubrique et élément du menu
- * en cours, interrupteurs, cases cochées, onglet actif… Réglable dans Paramètres → Personnalisation, vert par défaut ;
+ * en cours, interrupteurs, cases cochées, onglet actif… Réglable dans Paramètres → Personnalisation, turquoise par défaut (10/12/2026, vert avant) ;
  * l'administrateur peut en faire le choix par défaut de l'entreprise (clic droit).
  */
 export const SELECTION_COLORS = Object.fromEntries(
@@ -205,7 +205,7 @@ export const SELECTION_COLORS = Object.fromEntries(
   }),
 ) as Record<AccentPreset, { color: string; on: string; dark: string; onDark: string }>;
 export type SelectionColor = AccentPreset;
-export const DEFAULT_SELECTION: SelectionColor = "green";
+export const DEFAULT_SELECTION: SelectionColor = "teal";
 export function isSelectionColor(value: unknown): value is SelectionColor {
   return typeof value === "string" && Object.hasOwn(ACCENT_PRESETS, value);
 }

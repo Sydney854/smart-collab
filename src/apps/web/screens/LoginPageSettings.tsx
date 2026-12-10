@@ -1,6 +1,6 @@
 "use client";
 
-import { ModuleIcon, useUnsavedChanges } from "@smart-collab/ui";
+import { ModuleIcon, useCompanyDefaults, useUnsavedChanges } from "@smart-collab/ui";
 import { Button } from "@smart-collab/ui/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@smart-collab/ui/components/ui/toggle-group";
 import { ImagePlusIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
@@ -16,6 +16,7 @@ import {
   imageUrl,
   LOGIN_BUCKET,
   LOGIN_MODES,
+  loginIcons,
   type LoginMode,
   type LoginPageConfig,
   LoginPageSchema,
@@ -73,10 +74,13 @@ export function LoginPageSettings() {
   const pickMode = (mode: LoginMode) => update(mode === "modules" && page.groups.length === 0 ? { mode, groups: SUGGESTED_GROUPS.map((g) => [...g]) } : { mode });
 
   // Aperçu : dans l'ordre des miniatures et des groupes, pour voir tout de suite l'effet de chaque réglage
+  // Icônes : choix par défaut de l'entreprise, sinon Multicolore et Ivoire (10/12/2026)
+  const { defaults } = useCompanyDefaults();
+  const icons = useMemo(() => loginIcons(defaults), [defaults]);
   const preview = useMemo(() => {
     const s = prepareShowcase(page);
-    return s && { ...s, order: s.order.map((_, i) => i) };
-  }, [page]);
+    return s && { ...s, order: s.order.map((_, i) => i), icons };
+  }, [page, icons]);
 
   const addImages = async (files: FileList | null) => {
     if (!files?.length || !tenant) return;
@@ -212,7 +216,7 @@ export function LoginPageSettings() {
                       onClick={() => toggleModule(g, m)}
                       className="flex items-center gap-1.5 rounded-full border py-1 pr-2.5 pl-1 text-xs font-medium outline-none transition hover:border-selection/60 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 aria-pressed:border-selection aria-pressed:bg-selection/10"
                     >
-                      <ModuleIcon module={m} iconStyle="pill" className="size-5" />
+                      <ModuleIcon module={m} iconStyle={icons.style} palette={icons.palette} className="size-5" />
                       {ts(`modules.${m}.name`)}
                     </button>
                   );

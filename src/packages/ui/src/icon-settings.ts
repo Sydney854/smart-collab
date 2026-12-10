@@ -12,8 +12,8 @@ import { DEFAULT_LAYOUT_MODE, isLayoutMode } from "./components/workspace/state"
 import { EVENT_ICON_STYLES } from "./events";
 import { DEFAULT_TEXT_SETTINGS, type TextSettings, isContrastLevel, isFontKey, isTextSize, isTextWeight } from "./text-settings";
 
-/** Palettes de marque des icônes (Smart Collab par défaut, décision du 01/12/2026) */
-export const DEFAULT_ICON_PALETTE: IconPalette = "smart";
+/** Palettes de marque des icônes : Ivoire par défaut (décision du 10/12/2026 ; Smart Collab avant) */
+export const DEFAULT_ICON_PALETTE: IconPalette = "ivoire";
 export function isIconPalette(value: unknown): value is IconPalette {
   return typeof value === "string" && Object.hasOwn(ICON_PALETTES, value);
 }
@@ -21,8 +21,8 @@ export function isIconPalette(value: unknown): value is IconPalette {
 // Pastille retirée le 01/12/2026, rétablie le 06/12/2026 sous le nom « Pastille douce » et choisie par défaut (décision T4)
 export const ICON_STYLES = ["trait", "bi", "multi", "grad", "duo", "pill"] as const;
 export type IconStyle = (typeof ICON_STYLES)[number];
-/** Style par défaut (E · Pastille douce, décision T4 du 06/12/2026), modifiable par l'entreprise. */
-export const DEFAULT_ICON_STYLE: IconStyle = "pill";
+/** Style par défaut : B · Multicolore (décision du 10/12/2026 ; Pastille douce avant), modifiable par l'entreprise. */
+export const DEFAULT_ICON_STYLE: IconStyle = "multi";
 
 export function isIconStyle(value: unknown): value is IconStyle {
   return typeof value === "string" && (ICON_STYLES as readonly string[]).includes(value);

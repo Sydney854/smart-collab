@@ -109,8 +109,8 @@ describe("couleurs lisibles (décisions A4 et E-4 du 06/12/2026)", () => {
 });
 
 describe("couleur de sélection (08/12/2026)", () => {
-  it("vert par défaut ; texte lisible (≥ 4,5:1) et bordure visible (≥ 3:1) en clair et en sombre, pour chaque couleur", () => {
-    expect(DEFAULT_SELECTION).toBe("green");
+  it("turquoise par défaut (10/12/2026) ; texte lisible (≥ 4,5:1) et bordure visible (≥ 3:1) en clair et en sombre, pour chaque couleur", () => {
+    expect(DEFAULT_SELECTION).toBe("teal");
     for (const [k, c] of Object.entries(SELECTION_COLORS)) {
       expect(contrastRatio(c.color, c.on), `${k} clair`).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(c.dark, c.onDark), `${k} sombre`).toBeGreaterThanOrEqual(4.5);
@@ -119,7 +119,7 @@ describe("couleur de sélection (08/12/2026)", () => {
     }
     // La feuille de style donne une teinte par thème, la valeur par défaut sans attribut
     const css = selectionCss();
-    expect(css).toContain(`:root, :root[data-selection="green"] { --sc-selection: ${SELECTION_COLORS.green.color};`);
+    expect(css).toContain(`:root, :root[data-selection="teal"] { --sc-selection: ${SELECTION_COLORS.teal.color};`);
     expect(css).toContain(`:root[data-theme="dark"][data-selection="purple"] { --sc-selection: ${SELECTION_COLORS.purple.dark};`);
   });
 });

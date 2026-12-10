@@ -26,6 +26,7 @@ begin
   perform public.set_login_page('{"mode":"modules","groups":[["sales","pos","stock"],["finance","accounting"]]}');
   assert jsonb_array_length(public.login_page('aaaaaaaa-0000-0000-0000-000000000001') -> 'groups') = 2, 'Groupes non enregistrés';
   assert (select count(*) from public.audit_log where entity = 'login_page') = 2, 'Changement non tracé';
+  perform public.set_appearance_default('iconStyle', 'grad');
   -- Refus : mode inconnu, image absente ou d'une autre entreprise, trop d'images, groupe vide, durée hors limites
   begin perform public.set_login_page('{"mode":"video"}'); assert false, 'Mode inconnu accepté';
   exception when check_violation then null; end;
@@ -53,8 +54,9 @@ set local role anon;
 select set_config('request.jwt.claims', '', true);
 do $$ begin
   assert public.login_page('aaaaaaaa-0000-0000-0000-000000000001') ->> 'mode' = 'modules', 'Page illisible avant connexion';
-  assert public.login_company('aaaaaaaa-0000-0000-0000-000000000001') = 'Boutique Démo A', 'Nom de l''entreprise illisible avant connexion';
-  assert public.login_company('00000000-0000-0000-0000-000000000000') is null, 'Nom d''une entreprise inconnue';
+  assert public.login_brand('aaaaaaaa-0000-0000-0000-000000000001') ->> 'company' = 'Boutique Démo A', 'Nom de l''entreprise illisible avant connexion';
+  assert public.login_brand('aaaaaaaa-0000-0000-0000-000000000001') ->> 'iconStyle' = 'grad', 'Style d''icônes par défaut de l''entreprise non lu';
+  assert public.login_brand('00000000-0000-0000-0000-000000000000') is null, 'Entreprise inconnue lue';
   begin perform public.set_login_page('{"mode":"current"}'); assert false, 'Visiteur sans session a modifié la page';
   exception when insufficient_privilege then null; end;
 end $$;

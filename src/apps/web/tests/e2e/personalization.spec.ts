@@ -109,26 +109,26 @@ test("clic droit sur une carte de choix : en faire le choix par défaut de l'ent
   await page.goto("/?ecran=settings&rubrique=personalization");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
   const card = (name: string) => page.getByTestId("setting-style").getByRole("radio", { name });
-  await expect(card("E · Pastille douce")).toHaveAttribute("data-default", "true");
-  // Clic droit sur B · Multicolore : menu avec les trois lignes
-  await card("B · Multicolore").click({ button: "right" });
+  await expect(card("B · Multicolore")).toHaveAttribute("data-default", "true");
+  // Clic droit sur E · Pastille douce : menu avec les trois lignes (origine : Multicolore depuis le 10/12/2026)
+  await card("E · Pastille douce").click({ button: "right" });
   const menu = page.getByTestId("default-menu");
-  await expect(menu).toContainText("Style des icônes · B · Multicolore");
+  await expect(menu).toContainText("Style des icônes · E · Pastille douce");
   await expect(page.getByTestId("default-menu-origin")).toHaveAttribute("data-disabled", "");
   await page.getByTestId("default-menu-set").click();
-  await expect(page.getByText("« B · Multicolore » est le choix par défaut de l'entreprise.")).toBeVisible();
-  await expect(card("B · Multicolore")).toHaveAttribute("data-default", "true");
-  await expect(card("E · Pastille douce")).not.toHaveAttribute("data-default");
+  await expect(page.getByText("« E · Pastille douce » est le choix par défaut de l'entreprise.")).toBeVisible();
+  await expect(card("E · Pastille douce")).toHaveAttribute("data-default", "true");
+  await expect(card("B · Multicolore")).not.toHaveAttribute("data-default");
   // Le choix de la personne ne change pas ; le choix par défaut est retenu
-  await expect(card("E · Pastille douce")).toHaveAttribute("aria-checked", "true");
+  await expect(card("B · Multicolore")).toHaveAttribute("aria-checked", "true");
   await page.reload();
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
-  await expect(card("B · Multicolore")).toHaveAttribute("data-default", "true");
+  await expect(card("E · Pastille douce")).toHaveAttribute("data-default", "true");
   // Retour au choix d'origine de Smart Collab
-  await card("B · Multicolore").click({ button: "right" });
+  await card("E · Pastille douce").click({ button: "right" });
   await expect(page.getByTestId("default-menu-set")).toHaveAttribute("data-disabled", "");
   await page.getByTestId("default-menu-origin").click();
-  await expect(card("E · Pastille douce")).toHaveAttribute("data-default", "true");
+  await expect(card("B · Multicolore")).toHaveAttribute("data-default", "true");
   // « Choisir pour moi » depuis le menu
   await card("C · Dégradé doux").click({ button: "right" });
   await page.getByTestId("default-menu-choose").click();
@@ -136,21 +136,21 @@ test("clic droit sur une carte de choix : en faire le choix par défaut de l'ent
   expect(errors).toEqual([]);
 });
 
-test("couleur de sélection : vert par défaut, au choix dans Personnalisation, clic droit pour l'entreprise (décision du 08/12/2026)", async ({ page }) => {
+test("couleur de sélection : turquoise par défaut (10/12/2026), au choix dans Personnalisation, clic droit pour l'entreprise (décision du 08/12/2026)", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto("/?ecran=settings&rubrique=personalization");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
   const selColor = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--sc-selection").trim());
-  expect(await selColor()).toBe("#15803d");
+  expect(await selColor()).toBe("#0f766e");
   await nav(page).locator("[data-section=selection]").click();
   const card = (name: string) => page.getByTestId("setting-selection").getByRole("radio", { name });
-  await expect(card("Vert")).toHaveAttribute("aria-checked", "true");
-  await expect(card("Vert")).toHaveAttribute("data-default", "true");
+  await expect(card("Turquoise")).toHaveAttribute("aria-checked", "true");
+  await expect(card("Turquoise")).toHaveAttribute("data-default", "true");
   // La carte choisie et la rubrique en cours prennent la couleur de sélection
-  const border = await card("Vert").evaluate((el) => getComputedStyle(el).borderTopColor);
-  expect(border).toBe("rgb(21, 128, 61)");
+  const border = await card("Turquoise").evaluate((el) => getComputedStyle(el).borderTopColor);
+  expect(border).toBe("rgb(15, 118, 110)");
   // Choisir le bleu : appliqué tout de suite, retenu après rechargement
   await card("Bleu").click();
   expect(await selColor()).toBe("#2563eb");
@@ -165,7 +165,7 @@ test("couleur de sélection : vert par défaut, au choix dans Personnalisation, 
   await expect(card("Violet")).toHaveAttribute("data-default", "true");
   await card("Violet").click({ button: "right" });
   await page.getByTestId("default-menu-origin").click();
-  await expect(card("Vert")).toHaveAttribute("data-default", "true");
+  await expect(card("Turquoise")).toHaveAttribute("data-default", "true");
   expect(errors).toEqual([]);
 });
 
