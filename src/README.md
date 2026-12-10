@@ -15,10 +15,9 @@ src/
   supabase/         base PostgreSQL, sécurité par entreprise, connexion, stockage, fonctions serveur (Edge Functions), tâches planifiées
     migrations/     migrations SQL versionnées (dont 02_SPECIFICATIONS/sql/, adaptées à Supabase Auth)
     functions/      fonctions serveur (paiements Stripe / Wave / Orange Money, documents, file d'événements)
-  docker/           image de l'application pour l'installation chez le client (avec Supabase auto-hébergé)
 ```
 
-Mise en ligne : Vercel (préversion par branche, production depuis la branche principale) et Supabase en région Paris. Les secrets (clé d'administration Supabase, clés Stripe) restent dans les variables secrètes de Vercel et de Supabase, jamais dans le code ni dans le navigateur (`11_SECURITE_NFR.md`, SEC-MO-02).
+Mise en ligne : Vercel (préversion par branche, production depuis la branche principale) et Supabase en région Paris. Pas d'installation chez le client : la boîte Docker est abandonnée le 09/12/2026, les coupures d'internet seront couvertes par le mode hors ligne (lots 3, 4, 9 et 10). Les secrets (clé d'administration Supabase, clés Stripe) restent dans les variables secrètes de Vercel et de Supabase, jamais dans le code ni dans le navigateur (`11_SECURITE_NFR.md`, SEC-MO-02).
 
 Après chaque lot, documenter ici : commandes d'installation et de lancement (dont `supabase start` en local), comptes de démonstration, adresse locale, commande des tests.
 
@@ -149,19 +148,43 @@ Migrations `20261205000400` et `20261205000500` ; tests
 `apps/web/tests/unit/email-send.test.ts`. Un envoi refusé ou impossible n'est écrit que dans les journaux du serveur (jamais la clé
 ni le contenu) : la personne voit toujours la même réponse, pour ne pas révéler si un compte existe.
 
+## Lot 1 — Personnalisation, choix par défaut de l'entreprise, page de connexion
+
+- **Paramètres → Personnalisation** (`apps/web/screens/PersonalizationScreen.tsx`, rubriques dans `screens/settings/sections.ts`) :
+  Icônes, Texte, Couleur principale, Couleurs et Icônes d'événements, Menu et barres, Fenêtres, Période, Assistant, E-mails,
+  Page de connexion. Les rubriques de l'entreprise sont réservées au droit `core.settings.manage`.
+- **Valeurs d'origine** (décision du 10/12/2026) : icônes **B · Multicolore**, palette **Ivoire**, couleur principale **Turquoise**
+  (`packages/ui/src/icon-settings.ts`, `packages/ui/src/tokens.ts`).
+- **Choix par défaut de l'entreprise** : clic droit sur une carte de choix → « Définir comme choix par défaut » (administrateur) ;
+  une personne qui a fait son propre choix le garde. Base : `public.set_appearance_default` (versions + journal d'audit).
+- **Page de connexion** (décision du 10/12/2026) : seul le panneau de gauche change — Actuel (par défaut), Images (1 à 10 images
+  JPG/PNG/WebP de 4 Mo, ordre tiré au hasard, voile réglable) ou Modules (1 à 8 groupes de 1 à 8 modules, un groupe tiré au
+  hasard puis les suivants), changement toutes les 4 à 20 s. L'appareil retient la dernière entreprise connectée (cookie
+  `sc-login-tenant`, posé par `apps/web/proxy.ts`) et affiche son panneau, son nom et ses icônes par défaut.
+  - Base : `public.set_login_page` (administrateur, versions, journal d'audit), lectures publiques limitées `public.login_page`
+    et `public.login_brand` (entreprise en essai ou active seulement) ; migrations `20261210000100` à `20261210000400`.
+  - Images : stockage Supabase `login-images` (public en lecture), dossier `<identifiant de l'entreprise>/`, dépôt et retrait
+    par l'administrateur seulement, noms imposés, 20 fichiers au plus ; dépôt direct depuis le navigateur avec la clé publique
+    (`apps/web/lib/supabase/browser.ts`) ; les images retirées sont effacées à l'enregistrement suivant.
+  - **Limite connue** : images d'une entreprise suspendue non effacées automatiquement (ménage prévu avec les tâches planifiées).
+  - Tests : `supabase/tests/99g_page_connexion.sql`, `apps/web/tests/unit/login-page.test.ts`, `apps/web/tests/e2e/login-page.spec.ts`.
+
 ## Lot 1 en bref : installer, migrer, lancer, tester
 
 Prérequis : Node.js 22 ou plus, pnpm 10 (`corepack enable`), PostgreSQL 16 ou plus pour les tests de la base.
+
+**Installer**
 
 ```bash
 cd src
 pnpm install
 ```
 
-Migrer : les fichiers de `supabase/migrations/` s'appliquent dans l'ordre (sur Supabase : éditeur SQL ou outil de migration ;
-à l'arrivée du CLI Supabase : `supabase db push`). Base de développement : `smart-collab-dev`, à jour au 05/12/2026.
+**Migrer** : les 34 fichiers de `supabase/migrations/` s'appliquent dans l'ordre de leur nom (sur Supabase : outil de migration
+ou éditeur SQL ; à l'arrivée du CLI Supabase : `supabase db push`). Base de développement `smart-collab-dev` (région Paris) :
+à jour au 10/12/2026. Réglage à faire une fois par projet Supabase : le crochet de connexion (voir « étape 2 »).
 
-Lancer avec la base de développement (variables dans `apps/web/.env.local`, voir « étape 2 ») :
+**Lancer avec la base de développement** (variables dans `apps/web/.env.local`, voir « étape 2 » ; jamais envoyé sur GitHub) :
 
 ```bash
 cd src
@@ -169,27 +192,38 @@ pnpm build
 pnpm --filter @smart-collab/web start
 ```
 
-Lancer la démonstration fictive, sans connexion (tests d'écran seulement) :
+Puis ouvrir http://localhost:3000 et se connecter avec un compte de démonstration (« étape 2 »).
+
+**Lancer la démonstration fictive, sans connexion** (tests d'écran seulement, jamais en production) :
 
 ```bash
 cd src/apps/web
-SC_DEMO_SANS_CONNEXION=1 pnpm start --port 3100
+SC_DEMO_SANS_CONNEXION=1 NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY= pnpm start --port 3100
 ```
 
-Tester (types, lint, unitaires, base, écrans) :
+**Tester** — types, vérification du code, tests unitaires, base :
 
 ```bash
 cd src
 pnpm typecheck && pnpm lint && pnpm test && pnpm test:db
 ```
 
+Tests d'écran (après `pnpm build`, ordinateur 1 440 px et téléphone 390 px) :
+
 ```bash
 cd src/apps/web
 CI=1 npx playwright test --trace off
 ```
 
-Résultat au 05/12/2026 : 67 tests unitaires, 16 fichiers de tests de la base, 185 tests d'écran (33 ignorés selon l'appareil), tous réussis.
-Comptes de démonstration : voir « étape 2 » ci-dessus.
+**Intégration continue** : `.github/workflows/ci.yml` relance tout cela à chaque envoi sur GitHub.
+
+**Résultat au 10/12/2026** : 94 tests unitaires (interface 61, application 30, traductions 3), 19 fichiers de tests de la base
+(dont l'isolation des entreprises), 234 tests d'écran (42 ignorés selon l'appareil), tous réussis.
+
+**Démonstration de fin de lot** (prompt du lot 1) : deux entreprises (Boutique Démo Cocody, Commerce de détail ; Réseau Démo
+Plateau, Multi-sites) ; dans la boutique, installer Point de vente (Produits & Inventaire et Finance s'installent avec), puis le
+désinstaller ; se connecter en caissier (`caissier@demo-commerce.test`) et constater que Paramètres est inaccessible, même par
+l'adresse `/?ecran=settings`.
 
 ## État au lot 0 (branche `lot-00`)
 
@@ -273,9 +307,9 @@ Aucun au lot 0 (pas de connexion). L'utilisatrice affichée « Awa Koné, Admini
 
 ### Thème et langue
 
-- Thème clair / sombre et couleur principale : bouton lune et palette en haut à droite ; choix mémorisés dans les cookies `sc-theme` et `sc-accent`.
+- Thème clair / sombre : bouton lune en haut à droite (cookie `sc-theme`). Couleur principale : menu de l'utilisateur ou Paramètres → Personnalisation (Turquoise par défaut depuis le 10/12/2026).
 - Langue : bouton FR / EN ; choix mémorisé dans le cookie `NEXT_LOCALE` (français par défaut). Les adresses ne changent pas selon la langue.
-- Les couleurs ne s'écrivent que dans `packages/ui/src/tokens.ts` ; Tailwind n'a plus ses couleurs par défaut. Classes disponibles : noms shadcn (`bg-primary` = or, `text-muted-foreground`, `border-border`, `bg-sidebar`…) et nos couleurs d'état (`text-green`, `bg-amber-l`…). Correspondance : `05_UI_UX/DESIGN_TOKENS.md`.
+- Les couleurs ne s'écrivent que dans `packages/ui/src/tokens.ts` ; Tailwind n'a plus ses couleurs par défaut. Classes disponibles : noms shadcn (`bg-primary` = couleur principale, `text-muted-foreground`, `border-border`, `bg-sidebar`…) et nos couleurs d'état (`text-green`, `bg-amber-l`…). Correspondance : `05_UI_UX/DESIGN_TOKENS.md`.
 
 ### Modes d'affichage (Liste / Mosaïque)
 
