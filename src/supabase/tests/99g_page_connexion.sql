@@ -40,6 +40,10 @@ begin
   exception when check_violation then null; end;
   begin perform public.set_login_page('{"mode":"modules","groups":[[]]}'); assert false, 'Groupe vide accepté';
   exception when check_violation then null; end;
+  begin perform public.set_login_page('{"mode":"modules","groups":[["sales"]],"delay":21}'); assert false, 'Durée trop longue acceptée';
+  exception when check_violation then null; end;
+  begin perform public.set_login_page('{"mode":"modules","groups":[["sales"]],"delay":3}'); assert false, 'Durée de 3 s acceptée';
+  exception when check_violation then null; end;
   begin perform public.set_login_page('{"mode":"modules","groups":[["sales"]],"delay":1}'); assert false, 'Durée trop courte acceptée';
   exception when check_violation then null; end;
 end $$;
@@ -49,6 +53,8 @@ set local role anon;
 select set_config('request.jwt.claims', '', true);
 do $$ begin
   assert public.login_page('aaaaaaaa-0000-0000-0000-000000000001') ->> 'mode' = 'modules', 'Page illisible avant connexion';
+  assert public.login_company('aaaaaaaa-0000-0000-0000-000000000001') = 'Boutique Démo A', 'Nom de l''entreprise illisible avant connexion';
+  assert public.login_company('00000000-0000-0000-0000-000000000000') is null, 'Nom d''une entreprise inconnue';
   begin perform public.set_login_page('{"mode":"current"}'); assert false, 'Visiteur sans session a modifié la page';
   exception when insufficient_privilege then null; end;
 end $$;

@@ -12,6 +12,6 @@ export async function generateMetadata() {
 export default async function Page({ searchParams }: { searchParams: Promise<{ suite?: string; modifie?: string }> }) {
   const { suite, modifie } = await searchParams;
   // Panneau de gauche de la dernière entreprise connectée sur cet appareil (10/12/2026)
-  const showcase = await loadLoginShowcase();
-  return <LoginPage next={safeNext(suite)} changed={modifie === "1"} showcase={showcase} />;
+  const { showcase, company } = await loadLoginShowcase();
+  return <LoginPage next={safeNext(suite)} changed={modifie === "1"} showcase={showcase} company={company} />;
 }

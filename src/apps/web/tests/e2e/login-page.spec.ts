@@ -89,7 +89,7 @@ test("page de connexion : les images défilent dans un ordre tiré au hasard, so
   const images = [1, 2, 3, 4, 5].map((n) => `${T}/0000000${n}-2222-4222-8222-222222222222.png`);
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
   await page.route("**/storage/v1/object/public/login-images/**", (r) => r.fulfill({ body: png, contentType: "image/png" }));
-  const value = encodeURIComponent(JSON.stringify({ mode: "images", images, groups: [], delay: 3, veil: 45 }));
+  const value = encodeURIComponent(JSON.stringify({ mode: "images", images, groups: [], delay: 4, veil: 45 }));
   await context.addCookies([{ name: "sc-demo-login-page", value, domain: "localhost", path: "/" }]);
   const firsts = new Set<string>();
   for (let i = 0; i < 12 && firsts.size < 2; i++) {
@@ -104,4 +104,27 @@ test("page de connexion : les images défilent dans un ordre tiré au hasard, so
   await expect(page.getByTestId("showcase-dots").locator("span")).toHaveCount(5);
   const before = await page.getByTestId("login-showcase").getAttribute("data-current");
   await expect(page.getByTestId("login-showcase")).not.toHaveAttribute("data-current", before ?? "", { timeout: 6000 });
+});
+
+test("page de connexion : réglage en anglais, sombre, à 390 px, sans débordement ni erreur", async ({ page, context }) => {
+  await context.addCookies([
+    { name: "NEXT_LOCALE", value: "en", domain: "localhost", path: "/" },
+    { name: "sc-theme", value: "dark", domain: "localhost", path: "/" },
+  ]);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?ecran=personalization");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByTestId("personalization-nav").locator("[data-section=loginPage]").click();
+  for (const mode of ["Modules", "Images"]) {
+    await page.getByTestId("setting-login").getByRole("radio", { name: new RegExp(mode) }).click();
+    const [scroll, width] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+    expect(scroll, mode).toBeLessThanOrEqual(width);
+    const text = await page.getByTestId("setting-login").innerText();
+    for (const fr of ["Groupe", "Aperçu", "Enregistrer", "conseillées"]) expect(text, `${mode} : ${fr}`).not.toContain(fr);
+  }
+  await expect(page.getByTestId("setting-login")).toContainText("At least 5 images advised");
+  expect(errors).toEqual([]);
 });

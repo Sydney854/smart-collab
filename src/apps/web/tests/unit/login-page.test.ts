@@ -12,11 +12,14 @@ describe("page de connexion (10/12/2026)", () => {
     expect(normalizeLoginPage({ mode: "images", images: ["../autre/x.jpg"], groups: [], delay: 6, veil: 30 })).toEqual(DEFAULT_LOGIN_PAGE);
   });
 
-  it("limites : 10 images, 8 groupes de 8 modules, 3 à 30 s, voile 0 à 70 %", () => {
+  it("limites : 10 images, 8 groupes de 8 modules, 4 à 20 s, voile 0 à 70 %", () => {
     const base = { mode: "images", images: [img(1)], groups: [], delay: 6, veil: 30 };
     expect(LoginPageSchema.safeParse(base).success).toBe(true);
     expect(LoginPageSchema.safeParse({ ...base, images: Array.from({ length: 11 }, (_, i) => img(i)) }).success).toBe(false);
-    expect(LoginPageSchema.safeParse({ ...base, delay: 2 }).success).toBe(false);
+    expect(LoginPageSchema.safeParse({ ...base, delay: 3 }).success).toBe(false);
+    expect(LoginPageSchema.safeParse({ ...base, delay: 21 }).success).toBe(false);
+    expect(LoginPageSchema.safeParse({ ...base, delay: 4 }).success).toBe(true);
+    expect(LoginPageSchema.safeParse({ ...base, delay: 20 }).success).toBe(true);
     expect(LoginPageSchema.safeParse({ ...base, veil: 80 }).success).toBe(false);
     expect(LoginPageSchema.safeParse({ ...base, mode: "modules", groups: [Array(9).fill("sales")] }).success).toBe(false);
   });

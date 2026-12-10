@@ -18,7 +18,7 @@ export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 export const IMAGE_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as const;
 export const MAX_GROUPS = 8;
 export const MAX_PER_GROUP = 8;
-export const DELAY = { min: 3, max: 30, initial: 6 } as const;
+export const DELAY = { min: 4, max: 20, initial: 6 } as const;
 export const VEIL = { min: 0, max: 70, initial: 30 } as const;
 export const LOGIN_BUCKET = "login-images";
 

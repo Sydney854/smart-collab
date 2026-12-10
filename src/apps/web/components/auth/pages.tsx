@@ -47,10 +47,10 @@ function useAuthAction() {
   return { pending, error, run };
 }
 
-export function LoginPage({ next, changed, showcase }: { next: string; changed?: boolean; showcase?: LoginShowcaseConfig | null }) {
+export function LoginPage({ next, changed, showcase, company }: { next: string; changed?: boolean; showcase?: LoginShowcaseConfig | null; company?: string }) {
   const t = useTranslations("auth");
   return (
-    <AuthLayout title={t("signInTitle")} showcase={showcase}>
+    <AuthLayout title={t("signInTitle")} showcase={showcase} company={company}>
       <LoginForm next={next} changed={changed} />
     </AuthLayout>
   );

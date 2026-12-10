@@ -9,21 +9,23 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
  * Panneau de gauche de la page de connexion : celui de la dernière entreprise connectée sur cet appareil.
- * Appareil inconnu, entreprise suspendue ou réglage « Actuel » : null (panneau actuel).
+ * Appareil inconnu, entreprise suspendue ou réglage « Actuel » : showcase null (panneau actuel).
  */
-export async function loadLoginShowcase(): Promise<LoginShowcase | null> {
+export async function loadLoginShowcase(): Promise<{ showcase: LoginShowcase | null; company?: string }> {
   const store = await cookies();
   if (!authConfigured) {
     const raw = store.get(DEMO_LOGIN_COOKIE)?.value;
     try {
-      return prepareShowcase(normalizeLoginPage(raw ? JSON.parse(raw) : null));
+      return { showcase: prepareShowcase(normalizeLoginPage(raw ? JSON.parse(raw) : null)) };
     } catch {
-      return null;
+      return { showcase: null };
     }
   }
   const tenant = store.get(LOGIN_TENANT_COOKIE)?.value;
-  if (!tenant || !UUID.test(tenant)) return null;
+  if (!tenant || !UUID.test(tenant)) return { showcase: null };
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("login_page", { p_tenant: tenant });
-  return error ? null : prepareShowcase(normalizeLoginPage(data));
+  // Réglage du panneau + nom de l'entreprise (fiche core.login : « nom de l'entreprise cliente si connu »)
+  const [page, name] = await Promise.all([supabase.rpc("login_page", { p_tenant: tenant }), supabase.rpc("login_company", { p_tenant: tenant })]);
+  const company = typeof name.data === "string" && name.data.trim() ? name.data.trim().slice(0, 120) : undefined;
+  return { showcase: page.error ? null : prepareShowcase(normalizeLoginPage(page.data)), company };
 }
