@@ -1157,7 +1157,9 @@
       "cancel": "Annuler les changements",
       "saved": "Page de connexion enregistrée.",
       "savedDemo": "Page de connexion enregistrée (démonstration : dans ce navigateur seulement).",
-      "error": "La page de connexion n'a pas pu être enregistrée. Vos choix restent affichés."
+      "error": "La page de connexion n'a pas pu être enregistrée. Vos choix restent affichés.",
+      "percent": "{n} %",
+      "noImage": "Ajoutez au moins une image."
     }
   },
   "store": {

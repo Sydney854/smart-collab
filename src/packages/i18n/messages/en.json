@@ -1157,7 +1157,9 @@
       "cancel": "Discard changes",
       "saved": "Sign-in page saved.",
       "savedDemo": "Sign-in page saved (demo: in this browser only).",
-      "error": "The sign-in page could not be saved. Your choices are still shown."
+      "error": "The sign-in page could not be saved. Your choices are still shown.",
+      "percent": "{n}%",
+      "noImage": "Add at least one image."
     }
   },
   "store": {

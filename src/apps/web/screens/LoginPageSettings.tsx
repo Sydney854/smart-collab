@@ -38,7 +38,7 @@ import { LoginPanelIllustration } from "./settings/illustrations";
  * (rubrique masquée sinon ; la base et le stockage revérifient). Aperçu en direct ; rien ne change avant « Enregistrer ».
  */
 const DELAYS = [4, 6, 8, 12, 20];
-const VEILS = [0, 15, 30, 45, 60];
+const VEILS = [15, 30, 45, 60];
 const same = (a?: LoginPageConfig, b?: LoginPageConfig) => JSON.stringify(a) === JSON.stringify(b);
 
 export function LoginPageSettings() {
@@ -72,8 +72,11 @@ export function LoginPageSettings() {
   const update = (patch: Partial<LoginPageConfig>) => setPage((p) => ({ ...p, ...patch }));
   const pickMode = (mode: LoginMode) => update(mode === "modules" && page.groups.length === 0 ? { mode, groups: SUGGESTED_GROUPS.map((g) => [...g]) } : { mode });
 
-  // Aperçu : ordre fixe (premier groupe, premières images) pour voir tout de suite l'effet de chaque réglage
-  const preview = useMemo(() => prepareShowcase(page, () => 0), [page]);
+  // Aperçu : dans l'ordre des miniatures et des groupes, pour voir tout de suite l'effet de chaque réglage
+  const preview = useMemo(() => {
+    const s = prepareShowcase(page);
+    return s && { ...s, order: s.order.map((_, i) => i) };
+  }, [page]);
 
   const addImages = async (files: FileList | null) => {
     if (!files?.length || !tenant) return;
@@ -120,8 +123,18 @@ export function LoginPageSettings() {
     toast.success(r.demo ? t("savedDemo") : t("saved"));
   };
 
+  // Chargement : squelette plutôt qu'un choix « Actuel » affiché à tort
+  if (!saved)
+    return (
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3 @2xl:max-w-3xl" data-testid="setting-login-page-loading">
+        {LOGIN_MODES.map((m) => (
+          <span key={m} className="h-36 animate-pulse rounded-xl bg-muted" />
+        ))}
+      </div>
+    );
+
   return (
-    <section aria-label={t("title")} data-testid="setting-login-page" className="flex flex-col gap-6">
+    <div data-testid="setting-login-page" className="flex flex-col gap-6">
       <div role="radiogroup" aria-label={t("mode")} className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3 @2xl:max-w-3xl">
         {LOGIN_MODES.map((m) => (
           <Choice key={m} checked={page.mode === m} onSelect={() => pickMode(m)} label={t(`modes.${m}`)} hint={t(`modesHint.${m}`)} data={{ "data-mode": m }}>
@@ -133,7 +146,7 @@ export function LoginPageSettings() {
       {page.mode === "images" && (
         <div className="flex flex-col gap-3" data-testid="login-images">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="font-semibold">{t("images", { count: page.images.length, max: MAX_IMAGES })}</h3>
+            <h4 className="font-semibold">{t("images", { count: page.images.length, max: MAX_IMAGES })}</h4>
             <p className="text-xs text-muted-foreground">{t("imagesHint", { advised: ADVISED_IMAGES })}</p>
           </div>
           {demo && <p className="rounded-lg bg-amber-l p-2 text-sm text-amber-strong">{t("imagesDemo")}</p>}
@@ -169,15 +182,16 @@ export function LoginPageSettings() {
               </li>
             )}
           </ul>
+          {page.images.length === 0 && !demo && <p className="text-xs text-destructive">{t("noImage")}</p>}
           <input ref={file} type="file" accept={Object.keys(IMAGE_TYPES).join(",")} multiple hidden onChange={(e) => addImages(e.target.files)} data-testid="login-images-input" />
-          <Option label={t("veil")} value={page.veil} values={VEILS} format={(v) => `${v} %`} onChange={(veil) => update({ veil })} testId="login-veil" />
+          <Option label={t("veil")} value={page.veil} values={VEILS} format={(v) => t("percent", { n: v })} onChange={(veil) => update({ veil })} testId="login-veil" />
         </div>
       )}
 
       {page.mode === "modules" && (
         <div className="flex flex-col gap-3" data-testid="login-groups">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="font-semibold">{t("groups", { count: page.groups.length })}</h3>
+            <h4 className="font-semibold">{t("groups", { count: page.groups.length })}</h4>
             <p className="text-xs text-muted-foreground">{t("groupsHint", { max: MAX_PER_GROUP })}</p>
           </div>
           {page.groups.map((list, g) => (
@@ -227,7 +241,7 @@ export function LoginPageSettings() {
       )}
 
       <div className="flex flex-col gap-2">
-        <h3 className="font-semibold">{t("preview")}</h3>
+        <h4 className="font-semibold">{t("preview")}</h4>
         <ScaledPreview>
           <div className="grid size-full grid-cols-[5fr_7fr] bg-background">
             <LoginPanel showcase={preview} />
@@ -250,7 +264,7 @@ export function LoginPageSettings() {
           {t("cancel")}
         </Button>
       </div>
-    </section>
+    </div>
   );
 }
 

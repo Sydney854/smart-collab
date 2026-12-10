@@ -21,7 +21,8 @@ export function LoginShowcase({ showcase, company, still = false }: { showcase: 
   const delay = showcase.delay;
 
   useEffect(() => {
-    if (still || count < 2) return;
+    // Appareil réglé sur « moins d'animations » : pas de défilement automatique (premier élément tiré au hasard seulement)
+    if (still || count < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setInterval(() => setStep((s) => (s + 1) % count), delay * 1000);
     return () => window.clearInterval(id);
   }, [still, count, delay]);
@@ -71,6 +72,9 @@ export function LoginShowcase({ showcase, company, still = false }: { showcase: 
           ) : null,
         )}
         <div className="absolute inset-0 bg-linear-to-b from-sidebar to-nav-2" style={{ opacity: showcase.veil / 100 }} />
+        {/* Ombre fixe derrière le logo et la phrase : texte lisible quelle que soit l'image */}
+        <div className="absolute inset-x-0 top-0 h-40 bg-linear-to-b from-sidebar/70 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-sidebar/80 to-transparent" />
         {brand}
         <span />
         {footer}

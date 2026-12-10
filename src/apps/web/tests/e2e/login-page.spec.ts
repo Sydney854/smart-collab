@@ -79,7 +79,7 @@ test("page de connexion : images impossibles en démonstration (aucun stockage)"
   await expect(page.getByTestId("login-images")).toContainText("Au moins 5 images conseillées");
   await expect(page.getByTestId("login-images")).toContainText("Démonstration");
   await expect(page.getByTestId("login-images-add")).toHaveCount(0);
-  await expect(page.getByTestId("login-veil").getByRole("radio")).toHaveCount(5);
+  await expect(page.getByTestId("login-veil").getByRole("radio")).toHaveCount(4);
   await expect(page.getByTestId("login-page-save")).toBeDisabled();
 });
 

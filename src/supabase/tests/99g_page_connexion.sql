@@ -16,6 +16,11 @@ begin
     insert into storage.objects (bucket_id, name) values ('login-images', 'bbbbbbbb-0000-0000-0000-000000000002/x.jpg');
     assert false, 'Image déposée dans le dossier d''une autre entreprise';
   exception when insufficient_privilege then null; end;
+  -- Nom libre ou type non prévu dans son propre dossier : refusé
+  begin
+    insert into storage.objects (bucket_id, name) values ('login-images', 'aaaaaaaa-0000-0000-0000-000000000001/page.html');
+    assert false, 'Fichier au nom libre déposé';
+  exception when insufficient_privilege then null; end;
   perform public.set_login_page(jsonb_build_object('mode', 'images', 'images', jsonb_build_array(img), 'delay', 5, 'veil', 40));
   assert public.login_page('aaaaaaaa-0000-0000-0000-000000000001') ->> 'mode' = 'images', 'Réglage non enregistré';
   perform public.set_login_page('{"mode":"modules","groups":[["sales","pos","stock"],["finance","accounting"]]}');
