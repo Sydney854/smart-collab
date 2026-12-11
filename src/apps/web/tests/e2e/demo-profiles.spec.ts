@@ -32,13 +32,15 @@ async function menuEntry(page: Page, isMobile: boolean, name: string) {
 test("caissier : Paramètres reste fermé, même en tapant son adresse", async ({ page, context, isMobile }) => {
   await asProfile(context, "caissier");
   await open(page, "/?ecran=settings");
+  // La page s'est bien affichée (Tableau de bord), sans Paramètres
+  await expect(page.getByRole("heading", { level: 1, name: "Tableau de bord" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "Paramètres" })).toHaveCount(0);
   await expect(page.locator('[data-window="settings"]')).toHaveCount(0);
   // Ni dans le menu, ni en Mosaïque
   if (isMobile) await page.getByRole("button", { name: "Afficher ou réduire le menu" }).click();
   await expect(page.getByRole("button", { name: "Paramètres", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Applications", exact: true })).toHaveCount(0);
-  // L'App Store refuse aussi côté serveur : l'action de lecture ne renvoie rien pour ce profil
+  // L'App Store ne s'ouvre pas non plus (le refus des actions serveur est vérifié par tests/unit/demo-store.test.ts)
   await open(page, "/?ecran=apps");
   await expect(page.getByTestId("store-live")).toHaveCount(0);
 });
