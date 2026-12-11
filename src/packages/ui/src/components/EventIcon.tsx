@@ -69,21 +69,24 @@ export function EventGlyph({ role, icon, iconStyle, className = "size-6", label,
 }
 
 /** Icône d'un événement, avec le réglage de l'entreprise */
-export function EventIcon({ event, className, label }: { event: EventKey; className?: string; label?: string }) {
+export function EventIcon({ event, className, label, icon }: { event: EventKey; className?: string; label?: string; icon?: EventIconKey }) {
   const theme = useEventTheme();
-  return <EventGlyph role={EVENTS[event][1]} icon={eventIcon(theme, event)} iconStyle={theme.iconStyle} className={className} label={label} />;
+  return <EventGlyph role={EVENTS[event][1]} icon={icon ?? eventIcon(theme, event)} iconStyle={theme.iconStyle} className={className} label={label} />;
 }
 
-/** Étiquette d'événement : icône + texte dans la couleur du type de message (l'icône accompagne toujours la couleur) */
-export function EventBadge({ event, children, className }: { event: EventKey; children: React.ReactNode; className?: string }) {
+/**
+ * Étiquette d'événement : icône + texte dans la couleur du type de message (l'icône accompagne toujours la couleur).
+ * icon : icône propre à un écran (ex. Création / Modification du journal d'audit), la couleur restant celle du type de message.
+ */
+export function EventBadge({ event, children, className, icon }: { event: EventKey; children: React.ReactNode; className?: string; icon?: EventIconKey }) {
   const role = EVENTS[event][1];
   return (
     <span
       data-event={event}
-      className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold", className)}
+      className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold", className)}
       style={{ color: `var(--sc-ev-${role})`, background: `color-mix(in srgb, var(--sc-ev-${role}) 12%, transparent)` }}
     >
-      <EventIcon event={event} className="size-4" />
+      <EventIcon event={event} icon={icon} className="size-4" />
       {children}
     </span>
   );

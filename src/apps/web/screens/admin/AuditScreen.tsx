@@ -1,6 +1,6 @@
 "use client";
 
-import { DateRangePicker, EmptyState, EventBadge, EVENTS, type EventKey, type RangeValue, presetRange, useFormatDate } from "@smart-collab/ui";
+import { DateRangePicker, EmptyState, EventBadge, EVENTS, type EventIconKey, type EventKey, type RangeValue, presetRange, useFormatDate } from "@smart-collab/ui";
 import { Input } from "@smart-collab/ui/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@smart-collab/ui/components/ui/select";
 import { Skeleton } from "@smart-collab/ui/components/ui/skeleton";
@@ -28,11 +28,18 @@ const KIND_OF: Record<string, string> = {
   invitation: "people", membership: "people", member_roles: "people",
   tenant: "company",
 };
-/** Type d'événement de chaque action ou accès : couleur et icône réglées dans Paramètres → Personnalisation (06/12/2026) */
+/**
+ * Type d'événement de chaque action ou accès : couleur réglée dans Paramètres → Personnalisation (06/12/2026).
+ * Couleurs de la maquette B (démonstration du 11/12/2026) : Installation verte, Désinstallation rouge,
+ * Modification bleue, Création orangée ; l'icône des actions est propre au journal.
+ */
 const EVENT_OF: Record<string, EventKey> = {
-  install: "succes", accept: "succes", uninstall: "annule", cancel: "annule", update: "evenement", configure: "evenement",
-  create: "action", replay: "alerte", login: "connexion", logout: "connexion", role_changed: "droits",
+  install: "succes", accept: "succes", uninstall: "echec", cancel: "echec", update: "action", configure: "action",
+  create: "alerte", replay: "alerte", login: "connexion", logout: "connexion", role_changed: "droits",
   login_failed: "echecco", locked: "bloque", password_reset_requested: "evenement", password_changed: "evenement",
+};
+const ICON_OF: Partial<Record<string, EventIconKey>> = {
+  uninstall: "circle-minus", cancel: "ban", update: "file-pen", configure: "sliders", create: "circle-plus", replay: "refresh",
 };
 const isFail = (e: AuditAccess["event"]) => e === "login_failed" || e === "locked";
 const isPassword = (e: AuditAccess["event"]) => e === "password_reset_requested" || e === "password_changed";
@@ -329,7 +336,9 @@ export function AuditScreen() {
               onClick={() => (k.key === "people" ? setPeopleOpen(true) : pickKpi(k.key))}
               className="flex flex-col items-start rounded-xl border bg-card p-3 text-left shadow-card outline-none transition hover:border-primary focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-selection aria-pressed:bg-selection/10 aria-pressed:ring-2 aria-pressed:ring-selection/60"
             >
-              <span className={`text-2xl font-semibold tabular-nums ${warn ? "text-amber-strong" : ""}`}>{n ?? "…"}</span>
+              <span className="text-[26px] leading-tight font-bold tabular-nums" style={warn ? { color: "var(--sc-ev-echec)" } : undefined} data-warn={warn || undefined}>
+                {n ?? "…"}
+              </span>
               <span className="text-sm text-muted-foreground">{k.label}</span>
             </button>
           );
@@ -351,8 +360,8 @@ export function AuditScreen() {
         <div className="flex flex-col gap-4" data-testid="audit-timeline">
           {groups.map((g) => (
             <section key={g.label} aria-label={g.label}>
-              <h2 className="mb-2 text-sm font-semibold text-muted-foreground">{g.label}</h2>
-              <ol className="flex flex-col gap-2 border-l-2 border-muted-foreground/40 pl-4">
+              <h2 className="mb-2 text-sm font-bold text-muted-foreground">{g.label}</h2>
+              <ol className="flex flex-col gap-2 border-l-2 border-border pl-4">
                 {g.items.map((row) => {
                   const id = `${row.kind}-${row.r.id}`;
                   const expanded = open === id;
@@ -361,21 +370,23 @@ export function AuditScreen() {
                   const badge = row.kind === "action" ? (t.has(`actions.${code}`) ? t(`actions.${code}`) : code) : t(`event.${row.r.event}`);
                   return (
                     <li key={id} className="relative">
-                      <span aria-hidden className="absolute top-4 -left-[23px] size-2.5 rounded-full ring-4 ring-background" style={{ background: `var(--sc-ev-${EVENTS[EVENT_OF[code] ?? "evenement"][1]})` }} />
+                      <span aria-hidden className="absolute top-4 -left-[24px] size-3 rounded-full ring-[3px] ring-background" style={{ background: `var(--sc-ev-${EVENTS[EVENT_OF[code] ?? "evenement"][1]})` }} />
                       <div className={`rounded-xl border ${fail ? "border-amber/40 bg-amber-l" : "bg-card"}`} data-fail={fail || undefined} data-testid="audit-event">
                         <button
                           type="button"
                           aria-expanded={expanded}
                           onClick={() => setOpen(expanded ? undefined : id)}
-                          className="flex w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl px-3 py-2.5 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="flex w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl px-3 py-2.5 text-left text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                          <span className="w-11 shrink-0 text-xs text-muted-foreground tabular-nums">{fmt(row.at, "HH:mm")}</span>
-                          <span className="font-semibold">{row.kind === "action" ? actorOf(row.r) : name(row.r.userId) || row.r.email}</span>
-                          <EventBadge event={EVENT_OF[code] ?? "evenement"}>{badge}</EventBadge>
+                          <span className="w-11 shrink-0 text-[13px] text-muted-foreground tabular-nums">{fmt(row.at, "HH:mm")}</span>
+                          <span className="font-bold">{row.kind === "action" ? actorOf(row.r) : name(row.r.userId) || row.r.email}</span>
+                          <EventBadge event={EVENT_OF[code] ?? "evenement"} icon={ICON_OF[code]}>
+                            {badge}
+                          </EventBadge>
                           <span className="min-w-0 flex-1 basis-48 break-words">
                             {row.kind === "action" ? (
                               <>
-                                {whatOf(row.r)} · <b>{objectOf(row.r)}</b>
+                                {whatOf(row.r)} · <b className="font-bold">{objectOf(row.r)}</b>
                               </>
                             ) : (
                               [row.r.ip, row.r.userAgent].filter(Boolean).join(" · ")

@@ -63,6 +63,7 @@ Dernière mise à jour : 26/11/2026.
 - **Chaque ajustement proposé est illustré** (06/12/2026) : pour chaque point du tableau des ajustements, envoyer une capture ou une illustration du rendu « avant / après », pour juger s'il vaut la peine d'être construit.
 - **Réponses proposées courtes et triées** (06/12/2026) : pas de longue liste de points à régler. Ne proposer que ce qui est **important ou urgent** (trois points au plus), classé par priorité, avec une réponse intelligente déjà tranchée ; les détails mineurs sont réglés selon la recommandation et simplement signalés.
 - **Commentaires sur les pages de captures** (06/12/2026) : elle peut répondre en commentant directement les captures (« je valide ») ; les lire avant de reposer une question.
+- **Listes de contrôle honnêtes** (11/12/2026) : une case n'est cochée que pour ce qui est fait et vérifié ; un point reporté reste ouvert avec la date de la décision qui le reporte ; on ne fusionne vers `main` qu'après une clôture écrite.
 
 ## 4. Recommandations déjà acceptées (repères)
 
@@ -107,4 +108,5 @@ Dernière mise à jour : 26/11/2026.
 - Un écran qui ne ressemble pas à ce qu'elle a validé (placement, taille, cadre) : elle corrige au détail près.
 - Un choix fait à sa place sans le signaler.
 - Un élément affiché mais non fonctionnel.
+- Un écran dont les couleurs, la vivacité ou le gras s'écartent de la maquette validée (11/12/2026, journal d'audit) : comparer aussi les couleurs exactes et l'épaisseur des textes à la maquette, pas seulement la disposition.
 - Les actions secondaires sur un élément (ex. « définir comme choix par défaut ») passent par un **clic droit** (appui long sur téléphone), pas par un bouton de plus sur l'élément (07/12/2026).

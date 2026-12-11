@@ -88,6 +88,15 @@ test("Journal d'audit : les étiquettes prennent l'icône et la couleur des év�
   const badge = page.getByTestId("audit-event").locator("[data-event]").first();
   await expect(badge).toBeVisible();
   await expect(badge.locator("[data-event-icon]")).toHaveAttribute("data-icon-style", "douce");
+  // Couleurs de la maquette B (démonstration du 11/12/2026) : Installation verte, Modification bleue, Création orangée, Désinstallation rouge
+  const events = page.getByTestId("audit-event");
+  await expect(events.filter({ hasText: "Installation" }).first().locator("[data-event]")).toHaveAttribute("data-event", "succes");
+  await expect(events.filter({ hasText: "Modification" }).first().locator("[data-event]")).toHaveAttribute("data-event", "action");
+  await expect(events.filter({ hasText: "Création" }).first().locator("[data-event]")).toHaveAttribute("data-event", "alerte");
+  await expect(events.filter({ hasText: "Désinstallation" }).first().locator("[data-event]")).toHaveAttribute("data-event", "echec");
+  await expect(events.filter({ hasText: "Création" }).first().locator("[data-event-icon]")).toHaveAttribute("data-event-icon", "circle-plus");
+  // Chiffres des cartes en gras ; les échecs de connexion dans la couleur Échec
+  await expect(page.locator("[data-kpi=fail] [data-warn]")).toHaveCSS("font-weight", "700");
 });
 
 test("Événements : rien ne déborde sur téléphone", async ({ page, isMobile }) => {
