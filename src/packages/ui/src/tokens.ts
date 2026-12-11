@@ -392,7 +392,8 @@ export const CONTRAST_INKS: Record<"hi" | "max", Record<ThemeMode, Record<string
 export const EVENT_ROLE_COLORS = {
   action: ["#2f5bd3", ["#2f5bd3", "#c98a1e", "#0f766e", "#7c3aed", "#3b82f6"]],
   evenement: ["#0e7490", ["#0e7490", "#2f5bd3", "#475569", "#0369a1", "#4a5bd0"]],
-  alerte: ["#b45309", ["#b45309", "#ea580c", "#ca8a04", "#c2410c", "#a16207"]],
+  // Orange vif de la maquette B du journal d'audit (démonstration du 11/12/2026), au lieu de #b45309 jugé terne
+  alerte: ["#c2410c", ["#c2410c", "#ea580c", "#ca8a04", "#b45309", "#a16207"]],
   validation: ["#7c3aed", ["#7c3aed", "#a24e9a", "#4a5bd0", "#0e7490", "#9333ea"]],
   succes: ["#15803d", ["#15803d", "#2f9a5c", "#047857", "#0f766e", "#4d7c0f"]],
   echec: ["#b91c1c", ["#b91c1c", "#dc2626", "#be123c", "#c2410c", "#9f1239"]],

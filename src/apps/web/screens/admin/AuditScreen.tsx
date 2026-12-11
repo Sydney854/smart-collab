@@ -35,11 +35,13 @@ const KIND_OF: Record<string, string> = {
  */
 const EVENT_OF: Record<string, EventKey> = {
   install: "succes", accept: "succes", uninstall: "echec", cancel: "echec", update: "action", configure: "action",
-  create: "alerte", replay: "alerte", login: "connexion", logout: "connexion", role_changed: "droits",
+  create: "alerte", replay: "alerte", login: "archive", logout: "archive", role_changed: "droits",
   login_failed: "echecco", locked: "bloque", password_reset_requested: "evenement", password_changed: "evenement",
 };
 const ICON_OF: Partial<Record<string, EventIconKey>> = {
   uninstall: "circle-minus", cancel: "ban", update: "file-pen", configure: "sliders", create: "circle-plus", replay: "refresh",
+  // Connexion et déconnexion en gris (type « Neutre »), comme la maquette B
+  login: "log-in", logout: "log-out",
 };
 const isFail = (e: AuditAccess["event"]) => e === "login_failed" || e === "locked";
 const isPassword = (e: AuditAccess["event"]) => e === "password_reset_requested" || e === "password_changed";
@@ -371,7 +373,13 @@ export function AuditScreen() {
                   return (
                     <li key={id} className="relative">
                       <span aria-hidden className="absolute top-4 -left-[24px] size-3 rounded-full ring-[3px] ring-background" style={{ background: `var(--sc-ev-${EVENTS[EVENT_OF[code] ?? "evenement"][1]})` }} />
-                      <div className={`rounded-xl border ${fail ? "border-amber/40 bg-amber-l" : "bg-card"}`} data-fail={fail || undefined} data-testid="audit-event">
+                      <div
+                        className="rounded-xl border bg-card"
+                        // Échec surligné dans la couleur de son type de message (orangé par défaut), comme la maquette B
+                        style={fail ? { background: `color-mix(in srgb, var(--sc-ev-${EVENTS[EVENT_OF[code] ?? "echecco"][1]}) 9%, var(--color-card))` } : undefined}
+                        data-fail={fail || undefined}
+                        data-testid="audit-event"
+                      >
                         <button
                           type="button"
                           aria-expanded={expanded}
@@ -389,14 +397,10 @@ export function AuditScreen() {
                                 {whatOf(row.r)} · <b className="font-bold">{objectOf(row.r)}</b>
                               </>
                             ) : (
-                              [row.r.ip, row.r.userAgent].filter(Boolean).join(" · ")
+                              // Comme la maquette B : le motif (« Mot de passe incorrect ») ou l'événement ; adresse et appareil dans le détail
+                              <span data-testid={row.r.reason ? "audit-reason" : undefined}>{reasonOf(row.r) || t(`event.${row.r.event}`)}</span>
                             )}
                           </span>
-                          {row.kind === "access" && row.r.reason && (
-                            <span className="basis-full sm:pl-[3.375rem] text-xs text-foreground" data-testid="audit-reason">
-                              {reasonOf(row.r)}
-                            </span>
-                          )}
                         </button>
                         {expanded && <div className="border-t px-3 py-3">{detail(row)}</div>}
                       </div>
