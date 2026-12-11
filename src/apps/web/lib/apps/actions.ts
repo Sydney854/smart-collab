@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { authConfigured, demoWithoutAuth } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { demoInstall, demoPermissions, demoPreview, demoProfile, demoStoreData, demoUninstall } from "./demo-store";
 
 /**
  * App Store réel (lot 1, étape 4 ; EF-APP-01 à 06) : lecture du catalogue et des installations de l'entreprise,
@@ -35,10 +36,20 @@ async function client() {
 
 /** Démonstration sans connexion (maquette du lot 0) : seulement dans ce cas l'App Store montre la maquette */
 export async function storeIsDemo(): Promise<boolean> {
-  return demoWithoutAuth;
+  // Avec un profil de démonstration, l'App Store simulé remplace la maquette (un profil sans droit voit « accès refusé »)
+  return demoWithoutAuth && !(await demoProfile());
+}
+
+/** Profil de démonstration (étape 0 du lot 2) : même contrôle de droit que la base, sur le registre simulé */
+async function demoAllowed(permission: string): Promise<boolean | null> {
+  const profile = await demoProfile();
+  if (!profile) return null;
+  return demoPermissions(profile).includes(permission);
 }
 
 export async function loadStore(): Promise<StoreData | null> {
+  const demo = await demoAllowed("core.apps.view");
+  if (demo !== null) return demo ? demoStoreData() : null;
   const c = await client();
   if (!c) return null;
   // Droit « voir les applications » revérifié côté serveur (contrôle de sécurité du 30/11/2026)
@@ -71,6 +82,8 @@ export async function loadStore(): Promise<StoreData | null> {
 
 /** Ce que l'installation ajoutera, avant confirmation (EF-APP-02) */
 export async function previewInstall(id: string): Promise<PreviewItem[]> {
+  const demo = await demoAllowed("core.apps.view");
+  if (demo !== null) return demo && appId.safeParse(id).success ? demoPreview(id) : [];
   const c = await client();
   if (!c || !appId.safeParse(id).success) return [];
   const { data } = await c.supabase.rpc("preview_install", { p_app: id });
@@ -83,6 +96,9 @@ export async function previewInstall(id: string): Promise<PreviewItem[]> {
 }
 
 export async function installApp(id: string): Promise<StoreResult> {
+  const demo = await demoAllowed("core.apps.manage");
+  if (demo === false) return { ok: false, error: "forbidden" };
+  if (demo) return appId.safeParse(id).success ? { ok: true, added: await demoInstall(id) } : { ok: false, error: "failed" };
   const c = await client();
   if (!c || !appId.safeParse(id).success) return { ok: false, error: "failed" };
   const { data, error } = await c.supabase.rpc("install_app", { p_app: id });
@@ -92,6 +108,13 @@ export async function installApp(id: string): Promise<StoreResult> {
 }
 
 export async function uninstallApp(id: string, reason: string): Promise<StoreResult> {
+  const demo = await demoAllowed("core.apps.manage");
+  if (demo === false) return { ok: false, error: "forbidden" };
+  if (demo) {
+    if (!appId.safeParse(id).success) return { ok: false, error: "failed" };
+    if (!z.string().trim().min(3).max(500).safeParse(reason).success) return { ok: false, error: "reason" };
+    return demoUninstall(id);
+  }
   const c = await client();
   if (!c || !appId.safeParse(id).success) return { ok: false, error: "failed" };
   // Le socle ne se désinstalle jamais : message propre (la base refuse aussi)

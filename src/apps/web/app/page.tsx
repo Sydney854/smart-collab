@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Workspace } from "@/components/Workspace";
 import { LAST_SCREEN_COOKIE, lastScreenFor } from "@/lib/first-screen";
 import { loadCompanyDefaults } from "@/lib/appearance-defaults/actions";
+import { demoInstalled, demoPermissions, demoProfile } from "@/lib/apps/demo-store";
 import { LAYOUT_COOKIE } from "@/lib/preferences";
 import { authConfigured, demoWithoutAuth } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -56,12 +57,15 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   if (account && !account.configured) redirect("/configuration");
   // Sans choix de la personne : Liste ou Mosaïque selon le choix par défaut de l'entreprise (Mosaïque à l'origine)
   const companyLayout = companyDefault(await loadCompanyDefaults(), "layoutMode") as LayoutMode;
+  // Profil de démonstration (admin ou caissier de la boutique fictive) : droits et applications simulés, jamais en production
+  const profile = account ? null : await demoProfile();
+  const demoAll = demoWithoutAuth ? "all" : [];
   return (
     <Workspace
       account={account}
       // Démonstration sans connexion : tous les écrans ; sinon les droits lus dans la base
-      permissions={account ? account.permissions : demoWithoutAuth ? "all" : []}
-      installedApps={account ? account.installedApps : demoWithoutAuth ? "all" : []}
+      permissions={account ? account.permissions : profile ? demoPermissions(profile) : demoAll}
+      installedApps={account ? account.installedApps : profile ? await demoInstalled() : demoAll}
       initialMode={isLayoutMode(layout) ? layout : companyLayout}
       initialScreen={ecran}
       // Sans écran dans l'adresse : première fenêtre de la personne (étape 6), sinon son dernier écran sur cet appareil
