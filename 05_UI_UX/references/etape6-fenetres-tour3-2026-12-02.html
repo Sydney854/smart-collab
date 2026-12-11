@@ -1,0 +1,248 @@
+<title>Fenêtres, tour 3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work — maquette des propositions restantes, à essayer avant de coder (étape 6, 02/12)
+   IDEA le bureau Smart Collab : chaque proposition est un petit bureau qu'on manipule, avec les choix à cocher à côté
+   PICTURE six mini-bureaux vivants (remettre en fenêtre, Partiel, Alt Gr, Mac, image, défauts d'entreprise)
+   COLOUR jetons Smart Collab : fond clair, or pour le choix, bleu marine pour les barres de titre
+   TYPE police du système (Inter dans l'application)
+   LAYOUT une proposition par rangée : démonstration à gauche, choix à droite ; une colonne sur téléphone */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1220);--card:light-dark(#fff,#131c2e);--soft:light-dark(#eef2f8,#0f1727);--ink:light-dark(#16233a,#e8eef8);--muted:light-dark(#5f6e86,#97a7c0);--line:light-dark(#e1e7f0,#26324a);--gold:light-dark(#d9a441,#e0b154);--gold-ink:light-dark(#8a5e0c,#ecc479);--gold-soft:light-dark(#d9a4411f,#e0b15426);--on-gold:#0c1e37;--navy:light-dark(#1e2a4a,#2c3c66);--desk:light-dark(#e7edf6,#0a1120);--ok:light-dark(#1f8a5b,#4cc38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:24px 56px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0}
+h2{font-size:19px;margin:0;line-height:1.25}
+.lead{color:var(--muted);margin:6px 0 0;max-width:80ch}
+.done{display:flex;flex-wrap:wrap;gap:8px}
+.done span{font-size:13.5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px}
+.done b{color:var(--ok)}
+.row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+@media(max-width:820px){.row{grid-template-columns:minmax(0,1fr)}}
+.side{display:flex;flex-direction:column;gap:10px}
+.side p{margin:0;font-size:14.5px;color:var(--muted)}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--navy);color:#fff;font-size:13px;font-weight:700;margin-right:8px;vertical-align:2px}
+.prop{border:2px solid var(--line);border-radius:12px;padding:9px 12px;display:flex;gap:10px;cursor:pointer;align-items:flex-start;background:var(--card)}
+.prop:has(input:checked){border-color:var(--gold);background:var(--gold-soft)}
+.prop input{margin-top:4px;accent-color:#d9a441}
+.prop b{display:block;font-size:15px}.prop span{font-size:13.5px;color:var(--muted)}
+.tag{font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:var(--gold-soft);color:var(--gold-ink);margin-left:6px;white-space:nowrap}
+.btn{font:600 13.5px system-ui,sans-serif;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:9px;padding:7px 12px;cursor:pointer}
+.btn:hover,.btn:focus-visible{border-color:var(--gold)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* Mini-bureau */
+.desk{position:relative;height:250px;background:var(--desk);border:1px solid var(--line);border-radius:12px;overflow:hidden;background-size:cover;background-position:center}
+.win{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px #16233a26;overflow:hidden;transition:left .25s,top .25s,width .25s,height .25s}
+.win.act{box-shadow:0 0 0 2px var(--gold),0 8px 22px #16233a38}
+.win .bar{background:var(--navy);color:#fff;font-size:11.5px;font-weight:600;height:22px;padding:0 6px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.win:not(.act) .bar{background:light-dark(#8a96ad,#3a4762)}
+.win .bar i{width:10px;height:10px;border-radius:3px;flex:none}
+.win .bd{padding:8px;display:grid;gap:5px}.win .bd i{height:8px;border-radius:4px;background:var(--soft)}
+.cap{position:absolute;left:8px;bottom:8px;font-size:12.5px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px;max-width:calc(100% - 16px)}
+.ghost{position:absolute;border:2px dashed var(--gold);border-radius:8px;pointer-events:none;transition:all .25s}
+/* Menu Partiel */
+.pic{width:120px;height:72px;border:1.5px solid var(--line);border-radius:8px;position:relative;background:var(--soft);flex:none}
+.pic button{all:unset;position:absolute;border-radius:4px;background:light-dark(#c8d0dc,#3a4762);cursor:pointer}
+.pic button:hover,.pic button:focus-visible,.pic button[aria-pressed=true]{background:var(--gold)}
+/* Clavier */
+.keys{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+kbd{font:600 13px system-ui,sans-serif;min-width:30px;text-align:center;border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:4px 8px;background:var(--card);color:var(--ink);white-space:nowrap}
+button.k{all:unset;cursor:pointer}button.k:hover kbd,button.k:focus-visible kbd{border-color:var(--gold)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.no{color:var(--muted);text-decoration:line-through}
+/* Niveaux de réglage */
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
+@media(max-width:520px){.levels{grid-template-columns:minmax(0,1fr)}}
+.lv{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--soft);display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.lv b{font-size:14.5px}.lv .v{font-weight:700}
+.lv.win2{border-color:var(--gold);background:var(--gold-soft)}
+.arrow{font-size:12.5px;color:var(--muted)}
+.foot{font-size:13.5px;color:var(--muted)}
+</style>
+
+<div class="band"><div class="wrap">
+  <header>
+    <h1>Fenêtres, tour 3 : mes propositions</h1>
+    <p class="lead">Six points à trancher. Chaque bureau se manipule. Le choix que je recommande est déjà coché ; changez ce qui ne vous convient pas, puis laissez un commentaire ou renvoyez la réponse proposée en bas.</p>
+  </header>
+  <div class="done" aria-label="Déjà validé et construit">
+    <span><b>✓</b> Disposition intelligente toujours automatique</span>
+    <span><b>✓</b> Alt + N à la même taille que Alt + Entrée</span>
+    <span><b>✓</b> Voile sombre en thème sombre</span>
+  </div>
+
+  <!-- 1. Remettre en fenêtre -->
+  <section class="row" aria-labelledby="t1">
+    <div class="desk" id="d1"></div>
+    <div class="side">
+      <h2 id="t1"><span class="num">1</span>Clic sur « remettre en fenêtre »</h2>
+      <p>Une fenêtre agrandie revient à la taille fenêtre. Où se place-t-elle ?</p>
+      <div class="ctrls"><button class="btn gold" id="b1">Agrandir puis remettre en fenêtre</button></div>
+      <label class="prop"><input type="radio" name="q1" value="centre" checked><div><b>Au centre, grande (70 % × 80 %)<span class="tag">Recommandé</span></b><span>Comme la maquette et votre règle « toujours au même endroit ». Les dispositions restent proposées au survol.</span></div></label>
+      <label class="prop"><input type="radio" name="q1" value="avant"><div><b>À sa place d'avant</b><span>Ce qui est construit aujourd'hui.</span></div></label>
+    </div>
+  </section>
+
+  <!-- 2. Partiel -->
+  <section class="row" aria-labelledby="t2">
+    <div class="desk" id="d2"></div>
+    <div class="side">
+      <h2 id="t2"><span class="num">2</span>Partiel : la zone cliquée</h2>
+      <p>Dans le menu des dispositions, cliquez une zone du dessin « Partiel » :</p>
+      <div class="ctrls"><div class="pic" id="p2"></div><span class="foot">grande zone = deux tiers, petite zone = un tiers</span></div>
+      <label class="prop"><input type="radio" name="q2" value="zone" checked><div><b>La fenêtre prend la zone cliquée<span class="tag">Recommandé</span></b><span>Grande zone : deux tiers ; petite zone : un tiers. Ce qu'on clique est ce qu'on obtient.</span></div></label>
+      <label class="prop"><input type="radio" name="q2" value="deuxtiers"><div><b>Toujours deux tiers, du côté cliqué</b><span>Ce qui est construit : la petite zone donne aussi deux tiers, à droite.</span></div></label>
+    </div>
+  </section>
+
+  <!-- 3. Alt Gr -->
+  <section class="row" aria-labelledby="t3">
+    <div class="desk" id="d3"></div>
+    <div class="side">
+      <h2 id="t3"><span class="num">3</span>Alt Gr + lettre</h2>
+      <p>Essayez : Ventes et Stock sont ouverts, Achats ne l'est pas.</p>
+      <div class="keys">
+        <kbd>Alt Gr</kbd> +
+        <button class="k" data-k="sales"><kbd>V</kbd></button>
+        <button class="k" data-k="stock"><kbd>S</kbd></button>
+        <button class="k" data-k="purchases"><kbd>A</kbd></button>
+        <button class="k" data-k="cash"><kbd>C</kbd></button>
+      </div>
+      <label class="prop"><input type="radio" name="q3" value="ouvrir" checked><div><b>D'abord la fenêtre déjà ouverte, sinon ouvrir l'écran<span class="tag">Recommandé</span></b><span>Dans la limite de 6 fenêtres et des droits du profil. Un raccourci n'est jamais sans effet.</span></div></label>
+      <label class="prop"><input type="radio" name="q3" value="seulement"><div><b>Seulement les fenêtres déjà ouvertes</b><span>Rien ne se passe si l'écran n'est pas ouvert (un message le dit).</span></div></label>
+    </div>
+  </section>
+
+  <!-- 4. Mac -->
+  <section class="row" aria-labelledby="t4">
+    <div class="side">
+      <div class="tbl"><table>
+        <thead><tr><th>Action</th><th>Windows</th><th>Mac (proposé)</th></tr></thead>
+        <tbody>
+          <tr><td>Fenêtre suivante</td><td><kbd>Alt</kbd> + <kbd>N</kbd></td><td><kbd>⌥ Option</kbd> + <kbd>N</kbd></td></tr>
+          <tr><td>Toutes les fenêtres</td><td><kbd>Alt</kbd> + <kbd>Entrée</kbd></td><td><kbd>⌥ Option</kbd> + <kbd>Entrée</kbd></td></tr>
+          <tr><td>Ouvrir un écran</td><td><kbd>Alt Gr</kbd> + lettre</td><td><kbd>⌃ Ctrl</kbd> + <kbd>⌥ Option</kbd> + lettre</td></tr>
+          <tr><td>Aide des raccourcis</td><td><kbd>Alt</kbd> + <kbd>I</kbd></td><td><kbd>⌥ Option</kbd> + <kbd>I</kbd></td></tr>
+        </tbody>
+      </table></div>
+      <p class="foot">Sur Mac, Ctrl + Option seul est la touche du lecteur d'écran d'Apple : on ne l'utilise que pour Alt Gr, qui n'existe pas sur Mac, et l'aide affiche toujours les bonnes touches selon l'ordinateur.</p>
+    </div>
+    <div class="side">
+      <h2 id="t4"><span class="num">4</span>Raccourcis sur Mac</h2>
+      <label class="prop"><input type="radio" name="q4" value="option" checked><div><b>Option à la place d'Alt, mêmes lettres<span class="tag">Recommandé</span></b><span>À essayer sur un vrai Mac avant de dire que c'est fait.</span></div></label>
+      <label class="prop"><input type="radio" name="q4" value="ctrlopt"><div><b>Ctrl + Option partout</b><span>Gêne les personnes qui utilisent le lecteur d'écran.</span></div></label>
+      <label class="prop"><input type="radio" name="q4" value="plus-tard"><div><b>Plus tard</b><span>On garde Alt ; le Mac sera traité quand quelqu'un l'utilisera.</span></div></label>
+    </div>
+  </section>
+
+  <!-- 5. Image à la déconnexion -->
+  <section class="row" aria-labelledby="t5">
+    <div class="desk" id="d5"></div>
+    <div class="side">
+      <h2 id="t5"><span class="num">5</span>Image d'arrière-plan et déconnexion</h2>
+      <p>Sur un même ordinateur, Awa puis Koffi se connectent.</p>
+      <div class="ctrls"><button class="btn" data-u="awa">Awa se connecte</button><button class="btn" data-u="koffi">Koffi se connecte</button></div>
+      <label class="prop"><input type="radio" name="q5" value="garder" checked><div><b>Gardée sur l'appareil, pour chaque personne<span class="tag">Recommandé</span></b><span>Awa retrouve son image ; Koffi ne la voit pas. Elle passera sur le profil avec l'écran « Mon profil ».</span></div></label>
+      <label class="prop"><input type="radio" name="q5" value="effacer"><div><b>Effacée à la déconnexion</b><span>Il faut la remettre à chaque connexion.</span></div></label>
+    </div>
+  </section>
+
+  <!-- 6. Défauts d'entreprise -->
+  <section class="row" aria-labelledby="t6">
+    <div class="side">
+      <div class="levels" id="lv"></div>
+      <div class="ctrls"><span class="foot">Essayez :</span><button class="btn" id="b6a">L'entreprise choisit « Voile léger »</button><button class="btn" id="b6b">Awa choisit « Voile plus marqué »</button><button class="btn" id="b6c">Recommencer</button></div>
+    </div>
+    <div class="side">
+      <h2 id="t6"><span class="num">6</span>Réglages par entreprise</h2>
+      <p>Le voile d'Alt + Entrée (et, plus tard, la palette, la taille des icônes…) : qui décide ?</p>
+      <label class="prop"><input type="radio" name="q6" value="trois" checked><div><b>Trois niveaux<span class="tag">Recommandé</span></b><span>Smart Collab donne un défaut, l'entreprise le change dans l'écran Société, chaque personne peut le changer pour elle-même. Comme pour la palette.</span></div></label>
+      <label class="prop"><input type="radio" name="q6" value="perso"><div><b>Par personne seulement</b><span>Pas de défaut d'entreprise.</span></div></label>
+    </div>
+  </section>
+
+  <p class="foot">Données fictives. Rien de ces six points n'est construit tant que vous ne l'avez pas validé.</p>
+</div></div>
+
+<script>
+{
+const COL={sales:"#8b5cf6",stock:"#2f9e6e",purchases:"#3478c6",cash:"#d9a441",dash:"#e4572e"};
+const NAME={sales:"Ventes",stock:"Stock",purchases:"Achats",cash:"Caisse",dash:"Tableau de bord"};
+const winHTML=(k,act)=>`<div class="win${act?" act":""}" data-w="${k}"><div class="bar"><i style="background:${COL[k]}"></i>${NAME[k]}</div><div class="bd"><i style="width:60%"></i><i></i><i style="width:80%"></i></div></div>`;
+const place=(el,r)=>{el.style.left=r[0]+"%";el.style.top=r[1]+"%";el.style.width=r[2]+"%";el.style.height=r[3]+"%"};
+const radio=n=>document.querySelector(`input[name=${n}]:checked`).value;
+
+/* 1. Remettre en fenêtre */
+const d1=document.getElementById("d1");
+d1.innerHTML=winHTML("sales",true)+`<div class="cap" id="c1">Ventes, déplacée dans un coin</div>`;
+const w1=d1.querySelector(".win"),c1=document.getElementById("c1");
+const corner=[4,6,48,52];place(w1,corner);
+let busy=false;
+document.getElementById("b1").onclick=()=>{if(busy)return;busy=true;
+  place(w1,corner);c1.textContent="Ventes, déplacée dans un coin";
+  setTimeout(()=>{place(w1,[0,0,100,100]);c1.textContent="Agrandie"},450);
+  setTimeout(()=>{const centre=radio("q1")==="centre";place(w1,centre?[15,10,70,80]:corner);c1.textContent=centre?"Remise en fenêtre : au centre, grande":"Remise en fenêtre : à sa place d'avant";busy=false},1500)};
+
+/* 2. Partiel */
+const d2=document.getElementById("d2"),p2=document.getElementById("p2");
+d2.innerHTML=winHTML("stock",false)+winHTML("sales",true)+`<div class="cap" id="c2">Cliquez une zone du dessin</div>`;
+const [w2b,w2a]=d2.querySelectorAll(".win"),c2=document.getElementById("c2");
+place(w2a,[15,10,70,80]);place(w2b,[10,6,70,80]);
+const zones=[{id:"L",x:4,w:58,lab:"grande zone à gauche"},{id:"R",x:66,w:30,lab:"petite zone à droite"}];
+p2.innerHTML=zones.map(z=>`<button aria-label="Partiel, ${z.lab}" data-z="${z.id}" style="left:${z.x}%;top:8%;width:${z.w}%;height:84%"></button>`).join("");
+p2.onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  p2.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  const small=b.dataset.z==="R",zone=radio("q2")==="zone";
+  const me=small?(zone?[66.7,0,33.3,100]:[33.3,0,66.7,100]):[0,0,66.7,100];
+  const other=small?(zone?[0,0,66.7,100]:[0,0,33.3,100]):[66.7,0,33.3,100];
+  place(w2a,me);place(w2b,other);
+  c2.textContent=`Ventes prend ${Math.round(me[2])===33?"un tiers":"deux tiers"}, à ${me[0]>0?"droite":"gauche"} ; Stock va de l'autre côté`};
+
+/* 3. Alt Gr */
+const d3=document.getElementById("d3");
+let open3=["sales","stock"],front3="stock";
+const draw3=msg=>{d3.innerHTML=open3.map((k,i)=>winHTML(k,k===front3)).join("")+`<div class="cap">${msg}</div>`;
+  const ws=[...d3.querySelectorAll(".win")],n=ws.length,r=n===1?[[10,4,80,92]]:n===2?[[0,0,50,100],[50,0,50,100]]:n===3?[[0,0,50,100],[50,0,50,50],[50,50,50,50]]:[[0,0,50,50],[50,0,50,50],[0,50,50,50],[50,50,50,50]];
+  const order=[...open3].sort((a,b)=>(b===front3)-(a===front3));
+  ws.forEach(w=>{place(w,r[order.indexOf(w.dataset.w)]);w.style.zIndex=w.dataset.w===front3?5:1})};
+draw3("Ventes et Stock ouverts, rangés automatiquement");
+document.querySelectorAll("button.k").forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+  if(open3.includes(k)){front3=k;draw3(`${NAME[k]} était ouverte : elle passe devant`);return}
+  if(radio("q3")==="seulement"){draw3(`${NAME[k]} n'est pas ouverte : « Ouvrez d'abord l'écran ${NAME[k]} »`);return}
+  if(open3.length>=4){draw3("Limite atteinte dans cette démonstration : « Fermez une fenêtre d'abord »");return}
+  open3.push(k);front3=k;draw3(`${NAME[k]} n'était pas ouverte : l'écran s'ouvre, les fenêtres se rangent`)});
+
+/* 5. Image et déconnexion */
+const d5=document.getElementById("d5");
+const IMG="linear-gradient(160deg,#f2c46d 0%,#e4572e 45%,#5b2a86 100%)";
+let saved=true;
+const draw5=(who,msg,img)=>{d5.style.backgroundImage=img?IMG:"none";
+  d5.innerHTML=`<div class="win act" style="left:20%;top:14%;width:60%;height:62%;opacity:.88"><div class="bar"><i style="background:${COL.dash}"></i>Vue de toutes les fenêtres — ${who}</div><div class="bd"><i style="width:60%"></i><i></i></div></div><div class="cap">${msg}</div>`};
+draw5("Awa","Awa a choisi une image de coucher de soleil, puis s'est déconnectée",true);
+document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const keep=radio("q5")==="garder";
+  if(b.dataset.u==="awa")draw5("Awa",keep?"Awa retrouve son image":"Image effacée : Awa doit la remettre",keep);
+  else draw5("Koffi","Koffi ne voit pas l'image d'Awa : il a la sienne, ou aucune",false)});
+
+/* 6. Niveaux */
+const lv=document.getElementById("lv");
+let ent=null,awa=null;
+const VEIL={clear:"Presque transparent",light:"Voile léger",strong:"Voile plus marqué"};
+const draw6=()=>{const three=radio("q6")==="trois";const eff=awa||(three&&ent)||"clear";
+  const src=awa?"awa":(three&&ent)?"ent":"sc";
+  lv.innerHTML=`<div class="lv${src==="sc"?" win2":""}"><b>Smart Collab</b><span class="arrow">défaut de base</span><span class="v">${VEIL.clear}</span></div>`+
+   (three?`<div class="lv${src==="ent"?" win2":""}"><b>Entreprise</b><span class="arrow">écran Société</span><span class="v">${ent?VEIL[ent]:"— (garde le défaut)"}</span></div>`:`<div class="lv" style="opacity:.45"><b>Entreprise</b><span class="arrow">pas de niveau entreprise</span></div>`)+
+   `<div class="lv${src==="awa"?" win2":""}"><b>Awa</b><span class="arrow">Paramètres → Apparence</span><span class="v">${awa?VEIL[awa]:"— (garde le défaut)"}</span></div>`+
+   `<p class="foot" style="grid-column:1/-1;margin:0">Awa voit : <b>${VEIL[eff]}</b> (le niveau en or gagne).</p>`};
+document.getElementById("b6a").onclick=()=>{ent="light";draw6()};
+document.getElementById("b6b").onclick=()=>{awa="strong";draw6()};
+document.getElementById("b6c").onclick=()=>{ent=null;awa=null;draw6()};
+document.querySelectorAll("input[name=q6]").forEach(i=>i.onchange=draw6);
+draw6();
+}
+</script>

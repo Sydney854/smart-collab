@@ -11,6 +11,22 @@ Source : les 130 captures de `03_SOURCES_REFERENCE/prototype/CAPTURES.md` (chaqu
 | `core` | [users](core.users.md) | Comptes collaborateurs (utilisateurs et droits) | 1 | 1 | proposée |
 | `core` | [roles](core.roles.md) | Profils et droits | 1 | 1 | proposée |
 | `core` | [company](core.company.md) | Paramètres société | 1 | 1 | proposée |
+| `core` | [shell](core.shell.md) | Cadre général (menu à 2 modes, onglets ou fenêtres, en-tête) | 1 | 5 (DreamsERP) + maquettes M-01 à M-16 | proposée |
+| `core` | [login](core.login.md) | Connexion | 1 | 2 (DreamsERP) | proposée |
+| `core` | [two-factor](core.two-factor.md) | Double authentification | 1 | 4 (DreamsERP) | proposée |
+| `core` | [invitation](core.invitation.md) | Création de compte par invitation | 1 | 1 (DreamsERP) | proposée |
+| `core` | [select-company](core.select-company.md) | Choix de l'entreprise à la connexion | 1 | 0 | proposée |
+| `core` | [field-masks](core.field-masks.md) | Masques de champs (données sensibles) | 1 | 0 | proposée |
+| `core` | [forgot-password](core.forgot-password.md) | Mot de passe oublié | 1 | 2 (DreamsERP) | proposée |
+| `core` | [reset-password](core.reset-password.md) | Nouveau mot de passe | 1 | 2 (DreamsERP) | proposée |
+| `core` | [email-verification](core.email-verification.md) | Vérification de l'e-mail | 1 | 2 (DreamsERP) | proposée |
+| `core` | [lock-screen](core.lock-screen.md) | Verrouillage d'écran | 1 | 1 (DreamsERP) | proposée |
+| `core` | [errors](core.errors.md) | Pages d'erreur (403, 404, 500) | 1 | 2 (DreamsERP) | proposée |
+| `core` | [apps](core.apps.md) | Applications (App Store) | 1 | 0 (maquette M-23) | proposée |
+| `core` | [setup-wizard](core.setup-wizard.md) | Assistant de première configuration | 1 | 0 (maquettes M-24, M-25, M-28) | proposée |
+| `core` | [settings-appearance](core.settings-appearance.md) | Paramètres — Apparence | 1 | 1 (DreamsERP) + maquette M-22 | proposée |
+| `core` | [settings-security](core.settings-security.md) | Paramètres — Sécurité | 1 | 1 (DreamsERP) | proposée |
+| `core` | [profile](core.profile.md) | Mon profil | 1 | 3 (DreamsERP) | proposée |
 | `inventory` | [overview](inventory.overview.md) | Produits & Stocks — vue d'ensemble | 2 | 1 | proposée |
 | `inventory` | [catalog](inventory.catalog.md) | Catalogue produits — liste | 2 | 3 | proposée |
 | `inventory` | [product](inventory.product.md) | Fiche produit (7 onglets) et fenêtre flottante | 2 | 8 | proposée |
@@ -87,6 +103,8 @@ Source : les 130 captures de `03_SOURCES_REFERENCE/prototype/CAPTURES.md` (chaqu
 
 Applications `hr`, `attendance`, `payroll` et `marketing` : identifiants proposés, absents de la liste du contrat d'application (`02_SPECIFICATIONS/16_CONTRAT_APPLICATION.md` §7) — à confirmer ou à renommer.
 
+Fiches ajoutées le 26/11/2026 (lot 1, écrans absents du prototype ; 13 fiches, revues par les contrôles de cohérence et de sécurité) : références DreamsERP ou maquettes Smart Collab (« M-xx » de la page de maquettes), et rubrique « Textes fr / en ». L'inscription libre n'a pas de fiche : les comptes sont créés par l'administrateur ; l'essai en ligne relève du site commercial (lot 12).
+
 ## Écrans à maquetter sans capture
 
 - Modèle de ticket de caisse 80 mm et A4 (ajouté à `../INVENTAIRE_ECRANS.md`, rubrique « À maquetter ») : le prototype n'ouvre qu'un aperçu vide (note 3 de CAPTURES.md).
@@ -105,9 +123,9 @@ Applications `hr`, `attendance`, `payroll` et `marketing` : identifiants propos�
 - Suppressions physiques de documents ou de fiches (catalogue, départements, bulletins) : archivage ou annulation avec motif (EF-GEN-02).
 - Notes 1, 3, 5 et 6 de CAPTURES.md : reprises dans les fiches concernées (`studio.print-centre`, `payroll.reports`, `pos.sales-list`, `payroll.payslip-list`).
 
-## Calculs et données propres à RUTHY'S → moteur de configuration
+## Calculs et données propres au client fondateur → moteur de configuration
 
-Relevés dans les fiches (rubrique « Propre à RUTHY'S »), sans leurs valeurs. Chacun devient un réglage, une règle ou un registre de `02_SPECIFICATIONS/07_MOTEUR_CONFIGURATION.md`, avec une valeur par défaut par métier :
+Relevés dans les fiches (rubrique « Propre au client fondateur »), sans leurs valeurs. Chacun devient un réglage, une règle ou un registre de `02_SPECIFICATIONS/07_MOTEUR_CONFIGURATION.md`, avec une valeur par défaut par métier :
 
 | Élément | Devient | Fiches |
 |---|---|---|

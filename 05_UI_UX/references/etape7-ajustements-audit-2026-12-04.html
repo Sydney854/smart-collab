@@ -1,0 +1,147 @@
+<title>Ajustements du journal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work : fiche de décision pour la cheffe de projet
+   IDEA l'écran réel du Journal d'audit, chaque suggestion montrée « construit » puis « proposé »
+   PICTURE des morceaux d'écran fidèles (en-tête, détail, connexions), côte à côte
+   COLOUR jetons Smart Collab : fond clair, bleu marine #16213a, or #d19a2e, vert / rouge / orange d'état
+   TYPE Inter partout
+   LAYOUT titre + lien d'aperçu en haut ; 5 sections, deux colonnes (construit / proposé), empilées sur téléphone */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#0f1626);--card:light-dark(#ffffff,#172036);--ink:light-dark(#16213a,#e8ecf4);--mut:light-dark(#5b6782,#9aa6bf);
+--line:light-dark(#e1e6ef,#2a3550);--gold:#d19a2e;--gold-l:light-dark(#fbf1dc,#3a2f17);--blue:light-dark(#2563eb,#7aa7ff);--blue-l:light-dark(#e6eefe,#1d2c4f);
+--green:light-dark(#0f8a5f,#4ade80);--green-l:light-dark(#e4f6ee,#173a2b);--red:light-dark(#d92d20,#f87171);--red-l:light-dark(#fde8e7,#3d1d1d);
+--amber:light-dark(#b45309,#fbbf24);--amber-l:light-dark(#fff4e0,#3a2a12);--amber-line:light-dark(#f6cf86,#6b4c16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(30px,4vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0 0 10px}
+.lead{color:var(--mut);max-width:70ch;margin:0 0 18px}
+.go{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:32px}
+.go a{background:var(--gold);color:#16213a;font-weight:600;text-decoration:none;padding:10px 16px;border-radius:10px;white-space:nowrap}
+.go p{margin:0;color:var(--mut);font-size:14px;flex:1 1 320px}
+section{margin-bottom:36px}
+h2{font-size:21px;margin:0 0 4px;letter-spacing:-.01em}
+h2 b{color:var(--gold);margin-right:6px}
+.why{color:var(--mut);margin:0 0 14px;max-width:80ch;font-size:15px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.col h3{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 8px}
+.col.new h3{color:var(--gold)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.col.new .box{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-l)}
+.rec{margin-top:10px;font-size:14px;background:var(--gold-l);border-radius:10px;padding:8px 12px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.f{border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:14px;background:var(--card);white-space:nowrap}
+.f small{display:block;font-size:12px;color:var(--mut)}
+.f.hl{border-color:var(--gold);background:var(--gold-l)}
+.hd h4{margin:0;font-size:22px;letter-spacing:-.01em}
+.hd p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.hd p.hl{color:var(--ink);background:var(--gold-l);display:inline-block;padding:2px 8px;border-radius:6px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;font-size:15px}
+dt{color:var(--mut)}dd{margin:0}
+.tag{font-size:13px;color:var(--mut)}
+.tag.hl{background:var(--gold-l);color:var(--ink);padding:1px 6px;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border:1px solid var(--line);border-radius:11px;padding:9px 12px;margin-bottom:8px;font-size:14px}
+.row.fail{background:var(--amber-l);border-color:var(--amber-line)}
+.row time{color:var(--mut);font-variant-numeric:tabular-nums}
+.row strong{font-weight:600}
+.b{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.b.am{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}
+.b.rd{background:var(--red-l);color:var(--red)}
+.mot{flex-basis:100%;font-size:13px;color:var(--ink);padding-left:2px}
+.mot.hl{background:var(--gold-l);border-radius:6px;padding:2px 8px}
+.mut{color:var(--mut)}
+.reply{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.reply ol{margin:8px 0 0;padding-left:22px}
+.note{font-size:13px;color:var(--mut);margin-top:24px}
+@media(max-width:700px){.pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<div class="wrap">
+<h1>Journal d'audit : mes 5 suggestions</h1>
+<p class="lead">Pour chaque point, à gauche l'écran tel qu'il est construit, à droite ce que je propose. Le changement est surligné en or. Rien n'est encore modifié dans l'application.</p>
+
+<div class="go">
+  <a href="https://smart-collab-rd8qw4jv8-team-erp2.vercel.app/?_vercel_share=SZ8KAlJ0pZcnPEfaqMk6vIVKtk6Ls9kv">Ouvrir l'aperçu construit</a>
+  <p>Connectez-vous avec un compte administrateur, puis Paramètres → Sécurité → Journal d'audit. Lien valable jusqu'au 5 décembre 2026 au soir.</p>
+</div>
+
+<section>
+  <h2><b>1</b>Liste « Raccourci » à côté de « Du » et « Au »</h2>
+  <p class="why">Le 02/12 vous avez écarté les boutons « Aujourd'hui / 7 j / 30 j », pas la liste. La liste existe déjà sur les autres écrans qui ont un choix de dates.</p>
+  <div class="pair">
+    <div class="col"><h3>Sans la liste</h3><div class="box"><div class="filters">
+      <span class="f"><small>Du</small>28/11/2026</span><span class="f"><small>Au</small>04/12/2026</span><span class="f">Toutes les personnes</span><span class="f">Tous les types</span></div>
+      <p class="mut" style="font-size:14px;margin:10px 0 0">Pour voir « 30 derniers jours », il faut choisir deux dates.</p></div></div>
+    <div class="col new"><h3>Proposé : garder la liste (c'est l'écran construit)</h3><div class="box"><div class="filters">
+      <span class="f hl"><small>Raccourci</small>7 derniers jours ▾</span><span class="f"><small>Du</small>28/11/2026</span><span class="f"><small>Au</small>04/12/2026</span><span class="f">Toutes les personnes</span><span class="f">Tous les types</span></div>
+      <p class="mut" style="font-size:14px;margin:10px 0 0">Un choix remplit « Du » et « Au » ; on peut ensuite les modifier.</p></div></div>
+  </div>
+  <p class="rec">Recommandation : garder la liste (confiance moyenne).</p>
+</section>
+
+<section>
+  <h2><b>2</b>Le profil de la personne dans « Par »</h2>
+  <p class="why">Savoir qui a agi ne suffit pas toujours : il faut savoir avec quel profil (et donc quels droits) elle a agi.</p>
+  <div class="pair">
+    <div class="col"><h3>Construit</h3><div class="box"><dl>
+      <dt>Quand</dt><dd>jeudi 3 décembre 2026, 19:46:25</dd><dt>Par</dt><dd>Awa Koné</dd><dt>Sur quoi</dt><dd>Mariam Diallo</dd></dl></div></div>
+    <div class="col new"><h3>Proposé</h3><div class="box"><dl>
+      <dt>Quand</dt><dd>jeudi 3 décembre 2026, 19:46:25</dd><dt>Par</dt><dd>Awa Koné <span class="tag hl">(Administrateur)</span></dd><dt>Sur quoi</dt><dd>Mariam Diallo</dd></dl></div></div>
+  </div>
+  <p class="rec">Recommandation : oui (confiance moyenne à forte). Le profil affiché sera le profil actuel de la personne.</p>
+</section>
+
+<section>
+  <h2><b>3</b>Sous-titre de l'écran</h2>
+  <p class="why">Rappeler de quelle entreprise on lit le journal, et qui peut le voir.</p>
+  <div class="pair">
+    <div class="col"><h3>Construit</h3><div class="box hd"><h4>Journal d'audit</h4><p>Qui a fait quoi, quand, et qui s'est connecté.</p></div></div>
+    <div class="col new"><h3>Proposé (comme la maquette validée)</h3><div class="box hd"><h4>Journal d'audit</h4><p class="hl">Boutique Démo Cocody · réservé aux administrateurs</p></div></div>
+  </div>
+  <p class="rec">Recommandation : oui (confiance moyenne). Si vous donnez un jour le droit à un autre profil, la mention « réservé aux administrateurs » deviendra inexacte : je peux alors écrire « accès réservé » à la place.</p>
+</section>
+
+<section>
+  <h2><b>4</b>Motif d'une connexion échouée</h2>
+  <p class="why">Aujourd'hui la base n'enregistre pas pourquoi une connexion a échoué. Les échecs enregistrés avant l'ajout resteront sans motif pour toujours : c'est le seul point coûteux à repousser.</p>
+  <div class="pair">
+    <div class="col"><h3>Construit</h3><div class="box">
+      <div class="row fail"><time>19:37</time><strong>Mariam Diallo</strong><span class="b am">Échec</span><span>198.51.100.19 · Safari · iPhone</span></div>
+      <div class="row fail"><time>18:46</time><strong>Mariam Diallo</strong><span class="b rd">Compte bloqué</span><span>192.0.2.200 · Chrome · Android</span></div></div></div>
+    <div class="col new"><h3>Proposé</h3><div class="box">
+      <div class="row fail"><time>19:37</time><strong>Mariam Diallo</strong><span class="b am">Échec</span><span>198.51.100.19 · Safari · iPhone</span><span class="mot hl">Mot de passe incorrect</span></div>
+      <div class="row fail"><time>18:46</time><strong>Mariam Diallo</strong><span class="b rd">Compte bloqué</span><span>192.0.2.200 · Chrome · Android</span><span class="mot hl">5 échecs : compte bloqué 15 min</span></div></div></div>
+  </div>
+  <p class="rec">Recommandation : l'ajouter maintenant (confiance moyenne à forte). Motifs prévus : mot de passe incorrect, adresse inconnue, code expiré, compte bloqué.</p>
+</section>
+
+<section>
+  <h2><b>5</b>Couleur des badges de connexion</h2>
+  <p class="why">Un échec isolé est courant (faute de frappe). Un compte bloqué signale un vrai problème ou une tentative d'intrusion.</p>
+  <div class="pair">
+    <div class="col"><h3>Autre possibilité : tout en orange</h3><div class="box">
+      <div class="row fail"><span class="b am">Échec</span><span class="b am">Compte bloqué</span></div>
+      <p class="mut" style="font-size:14px;margin:4px 0 0">Plus calme, mais le blocage se remarque moins.</p></div></div>
+    <div class="col new"><h3>Proposé : garder (c'est l'écran construit)</h3><div class="box">
+      <div class="row fail"><span class="b am">Échec</span><span class="b rd">Compte bloqué</span></div>
+      <p class="mut" style="font-size:14px;margin:4px 0 0">Le plus grave saute aux yeux.</p></div></div>
+  </div>
+  <p class="rec">Recommandation : garder Échec orange, Compte bloqué rouge (confiance moyenne).</p>
+</section>
+
+<div class="reply">
+  <strong>Réponse proposée</strong> (à renvoyer telle quelle ou à corriger)
+  <ol>
+    <li>Garder la liste « Raccourci »</li>
+    <li>Oui, le profil dans « Par »</li>
+    <li>Oui, le sous-titre de la maquette</li>
+    <li>Ajouter le motif des connexions échouées maintenant</li>
+    <li>Garder Échec orange, Compte bloqué rouge</li>
+  </ol>
+</div>
+<p class="note">Personnes, adresses et entreprise fictives (démonstration).</p>
+</div>

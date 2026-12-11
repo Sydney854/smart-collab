@@ -1,0 +1,211 @@
+/*
+ * Styles partagés Smart Collab (Tailwind v4 + shadcn/ui).
+ *
+ * Les couleurs viennent UNIQUEMENT des variables CSS générées par tokens.ts
+ * (injectées dans le <head> par l'application). Les couleurs par défaut de
+ * Tailwind sont retirées : seules nos couleurs existent comme classes.
+ *
+ * Vocabulaire shadcn : `bg-primary` = l'or, `text-muted-foreground` = texte discret,
+ * `bg-accent` = fond de survol, `bg-sidebar` = bleu marine du menu.
+ */
+
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@source "./";
+
+/* Thème sombre piloté par l'attribut data-theme="dark" sur <html> */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-*: initial;
+}
+
+@theme inline {
+  /* Taille et épaisseur du texte (Paramètres → Personnalisation → Texte) : toutes les tailles suivent la même proportion */
+  --text-xs: calc(0.75rem * var(--sc-text-scale));
+  --text-sm: calc(0.875rem * var(--sc-text-scale));
+  --text-base: calc(1rem * var(--sc-text-scale));
+  --text-lg: calc(1.125rem * var(--sc-text-scale));
+  --text-xl: calc(1.25rem * var(--sc-text-scale));
+  --text-2xl: calc(1.5rem * var(--sc-text-scale));
+  --text-3xl: calc(1.875rem * var(--sc-text-scale));
+  --text-4xl: calc(2.25rem * var(--sc-text-scale));
+  --font-weight-normal: var(--sc-fw-normal);
+  --font-weight-medium: var(--sc-fw-medium);
+  --font-weight-semibold: var(--sc-fw-semibold);
+  --font-weight-bold: var(--sc-fw-bold);
+  --font-sans: var(--sc-font);
+  --font-heading: var(--sc-font);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--sc-radius-card);
+  --radius-2xl: calc(var(--sc-radius-card) * 1.3);
+  --radius-card: var(--sc-radius-card);
+  --shadow-card: var(--sc-shadow-card);
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Noms shadcn/ui (branchés sur nos jetons dans tokens.ts → SHADCN_MAPPING) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  /* Couleur de sélection (Paramètres → Personnalisation, vert par défaut, 08/12/2026) */
+  --color-selection: var(--sc-selection);
+  --color-selection-foreground: var(--sc-on-selection);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Jetons Smart Collab sans équivalent shadcn */
+  /* Texte or (couleur principale foncée) : en mode clair, mélangé à l'encre pour rester lisible sur fond blanc
+     (contraste ≥ 4,5:1, décision R5 du 05/12/2026) ; inchangé en mode sombre */
+  --color-gold-strong: var(--sc-accent-text);
+  --color-on-strong: var(--sc-on-strong);
+  --color-ink-2: var(--sc-ink-2);
+  --color-faint: var(--sc-faint);
+  --color-nav-2: var(--sc-nav-2);
+  /* Vues des fenêtres (Alt + N, Alt + Entrée, autre côté) : fond marine sombre et texte blanc */
+  --color-nav-1: var(--sc-nav-1);
+  --color-on-nav: var(--sc-nav-text-active);
+  --color-blue: var(--sc-blue);
+  --color-blue-l: var(--sc-blue-l);
+  --color-green: var(--sc-green);
+  --color-green-l: var(--sc-green-l);
+  --color-green-strong: var(--sc-green-strong);
+  --color-red-strong: var(--sc-red-strong);
+  --color-amber: var(--sc-amber);
+  --color-amber-l: var(--sc-amber-l);
+  --color-amber-strong: var(--sc-amber-strong);
+  --color-red: var(--sc-red);
+  --color-red-l: var(--sc-red-l);
+  --color-purple: var(--sc-purple);
+  --color-purple-l: var(--sc-purple-l);
+  --color-teal: var(--sc-teal);
+  --color-teal-l: var(--sc-teal-l);
+  --color-print: var(--sc-print);
+  --color-overlay: var(--sc-overlay);
+}
+
+/* Texte : valeurs par défaut (Normale, 14 px), puis réglages posés sur <html> (text-settings.ts) */
+:root {
+  --sc-text-scale: 1;
+  --sc-fw-normal: 400;
+  --sc-fw-medium: 500;
+  --sc-fw-semibold: 600;
+  --sc-fw-bold: 700;
+}
+:root[data-text-size="s"] { --sc-text-scale: 0.9286; }
+:root[data-text-size="l"] { --sc-text-scale: 1.1429; }
+:root[data-text-size="xl"] { --sc-text-scale: 1.2857; }
+:root[data-text-size="xxl"] { --sc-text-scale: 1.4286; }
+/* « Plus marquée » : tout le texte prend un cran d'épaisseur */
+:root[data-text-weight="strong"] {
+  --sc-fw-normal: 500;
+  --sc-fw-medium: 600;
+  --sc-fw-semibold: 700;
+  --sc-fw-bold: 800;
+}
+/* Lato n'a que les poids 400, 700 et 900 : « Plus marquée » passe le texte courant en 700 et les titres en 900,
+   pour que les titres restent plus gras que le texte (décision T-E du 06/12/2026).
+   Atkinson Hyperlegible Next a toutes les épaisseurs : règle commune. */
+:root[data-text-weight="strong"][data-font="lato"] {
+  --sc-fw-normal: 700;
+  --sc-fw-medium: 700;
+  --sc-fw-semibold: 900;
+  --sc-fw-bold: 900;
+}
+/* Police choisie (liste fermée, polices rangées dans l'application) : remplace celle des jetons */
+:root[data-font="roboto"]:not([data-sc-x]) { --sc-font: "Roboto Variable", Roboto, system-ui, sans-serif; }
+:root[data-font="open-sans"]:not([data-sc-x]) { --sc-font: "Open Sans Variable", "Open Sans", system-ui, sans-serif; }
+:root[data-font="lato"]:not([data-sc-x]) { --sc-font: Lato, system-ui, sans-serif; }
+:root[data-font="source-sans"]:not([data-sc-x]) { --sc-font: "Source Sans 3 Variable", "Source Sans 3", system-ui, sans-serif; }
+:root[data-font="ibm-plex"]:not([data-sc-x]) { --sc-font: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif; }
+:root[data-font="nunito-sans"]:not([data-sc-x]) { --sc-font: "Nunito Sans Variable", "Nunito Sans", system-ui, sans-serif; }
+:root[data-font="dm-sans"]:not([data-sc-x]) { --sc-font: "DM Sans Variable", "DM Sans", system-ui, sans-serif; }
+:root[data-font="public-sans"]:not([data-sc-x]) { --sc-font: "Public Sans Variable", "Public Sans", system-ui, sans-serif; }
+:root[data-font="atkinson"]:not([data-sc-x]) { --sc-font: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", system-ui, sans-serif; }
+
+@layer base {
+  body {
+    font-weight: var(--sc-fw-normal);
+    /* Texte sans taille précisée (titres de réglage…) : suit aussi la taille choisie */
+    font-size: calc(1rem * var(--sc-text-scale));
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+/* Menu latéral en dégradé bleu marine (prototype) */
+[data-slot="sidebar-inner"] {
+  background: linear-gradient(180deg, var(--sc-nav-1), var(--sc-nav-2));
+}
+
+/* Impression : seule la page d'aperçu est imprimée */
+@media print {
+  body:has(.sc-print-area) * {
+    visibility: hidden;
+  }
+  .sc-print-area,
+  .sc-print-area * {
+    visibility: visible;
+  }
+  .sc-print-area {
+    position: absolute;
+    inset: 0;
+    box-shadow: none;
+  }
+}
+
+/* Tuiles des modules : taille réglée dans Paramètres → Apparence, Moyenne sur téléphone (< 560 px) */
+.sc-icon-sized {
+  --sc-icon-box: 72px;
+  --sc-icon-draw: 52px;
+}
+@media (max-width: 559px) {
+  .sc-icon-sized {
+    --sc-icon-box: 56px !important;
+    --sc-icon-draw: 40px !important;
+  }
+}
+
+/* Pleine largeur, variante D « marges proportionnelles » (décision du 08/12/2026) : plus de largeur maximale ;
+   bord à bord jusqu'à 1 200 px, puis une marge qui grandit avec l'écran (un quart de l'excédent, 160 px au plus).
+   Tous les écrans sauf la page d'accueil. */
+.sc-page {
+  width: auto;
+  min-width: 0;
+  margin-inline: clamp(0px, calc((100% - 1200px) / 4), 160px);
+}

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Planche de révision des icônes, validée le 01/12/2026 (05_UI_UX/ICONES_MODULES.md, § 7). Ouvrir dans un navigateur. -->
+<title>Icônes des modules</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work — planche de propositions d'icônes, à choisir comme sur un nuancier
+   IDEA un nuancier d'imprimeur : chaque module a sa bande, ses deux dessins, et ses six rendus
+   PICTURE les icônes elles-mêmes, en grand dans leur cadre, avec les icônes validées à côté pour comparer
+   COLOUR fond de l'application, or pour le choix, palette des modules (jetons du projet)
+   TYPE Inter, comme l'application
+   LAYOUT barre de réglages, rangée de référence, puis une bande par module (A | B | six styles) ; une colonne sur téléphone */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1220);--card:light-dark(#ffffff,#131c2e);--soft:light-dark(#eef2f8,#0f1727);--ink:light-dark(#16233a,#e8eef8);--muted:light-dark(#66758d,#97a7c0);--line:light-dark(#e1e7f0,#26324a);--gold:light-dark(#d9a441,#e0b154);--gold-ink:light-dark(#9a6a12,#ecc479);--gold-soft:light-dark(#d9a4411f,#e0b15426);--on-gold:#0c1e37;--green:light-dark(#0c8a5f,#3ecf98)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:24px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-size:clamp(26px,3.6vw,38px);line-height:1.08;letter-spacing:-.02em;margin:0}
+.lead{color:var(--muted);margin:4px 0 0;max-width:74ch}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctl>span{font-size:13px;font-weight:600;color:var(--muted)}
+.seg{display:inline-flex;background:var(--soft);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{font:500 13px "Inter",system-ui,sans-serif;border:0;background:transparent;color:var(--ink);padding:6px 10px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--on-gold);font-weight:600}
+button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.ref{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.ref h2,.mod h2{font-size:17px;margin:0}
+.refrow{display:flex;gap:18px;flex-wrap:wrap}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600;text-align:center;width:92px}
+.frame{width:var(--box);height:var(--box);border-radius:22%;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 8px #16233a12;display:grid;place-items:center}
+.frame.pill{border:0;background:transparent;box-shadow:none}
+.frame svg{width:var(--draw);height:var(--draw)}
+.frame.pill svg{width:var(--box);height:var(--box)}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.meta p{margin:0!important}.meta .chip{margin-top:0!important}
+.odoo{font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 8px;background:#7b5ac81f;color:light-dark(#5b3fa8,#c4b2f5);white-space:nowrap}
+.odoo.s{background:var(--soft);color:var(--muted)}
+.ph{flex-wrap:wrap}
+.ins{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 24px}
+.ins h2{grid-column:1/-1;margin:0;font-size:17px}
+.prop .big .frame{flex:none}
+.ins ul{margin:0;padding-left:18px;font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.ins b{color:var(--ink)}
+.meta p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.chip{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--muted)}
+.props{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.prop{border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;cursor:pointer;background:var(--card)}
+.prop:has(input:checked){border-color:var(--gold);background:var(--gold-soft)}
+.prop input{position:absolute;opacity:0;pointer-events:none}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ph b{font-size:14px}
+.ph .tick{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:var(--on-gold);font-size:12px}
+.prop:has(input:checked) .tick{background:var(--gold);border-color:var(--gold)}
+.prop .big{display:flex;gap:14px;align-items:center}
+.prop .idea{font-size:13px;color:var(--muted)}
+.six{display:flex;gap:8px;flex-wrap:wrap}
+.six .frame{--box:40px;--draw:28px}
+.six span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted)}
+.answer{border:1.5px solid var(--gold);border-radius:16px;padding:18px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.answer h2{margin:0;font-size:19px}
+.answer pre{margin:0;white-space:pre-wrap;font:15px/1.6 "Inter",system-ui,sans-serif;background:var(--soft);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.copy{align-self:flex-start;font:600 15px "Inter",system-ui,sans-serif;background:var(--gold);color:var(--on-gold);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.done{font-size:14px;color:var(--green);font-weight:600}
+
+.pals{display:flex;flex-direction:column;gap:10px}.pal .grid23{display:flex;flex-wrap:wrap;gap:8px}.pal .grid23 .frame{--box:46px;--draw:32px}.dots{display:inline-flex;gap:3px;margin-left:10px}.dots i{width:14px;height:14px;border-radius:4px;display:block}
+.cmp{border-collapse:collapse;font-size:13px}.cmp th,.cmp td{padding:4px 10px;text-align:center}.cmp tbody th{text-align:left;font-weight:600;white-space:nowrap}.cmp .frame{--box:52px;--draw:38px;margin:auto}.cmp td:nth-child(3),.cmp td:nth-child(5){background:var(--gold-soft)}
+@media(max-width:520px){.props{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<main class="band"><div class="wrap">
+  <header>
+    <h1>Icônes des modules : les 23</h1>
+    <p class="lead">Ventes (variante 2), Achats (variante 1, sans contour blanc) et Paie (variante 4) sont validées et rangées avec les autres. Palettes : Smart Collab, Éclat et Ivoire. Les propositions de ce tour restent en bas pour mémoire.</p>
+  </header>
+
+  <section class="ins" aria-labelledby="ins-t">
+    <h2 id="ins-t">À savoir</h2>
+    <ul><li><b>Paie</b> : les pièces de votre image portent le poisson-scie, emblème de la BCEAO, écarté le 01/12 (risque de laisser croire à un agrément). Les pièces sont dessinées sans lui : un anneau ou un « F ».</li><li>Vos images ont beaucoup de petits détails : en petite taille, les variantes simplifiées restent plus lisibles.</li></ul>
+    <ul><li>Ma préférence : <b>Ventes 2</b> (cartons pleins), <b>Achats 1</b> (fidèle), <b>Paie 1</b> (fidèle, sans emblème).</li><li>Les couleurs (violet, bleu, vert) suivent les palettes et le style choisi.</li></ul>
+  </section>
+
+  <div class="ctrls" role="group" aria-label="Réglages d'affichage">
+    <div class="ctl"><span>Style</span><div class="seg" id="segStyle"></div></div>
+    <div class="ctl"><span>Thème</span><div class="seg" id="segTheme"><button data-v="light">Clair</button><button data-v="dark">Sombre</button></div></div>
+    <div class="ctl"><span>Taille</span><div class="seg" id="segSize"><button data-v="56,40">Moyenne</button><button data-v="72,52">Grande</button><button data-v="88,64">Très grande</button></div></div>
+  </div>
+
+  <section class="ref" aria-labelledby="ref-t">
+    <h2 id="ref-t">Les 23 icônes</h2>
+    <p style="margin:-4px 0 0;color:var(--muted);font-size:14px">Dans l'ordre : les 7 du 26/11, les 9 du 01/12, puis les 7 nouvelles.</p>
+    <div class="refrow" id="refrow"></div>
+  </section>
+
+  <section class="ref" aria-labelledby="pal-t">
+    <h2 id="pal-t">Palettes de couleurs des icônes (Paramètres → Apparence)</h2>
+    <p style="margin:-4px 0 0;color:var(--muted);font-size:14px">Chaque palette mélange 3 ou 4 couleurs sur toutes les icônes, pour qu'elles portent la marque. Chaque entreprise pourra choisir la palette de ses icônes. Le dessin ne change pas, seules les teintes changent. En style Trait, les icônes suivent la couleur principale de l'interface : regardez les palettes en Multicolore, Bicolore, Dégradé ou Contour teinté.</p>
+    <div id="pals" class="pals" role="radiogroup" aria-labelledby="pal-t"></div>
+  </section>
+
+  <div id="mods" style="display:flex;flex-direction:column;gap:14px"></div>
+
+  <section class="answer" aria-live="polite">
+    <h2>Votre réponse, prête à envoyer</h2>
+    <pre id="out"></pre>
+    <button class="copy" id="copy" type="button">Copier la réponse</button>
+    <span class="done" id="done" hidden></span>
+  </section>
+</div></main>
+
+<script>
+{
+  const P = { gold: "#d9a13b", coral: "#e2674a", teal: "#1e9e8f", blue: "#3478c6", orange: "#ee8a2a", green: "#2f9a5c", violet: "#7b5ac8", pink: "#d1508a", plum: "#a24e9a", sky: "#2a9fd6", indigo: "#4a5bd0" };
+  const STYLES = [["multi", "B · Multicolore"], ["bi", "A · Bicolore"], ["grad", "C · Dégradé"], ["duo", "D · Contour teinté"], ["trait", "Trait"]];
+  // Icônes validées (référence) : même grammaire de formes
+  const B = (o) => ({ ...o, "data-b": 1 });
+  P.navy = "#33467a"; P.sand = "#f0d49a"; P.red = "#d63c3c";
+  const STOCK = [["path", { d: "M6 15 24 24V43L6 34Z" }, "p"], ["path", { d: "M24 24 42 15V34L24 43Z" }, "s"], ["path", { d: "M24 6 42 15 24 24 6 15Z" }, "t"], ["path", { d: "M15 10.5 33 19.5V25L29 27V21.5L11 12.5Z" }, "w"]];
+  const POS = [["rect", { x: 8, y: 11, width: 9, height: 12, rx: 1 }, "t"], ["rect", { x: 4, y: 20, width: 17, height: 13, rx: 4 }, "n"], ["rect", { x: 30, y: 22, width: 5, height: 11, rx: 1 }, "n"], ["path", B({ d: "M22 7.5 42.5 4a2 2 0 0 1 2.3 1.7l2.5 15.6a2 2 0 0 1-1.6 2.3L25.3 27a2 2 0 0 1-2.3-1.6L20.4 9.8A2 2 0 0 1 22 7.5Z" }), "s"], ["rect", B({ x: 2, y: 31, width: 44, height: 14, rx: 3.5 }), "p"], ["rect", { x: 7, y: 37, width: 12, height: 2.6, rx: 1.3 }, "w"], ["rect", { x: 29, y: 37, width: 12, height: 2.6, rx: 1.3 }, "w"], ["circle", { cx: 24, cy: 38.3, r: 2.3 }, "w"]];
+  // Toutes les icônes validées le 01/12
+  const REF = {
+    "Tiers": ["plum", ["plum", "gold", "teal"], [["rect", { x: 4, y: 12, width: 26, height: 30, rx: 4 }, "s"], ["rect", { x: 18, y: 6, width: 26, height: 30, rx: 4 }, "p"], ["circle", { cx: 31, cy: 16, r: 4.5 }, "w"], ["rect", { x: 24, y: 23, width: 14, height: 5, rx: 2.5 }, "w"], ["rect", { x: 9, y: 34, width: 10, height: 3.5, rx: 1.75 }, "t"]]],
+    "CRM & Clients": ["sky", ["sky", "gold", "teal"], [["rect", { x: 2, y: 4, width: 30, height: 40, rx: 6 }, "p"], ["circle", { cx: 17, cy: 16, r: 6.5 }, "w"], ["rect", { x: 8, y: 26, width: 18, height: 8, rx: 4 }, "w"], ["rect", { x: 34.5, y: 26, width: 5.5, height: 18, rx: 2 }, "s"], ["rect", { x: 41.5, y: 14, width: 5.5, height: 30, rx: 2 }, "t"]]],
+    "Transferts": ["teal", ["teal", "gold", "violet"], [["rect", { x: 4, y: 17, width: 14, height: 14, rx: 3 }, "s"], ["rect", { x: 30, y: 17, width: 14, height: 14, rx: 3 }, "t"], ["path", { d: "M14 6h17V2l8 7-8 7v-4H14Z" }, "p"], ["path", { d: "M34 42H17v4l-8-7 8-7v4h17Z" }, "n"]]],
+    "Studio": ["violet", ["violet", "gold", "teal"], [["rect", { x: 4, y: 4, width: 18, height: 18, rx: 4 }, "p"], ["rect", { x: 26, y: 4, width: 18, height: 10, rx: 3.5 }, "t"], ["rect", { x: 4, y: 26, width: 18, height: 18, rx: 4 }, "t"], ["path", { d: "M27 39 37 21l6 3.5-10 18L26 45Z" }, "s"], ["path", { d: "M37 21l2-3.5 6 3.5-2 3.5Z" }, "n"]]],
+    "Centre de contrôle": ["green", ["green", "red", "teal"], [["path", { d: "M24 4 41 10v13c0 11-7 18-17 21C14 41 7 34 7 23V10Z" }, "p"], ["path", { d: "M16 24l6 6 11-12", fill: "none", "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" }, "w"], ["circle", { cx: 38, cy: 38, r: 6 }, "s"]]],
+    "Caisse": ["teal", ["teal", "navy", "gold"], POS],
+    "Stock": ["teal", ["teal", "blue", "gold"], [...STOCK, ["circle", B({ cx: 38, cy: 37, r: 9 }), "ok"], ["path", { d: "M34 37l3 3 5-6", fill: "none", "stroke-width": 2.8, "stroke-linecap": "round", "stroke-linejoin": "round" }, "w"]]],
+    "Finance": ["green", ["green", "indigo", "gold"], [["rect", { x: 9, y: 14, width: 6, height: 24, rx: 2 }, "p"], ["rect", { x: 21, y: 14, width: 6, height: 24, rx: 2 }, "p"], ["rect", { x: 33, y: 14, width: 6, height: 24, rx: 2 }, "p"], ["path", B({ d: "M24 3 45 16H3Z" }), "s"], ["rect", { x: 4, y: 38, width: 40, height: 6, rx: 2.5 }, "n"], ["circle", { cx: 24, cy: 11, r: 2.5 }, "w"]]],
+    "Comptabilité": ["indigo", ["indigo", "gold", "teal"], [["rect", B({ x: 3, y: 3, width: 26, height: 33, rx: 4 }), "p"], ["rect", { x: 8, y: 9, width: 12, height: 3, rx: 1.5 }, "w"], ["rect", { x: 8, y: 15, width: 15, height: 3, rx: 1.5 }, "w"], ["rect", { x: 9, y: 23, width: 30, height: 3, rx: 1.5 }, "n"], ["path", { d: "M14 24.5 9 35M14 24.5 19 35M34 24.5 29 35M34 24.5 39 35", fill: "none", "stroke-width": 1.8, "stroke-linecap": "round" }, "n"], ["path", B({ d: "M7 35h14a7 7 0 0 1-14 0Z" }), "t"], ["path", B({ d: "M27 35h14a7 7 0 0 1-14 0Z" }), "t"], ["path", { d: "M21.5 21h5l2 21h-9Z" }, "n"], ["rect", { x: 15, y: 42, width: 18, height: 3.5, rx: 1.75 }, "n"], ["circle", { cx: 31, cy: 11, r: 9 }, "s"], ["path", { d: "M-6 3.5-2.5 0 0 1.8 5.5-3.8M2.2-3.8h3.3v3.3", transform: "translate(31 11) scale(.95)", fill: "none", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" }, "w"]]],
+  };  /* Les 7 icônes à dessiner : 4 variantes chacune, même grammaire que les icônes validées (grille 48, grandes formes, superposition) */
+  const L = (d, sw, role = "w", extra = {}) => ["path", { d, fill: "none", "stroke-width": sw, "stroke-linecap": "round", "stroke-linejoin": "round", ...extra }, role];
+  const GEAR_BIG = "M17.1 12.6 17.5 8.3 24.5 8.3 24.9 12.6 27.7 13.7 31.0 11.1 35.9 16.0 33.3 19.3 34.4 22.1 38.7 22.5 38.7 29.5 34.4 29.9 33.3 32.7 35.9 36.0 31.0 40.9 27.7 38.3 24.9 39.4 24.5 43.7 17.5 43.7 17.1 39.4 14.3 38.3 11.0 40.9 6.1 36.0 8.7 32.7 7.6 29.9 3.3 29.5 3.3 22.5 7.6 22.1 8.7 19.3 6.1 16.0 11.0 11.1 14.3 13.7Z";
+  const GEAR_SMALL = "M34.3 5.3 34.6 2.8 39.4 2.8 39.7 5.3 41.5 6.4 43.7 5.3 46.2 9.5 44.1 10.9 44.1 13.1 46.2 14.5 43.7 18.7 41.5 17.6 39.7 18.7 39.4 21.2 34.6 21.2 34.3 18.7 32.5 17.6 30.3 18.7 27.8 14.5 29.9 13.1 29.9 10.9 27.8 9.5 30.3 5.3 32.5 6.4Z";
+  const GEAR_CORNER = "M31.4 25.1 31.7 22.2 36.3 22.2 36.6 25.1 38.5 25.9 40.7 24.0 44.0 27.3 42.1 29.5 42.9 31.4 45.8 31.7 45.8 36.3 42.9 36.6 42.1 38.5 44.0 40.7 40.7 44.0 38.5 42.1 36.6 42.9 36.3 45.8 31.7 45.8 31.4 42.9 29.5 42.1 27.3 44.0 24.0 40.7 25.9 38.5 25.1 36.6 22.2 36.3 22.2 31.7 25.1 31.4 25.9 29.5 24.0 27.3 27.3 24.0 29.5 25.9Z";
+  const DOC = (x, y, w, h, role = "p", b = false) => ["rect", (b ? B : (o) => o)({ x, y, width: w, height: h, rx: 4 }), role];
+  const BAR = (x, y, w, role = "w", h = 3) => ["rect", { x, y, width: w, height: h, rx: h / 2 }, role];
+  const OLD = [
+    { id: "settings", reco: 2, name: "Paramètres", fam: "Socle (toujours actif)", color: "indigo", desc: "Réglages de l'entreprise, des utilisateurs et de l'apparence.", props: [
+      { badge: "Variante 1 · Dessin actuel", idea: "Les trois curseurs de la maquette du 26/11 (aujourd'hui dans l'application, en attendant).", trio: ["indigo", "gold", "teal"], shapes: [BAR(5, 9, 38, "s", 6), BAR(5, 21, 38, "s", 6), BAR(5, 33, 38, "s", 6), ["circle", { cx: 15, cy: 12, r: 6 }, "p"], ["circle", { cx: 32, cy: 24, r: 6 }, "t"], ["circle", { cx: 21, cy: 36, r: 6 }, "n"], ["circle", { cx: 15, cy: 12, r: 2.2 }, "w"], ["circle", { cx: 32, cy: 24, r: 2.2 }, "w"], ["circle", { cx: 21, cy: 36, r: 2.2 }, "w"]] },
+      { badge: "Variante 2", idea: "Deux roues dentées qui s'engrènent ; la petite recouvre la grande.", trio: ["indigo", "gold", "teal"], shapes: [["path", { d: GEAR_BIG }, "p"], ["circle", { cx: 21, cy: 26, r: 6 }, "w"], ["path", B({ d: GEAR_SMALL }), "s"], ["circle", { cx: 37, cy: 12, r: 3 }, "w"]] },
+      { badge: "Variante 3", idea: "Deux interrupteurs, l'un allumé, l'autre éteint, qui se chevauchent.", trio: ["indigo", "gold", "teal"], shapes: [["rect", { x: 3, y: 6, width: 34, height: 17, rx: 8.5 }, "p"], ["circle", { cx: 28.5, cy: 14.5, r: 5.8 }, "w"], ["rect", B({ x: 11, y: 25, width: 34, height: 17, rx: 8.5 }), "s"], ["circle", { cx: 19.5, cy: 33.5, r: 5.8 }, "w"]] },
+      { badge: "Variante 4", idea: "Une fiche de réglages avec une roue dentée posée sur le coin.", trio: ["indigo", "gold", "teal"], shapes: [DOC(3, 4, 32, 32), BAR(8, 11, 14), BAR(8, 17, 20), BAR(8, 23, 11), ["path", B({ d: GEAR_CORNER }), "s"], ["circle", { cx: 34, cy: 34, r: 4 }, "w"]] },
+    ] },
+    { id: "sites", name: "Sites & Entrepôts", fam: "Supply Chain", color: "orange", desc: "Boutiques, entrepôts et comparaison entre sites.", props: [
+      { badge: "Variante 1", idea: "Un entrepôt à porte roulante et une épingle de carte qui recouvre le toit.", trio: ["orange", "teal", "navy"], shapes: [["path", { d: "M3 20 21 9l18 11v22a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" }, "p"], ["rect", { x: 13, y: 28, width: 16, height: 16, rx: 1 }, "t"], BAR(13, 32, 16), BAR(13, 37, 16), ["path", B({ d: "M37 2a9 9 0 0 1 9 9c0 7-9 15-9 15s-9-8-9-15a9 9 0 0 1 9-9Z" }), "s"], ["circle", { cx: 37, cy: 11, r: 3.2 }, "w"]] },
+      { badge: "Variante 2", idea: "Une boutique à auvent et un entrepôt qui se chevauchent : plusieurs sites.", trio: ["orange", "teal", "navy"], shapes: [["rect", { x: 4, y: 10, width: 20, height: 34, rx: 3 }, "s"], ["rect", { x: 2, y: 6, width: 24, height: 8, rx: 2.5 }, "t"], ["rect", { x: 9, y: 20, width: 10, height: 9, rx: 1.5 }, "w"], ["path", B({ d: "M18 25 32 16l14 9v17a2 2 0 0 1-2 2H20a2 2 0 0 1-2-2Z" }), "p"], ["rect", { x: 27, y: 32, width: 10, height: 12, rx: 1 }, "w"]] },
+      { badge: "Variante 3", idea: "Une grande épingle de carte avec un entrepôt blanc à l'intérieur.", trio: ["orange", "teal", "navy"], shapes: [["rect", B({ x: 12, y: 40, width: 24, height: 5, rx: 2.5 }), "s"], ["path", B({ d: "M24 2C14 2 6 10 6 20c0 13 18 25 18 25s18-12 18-25C42 10 34 2 24 2Z" }), "p"], ["path", { d: "M13 20 24 12l11 8v11H13Z" }, "w"], ["rect", { x: 20, y: 23, width: 8, height: 8, rx: 1 }, "p"]] },
+      { badge: "Variante 4", idea: "Une carte avec trois sites reliés par un trajet.", trio: ["orange", "teal", "navy"], shapes: [["rect", { x: 3, y: 3, width: 42, height: 42, rx: 9 }, "s"], L("M12 34 24 15 36 29", 3, "w", { "stroke-dasharray": "0.1 6" }), ["circle", B({ cx: 12, cy: 34, r: 6.5 }), "p"], ["circle", B({ cx: 24, cy: 15, r: 6.5 }), "p"], ["circle", B({ cx: 36, cy: 29, r: 6.5 }), "t"], ["circle", { cx: 12, cy: 34, r: 2.3 }, "w"], ["circle", { cx: 24, cy: 15, r: 2.3 }, "w"], ["circle", { cx: 36, cy: 29, r: 2.3 }, "w"]] },
+    ] },
+    { id: "billing", name: "Facturation", fam: "Finance", color: "pink", desc: "Factures clients, avoirs et relances.", props: [
+      { badge: "Variante 1", idea: "Une facture et un tampon vert « payé » qui en recouvre le coin.", trio: ["pink", "gold", "navy"], shapes: [DOC(4, 3, 28, 38), BAR(9, 10, 14), BAR(9, 16, 18), BAR(9, 22, 10), BAR(9, 30, 18, "s", 4), ["circle", B({ cx: 35, cy: 34, r: 11 }), "ok"], L("M30 34l3.5 3.5 6.5-7", 3)] },
+      { badge: "Variante 2", idea: "Une facture devant son avoir (le signe moins dépasse derrière).", trio: ["pink", "gold", "navy"], shapes: [DOC(15, 3, 28, 36, "s"), BAR(35, 9, 6, "w", 2.8), DOC(5, 9, 28, 36, "p", true), BAR(10, 16, 14), BAR(10, 22, 18), BAR(10, 28, 10), BAR(10, 36, 18, "t", 4)] },
+      { badge: "Variante 3", idea: "Un ticket de facture à bord dentelé et une pièce or posée dessus.", trio: ["pink", "gold", "navy"], shapes: [["path", { d: "M9 3h23a3 3 0 0 1 3 3v38l-4.5-3-4.5 3-4.5-3-4.5 3-4.5-3L8 44l-2-1.3V6a3 3 0 0 1 3-3Z" }, "p"], BAR(11, 10, 14), BAR(11, 16, 18), BAR(11, 22, 12), ["circle", B({ cx: 36, cy: 33, r: 10 }), "s"], L("M36 27a6 6 0 1 1 0 12a6 6 0 1 1 0-12", 2.4)] },
+      { badge: "Variante 4", idea: "Une facture et une enveloppe : la relance part par e-mail.", trio: ["pink", "gold", "navy"], shapes: [DOC(4, 3, 26, 34), BAR(9, 10, 12), BAR(9, 16, 16), BAR(9, 22, 9), ["rect", B({ x: 18, y: 24, width: 28, height: 20, rx: 3.5 }), "s"], L("M20 27 32 35.5 44 27", 2.8)] },
+    ] },
+    { id: "project", name: "Projet", fam: "Services & Projets", color: "blue", desc: "Projets, jalons et livrables.", props: [
+      { badge: "Variante 1", idea: "Un planning : trois barres décalées qui se chevauchent et un jalon.", trio: ["blue", "orange", "teal"], shapes: [["rect", { x: 3, y: 5, width: 26, height: 10, rx: 5 }, "p"], ["rect", B({ x: 14, y: 18, width: 30, height: 10, rx: 5 }), "s"], ["rect", B({ x: 6, y: 31, width: 24, height: 10, rx: 5 }), "t"], ["path", { d: "M40 30.5l5.5 5.5-5.5 5.5-5.5-5.5Z" }, "n"]] },
+      { badge: "Variante 2", idea: "Un tableau en colonnes (à faire, en cours, fait) avec des cartes.", trio: ["blue", "orange", "teal"], shapes: [["rect", { x: 3, y: 4, width: 16, height: 40, rx: 4.5 }, "p"], ["rect", B({ x: 16, y: 4, width: 16, height: 32, rx: 4.5 }), "s"], ["rect", B({ x: 29, y: 4, width: 16, height: 24, rx: 4.5 }), "t"], BAR(6, 9, 9, "w", 5), BAR(6, 17, 9, "w", 5), BAR(6, 25, 9, "w", 5), BAR(20, 9, 9, "w", 5), BAR(20, 17, 9, "w", 5), BAR(33, 9, 9, "w", 5)] },
+      { badge: "Variante 3", idea: "Un chemin qui mène à un drapeau : les jalons jusqu'à la livraison.", trio: ["blue", "orange", "teal"], shapes: [L("M6 41c9 0 9-11 18-11s8-6 8-6", 4, "t"), ["circle", B({ cx: 7, cy: 41, r: 5 }), "s"], ["circle", B({ cx: 22, cy: 30.5, r: 5 }), "s"], ["rect", { x: 28, y: 3, width: 4, height: 32, rx: 2 }, "n"], ["path", { d: "M32 4h14l-5 7.5 5 7.5H32Z" }, "p"]] },
+      { badge: "Variante 4", idea: "Un dossier de projet avec sa liste de tâches cochées et un badge d'avancement.", trio: ["blue", "orange", "teal"], shapes: [["path", { d: "M3 10a3 3 0 0 1 3-3h11l4 4h21a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z" }, "p"], L("M9 20l2.5 2.5L16 18", 2.6), BAR(19, 19, 14), L("M9 29l2.5 2.5L16 27", 2.6), BAR(19, 28, 9), ["circle", B({ cx: 38, cy: 37, r: 9 }), "s"], L("M38 32v5h4", 2.4)] },
+    ] },
+    { id: "timesheet", name: "Feuilles de temps", fam: "Services & Projets", color: "coral", desc: "Temps passé et imputation aux projets.", props: [
+      { badge: "Variante 1", idea: "Une feuille de temps et une horloge qui en recouvre le coin.", trio: ["coral", "navy", "gold"], shapes: [DOC(4, 3, 28, 38), BAR(9, 10, 16), BAR(9, 16, 12), BAR(9, 22, 16), BAR(9, 28, 10), ["circle", B({ cx: 34, cy: 33, r: 12 }), "s"], L("M34 26v7l5 3", 3)] },
+      { badge: "Variante 2", idea: "Un calendrier de la semaine et une horloge or posée dessus.", trio: ["coral", "navy", "gold"], shapes: [["rect", { x: 3, y: 7, width: 32, height: 33, rx: 5 }, "p"], ["rect", { x: 3, y: 7, width: 32, height: 9, rx: 4 }, "s"], ["rect", { x: 10, y: 3, width: 3.5, height: 8, rx: 1.75 }, "s"], ["rect", { x: 25, y: 3, width: 3.5, height: 8, rx: 1.75 }, "s"], BAR(8, 21, 5, "w", 4), BAR(16, 21, 5, "w", 4), BAR(24, 21, 5, "w", 4), BAR(8, 29, 5, "w", 4), BAR(16, 29, 5, "w", 4), ["circle", B({ cx: 35, cy: 35, r: 11 }), "t"], L("M35 29v6l4 2.5", 2.8)] },
+      { badge: "Variante 3", idea: "Un grand chronomètre ; le temps écoulé est marqué en couleur.", trio: ["coral", "navy", "gold"], shapes: [["rect", { x: 20, y: 2, width: 8, height: 6, rx: 2 }, "s"], ["circle", { cx: 24, cy: 27, r: 18 }, "p"], ["path", B({ d: "M24 27V13a14 14 0 0 1 12.1 7Z" }), "t"], L("M24 27 33 22", 3), ["circle", { cx: 24, cy: 27, r: 3 }, "w"]] },
+      { badge: "Variante 4", idea: "Les heures de la semaine en barres et une horloge qui les recouvre.", trio: ["coral", "navy", "gold"], shapes: [["rect", { x: 3, y: 7, width: 30, height: 8, rx: 4 }, "p"], ["rect", { x: 3, y: 20, width: 22, height: 8, rx: 4 }, "p"], ["rect", { x: 3, y: 33, width: 27, height: 8, rx: 4 }, "p"], ["circle", B({ cx: 35, cy: 24, r: 11 }), "s"], L("M35 18v6l4 3", 2.8)] },
+    ] },
+    { id: "site-works", name: "Chantier", fam: "Services & Projets (génie électrique)", color: "gold", desc: "Suivi des chantiers et des installations.", props: [
+      { badge: "Variante 1", idea: "Un casque de chantier, son arête et sa visière.", trio: ["gold", "navy", "coral"], shapes: [["path", { d: "M8 32a16 16 0 0 1 32 0Z" }, "p"], ["rect", B({ x: 20, y: 12, width: 8, height: 20, rx: 4 }), "t"], ["rect", { x: 3, y: 31, width: 42, height: 8, rx: 4 }, "s"]] },
+      { badge: "Variante 2", idea: "Une barrière de chantier rayée et un cône posé devant.", trio: ["gold", "navy", "coral"], shapes: [["rect", { x: 2, y: 12, width: 44, height: 11, rx: 3 }, "s"], ["path", { d: "M9 12h6l-5.5 11h-6Z" }, "w"], ["path", { d: "M37 12h6l-5.5 11h-6Z" }, "w"], ["path", B({ d: "M24 9 34 41H14Z" }), "p"], ["rect", { x: 17.5, y: 27, width: 13, height: 4.5, rx: 1.5 }, "w"], ["rect", { x: 10, y: 39, width: 28, height: 6, rx: 2.5 }, "t"]] },
+      { badge: "Variante 3", idea: "Le casque et un éclair : un chantier d'installation électrique.", trio: ["gold", "navy", "coral"], shapes: [["path", { d: "M5 31a15 15 0 0 1 30 0Z" }, "p"], ["rect", { x: 2, y: 30, width: 36, height: 7, rx: 3.5 }, "s"], ["path", B({ d: "M38 14 29 30h7l-4 15 12-19h-7l4-12Z" }), "t"]] },
+      { badge: "Variante 4", idea: "Une grue qui pose une charge sur un bâtiment en construction.", trio: ["gold", "navy", "coral"], shapes: [["rect", { x: 8, y: 6, width: 6, height: 38, rx: 1.5 }, "s"], ["rect", { x: 4, y: 6, width: 40, height: 5, rx: 2 }, "s"], L("M38 11v10", 2.4, "s"), ["rect", B({ x: 31, y: 21, width: 14, height: 10, rx: 2 }), "p"], ["rect", B({ x: 17, y: 28, width: 16, height: 16, rx: 2 }), "t"], BAR(2, 42, 44, "s", 3)] },
+    ] },
+    { id: "reports", name: "Rapports & BI", fam: "Pilotage", color: "violet", desc: "États, tableaux croisés et exports.", props: [
+      { badge: "Variante 1", idea: "Des barres et un camembert qui les recouvre, avec une part en couleur.", trio: ["violet", "gold", "teal"], shapes: [["rect", { x: 4, y: 24, width: 9, height: 20, rx: 2.5 }, "s"], ["rect", { x: 15, y: 14, width: 9, height: 30, rx: 2.5 }, "s"], ["circle", B({ cx: 31, cy: 22, r: 14 }), "p"], ["path", B({ d: "M31 22V8a14 14 0 0 1 13.3 18.3Z" }), "t"]] },
+      { badge: "Variante 2", idea: "Un rapport avec son graphique et une loupe pour analyser.", trio: ["violet", "gold", "teal"], shapes: [DOC(4, 3, 28, 38), BAR(9, 9, 14), ["rect", { x: 9, y: 24, width: 4, height: 11, rx: 1 }, "w"], ["rect", { x: 15, y: 18, width: 4, height: 17, rx: 1 }, "w"], ["rect", { x: 21, y: 28, width: 4, height: 7, rx: 1 }, "w"], L("M40.5 38.5 45 43", 4.5, "n"), ["circle", B({ cx: 34, cy: 32, r: 9 }), "s"], ["circle", { cx: 34, cy: 32, r: 4.5 }, "w"]] },
+      { badge: "Variante 3", idea: "Trois grandes barres qui se chevauchent et une courbe qui monte.", trio: ["violet", "gold", "teal"], shapes: [["rect", { x: 3, y: 27, width: 15, height: 17, rx: 3 }, "p"], ["rect", B({ x: 15, y: 18, width: 15, height: 26, rx: 3 }), "s"], ["rect", B({ x: 28, y: 9, width: 16, height: 35, rx: 3 }), "t"], L("M5 20 17 11l8 5 17-13", 3.5, "n")] },
+      { badge: "Variante 4", idea: "Un tableau croisé et un camembert posé sur son coin.", trio: ["violet", "gold", "teal"], shapes: [["rect", { x: 3, y: 3, width: 30, height: 30, rx: 5 }, "p"], ["rect", { x: 3, y: 12, width: 30, height: 2.2 }, "w"], ["rect", { x: 3, y: 21.5, width: 30, height: 2.2 }, "w"], ["rect", { x: 13, y: 3, width: 2.2, height: 30 }, "w"], ["rect", { x: 23, y: 3, width: 2.2, height: 30 }, "w"], ["circle", B({ cx: 34, cy: 34, r: 11 }), "s"], ["path", B({ d: "M34 34V23a11 11 0 0 1 11 11Z" }), "t"]] },
+    ] },
+  ];
+  /* Choix retenus (tours 1 et 2), avec vos corrections */
+  const pick = (id, n) => { const m = OLD.find((x) => x.id === id); const v = m.props[n - 1]; return [m.color, v.trio, v.shapes]; };
+  const PENCIL = (role = "s") => [["path", B({ d: "M27 39 37 21l6 3.5-10 18L26 45Z" }), role], ["path", { d: "M37 21l2-3.5 6 3.5-2 3.5Z" }, "n"]];
+  const ROW = (y, w, role = "w") => [L(`M9 ${y}l2.5 2.5L16 ${y - 2.5}`, 2.6, role), BAR(19, y - 1, w)];
+  const PROJECT = [["rect", { x: 4, y: 6, width: 30, height: 38, rx: 4 }, "p"], ["rect", { x: 12, y: 2, width: 14, height: 8, rx: 3 }, "n"], ...ROW(17, 11), ...ROW(26, 11), ...ROW(35, 7), ...PENCIL()];
+  const CHOSEN = {
+    "Paramètres": pick("settings", 1),
+    "Projet (tâches vertes)": ["blue", ["blue", "orange", "teal"], PROJECT],
+    "Rapports & BI (rouge, bleu, jaune)": ["blue", ["red", "blue", "gold"], pick("reports", 3)[2]],
+  };
+  /* Feuilles de temps : en attente de votre choix (tour 2) */
+  const TS1 = [DOC(4, 3, 28, 38), BAR(9, 10, 16), BAR(9, 16, 12), BAR(9, 22, 16), BAR(9, 28, 10), ["circle", B({ cx: 34, cy: 33, r: 12 }), "s"], L("M34 26v7l5 3", 3)];
+  const TS2 = [["rect", { x: 3, y: 7, width: 32, height: 33, rx: 5 }, "p"], ["rect", { x: 3, y: 7, width: 32, height: 9, rx: 4 }, "s"], ["rect", { x: 10, y: 3, width: 3.5, height: 8, rx: 1.75 }, "s"], ["rect", { x: 25, y: 3, width: 3.5, height: 8, rx: 1.75 }, "s"], BAR(8, 21, 5, "w", 4), BAR(16, 21, 5, "w", 4), BAR(24, 21, 5, "w", 4), BAR(8, 29, 5, "w", 4), BAR(16, 29, 5, "w", 4), ["circle", B({ cx: 35, cy: 35, r: 11 }), "t"], L("M35 29v6l4 2.5", 2.8)];
+  const ROT = (a, x = 24, y = 24) => `translate(${x} ${y}) rotate(${a})`;
+  const T3 = [
+    { id: "sites", name: "Sites & Entrepôts", fam: "Supply Chain", color: "orange", desc: "À refaire : quatre nouvelles idées.", props: [
+      { badge: "Variante 1", idea: "Deux entrepôts qui se chevauchent : plusieurs sites.", trio: ["orange", "teal", "navy"], shapes: [["path", { d: "M18 16 31 8l13 8v26a2 2 0 0 1-2 2H18Z" }, "s"], ["rect", { x: 34, y: 30, width: 7, height: 14, rx: 1 }, "w"], ["path", B({ d: "M4 22 17 14l13 8v20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" }), "p"], ["rect", { x: 10, y: 30, width: 14, height: 14, rx: 1 }, "t"], BAR(10, 34, 14), BAR(10, 39, 14)] },
+      { badge: "Variante 2", idea: "Un entrepôt ouvert, rempli de cartons empilés.", trio: ["orange", "teal", "gold"], shapes: [["path", { d: "M3 18 24 6l21 12v24a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" }, "p"], ["rect", { x: 10, y: 23, width: 28, height: 21, rx: 1.5 }, "w"], ["rect", { x: 13, y: 33, width: 10, height: 11, rx: 1.5 }, "s"], ["rect", { x: 25, y: 33, width: 10, height: 11, rx: 1.5 }, "t"], ["rect", B({ x: 18, y: 24, width: 11, height: 10, rx: 1.5 }), "s"]] },
+      { badge: "Variante 3", idea: "Une boutique à auvent rayé, sa vitrine et sa porte.", trio: ["orange", "teal", "navy"], shapes: [["rect", { x: 5, y: 15, width: 38, height: 29, rx: 2.5 }, "p"], ["rect", { x: 3, y: 6, width: 42, height: 12, rx: 3 }, "s"], ["rect", { x: 10, y: 6, width: 7, height: 12 }, "w"], ["rect", { x: 24, y: 6, width: 7, height: 12 }, "w"], ["rect", { x: 38, y: 6, width: 7, height: 12 }, "w"], ["rect", { x: 9, y: 24, width: 15, height: 11, rx: 1.5 }, "w"], ["rect", { x: 29, y: 26, width: 10, height: 18, rx: 1 }, "t"]] },
+      { badge: "Variante 4", idea: "Deux épingles de carte qui se chevauchent, une maison dans la première.", trio: ["orange", "teal", "navy"], shapes: [["path", { d: "M31 2c-7.7 0-14 6.3-14 14 0 10 14 22 14 22s14-12 14-22c0-7.7-6.3-14-14-14Z" }, "s"], ["path", B({ d: "M17 8C9.3 8 3 14.3 3 22c0 10 14 22 14 22s14-12 14-22C31 14.3 24.7 8 17 8Z" }), "p"], ["path", { d: "M10 23 17 17.5 24 23v7H10Z" }, "w"], ["rect", { x: 15, y: 25, width: 4, height: 5 }, "p"]] },
+    ] },
+    { id: "billing", name: "Facturation", fam: "Finance", color: "pink", desc: "À refaire : quatre nouvelles idées.", props: [
+      { badge: "Variante 1", idea: "Une pile de factures en éventail ; le total en bas.", trio: ["pink", "gold", "navy"], shapes: [["rect", { x: 16, y: 3, width: 24, height: 32, rx: 4, transform: "rotate(12 28 19)" }, "s"], ["rect", B({ x: 6, y: 10, width: 26, height: 34, rx: 4 }), "p"], BAR(11, 17, 13), BAR(11, 23, 16), BAR(11, 29, 9), BAR(11, 37, 16, "t", 4)] },
+      { badge: "Variante 2", idea: "Une facture et une calculatrice posée dessus.", trio: ["pink", "gold", "navy"], shapes: [DOC(4, 3, 26, 36), BAR(9, 10, 13), BAR(9, 16, 16), BAR(9, 22, 9), ["rect", B({ x: 24, y: 19, width: 21, height: 27, rx: 4 }), "s"], ["rect", { x: 27.5, y: 23, width: 14, height: 6, rx: 1.5 }, "w"], ...[32.5, 39].flatMap((y) => [28, 33, 38].map((x) => ["rect", { x, y, width: 3.5, height: 3.5, rx: 1 }, "w"]))] },
+      { badge: "Variante 3", idea: "Une facture et une carte de paiement qui la recouvre.", trio: ["pink", "gold", "navy"], shapes: [DOC(4, 3, 26, 36), BAR(9, 10, 13), BAR(9, 16, 16), BAR(9, 22, 9), ["rect", B({ x: 15, y: 24, width: 31, height: 20, rx: 3.5 }), "s"], ["rect", { x: 15, y: 28.5, width: 31, height: 4 }, "t"], ["rect", { x: 19, y: 36, width: 8, height: 4.5, rx: 1 }, "w"]] },
+      { badge: "Variante 4", idea: "Une facture qui part en avion de papier.", trio: ["pink", "gold", "navy"], shapes: [DOC(4, 3, 26, 36), BAR(9, 10, 13), BAR(9, 16, 16), BAR(9, 22, 9), BAR(9, 30, 10, "t", 4), ["path", B({ d: "M19 31 46 19 37 45 31 36Z" }), "s"], L("M31 36 46 19", 2)] },
+    ] },
+    { id: "site-works", name: "Chantier", fam: "Services & Projets (génie électrique)", color: "gold", desc: "À refaire : quatre nouvelles idées.", props: [
+      { badge: "Variante 1", idea: "Un grand cône de signalisation à bandes blanches.", trio: ["gold", "navy", "coral"], shapes: [["path", { d: "M22 3h4l11 37H11Z" }, "p"], ["path", { d: "M19.6 15.6h8.8l1.7 5H17.9Z" }, "w"], ["path", { d: "M15.6 27h16.8l1.4 5H14.2Z" }, "w"], ["rect", { x: 5, y: 38, width: 38, height: 7, rx: 2.5 }, "s"]] },
+      { badge: "Variante 2", idea: "Un bâtiment en construction et une grue qui lève un bloc.", trio: ["gold", "navy", "coral"], shapes: [["rect", { x: 6, y: 16, width: 22, height: 28, rx: 2 }, "p"], ...[[10, 21], [19, 21], [10, 30], [19, 30]].map(([x, y]) => ["rect", { x, y, width: 5, height: 5, rx: 1 }, "w"]), ["rect", { x: 35, y: 6, width: 4, height: 38, rx: 1 }, "s"], ["rect", { x: 13, y: 5, width: 33, height: 4.5, rx: 2 }, "s"], L("M19 9.5v6", 2, "s"), ["rect", B({ x: 14, y: 14, width: 11, height: 8, rx: 1.5 }), "t"], BAR(3, 42, 42, "s", 3)] },
+      { badge: "Variante 3", idea: "Le casque de chantier devant une clé plate.", trio: ["gold", "navy", "coral"], shapes: [["rect", { x: -2.5, y: -6, width: 5, height: 27, rx: 2, transform: ROT(45) }, "s"], ["circle", { cx: 0, cy: -11, r: 7.5, transform: ROT(45) }, "s"], ["rect", { x: -2.5, y: -20, width: 5, height: 8, transform: ROT(45) }, "w"], ["path", { d: "M7 34a17 17 0 0 1 34 0Z" }, "p"], ["rect", B({ x: 21, y: 17, width: 6, height: 17, rx: 3 }), "t"], ["rect", { x: 3, y: 33, width: 42, height: 7, rx: 3.5 }, "p"]] },
+      { badge: "Variante 4", idea: "Un marteau et une clé croisés.", trio: ["gold", "navy", "coral"], shapes: [["rect", { x: -2.5, y: -6, width: 5, height: 28, rx: 2, transform: ROT(45) }, "s"], ["circle", { cx: 0, cy: -11, r: 8, transform: ROT(45) }, "s"], ["rect", { x: -3, y: -21, width: 6, height: 9, transform: ROT(45) }, "w"], ["rect", B({ x: -2.5, y: -4, width: 5, height: 26, rx: 2, transform: ROT(-45) }), "t"], ["rect", B({ x: -10, y: -12, width: 20, height: 9, rx: 2.5, transform: ROT(-45) }), "p"]] },
+    ] },
+    { id: "timesheet", name: "Feuilles de temps", fam: "Services & Projets", color: "gold", desc: "Proposé au tour 2, en attente de votre choix (jaune et vert).", props: [
+      { badge: "Variante 1 · jaune + vert", idea: "Feuille jaune, horloge verte qui la recouvre.", trio: ["gold", "green", "navy"], shapes: TS1 },
+      { badge: "Variante 1 · vert + jaune", idea: "Feuille verte, horloge jaune.", trio: ["green", "gold", "navy"], shapes: TS1 },
+      { badge: "Variante 2 · jaune + vert", idea: "Calendrier jaune à bandeau marine, horloge verte.", trio: ["gold", "navy", "green"], shapes: TS2 },
+      { badge: "Variante 2 · vert + jaune", idea: "Calendrier vert à bandeau marine, horloge jaune.", trio: ["green", "navy", "gold"], shapes: TS2 },
+    ] },
+  ];
+  /* Tour 4 : vos choix du tour 3 et vos 6 commentaires */
+  const NB = (sh) => [sh[0], Object.fromEntries(Object.entries(sh[1]).filter(([k]) => k !== "data-b")), sh[2]];
+  const t3 = (id, n) => T3.find((m) => m.id === id).props[n - 1];
+  REF["Comptabilité"][1] = ["indigo", "green", "teal"]; // pièce verte
+  const FINAL = {
+    "Paramètres": CHOSEN["Paramètres"],
+    "Projet": ["blue", ["blue", "orange", "teal"], PROJECT.map((sh, i) => (i >= PROJECT.length - 2 ? NB(sh) : sh))], // crayon devant
+    "Rapports & BI": ["blue", ["red", "blue", "gold"], CHOSEN["Rapports & BI (rouge, bleu, jaune)"][2].map((sh) => (sh[0] === "path" && sh[1].fill === "none" ? [sh[0], sh[1], "ok"] : sh))], // courbe verte
+    "Sites & Entrepôts": ["orange", t3("sites", 4).trio, t3("sites", 4).shapes.map(NB)],
+    "Facturation": ["blue", ["blue", "orange", "navy"], t3("billing", 4).shapes.map((sh) => (sh[0] === "path" && !sh[1].fill ? NB(sh) : sh))], // fond bleu, avion vert devant
+    "Chantier": ["gold", t3("site-works", 1).trio, t3("site-works", 1).shapes],
+    "Feuilles de temps": ["green", ["green", "navy", "gold"], TS2.map((sh) => (sh[0] === "circle" ? NB(sh) : sh))], // horloge devant
+  };
+  /* Les 7 icônes du 26/11 (fichier de référence) */
+  const FIRST7 = {
+    "Tableau de bord": ["gold", ["gold", "coral", "teal"], [["rect", {"x": 6, "y": 22, "width": 9, "height": 20, "rx": 2.5}, "s"], ["rect", {"x": 19.5, "y": 10, "width": 9, "height": 32, "rx": 2.5}, "p"], ["rect", {"x": 33, "y": 28, "width": 9, "height": 14, "rx": 2.5}, "t"], ["circle", {"cx": 37.5, "cy": 15, "r": 5}, "n"]]],
+    "Applications": ["violet", ["violet", "teal", "gold"], [["rect", {"x": 5, "y": 5, "width": 17, "height": 17, "rx": 4.5}, "p"], ["rect", {"x": 26, "y": 5, "width": 17, "height": 17, "rx": 4.5}, "s"], ["rect", {"x": 5, "y": 26, "width": 17, "height": 17, "rx": 4.5}, "t"], ["circle", {"cx": 34.5, "cy": 34.5, "r": 8.5}, "n"]]],
+    "Ventes": ["coral", ["coral", "gold", "violet"], [["path", {"d": "M7 9.5Q7 7 9.5 7H24L42 25 25 42 7 24Z"}, "p"], ["circle", {"cx": 15, "cy": 15, "r": 3.2}, "w"], ["circle", {"cx": 34, "cy": 35, "r": 9.5}, "s"], ["circle", {"cx": 34, "cy": 35, "r": 4.5}, "t"]]],
+    "Achats": ["blue", ["blue", "teal", "gold"], [["rect", {"x": 3, "y": 11, "width": 26, "height": 21, "rx": 2.5}, "p"], ["path", {"d": "M29 18H37L44 25V32H29Z"}, "s"], ["rect", {"x": 32, "y": 21, "width": 5, "height": 5, "rx": 1}, "w"], ["circle", {"cx": 13, "cy": 35, "r": 5.5}, "n"], ["circle", {"cx": 13, "cy": 35, "r": 2}, "t"], ["circle", {"cx": 36, "cy": 35, "r": 5.5}, "n"], ["circle", {"cx": 36, "cy": 35, "r": 2}, "t"]]],
+    "RH": ["plum", ["violet", "gold", "teal"], [["circle", {"cx": 32, "cy": 14, "r": 6}, "s"], ["rect", {"x": 21, "y": 23, "width": 22, "height": 17, "rx": 8.5}, "s"], ["circle", {"cx": 17, "cy": 17, "r": 7}, "p"], ["rect", {"x": 4, "y": 27, "width": 26, "height": 17, "rx": 8.5}, "p"], ["rect", {"x": 15, "y": 31, "width": 4, "height": 9, "rx": 2}, "t"]]],
+    "Présences": ["sky", ["blue", "coral", "gold"], [["circle", {"cx": 11, "cy": 10, "r": 5}, "t"], ["circle", {"cx": 37, "cy": 10, "r": 5}, "t"], ["circle", {"cx": 24, "cy": 26, "r": 18}, "p"], ["circle", {"cx": 24, "cy": 26, "r": 13.5}, "w"], ["path", {"d": "M24 26V16.5", "fill": "none", "stroke-width": 3.2, "stroke-linecap": "round"}, "n"], ["path", {"d": "M24 26 31 30.5", "fill": "none", "stroke-width": 3.2, "stroke-linecap": "round"}, "s"], ["circle", {"cx": 24, "cy": 26, "r": 2.4}, "n"]]],
+    "Paie": ["indigo", ["gold", "teal", "violet"], [["rect", {"x": 6, "y": 4, "width": 27, "height": 35, "rx": 3.5}, "s"], ["rect", {"x": 11, "y": 11, "width": 17, "height": 3, "rx": 1.5}, "w"], ["rect", {"x": 11, "y": 17, "width": 12, "height": 3, "rx": 1.5}, "w"], ["rect", {"x": 11, "y": 23, "width": 14, "height": 3, "rx": 1.5}, "w"], ["circle", {"cx": 33, "cy": 34, "r": 10.5}, "p"], ["circle", {"cx": 33, "cy": 34, "r": 5}, "t"]]],
+  };
+  const ALL = { ...FIRST7, ...REF, ...FINAL };
+  /* Palettes pour Paramètres → Apparence : chaque palette redonne une teinte à chaque couleur des icônes */
+  const BASE = { ...P };
+  const PALETTES = [
+    { id: "smart", name: "Smart Collab", note: "Les couleurs actuelles, pour comparer.", p: {} },
+    { id: "eclat", name: "Éclat", note: "Orange, violet, turquoise et bleu, comme vos icônes Présences et RH (remplace Kente).", p: { gold: "#f7a21b", coral: "#f57c2a", teal: "#17b5a5", blue: "#1e88e5", orange: "#f59e0b", green: "#14b8a6", violet: "#9c27b0", pink: "#d63aaf", plum: "#7b1fa2", sky: "#29b6f6", indigo: "#5e35b1", navy: "#4a148c", sand: "#ffd08a", red: "#e53935" } },
+    { id: "ivoire", name: "Ivoire", note: "Orange et vert du pays, avec un bleu marine profond.", p: { gold: "#f7a21b", coral: "#f77f00", teal: "#009e60", blue: "#12213f", orange: "#f77f00", green: "#009e60", violet: "#0b6e4f", pink: "#f9a03f", plum: "#12213f", sky: "#00b377", indigo: "#12213f", navy: "#12213f", sand: "#fad7a0", red: "#e4572e" } },
+  ];
+  /* Présences et RH redessinées d'après vos images (01/12) */
+  const PERS = (cx, cy, r, bw, by, role, b = false) => [["circle", (b ? B : (o) => o)({ cx, cy, r }), role], ["path", (b ? B : (o) => o)({ d: `M${cx - bw} ${by}a${bw} ${bw} 0 0 1 ${2 * bw} 0Z` }), role]];
+  const TRIO3 = [...PERS(10, 19, 5.5, 9, 39, "s"), ...PERS(38, 19, 5.5, 9, 39, "t"), ...PERS(24, 14, 6.5, 12.5, 42, "p")];
+  const RAYS = [L("M24 2.5v3.5", 2.4, "p"), L("M16 4.5l1.8 2.8", 2.4, "p"), L("M32 4.5l-1.8 2.8", 2.4, "p")];
+  const BADGE = (cx, cy, r) => [["circle", { cx, cy, r: r + 2 }, "w"], ["circle", { cx, cy, r }, "p"], L(`M${cx - r * 0.45} ${cy}l${r * 0.3} ${r * 0.3} ${r * 0.55}-${r * 0.6}`, 2.6)];
+  const CLOCKB = (cx, cy, r) => [["circle", { cx, cy, r: r + 2 }, "w"], ["circle", { cx, cy, r }, "p"], L(`M${cx} ${cy - r * 0.55}v${r * 0.55}l${r * 0.4} ${r * 0.3}`, 2.4)];
+  const SMALL3 = (dy = 0) => [...PERS(13, 20 + dy, 4.5, 7.5, 35 + dy, "s"), ...PERS(35, 20 + dy, 4.5, 7.5, 35 + dy, "t"), ...PERS(24, 16 + dy, 6, 10, 35 + dy, "p")];
+  /* Ventes (chariot et cartons), Achats (sac, courbe, caddie), Paie (cartes et pièces) : d'après vos images (02/12) */
+  const ARROWS = (role = "s", w = 2.6) => [L("M12.9 41.8A21 21 0 0 1 16.8 4.3", w, role), L("M12.5 3.1L16.8 4.3L14.2 8", w, role), L("M26.9 3.2A21 21 0 0 1 39.6 38.1", w, role), L("M44 37L39.6 38.1L40.2 33.6", w, role)];
+  const BOXES = (role = "p", line = false) => [[21, 22], [28.5, 22], [24.75, 13.5]].flatMap(([x, y]) => line
+    ? [L(`M${x} ${y}h7v8h-7Z`, 1.8, role), L(`M${x + 2.5} ${y}v2.5h2v-2.5`, 1.4, role)]
+    : [["rect", { x, y, width: 7, height: 8, rx: 1 }, role], ["rect", { x: x + 2.5, y, width: 2, height: 2.6 }, "w"]]);
+  const TRUCK = (role = "p", w = 2.2) => [L("M11 13h3.5a2.5 2.5 0 0 1 2.5 2.5V31", w, role), L("M20.5 32.5H36", w, role), L("M17 29.5a3 3 0 1 1 0 6a3 3 0 1 1 0-6", w, role)];
+  const OKB = (cx, cy, r, ring = false) => ring
+    ? [["circle", { cx, cy, r: r + 1.6 }, "w"], L(`M${cx} ${cy - r}a${r} ${r} 0 1 1 0 ${2 * r}a${r} ${r} 0 1 1 0-${2 * r}`, 2.2, "ok"), L(`M${cx - r * 0.42} ${cy}l${r * 0.3} ${r * 0.3} ${r * 0.55}-${r * 0.55}`, 2.2, "ok")]
+    : [["circle", { cx, cy, r: r + 1.6 }, "w"], ["circle", { cx, cy, r }, "ok"], L(`M${cx - r * 0.42} ${cy}l${r * 0.3} ${r * 0.3} ${r * 0.55}-${r * 0.55}`, 2.4, "w")];
+  const BAG2 = (dx = 0) => [L(`M${13 + dx} 15v-3.5a5.5 5.5 0 0 1 11 0V15`, 2.6, "p"), ["path", { d: `M${7 + dx} 15h23l2 25.5a2 2 0 0 1-2 2.2H${7 + dx}a2 2 0 0 1-2-2.2Z` }, "p"],
+    ["circle", { cx: 11.5 + dx, cy: 30, r: 1.7 }, "w"], ["circle", { cx: 17.5 + dx, cy: 37, r: 1.7 }, "w"], L(`M${11 + dx} 38 ${18 + dx} 29`, 1.6, "w")];
+  const UP = [L("M21 30l6.5-6.5 5 4.5 10-10", 2.4, "ok"), L("M37 17.5h5.5V23", 2.4, "ok")];
+  const CART = [["path", { d: "M27.5 32h17l-2.6 7.5H29.6Z" }, "s"], L("M24.5 30.5h2.5l3 10.5h12", 2, "s"), ["circle", { cx: 31.5, cy: 44.5, r: 1.8 }, "s"], ["circle", { cx: 40, cy: 44.5, r: 1.8 }, "s"]];
+  const CR = "rotate(-14 30 25)";
+  const CARDS = (front = "p", back = "s") => [["rect", { x: 14, y: 14, width: 31, height: 20, rx: 3, transform: CR }, back], ["rect", { x: 14, y: 18, width: 31, height: 2.4, transform: CR }, "w"], ["rect", { x: 14, y: 22, width: 31, height: 2.4, transform: CR }, "w"],
+    ["rect", { x: 3, y: 23, width: 30, height: 20, rx: 3.5 }, front], L("M8 28.5h4.5a1.8 1.8 0 0 1 1.8 1.8v.6a1.8 1.8 0 0 1-1.8 1.8H8a1.8 1.8 0 0 1-1.8-1.8v-.6A1.8 1.8 0 0 1 8 28.5Z", 1.6), L("M27 29.4a1.8 1.8 0 1 1 0 3.6a1.8 1.8 0 1 1 0-3.6", 1.6), ...[6.5, 13, 19.5, 26].map((x) => BAR(x, 37.5, 4, "w", 1.6))];
+  const COIN = (cx, cy, r, mark = "ring") => [["circle", { cx, cy, r }, "t"], mark === "ring" ? L(`M${cx} ${cy - r * 0.6}a${r * 0.6} ${r * 0.6} 0 1 1 0 ${r * 1.2}a${r * 0.6} ${r * 0.6} 0 1 1 0-${r * 1.2}`, 1.4) : L(`M${cx - 1.2} ${cy + 3}v-6h3.5M${cx - 1.2} ${cy}h2.8`, 1.6)];
+  const GROW = (arr, t = "translate(-5 -3.5) scale(1.2)") => arr.map((sh) => [sh[0], { ...sh[1], transform: t }, sh[2]]);
+  const MODS = [
+    { id: "sales", name: "Ventes", fam: "Ventes", color: "plum", desc: "D'après votre image 1 : un chariot de cartons, deux flèches qui tournent et une pastille verte cochée.", props: [
+      { badge: "Variante 1 · fidèle", idea: "Comme votre image, tout en traits : flèches bleues, chariot et cartons violets, pastille verte.", trio: ["plum", "blue", "green"], shapes: [...ARROWS(), ...GROW([...TRUCK(), ...BOXES("p", true)]), ...OKB(35, 39, 6.5, true)] },
+      { badge: "Variante 2", idea: "Cartons pleins, plus lisibles en petit ; flèches et chariot en traits, pastille verte pleine.", trio: ["plum", "blue", "green"], shapes: [...ARROWS(), ...GROW([...TRUCK("n"), ...BOXES("p")]), ...OKB(35, 39, 6.5)] },
+      { badge: "Variante 3", idea: "Sans les flèches : chariot, cartons et pastille plus grands.", trio: ["plum", "blue", "green"], shapes: [...TRUCK("n", 2.6).map((s) => [s[0], { ...s[1], transform: "translate(-6 -4) scale(1.25)" }, s[2]]), ...BOXES("p").map((s) => [s[0], { ...s[1], transform: "translate(-6 -4) scale(1.25)" }, s[2]]), ...OKB(36, 38, 7.5)] },
+      { badge: "Variante 4", idea: "Les flèches et les cartons seuls (le cycle de la vente), pastille verte.", trio: ["plum", "blue", "green"], shapes: [...ARROWS(), ...GROW(BOXES("p"), "translate(-15.5 -6) scale(1.5)"), ...OKB(35, 39, 6.5)] },
+    ] },
+    { id: "purchase", name: "Achats", fam: "Supply Chain", color: "plum", desc: "D'après votre image 2 : un sac « % », une courbe verte qui monte et un caddie bleu.", props: [
+      { badge: "Variante 1 · fidèle", idea: "Comme votre image : sac violet avec « % », courbe verte qui monte, caddie bleu devant.", trio: ["plum", "blue", "green"], shapes: [...BAG2(), ...UP, ...CART] },
+      { badge: "Variante 2", idea: "Sans la courbe : le sac et le caddie.", trio: ["plum", "blue", "green"], shapes: [...BAG2(), ...CART] },
+      { badge: "Variante 3", idea: "Sans le caddie : le sac et la courbe verte.", trio: ["plum", "blue", "green"], shapes: [...BAG2(), ...UP] },
+      { badge: "Variante 4", idea: "Le caddie bleu en grand, la courbe verte au-dessus.", trio: ["plum", "blue", "green"], shapes: [...UP.map((s) => [s[0], { ...s[1], transform: "translate(-16 -14)" }, s[2]]), ...CART.map((s) => [s[0], { ...s[1], transform: "translate(-30 -40) scale(1.75)" }, s[2]])] },
+    ] },
+    { id: "payroll", name: "Paie", fam: "Ressources humaines", color: "blue", desc: "D'après votre image 3 : deux cartes de paiement et deux pièces vertes. Pièces sans le poisson-scie (emblème de la BCEAO, écarté le 01/12).", props: [
+      { badge: "Variante 1 · fidèle", idea: "Comme votre image : carte bleue devant une carte violette, deux pièces vertes marquées d'un anneau.", trio: ["blue", "plum", "green"], shapes: [...COIN(28, 12, 6.5), ...CARDS().slice(0, 3), ...COIN(11, 10, 7.5), ...CARDS().slice(3)] },
+      { badge: "Variante 2", idea: "Pièces marquées d'un « F » (franc).", trio: ["blue", "plum", "green"], shapes: [...COIN(28, 12, 6.5, "F"), ...CARDS().slice(0, 3), ...COIN(11, 10, 7.5, "F"), ...CARDS().slice(3)] },
+      { badge: "Variante 3", idea: "Une seule pièce, plus grande, au-dessus des cartes.", trio: ["blue", "plum", "green"], shapes: [...CARDS().slice(0, 3), ...COIN(12, 11, 9), ...CARDS().slice(3)] },
+      { badge: "Variante 4", idea: "Les deux cartes et une pastille verte cochée : la paie est versée.", trio: ["blue", "plum", "green"], shapes: [...CARDS(), ...OKB(38, 38, 7)] },
+    ] },
+  ];
+
+  ALL["Présences"] = ["violet", ["violet", "orange", "teal"], [...RAYS, ...TRIO3, ...BADGE(38, 37, 7.5)]];
+  ALL["RH"] = ["violet", ["violet", "orange", "teal"], [L("M12.0 41.2A21 21 0 1 1 44.9 25.8", 2.6, "p"), L("M43.0 32.9A21 21 0 0 1 16.8 43.7", 2.6, "n"), ...SMALL3()]];
+  ALL["Ventes"] = ["plum", ["plum", "blue", "green"], MODS[1].props[0].shapes];
+  ALL["Achats"] = ["plum", ["plum", "blue", "green"], MODS[0].props[1].shapes];
+  ALL["Paie"] = ["blue", ["blue", "plum", "green"], MODS[2].props[3].shapes];
+  window.__ALL = ALL; window.__PALETTES = PALETTES; window.__MODS = () => MODS;
+  let front = true;
+  let style = "multi", size = [72, 52];
+  const dark = () => { const a = document.documentElement.getAttribute("data-theme"); return a ? a === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+  const mix = (a, b, t) => { const h = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)); const A = h(a), B = h(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+  let gid = 0;
+  function svg(color, trio, shapes, st, opaque = front) {
+    const navy = dark() ? "#3b4e7e" : "#2b3a67", c = P[color], gold = "#d9a441";
+    const role = (r) => ({
+      multi: { p: P[trio[0]], s: P[trio[1]], t: P[trio[2]], n: navy, w: "#fff" },
+      grad: { p: P[trio[0]], s: P[trio[1]], t: P[trio[2]], n: navy, w: "#fff" },
+      bi: { p: c, s: navy, t: mix(c, "#ffffff", 0.35), n: navy, w: "#fff" },
+      duo: { p: c, s: c, t: c, n: c, w: "transparent" },
+      pill: { p: "#fff", s: mix("#ffffff", c, 0.18), t: "#fff", n: mix("#ffffff", c, 0.35), w: c },
+      trait: { p: gold, s: gold, t: gold, n: gold, w: "transparent" },
+    })[st][r];
+    let defs = "", body = "";
+    if (st === "pill") body += `<rect x="0" y="0" width="48" height="48" rx="11" fill="${c}"/>`;
+    const g = st === "pill" ? 'transform="translate(7 7) scale(.708)"' : "";
+    for (const [tag, a, r] of shapes) {
+      const attrs = Object.entries(a).filter(([k]) => k !== "fill" && k !== "data-b").map(([k, v]) => `${k}="${v}"`).join(" ");
+      const bl = a["data-b"] && (st === "multi" || st === "grad") ? ' style="mix-blend-mode:multiply"' : "";
+      const col = r === "ok" ? (st === "pill" ? "#ffffff" : "#1f9d55") : role(r), line = a.fill === "none";
+      if (st === "trait" || st === "duo") {
+        // Proposé : chaque forme cache celle qui est derrière (premier plan opaque) ; les trous blancs sont dessinés
+        if (r === "w" && !line && !opaque) continue;
+        const ground = dark() ? "#131c2e" : "#ffffff";
+        const fill = line ? "none" : opaque ? (st === "trait" || r === "w" ? ground : mix(c, ground, 0.8)) : st === "duo" ? `${c}2e` : "none";
+        body += `<${tag} ${attrs} fill="${fill}" stroke="${st === "trait" ? gold : c}" stroke-width="${line ? a["stroke-width"] : 2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+      } else if (line) {
+        body += `<${tag} ${attrs} fill="none" stroke="${col}"/>`;
+      } else if (st === "grad" && r !== "w") {
+        const id = `g${gid++}`;
+        defs += `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(col, "#ffffff", 0.25)}"/><stop offset="1" stop-color="${col}"/></linearGradient>`;
+        body += `<${tag} ${attrs} fill="url(#${id})"${bl}/>`;
+      } else body += `<${tag} ${attrs} fill="${col}"${bl}/>`;
+    }
+    return `<svg viewBox="0 0 48 48" aria-hidden="true" style="isolation:isolate">${defs ? `<defs>${defs}</defs>` : ""}${st === "pill" ? body.replace(/^(<rect[^>]*\/>)/, "$1<g " + g + ">") + "</g>" : body}</svg>`;
+  }
+  const frame = (html, st) => `<span class="frame ${st === "pill" ? "pill" : ""}">${html}</span>`;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+
+  function render() {
+    document.documentElement.style.setProperty("--box", size[0] + "px");
+    document.documentElement.style.setProperty("--draw", size[1] + "px");
+    document.getElementById("segStyle").innerHTML = STYLES.map(([k, n]) => `<button data-v="${k}" aria-pressed="${k === style}">${n}</button>`).join("");
+    document.querySelectorAll("#segTheme button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "dark") === dark())));
+    document.querySelectorAll("#segSize button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === size.join(","))));
+    document.getElementById("refrow").innerHTML = Object.entries(ALL).map(([n, [c, trio, sh]]) => `<div class="tile" style="width:112px">${frame(svg(c, trio, sh, style), style)}${esc(n)}</div>`).join("");
+    const pal = document.querySelector("#pals input:checked")?.value ?? "smart";
+    document.getElementById("pals").innerHTML = PALETTES.map((x) => {
+      Object.assign(P, BASE, typeof x.p === "function" ? x.p() : x.p);
+      const icons = Object.entries(ALL).map(([n, [c, trio, sh]]) => `<span title="${esc(n)}">${frame(svg(c, trio, sh, style), style)}</span>`).join("");
+      const dots = ["gold", "coral", "teal", "blue", "green", "violet", "red", "navy"].map((k) => `<i style="background:${P[k]}"></i>`).join("");
+      Object.assign(P, BASE);
+      return `<label class="prop pal"><input type="radio" name="palette" value="${x.id}" ${x.id === pal ? "checked" : ""}><span class="ph"><b>${esc(x.name)}</b><span class="dots">${dots}</span><span class="tick" style="margin-left:auto">✓</span></span><span class="idea">${esc(x.note)}</span><span class="grid23">${icons}</span></label>`;
+    }).join("");
+    const chosen = {};
+    document.querySelectorAll("#mods input:checked").forEach((i) => (chosen[i.name] = i.value));
+    document.getElementById("mods").innerHTML = MODS.map((m) => `
+      <section class="mod" aria-labelledby="t-${m.id}">
+        <div class="meta"><h2 id="t-${m.id}">${esc(m.name)}</h2><p>${esc(m.desc)}</p><span class="chip">${esc(m.fam)}</span></div>
+        <div class="props" role="radiogroup" aria-labelledby="t-${m.id}">
+          ${m.props.map((p, i) => {
+            const L = String(i + 1), on = (chosen[m.id] ?? String(m.reco ?? 1)) === L;
+            return `<label class="prop"><input type="radio" name="${m.id}" value="${L}" ${on ? "checked" : ""}>
+              <span class="ph"><b>Variante ${L}</b>${(() => { const t = (p.badge || '').replace(/^Variante \d( · )?/, ''); return t ? `<span class="odoo" style="background:var(--gold-soft);color:var(--gold-ink)">${esc(t)}</span>` : ''; })()}<span class="tick" style="margin-left:auto">✓</span></span>
+              <span class="big">${frame(svg(m.color, p.trio, p.shapes, style), style)}<span class="idea">${esc(p.idea)}</span></span>
+              <span class="six" aria-label="Les six styles">${STYLES.map(([k, n]) => `<span>${frame(svg(m.color, p.trio, p.shapes, k), k)}${esc(n.split(" · ").pop())}</span>`).join("")}</span>
+            </label>`;
+          }).join("")}
+        </div>
+      </section>`).join("");
+    answer();
+  }
+  function answer() {
+    const lines = MODS.map((m, i) => `${i + 1}. ${m.name} : variante ${document.querySelector(`input[name="${m.id}"]:checked`)?.value ?? "1"}`);
+    const v = document.querySelector("#pals input:checked")?.value ?? "smart";
+    const n = PALETTES.find((x) => x.id === v).name;
+    document.getElementById("out").textContent = `Ventes, Achats et Paie :\n${lines.join("\n")}\n3. Ma palette préférée : ${n}.\n4. Corrections éventuelles : …\nStyle utilisé pour juger : ${STYLES.find(([k]) => k === style)[1]}.`;
+  }
+  document.addEventListener("click", (e) => {
+    const s = e.target.closest("#segStyle button"); if (s) { style = s.dataset.v; render(); }
+    const t = e.target.closest("#segTheme button"); if (t) { document.documentElement.setAttribute("data-theme", t.dataset.v); render(); }
+    const z = e.target.closest("#segSize button"); if (z) { size = z.dataset.v.split(",").map(Number); render(); }
+  });
+  document.addEventListener("change", (e) => { if (e.target.matches("#mods input, #pals input")) answer(); });
+  const done = document.getElementById("done"), out = document.getElementById("out");
+  document.getElementById("copy").addEventListener("click", () => {
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(out); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done.textContent = "Texte sélectionné : copiez-le avec Ctrl + C."; done.hidden = false; };
+    try { navigator.clipboard.writeText(out.textContent).then(() => { done.textContent = "Copié. Collez-le dans la conversation."; done.hidden = false; }, fallback); } catch { fallback(); }
+  });
+  render();
+}
+</script>

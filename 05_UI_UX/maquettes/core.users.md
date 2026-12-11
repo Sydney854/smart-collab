@@ -14,7 +14,7 @@
 
 - [16_Parametres/01_comptes.png](../../03_SOURCES_REFERENCE/prototype/captures/16_Parametres/01_comptes.png) — Par défaut (v105)
 
-Les données visibles sur les captures sont celles de RUTHY'S : la maquette Smart Collab utilise des données fictives.
+Les données visibles sur les captures sont celles du client fondateur : la maquette Smart Collab utilise des données fictives.
 
 ## Zones de l'écran
 
@@ -30,11 +30,11 @@ Relevés dans le prototype (toutes captures de la fiche). Barre de période et s
 
 | Champ | Type | Obligatoire | Précisions |
 |---|---|---|---|
-| 1ÈRE FENÊTRE | liste | non | valeurs du référentiel (12 entrées dans le prototype, données RUTHY'S non reprises) |
+| 1ÈRE FENÊTRE | liste | non | valeurs du référentiel (12 entrées dans le prototype, données du client fondateur non reprises) |
 | PROFIL | liste | non | choix : Caissière, Responsable boutique, Gestionnaire de stock, Responsable logistique, Comptable, Responsable Opérations et Performance … |
 | Multi-session peut ouvrir plusieurs sessions | case à cocher | non |  |
 | Compte consultation lecture seule, aucune écriture | case à cocher | non |  |
-| Multi-site accède à Prima et à Aéroport | case à cocher | non |  |
+| Multi-site : accès aux sites choisis | case à cocher (une par site du référentiel) | non | noms de sites du client fondateur non repris |
 | Super-opérateur contourne les validations à deux niveaux | case à cocher | non |  |
 | En activité un compte se désactive, il ne se supprime pas | case à cocher | non |  |
 | Accès | case à cocher | non |  |
@@ -100,8 +100,8 @@ Autres gestes : glisser-déposer : réordonner les sous-onglets ou les cartes (5
 
 ## Droits nécessaires
 
-- core.user.manage
-- core.role.assign
+- `core.users.view` (voir), `core.users.invite` (inviter), `core.users.manage` (rôles, activation) ; inviter ou attribuer un profil « puissant » (administrateur, ou qui peut modifier les droits / gérer les collaborateurs) demande aussi `core.roles.manage`
+- core.roles.manage
 
 Modèle : rôle × module × action × périmètre (02_SPECIFICATIONS/04_ROLES_DROITS.md). Une action non autorisée est masquée, pas grisée.
 
@@ -120,9 +120,16 @@ Modèle : rôle × module × action × périmètre (02_SPECIFICATIONS/04_ROLES_D
 - Pas de bouton Enregistrer : chaque clic modifie immédiatement les droits.
 - Icônes en émoji, interface en français seulement, pas de thème sombre, données perdues au rechargement : défauts communs à tout le prototype (voir INDEX.md).
 
-## Propre à RUTHY'S → réglages du moteur de configuration
+## Propre au client fondateur → réglages du moteur de configuration
 
 Signalé sans recopier les valeurs ; à traiter dans 02_SPECIFICATIONS/07_MOTEUR_CONFIGURATION.md.
 
-- Profils (Caissière, Responsable boutique…) et première fenêtre par profil : rôles RUTHY'S → rôles préréglés par métier (§4).
-- Collaborateurs : données RUTHY'S.
+- Profils (Caissière, Responsable boutique…) et première fenêtre par profil : rôles du client fondateur → rôles préréglés par métier (§4).
+- Collaborateurs : données du client fondateur.
+
+## Mise à jour du 27/11/2026 (lot 1, étapes 3 et 3 bis)
+
+- Construit : tableau Nom / Rôles / Statut (cartes sur téléphone), filtres **Tous / Actifs / Désactivés**, Modifier les rôles (bouton Enregistrer), Désactiver avec motif, Réactiver, Inviter (envoyé par e-mail aux couleurs de l'entreprise depuis le 05/12/2026, décision Q1 ; le lien reste copiable si l'e-mail ne part pas), invitations en cours (Annuler).
+- Les droits ne se règlent plus personne par personne : ils se règlent **par profil** dans `core.roles` (Enregistrer / Annuler les modifications, décision G4).
+- Attributs du prototype écartés ou déplacés (décision G1) : « super-opérateur » écarté ; « consultation seule » → profil **Lecture seule** ; « première fenêtre » à l'étape 6 (faite le 02/12/2026 : choix « Comme son profil » par défaut, dans la fenêtre « Modifier les rôles ») ; « multi-session » dans Paramètres → Sécurité.
+- Ouvert depuis **Paramètres** (Liste et Mosaïque, décision G5).

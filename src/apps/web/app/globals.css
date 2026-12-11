@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@smart-collab/ui/styles.css";
+
+/* Classes utilisées par l'application et par le paquet de composants */
+@source "../";
+@source "../../../packages/ui/src";

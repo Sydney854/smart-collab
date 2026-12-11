@@ -1,5 +1,5 @@
 {
-  "description": "Icônes de modules validées par la cheffe de projet. Grille 48 × 48. À reprendre exactement : ne pas redessiner (voir 05_UI_UX/ICONES_MODULES.md, § 7).",
+  "description": "Icônes de modules validées par la cheffe de projet (23, dernière validation le 02/12/2026). Grille 48 × 48. À reprendre exactement : ne pas redessiner (voir 05_UI_UX/ICONES_MODULES.md, § 7).",
   "grille": 48,
   "roles": {
     "p": "couleur principale (1re couleur du trio)",
@@ -7,7 +7,7 @@
     "t": "3e couleur du trio",
     "n": "sombre : #2B3A67 en thème clair, #3B4E7E en thème sombre",
     "w": "blanc : #FFFFFF (trous, fenêtres, signes)",
-    "ok": "vert de validation : #1F9D55 (blanc en style Pastille)"
+    "ok": "vert de validation : #1F9D55"
   },
   "superposition": "Une forme marquée « superposition: true » est rendue avec mix-blend-mode: multiply dans les styles Multicolore (B) et Dégradé (C) : là où elle recouvre une autre forme, la couleur devient plus foncée. Le SVG porte style=\"isolation:isolate\".",
   "couleurs": {
@@ -22,7 +22,9 @@
     "sky": "#2A9FD6",
     "indigo": "#4A5BD0",
     "navy": "#33467A",
-    "sand": "#F0D49A"
+    "sand": "#F0D49A",
+    "pink": "#D1508A",
+    "red": "#D63C3C"
   },
   "icones": [
     {
@@ -138,342 +140,668 @@
     {
       "id": "sales",
       "nom": "Ventes",
-      "validee_le": "2026-11-26",
-      "couleur_module": "coral",
+      "validee_le": "2026-12-02",
+      "couleur_module": "plum",
       "trio": [
-        "coral",
-        "gold",
-        "violet"
+        "plum",
+        "blue",
+        "green"
       ],
       "formes": [
         {
           "balise": "path",
+          "role": "p",
           "attributs": {
-            "d": "M7 9.5Q7 7 9.5 7H24L42 25 25 42 7 24Z"
-          },
-          "role": "p"
+            "d": "M13 15v-3.5a5.5 5.5 0 0 1 11 0V15",
+            "fill": "none",
+            "stroke-width": 2.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "p",
+          "attributs": {
+            "d": "M7 15h23l2 25.5a2 2 0 0 1-2 2.2H7a2 2 0 0 1-2-2.2Z"
+          }
         },
         {
           "balise": "circle",
+          "role": "w",
           "attributs": {
-            "cx": 15,
-            "cy": 15,
-            "r": 3.2
-          },
-          "role": "w"
+            "cx": 11.5,
+            "cy": 30,
+            "r": 1.7
+          }
         },
         {
           "balise": "circle",
+          "role": "w",
           "attributs": {
-            "cx": 34,
-            "cy": 35,
-            "r": 9.5
-          },
-          "role": "s"
+            "cx": 17.5,
+            "cy": 37,
+            "r": 1.7
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M11 38 18 29",
+            "fill": "none",
+            "stroke-width": 1.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "ok",
+          "attributs": {
+            "d": "M21 30l6.5-6.5 5 4.5 10-10",
+            "fill": "none",
+            "stroke-width": 2.4,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "ok",
+          "attributs": {
+            "d": "M37 17.5h5.5V23",
+            "fill": "none",
+            "stroke-width": 2.4,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "s",
+          "attributs": {
+            "d": "M27.5 32h17l-2.6 7.5H29.6Z"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "s",
+          "attributs": {
+            "d": "M24.5 30.5h2.5l3 10.5h12",
+            "fill": "none",
+            "stroke-width": 2,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
         },
         {
           "balise": "circle",
+          "role": "s",
           "attributs": {
-            "cx": 34,
-            "cy": 35,
-            "r": 4.5
-          },
-          "role": "t"
+            "cx": 31.5,
+            "cy": 44.5,
+            "r": 1.8
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "s",
+          "attributs": {
+            "cx": 40,
+            "cy": 44.5,
+            "r": 1.8
+          }
         }
       ]
     },
     {
       "id": "purchase",
       "nom": "Achats",
-      "validee_le": "2026-11-26",
-      "couleur_module": "blue",
+      "validee_le": "2026-12-02",
+      "couleur_module": "plum",
       "trio": [
+        "plum",
         "blue",
-        "teal",
-        "gold"
+        "green"
       ],
       "formes": [
         {
-          "balise": "rect",
+          "balise": "path",
+          "role": "s",
           "attributs": {
-            "x": 3,
-            "y": 11,
-            "width": 26,
-            "height": 21,
-            "rx": 2.5
-          },
-          "role": "p"
+            "d": "M12.9 41.8A21 21 0 0 1 16.8 4.3",
+            "fill": "none",
+            "stroke-width": 2.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
         },
         {
           "balise": "path",
+          "role": "s",
           "attributs": {
-            "d": "M29 18H37L44 25V32H29Z"
-          },
-          "role": "s"
+            "d": "M12.5 3.1L16.8 4.3L14.2 8",
+            "fill": "none",
+            "stroke-width": 2.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "s",
+          "attributs": {
+            "d": "M26.9 3.2A21 21 0 0 1 39.6 38.1",
+            "fill": "none",
+            "stroke-width": 2.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "s",
+          "attributs": {
+            "d": "M44 37L39.6 38.1L40.2 33.6",
+            "fill": "none",
+            "stroke-width": 2.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "n",
+          "attributs": {
+            "d": "M11 13h3.5a2.5 2.5 0 0 1 2.5 2.5V31",
+            "fill": "none",
+            "stroke-width": 2.2,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            "transform": "translate(-5 -3.5) scale(1.2)"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "n",
+          "attributs": {
+            "d": "M20.5 32.5H36",
+            "fill": "none",
+            "stroke-width": 2.2,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            "transform": "translate(-5 -3.5) scale(1.2)"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "n",
+          "attributs": {
+            "d": "M17 29.5a3 3 0 1 1 0 6a3 3 0 1 1 0-6",
+            "fill": "none",
+            "stroke-width": 2.2,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            "transform": "translate(-5 -3.5) scale(1.2)"
+          }
         },
         {
           "balise": "rect",
+          "role": "p",
           "attributs": {
-            "x": 32,
-            "y": 21,
-            "width": 5,
-            "height": 5,
-            "rx": 1
-          },
-          "role": "w"
+            "x": 21,
+            "y": 22,
+            "width": 7,
+            "height": 8,
+            "rx": 1,
+            "transform": "translate(-5 -3.5) scale(1.2)"
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 23.5,
+            "y": 22,
+            "width": 2,
+            "height": 2.6,
+            "transform": "translate(-5 -3.5) scale(1.2)"
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "p",
+          "attributs": {
+            "x": 28.5,
+            "y": 22,
+            "width": 7,
+            "height": 8,
+            "rx": 1,
+            "transform": "translate(-5 -3.5) scale(1.2)"
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 31,
+            "y": 22,
+            "width": 2,
+            "height": 2.6,
+            "transform": "translate(-5 -3.5) scale(1.2)"
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "p",
+          "attributs": {
+            "x": 24.75,
+            "y": 13.5,
+            "width": 7,
+            "height": 8,
+            "rx": 1,
+            "transform": "translate(-5 -3.5) scale(1.2)"
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 27.25,
+            "y": 13.5,
+            "width": 2,
+            "height": 2.6,
+            "transform": "translate(-5 -3.5) scale(1.2)"
+          }
         },
         {
           "balise": "circle",
+          "role": "w",
           "attributs": {
-            "cx": 13,
-            "cy": 35,
-            "r": 5.5
-          },
-          "role": "n"
+            "cx": 35,
+            "cy": 39,
+            "r": 8.1
+          }
         },
         {
           "balise": "circle",
+          "role": "ok",
           "attributs": {
-            "cx": 13,
-            "cy": 35,
-            "r": 2
-          },
-          "role": "t"
+            "cx": 35,
+            "cy": 39,
+            "r": 6.5
+          }
         },
         {
-          "balise": "circle",
+          "balise": "path",
+          "role": "w",
           "attributs": {
-            "cx": 36,
-            "cy": 35,
-            "r": 5.5
-          },
-          "role": "n"
-        },
-        {
-          "balise": "circle",
-          "attributs": {
-            "cx": 36,
-            "cy": 35,
-            "r": 2
-          },
-          "role": "t"
+            "d": "M32.27 39l1.95 1.95 3.575-3.575",
+            "fill": "none",
+            "stroke-width": 2.4,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
         }
       ]
     },
     {
       "id": "hr",
       "nom": "RH / Employés",
-      "validee_le": "2026-11-26",
-      "couleur_module": "plum",
+      "validee_le": "2026-12-01",
+      "couleur_module": "violet",
       "trio": [
         "violet",
-        "gold",
+        "orange",
         "teal"
       ],
       "formes": [
         {
-          "balise": "circle",
+          "balise": "path",
+          "role": "p",
           "attributs": {
-            "cx": 32,
-            "cy": 14,
+            "d": "M12.0 41.2A21 21 0 1 1 44.9 25.8",
+            "fill": "none",
+            "stroke-width": 2.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "n",
+          "attributs": {
+            "d": "M43.0 32.9A21 21 0 0 1 16.8 43.7",
+            "fill": "none",
+            "stroke-width": 2.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "s",
+          "attributs": {
+            "cx": 13,
+            "cy": 20,
+            "r": 4.5
+          }
+        },
+        {
+          "balise": "path",
+          "role": "s",
+          "attributs": {
+            "d": "M5.5 35a7.5 7.5 0 0 1 15 0Z"
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "t",
+          "attributs": {
+            "cx": 35,
+            "cy": 20,
+            "r": 4.5
+          }
+        },
+        {
+          "balise": "path",
+          "role": "t",
+          "attributs": {
+            "d": "M27.5 35a7.5 7.5 0 0 1 15 0Z"
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "p",
+          "attributs": {
+            "cx": 24,
+            "cy": 16,
             "r": 6
-          },
-          "role": "s"
+          }
         },
         {
-          "balise": "rect",
+          "balise": "path",
+          "role": "p",
           "attributs": {
-            "x": 21,
-            "y": 23,
-            "width": 22,
-            "height": 17,
-            "rx": 8.5
-          },
-          "role": "s"
-        },
-        {
-          "balise": "circle",
-          "attributs": {
-            "cx": 17,
-            "cy": 17,
-            "r": 7
-          },
-          "role": "p"
-        },
-        {
-          "balise": "rect",
-          "attributs": {
-            "x": 4,
-            "y": 27,
-            "width": 26,
-            "height": 17,
-            "rx": 8.5
-          },
-          "role": "p"
-        },
-        {
-          "balise": "rect",
-          "attributs": {
-            "x": 15,
-            "y": 31,
-            "width": 4,
-            "height": 9,
-            "rx": 2
-          },
-          "role": "t"
+            "d": "M14 35a10 10 0 0 1 20 0Z"
+          }
         }
       ]
     },
     {
       "id": "attendance",
       "nom": "Présences",
-      "validee_le": "2026-11-26",
-      "couleur_module": "sky",
+      "validee_le": "2026-12-01",
+      "couleur_module": "violet",
       "trio": [
-        "blue",
-        "coral",
-        "gold"
+        "violet",
+        "orange",
+        "teal"
       ],
       "formes": [
         {
-          "balise": "circle",
+          "balise": "path",
+          "role": "p",
           "attributs": {
-            "cx": 11,
-            "cy": 10,
-            "r": 5
-          },
-          "role": "t"
-        },
-        {
-          "balise": "circle",
-          "attributs": {
-            "cx": 37,
-            "cy": 10,
-            "r": 5
-          },
-          "role": "t"
-        },
-        {
-          "balise": "circle",
-          "attributs": {
-            "cx": 24,
-            "cy": 26,
-            "r": 18
-          },
-          "role": "p"
-        },
-        {
-          "balise": "circle",
-          "attributs": {
-            "cx": 24,
-            "cy": 26,
-            "r": 13.5
-          },
-          "role": "w"
+            "d": "M24 2.5v3.5",
+            "fill": "none",
+            "stroke-width": 2.4,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
         },
         {
           "balise": "path",
+          "role": "p",
           "attributs": {
-            "d": "M24 26V16.5",
+            "d": "M16 4.5l1.8 2.8",
             "fill": "none",
-            "stroke-width": 3.2,
-            "stroke-linecap": "round"
-          },
-          "role": "n"
+            "stroke-width": 2.4,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
         },
         {
           "balise": "path",
+          "role": "p",
           "attributs": {
-            "d": "M24 26 31 30.5",
+            "d": "M32 4.5l-1.8 2.8",
             "fill": "none",
-            "stroke-width": 3.2,
-            "stroke-linecap": "round"
-          },
-          "role": "s"
+            "stroke-width": 2.4,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
         },
         {
           "balise": "circle",
+          "role": "s",
+          "attributs": {
+            "cx": 10,
+            "cy": 19,
+            "r": 5.5
+          }
+        },
+        {
+          "balise": "path",
+          "role": "s",
+          "attributs": {
+            "d": "M1 39a9 9 0 0 1 18 0Z"
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "t",
+          "attributs": {
+            "cx": 38,
+            "cy": 19,
+            "r": 5.5
+          }
+        },
+        {
+          "balise": "path",
+          "role": "t",
+          "attributs": {
+            "d": "M29 39a9 9 0 0 1 18 0Z"
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "p",
           "attributs": {
             "cx": 24,
-            "cy": 26,
-            "r": 2.4
-          },
-          "role": "n"
+            "cy": 14,
+            "r": 6.5
+          }
+        },
+        {
+          "balise": "path",
+          "role": "p",
+          "attributs": {
+            "d": "M11.5 42a12.5 12.5 0 0 1 25 0Z"
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "w",
+          "attributs": {
+            "cx": 38,
+            "cy": 37,
+            "r": 9.5
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "p",
+          "attributs": {
+            "cx": 38,
+            "cy": 37,
+            "r": 7.5
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M34.625 37l2.25 2.25 4.125-4.5",
+            "fill": "none",
+            "stroke-width": 2.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
         }
       ]
     },
     {
       "id": "payroll",
       "nom": "Paie",
-      "validee_le": "2026-11-26",
-      "couleur_module": "indigo",
+      "validee_le": "2026-12-02",
+      "couleur_module": "blue",
       "trio": [
-        "gold",
-        "teal",
-        "violet"
+        "blue",
+        "plum",
+        "green"
       ],
       "formes": [
         {
           "balise": "rect",
+          "role": "s",
           "attributs": {
-            "x": 6,
-            "y": 4,
-            "width": 27,
-            "height": 35,
-            "rx": 3.5
-          },
-          "role": "s"
+            "x": 14,
+            "y": 14,
+            "width": 31,
+            "height": 20,
+            "rx": 3,
+            "transform": "rotate(-14 30 25)"
+          }
         },
         {
           "balise": "rect",
+          "role": "w",
           "attributs": {
-            "x": 11,
-            "y": 11,
-            "width": 17,
-            "height": 3,
-            "rx": 1.5
-          },
-          "role": "w"
+            "x": 14,
+            "y": 18,
+            "width": 31,
+            "height": 2.4,
+            "transform": "rotate(-14 30 25)"
+          }
         },
         {
           "balise": "rect",
+          "role": "w",
           "attributs": {
-            "x": 11,
-            "y": 17,
-            "width": 12,
-            "height": 3,
-            "rx": 1.5
-          },
-          "role": "w"
+            "x": 14,
+            "y": 22,
+            "width": 31,
+            "height": 2.4,
+            "transform": "rotate(-14 30 25)"
+          }
         },
         {
           "balise": "rect",
+          "role": "p",
           "attributs": {
-            "x": 11,
+            "x": 3,
             "y": 23,
-            "width": 14,
-            "height": 3,
-            "rx": 1.5
-          },
-          "role": "w"
+            "width": 30,
+            "height": 20,
+            "rx": 3.5
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M8 28.5h4.5a1.8 1.8 0 0 1 1.8 1.8v.6a1.8 1.8 0 0 1-1.8 1.8H8a1.8 1.8 0 0 1-1.8-1.8v-.6A1.8 1.8 0 0 1 8 28.5Z",
+            "fill": "none",
+            "stroke-width": 1.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M27 29.4a1.8 1.8 0 1 1 0 3.6a1.8 1.8 0 1 1 0-3.6",
+            "fill": "none",
+            "stroke-width": 1.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 6.5,
+            "y": 37.5,
+            "width": 4,
+            "height": 1.6,
+            "rx": 0.8
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 13,
+            "y": 37.5,
+            "width": 4,
+            "height": 1.6,
+            "rx": 0.8
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 19.5,
+            "y": 37.5,
+            "width": 4,
+            "height": 1.6,
+            "rx": 0.8
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 26,
+            "y": 37.5,
+            "width": 4,
+            "height": 1.6,
+            "rx": 0.8
+          }
         },
         {
           "balise": "circle",
+          "role": "w",
           "attributs": {
-            "cx": 33,
-            "cy": 34,
-            "r": 10.5
-          },
-          "role": "p"
+            "cx": 38,
+            "cy": 38,
+            "r": 8.6
+          }
         },
         {
           "balise": "circle",
+          "role": "ok",
           "attributs": {
-            "cx": 33,
-            "cy": 34,
-            "r": 5
-          },
-          "role": "t"
+            "cx": 38,
+            "cy": 38,
+            "r": 7
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M35.06 38l2.1 2.1 3.8500000000000005-3.8500000000000005",
+            "fill": "none",
+            "stroke-width": 2.4,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
         }
       ]
     },
@@ -725,7 +1053,7 @@
       "couleur_module": "green",
       "trio": [
         "green",
-        "gold",
+        "red",
         "teal"
       ],
       "formes": [
@@ -998,7 +1326,7 @@
       "couleur_module": "indigo",
       "trio": [
         "indigo",
-        "gold",
+        "green",
         "teal"
       ],
       "formes": [
@@ -1096,8 +1424,7 @@
           "attributs": {
             "cx": 31,
             "cy": 11,
-            "r": 9,
-            "superposition": true
+            "r": 9
           },
           "role": "s"
         },
@@ -1114,15 +1441,633 @@
           "role": "w"
         }
       ]
+    },
+    {
+      "id": "settings",
+      "nom": "Paramètres",
+      "validee_le": "2026-12-01",
+      "couleur_module": "indigo",
+      "trio": [
+        "indigo",
+        "gold",
+        "teal"
+      ],
+      "formes": [
+        {
+          "balise": "rect",
+          "role": "s",
+          "attributs": {
+            "x": 5,
+            "y": 9,
+            "width": 38,
+            "height": 6,
+            "rx": 3
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "s",
+          "attributs": {
+            "x": 5,
+            "y": 21,
+            "width": 38,
+            "height": 6,
+            "rx": 3
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "s",
+          "attributs": {
+            "x": 5,
+            "y": 33,
+            "width": 38,
+            "height": 6,
+            "rx": 3
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "p",
+          "attributs": {
+            "cx": 15,
+            "cy": 12,
+            "r": 6
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "t",
+          "attributs": {
+            "cx": 32,
+            "cy": 24,
+            "r": 6
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "n",
+          "attributs": {
+            "cx": 21,
+            "cy": 36,
+            "r": 6
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "w",
+          "attributs": {
+            "cx": 15,
+            "cy": 12,
+            "r": 2.2
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "w",
+          "attributs": {
+            "cx": 32,
+            "cy": 24,
+            "r": 2.2
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "w",
+          "attributs": {
+            "cx": 21,
+            "cy": 36,
+            "r": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "sites",
+      "nom": "Sites & Entrepôts",
+      "validee_le": "2026-12-01",
+      "couleur_module": "orange",
+      "trio": [
+        "orange",
+        "teal",
+        "navy"
+      ],
+      "formes": [
+        {
+          "balise": "path",
+          "role": "s",
+          "attributs": {
+            "d": "M31 2c-7.7 0-14 6.3-14 14 0 10 14 22 14 22s14-12 14-22c0-7.7-6.3-14-14-14Z"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "p",
+          "attributs": {
+            "d": "M17 8C9.3 8 3 14.3 3 22c0 10 14 22 14 22s14-12 14-22C31 14.3 24.7 8 17 8Z"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M10 23 17 17.5 24 23v7H10Z"
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "p",
+          "attributs": {
+            "x": 15,
+            "y": 25,
+            "width": 4,
+            "height": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "billing",
+      "nom": "Facturation",
+      "validee_le": "2026-12-01",
+      "couleur_module": "blue",
+      "trio": [
+        "blue",
+        "orange",
+        "navy"
+      ],
+      "formes": [
+        {
+          "balise": "rect",
+          "role": "p",
+          "attributs": {
+            "x": 4,
+            "y": 3,
+            "width": 26,
+            "height": 36,
+            "rx": 4
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 9,
+            "y": 10,
+            "width": 13,
+            "height": 3,
+            "rx": 1.5
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 9,
+            "y": 16,
+            "width": 16,
+            "height": 3,
+            "rx": 1.5
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 9,
+            "y": 22,
+            "width": 9,
+            "height": 3,
+            "rx": 1.5
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "t",
+          "attributs": {
+            "x": 9,
+            "y": 30,
+            "width": 10,
+            "height": 4,
+            "rx": 2
+          }
+        },
+        {
+          "balise": "path",
+          "role": "s",
+          "attributs": {
+            "d": "M19 31 46 19 37 45 31 36Z"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M31 36 46 19",
+            "fill": "none",
+            "stroke-width": 2,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "nom": "Projet",
+      "validee_le": "2026-12-01",
+      "couleur_module": "blue",
+      "trio": [
+        "blue",
+        "orange",
+        "teal"
+      ],
+      "formes": [
+        {
+          "balise": "rect",
+          "role": "p",
+          "attributs": {
+            "x": 4,
+            "y": 6,
+            "width": 30,
+            "height": 38,
+            "rx": 4
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "n",
+          "attributs": {
+            "x": 12,
+            "y": 2,
+            "width": 14,
+            "height": 8,
+            "rx": 3
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M9 17l2.5 2.5L16 14.5",
+            "fill": "none",
+            "stroke-width": 2.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 19,
+            "y": 16,
+            "width": 11,
+            "height": 3,
+            "rx": 1.5
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M9 26l2.5 2.5L16 23.5",
+            "fill": "none",
+            "stroke-width": 2.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 19,
+            "y": 25,
+            "width": 11,
+            "height": 3,
+            "rx": 1.5
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M9 35l2.5 2.5L16 32.5",
+            "fill": "none",
+            "stroke-width": 2.6,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 19,
+            "y": 34,
+            "width": 7,
+            "height": 3,
+            "rx": 1.5
+          }
+        },
+        {
+          "balise": "path",
+          "role": "s",
+          "attributs": {
+            "d": "M27 39 37 21l6 3.5-10 18L26 45Z"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "n",
+          "attributs": {
+            "d": "M37 21l2-3.5 6 3.5-2 3.5Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "timesheets",
+      "nom": "Feuilles de temps",
+      "validee_le": "2026-12-01",
+      "couleur_module": "green",
+      "trio": [
+        "green",
+        "navy",
+        "gold"
+      ],
+      "formes": [
+        {
+          "balise": "rect",
+          "role": "p",
+          "attributs": {
+            "x": 3,
+            "y": 7,
+            "width": 32,
+            "height": 33,
+            "rx": 5
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "s",
+          "attributs": {
+            "x": 3,
+            "y": 7,
+            "width": 32,
+            "height": 9,
+            "rx": 4
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "s",
+          "attributs": {
+            "x": 10,
+            "y": 3,
+            "width": 3.5,
+            "height": 8,
+            "rx": 1.75
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "s",
+          "attributs": {
+            "x": 25,
+            "y": 3,
+            "width": 3.5,
+            "height": 8,
+            "rx": 1.75
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 8,
+            "y": 21,
+            "width": 5,
+            "height": 4,
+            "rx": 2
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 16,
+            "y": 21,
+            "width": 5,
+            "height": 4,
+            "rx": 2
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 24,
+            "y": 21,
+            "width": 5,
+            "height": 4,
+            "rx": 2
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 8,
+            "y": 29,
+            "width": 5,
+            "height": 4,
+            "rx": 2
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "w",
+          "attributs": {
+            "x": 16,
+            "y": 29,
+            "width": 5,
+            "height": 4,
+            "rx": 2
+          }
+        },
+        {
+          "balise": "circle",
+          "role": "t",
+          "attributs": {
+            "cx": 35,
+            "cy": 35,
+            "r": 11
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M35 29v6l4 2.5",
+            "fill": "none",
+            "stroke-width": 2.8,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        }
+      ]
+    },
+    {
+      "id": "worksite",
+      "nom": "Chantier",
+      "validee_le": "2026-12-01",
+      "couleur_module": "gold",
+      "trio": [
+        "gold",
+        "navy",
+        "coral"
+      ],
+      "formes": [
+        {
+          "balise": "path",
+          "role": "p",
+          "attributs": {
+            "d": "M22 3h4l11 37H11Z"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M19.6 15.6h8.8l1.7 5H17.9Z"
+          }
+        },
+        {
+          "balise": "path",
+          "role": "w",
+          "attributs": {
+            "d": "M15.6 27h16.8l1.4 5H14.2Z"
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "s",
+          "attributs": {
+            "x": 5,
+            "y": 38,
+            "width": 38,
+            "height": 7,
+            "rx": 2.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "nom": "Rapports & BI",
+      "validee_le": "2026-12-01",
+      "couleur_module": "blue",
+      "trio": [
+        "red",
+        "blue",
+        "gold"
+      ],
+      "formes": [
+        {
+          "balise": "rect",
+          "role": "p",
+          "attributs": {
+            "x": 3,
+            "y": 27,
+            "width": 15,
+            "height": 17,
+            "rx": 3
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "s",
+          "attributs": {
+            "x": 15,
+            "y": 18,
+            "width": 15,
+            "height": 26,
+            "rx": 3,
+            "superposition": true
+          }
+        },
+        {
+          "balise": "rect",
+          "role": "t",
+          "attributs": {
+            "x": 28,
+            "y": 9,
+            "width": 16,
+            "height": 35,
+            "rx": 3,
+            "superposition": true
+          }
+        },
+        {
+          "balise": "path",
+          "role": "ok",
+          "attributs": {
+            "d": "M5 20 17 11l8 5 17-13",
+            "fill": "none",
+            "stroke-width": 3.5,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }
+        }
+      ]
     }
   ],
-  "a_dessiner": [
-    "Paramètres",
-    "Sites & Entrepôts",
-    "Facturation",
-    "Projet",
-    "Feuilles de temps",
-    "Chantier",
-    "Rapports & BI"
-  ]
+  "styles": "Cinq styles : Multicolore (B), Bicolore (A), Dégradé (C), Contour teinté (D), Trait. Pastille retirée le 01/12/2026. En Trait et Contour teinté, chaque forme est opaque : celle de devant cache celle de derrière, et les trous blancs sont dessinés.",
+  "palettes": {
+    "smart": {
+      "nom": "Smart Collab",
+      "couleurs": {}
+    },
+    "eclat": {
+      "nom": "Éclat",
+      "couleurs": {
+        "gold": "#F7A21B",
+        "coral": "#F57C2A",
+        "teal": "#17B5A5",
+        "blue": "#1E88E5",
+        "orange": "#F59E0B",
+        "green": "#14B8A6",
+        "violet": "#9C27B0",
+        "pink": "#D63AAF",
+        "plum": "#7B1FA2",
+        "sky": "#29B6F6",
+        "indigo": "#5E35B1",
+        "navy": "#4A148C",
+        "sand": "#FFD08A",
+        "red": "#E53935"
+      }
+    },
+    "ivoire": {
+      "nom": "Ivoire",
+      "couleurs": {
+        "gold": "#F7A21B",
+        "coral": "#F77F00",
+        "teal": "#009E60",
+        "blue": "#12213F",
+        "orange": "#F77F00",
+        "green": "#009E60",
+        "violet": "#0B6E4F",
+        "pink": "#F9A03F",
+        "plum": "#12213F",
+        "sky": "#00B377",
+        "indigo": "#12213F",
+        "navy": "#12213F",
+        "sand": "#FAD7A0",
+        "red": "#E4572E"
+      }
+    }
+  },
+  "palette_par_defaut": "smart"
 }

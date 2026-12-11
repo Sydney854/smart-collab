@@ -1,0 +1,1968 @@
+{
+  "meta": {
+    "title": "Smart Collab",
+    "description": "ERP modulaire pour les entreprises de Côte d'Ivoire et de l'UEMOA"
+  },
+  "header": {
+    "language": "Langue",
+    "french": "Français",
+    "english": "English",
+    "switchToDark": "Passer en thème sombre",
+    "switchToLight": "Passer en thème clair",
+    "userMenu": "Menu utilisateur",
+    "profile": "Mon profil",
+    "settings": "Paramètres",
+    "signOut": "Se déconnecter",
+    "demoUser": "Awa Koné",
+    "demoRole": "Administratrice (démo)",
+    "languageCurrent": "Langue : {language}"
+  },
+  "apps": {
+    "dashboard": "Tableau de bord",
+    "sales": "Ventes",
+    "stock": "Stock",
+    "purchases": "Achats",
+    "pos": "Caisse",
+    "finance": "Finance",
+    "apps": "Applications",
+    "components": "Composants (démo)",
+    "notYet": "« {name} » arrive dans un prochain lot",
+    "settings": "Paramètres",
+    "setup": "Assistant (démo)",
+    "people": "Collaborateurs",
+    "roles": "Profils et droits",
+    "audit": "Journal d'audit",
+    "personalization": "Personnalisation"
+  },
+  "demo": {
+    "title": "Composants Smart Collab",
+    "intro": "Page de démonstration du lot 0 : chaque composant de base, avec des données fictives. Changez le thème, la couleur et la langue en haut à droite.",
+    "navigated": "Écran ouvert : {name}",
+    "sections": {
+      "kpi": "Chiffres clés (KpiCard)",
+      "kpiHint": "Cliquez sur une carte, ou faites un clic droit pour la personnaliser.",
+      "period": "Barre de période (PeriodBar)",
+      "periodSelected": "Période choisie : du {from} au {to}",
+      "chart": "Graphique (ChartCard)",
+      "list": "Liste (DataList)",
+      "form": "Fiche à onglets (EntityForm)",
+      "print": "Aperçu avant impression (PrintPreview)",
+      "status": "Badges de statut (StatusBadge)",
+      "offline": "Bandeau hors ligne (OfflineBanner)",
+      "appCard": "Cartes d'application (AppCard)",
+      "feedback": "Messages (EmptyState, ConfirmDialog, Toast)",
+      "theme": "Sélecteur de thème (ThemePicker)",
+      "themeHint": "Ouvrez la palette en haut à droite pour changer la couleur principale et le thème clair / sombre.",
+      "shell": "Cadre de l'application (AppShell)",
+      "shellHint": "L'en-tête, le menu (mode Liste) ou les tuiles et fenêtres (mode Mosaïque) qui entourent cette page."
+    },
+    "kpi": {
+      "revenue": "Chiffre d'affaires",
+      "orders": "Ventes du jour",
+      "stockAlerts": "Produits sous le seuil",
+      "receivables": "Créances clients",
+      "vsPrevious": "vs période précédente",
+      "clicked": "Ouverture du détail : {name}",
+      "customize": "Personnalisation : {action}"
+    },
+    "chart": {
+      "title": "Ventes par mois",
+      "thisYear": "Cette année",
+      "lastYear": "Année précédente",
+      "months": [
+        "Janv.",
+        "Févr.",
+        "Mars",
+        "Avr.",
+        "Mai",
+        "Juin"
+      ],
+      "millions": "{value} M {currency}"
+    },
+    "list": {
+      "title": "Produits",
+      "reference": "Référence",
+      "name": "Désignation",
+      "category": "Catégorie",
+      "price": "Prix de vente",
+      "stock": "Stock",
+      "status": "Statut",
+      "detailStock": "Quantité en stock : {count}",
+      "archive": "Archiver",
+      "exportName": "produits",
+      "archived": "{count, plural, one {# produit archivé} other {# produits archivés}} (démonstration)"
+    },
+    "form": {
+      "general": "Général",
+      "pricing": "Prix",
+      "stock": "Stock",
+      "name": "Désignation",
+      "reference": "Référence",
+      "category": "Catégorie",
+      "description": "Description",
+      "salePrice": "Prix de vente",
+      "costPrice": "Prix d'achat",
+      "taxable": "Soumis à la TVA",
+      "minStock": "Seuil d'alerte",
+      "lastInventory": "Dernier inventaire",
+      "origin": "Origine (champ personnalisé)",
+      "saved": "Fiche enregistrée (démonstration, rien n'est envoyé)",
+      "categories": {
+        "grocery": "Épicerie",
+        "drinks": "Boissons",
+        "household": "Entretien"
+      }
+    },
+    "print": {
+      "open": "Ouvrir l'aperçu",
+      "reportTitle": "État des ventes",
+      "period": "Période : novembre 2026",
+      "total": "Total"
+    },
+    "offline": {
+      "simulate": "Simuler une coupure",
+      "pending": "Opérations en attente"
+    },
+    "appCard": {
+      "installedToast": "Application installée (démonstration)",
+      "commerce": "Commerce",
+      "management": "Gestion",
+      "salesDesc": "Devis, commandes, factures, avoirs et suivi des paiements clients.",
+      "posDesc": "Encaissement en boutique, hors ligne, avec imprimante de tickets et tiroir-caisse.",
+      "financeDesc": "Trésorerie, rapprochements bancaires et comptabilité SYSCOHADA.",
+      "planToast": "Demande d'ajout à l'abonnement (démonstration)"
+    },
+    "feedback": {
+      "openConfirm": "Annuler une facture",
+      "confirmTitle": "Annuler la facture FAC-2026-0042 ?",
+      "confirmText": "Une facture validée n'est jamais supprimée : elle est annulée par un avoir, avec un motif.",
+      "cancelled": "Facture annulée. Motif : {reason}",
+      "toastSuccess": "Message de succès",
+      "toastError": "Message d'erreur",
+      "toastUndo": "Message avec « Annuler »",
+      "draftDeleted": "Brouillon supprimé",
+      "restored": "Brouillon restauré",
+      "confirmAction": "Annuler la facture",
+      "emptyAction": "Ouverture de la liste des produits (démonstration)"
+    }
+  },
+  "ui": {
+    "shell": {
+      "navigation": "Navigation principale",
+      "search": "Rechercher dans Smart Collab…",
+      "collapse": "Réduire le menu",
+      "expand": "Agrandir le menu",
+      "openTabs": "Écrans ouverts",
+      "apps": "Applications",
+      "toggleMenu": "Afficher ou réduire le menu",
+      "closeTab": "Fermer l'onglet {name}",
+      "userMenu": "Menu utilisateur",
+      "profile": "Mon profil",
+      "settings": "Paramètres",
+      "signOut": "Se déconnecter",
+      "searchName": "Recherche globale",
+      "menuEdge": "Bord du menu : cliquer pour l'afficher ou le réduire",
+      "companyMenu": "Entreprise : {name}",
+      "switchCompany": "Changer d'entreprise"
+    },
+    "period": {
+      "today": "Aujourd'hui",
+      "week": "Semaine",
+      "month": "Mois",
+      "quarter": "Trimestre",
+      "year": "Année",
+      "custom": "Personnalisée",
+      "label": "Période",
+      "from": "Du",
+      "to": "Au",
+      "dateLabel": "{label} : {date}"
+    },
+    "kpi": {
+      "customize": "Personnaliser l'indicateur",
+      "moveFirst": "Placer en premier",
+      "hide": "Masquer"
+    },
+    "chart": {
+      "menu": "Options du graphique",
+      "bar": "Barres",
+      "line": "Courbe",
+      "area": "Aire",
+      "exportPng": "Exporter en image (PNG)",
+      "type": "Type de graphique"
+    },
+    "list": {
+      "search": "Rechercher…",
+      "export": "Exporter",
+      "exportCsv": "CSV",
+      "exportExcel": "Excel (bientôt)",
+      "exportPdf": "PDF (bientôt)",
+      "print": "Imprimer",
+      "selected": "{count, plural, one {# sélectionné} other {# sélectionnés}}",
+      "total": "{count, plural, one {# élément} other {# éléments}}",
+      "detail": "Détail",
+      "emptyTitle": "Aucun résultat",
+      "emptyDescription": "Modifiez la recherche ou les filtres.",
+      "selectAll": "Tout sélectionner",
+      "selectRow": "Sélectionner la ligne",
+      "filterBy": "Filtrer par {name}",
+      "allValues": "{name} : tout",
+      "columns": "Colonnes affichées",
+      "sortBy": "Trier par {name}",
+      "rowsPerPage": "Lignes par page",
+      "page": "Page {page} sur {pages}",
+      "previous": "Page précédente",
+      "next": "Page suivante"
+    },
+    "form": {
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "required": "Ce champ est obligatoire",
+      "customField": "Personnalisé",
+      "invalidNumber": "Saisissez un nombre",
+      "invalidAmount": "Saisissez un montant en francs, sans décimales",
+      "pickDate": "Choisir une date",
+      "choose": "Choisir…",
+      "tabHasError": "Cet onglet contient une erreur"
+    },
+    "print": {
+      "title": "Aperçu avant impression",
+      "print": "Imprimer",
+      "close": "Fermer",
+      "generatedBy": "Édité avec Smart Collab"
+    },
+    "theme": {
+      "open": "Thème et couleurs",
+      "mode": "Thème",
+      "light": "Clair",
+      "dark": "Sombre",
+      "color": "Couleur principale",
+      "accents": {
+        "green": "Vert",
+        "gold": "Or",
+        "blue": "Bleu",
+        "teal": "Turquoise",
+        "purple": "Violet",
+        "coral": "Corail"
+      }
+    },
+    "status": {
+      "draft": "Brouillon",
+      "validated": "Validé",
+      "paid": "Payée",
+      "partial": "Paiement partiel",
+      "late": "En retard",
+      "cancelled": "Annulé",
+      "inStock": "En stock",
+      "lowStock": "Stock faible",
+      "outOfStock": "Rupture",
+      "info": "Information"
+    },
+    "offline": {
+      "online": "En ligne — tout est synchronisé",
+      "offline": "Hors ligne",
+      "syncing": "Synchronisation en cours",
+      "pending": "{count, plural, one {# opération en attente} other {# opérations en attente}}"
+    },
+    "appCard": {
+      "installed": "Installée",
+      "install": "Installer",
+      "open": "Ouvrir",
+      "requires": "Nécessite :",
+      "notIncluded": "Hors abonnement",
+      "addToPlan": "Ajouter à l'abonnement"
+    },
+    "empty": {
+      "title": "Rien à afficher pour le moment",
+      "description": "Les éléments apparaîtront ici dès qu'ils seront créés."
+    },
+    "confirm": {
+      "confirm": "Confirmer",
+      "cancel": "Retour",
+      "reasonLabel": "Motif (obligatoire)",
+      "reasonPlaceholder": "Ex. : erreur de quantité",
+      "reasonHint": "{count} caractères minimum. Le motif est conservé dans l'historique."
+    },
+    "toast": {
+      "saved": "Enregistré",
+      "error": "Une erreur est survenue. Réessayez.",
+      "undo": "Annuler"
+    },
+    "workspace": {
+      "mode": "Mode d'affichage",
+      "list": "Mode Liste",
+      "mosaic": "Mode Mosaïque",
+      "tilesTitle": "Modules",
+      "isOpen": "ouvert",
+      "desktop": "Bureau",
+      "tooMany": "{count} écrans ouverts au maximum : fermez-en un pour en ouvrir un autre.",
+      "minimizedBar": "Fenêtres réduites"
+    },
+    "window": {
+      "minimize": "Réduire {name}",
+      "maximize": "Agrandir {name}",
+      "restore": "Restaurer {name}",
+      "close": "Fermer {name}",
+      "backToWindow": "Remettre « {name} » en fenêtre",
+      "maximizedTools": "Outils de la fenêtre agrandie",
+      "home": "Retour (étape précédente, puis écran d'accueil)",
+      "float": "Remettre « {name} » en fenêtre"
+    },
+    "search": {
+      "open": "Rechercher",
+      "openHint": "Rechercher (Ctrl + K)",
+      "title": "Recherche",
+      "description": "Cherchez un écran ou une action, ou limitez la recherche à un module.",
+      "placeholder": "Mots clés de recherche",
+      "scope": "Je recherche",
+      "quickActions": "Actions rapides",
+      "recent": "Recherches récentes",
+      "screens": "Écrans",
+      "everywhere": "Rechercher partout",
+      "searchIn": "Rechercher « {query} » dans {scope}",
+      "searchAll": "Rechercher « {query} » dans Smart Collab",
+      "results": "Résultats",
+      "enter": "Entrée",
+      "hint": "Tapez un mot pour trouver un écran ou une action."
+    },
+    "range": {
+      "today": "Aujourd'hui",
+      "yesterday": "Hier",
+      "last7": "7 derniers jours",
+      "last30": "30 derniers jours",
+      "thisMonth": "Ce mois-ci",
+      "lastMonth": "Mois dernier",
+      "thisYear": "Cette année",
+      "label": "Période",
+      "shortcut": "Raccourci",
+      "choose": "Choisir…",
+      "from": "Du",
+      "to": "Au",
+      "dateLabel": "{label} : {date}",
+      "thisQuarter": "Ce trimestre",
+      "lastQuarter": "Trimestre dernier",
+      "year": "Année",
+      "prevMonth": "Mois précédent",
+      "nextMonth": "Mois suivant",
+      "chooseMonth": "{month} : afficher les 12 mois",
+      "months": "Mois de {year}",
+      "q1": "1er trimestre",
+      "q2": "2e trimestre",
+      "q3": "3e trimestre",
+      "q4": "4e trimestre",
+      "lastYear": "Année dernière"
+    },
+    "keys": {
+      "helpTitle": "Raccourcis des fenêtres",
+      "helpHint": "Touches valables dans le bureau (mode Mosaïque) et dans les onglets (mode Liste). Rien ne se passe pendant que vous écrivez dans un champ.",
+      "minimize": "Réduire la fenêtre",
+      "close": "Fermer la fenêtre",
+      "closeAlt": "ou",
+      "maximize": "Agrandir / remettre la fenêtre",
+      "next": "Fenêtre suivante",
+      "overview": "Toutes les fenêtres ouvertes",
+      "help": "Afficher ces raccourcis",
+      "letter": "Aller à un écran",
+      "letterKey": "1re lettre",
+      "letterHint": "Rappuyez sur la lettre pour passer à l'écran suivant qui commence pareil.",
+      "overviewTitle": "Fenêtres ouvertes",
+      "overviewHint": "Flèches puis Entrée, ou cliquez. ✕ pour fermer une fenêtre, Échap pour revenir.",
+      "overviewEmpty": "Aucune fenêtre ouverte.",
+      "minimized": "réduite",
+      "noLetter": "Aucun écran ne commence par « {letter} ».",
+      "listOnly": "En mode Liste, les onglets ne se réduisent pas et ne s'agrandissent pas.",
+      "enterKey": "Entrée"
+    },
+    "layout": {
+      "title": "Disposition de « {name} »",
+      "split": "Diviser",
+      "part": "Partiel",
+      "full": "Plein écran",
+      "float": "Superposer",
+      "quarter": "Quart d'écran",
+      "left": "à gauche",
+      "right": "à droite",
+      "q0": "en haut à gauche",
+      "q1": "en haut à droite",
+      "q2": "en bas à gauche",
+      "q3": "en bas à droite",
+      "assist": "Choisissez une fenêtre pour ce côté",
+      "assistBehind": "Choisissez la fenêtre en plein écran derrière",
+      "skip": "Ignorer"
+    },
+    "unsaved": {
+      "title": "Modifications non enregistrées",
+      "description": "« {name} » contient des modifications non enregistrées. Fermer quand même ? Elles seront perdues.",
+      "confirm": "Fermer sans enregistrer",
+      "switch": "La rubrique en cours contient des modifications non enregistrées. Changer de rubrique quand même ? Elles seront perdues.",
+      "switchConfirm": "Changer sans enregistrer",
+      "mode": "Un écran contient des modifications non enregistrées. Changer d'affichage quand même ? Elles seront perdues.",
+      "modeConfirm": "Changer sans enregistrer",
+      "signOut": "Un écran contient des modifications non enregistrées. Se déconnecter quand même ? Elles seront perdues.",
+      "signOutConfirm": "Se déconnecter sans enregistrer"
+    }
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "subtitle": "Vue d'ensemble de l'activité (données fictives)",
+    "company": "Boutique Démo Cocody",
+    "plan": "Commerce · Abonnement annuel",
+    "section": "Boutique Démo Cocody",
+    "range3": "3 derniers mois",
+    "range6": "6 derniers mois",
+    "range12": "12 derniers mois",
+    "rangeLabel": "Période du graphique",
+    "chartTitle": "Chiffre d'affaires",
+    "chartDescription": "En millions de francs, par mois",
+    "recentSales": "Dernières ventes",
+    "customer": "Client",
+    "invoice": "Facture",
+    "date": "Date",
+    "amount": "Montant",
+    "status": "Statut",
+    "openSale": "Vente {name}",
+    "exportName": "ventes",
+    "kpiOrders": "Ventes de la période",
+    "beforePeriod": "Avant la période",
+    "welcome": "Bienvenue, {name}",
+    "welcomeText": "Votre espace est prêt. Retrouvez ici vos modules ; les chiffres apparaîtront dès vos premières opérations.",
+    "shortcuts": "Vos modules",
+    "noData": "Pas encore de données. Les chiffres apparaîtront ici dès vos premières ventes."
+  },
+  "screens": {
+    "planned": "Cet écran sera construit au lot {lot}. Il sert ici à essayer les modes Liste et Mosaïque.",
+    "descriptions": {
+      "dashboard": "Chiffres clés, ventes du mois",
+      "sales": "Devis, factures, avoirs",
+      "stock": "Produits, mouvements, inventaires",
+      "purchases": "Commandes et réceptions fournisseurs",
+      "pos": "Encaissement en boutique",
+      "finance": "Trésorerie et comptabilité",
+      "apps": "Installer ou retirer des modules",
+      "components": "Catalogue des composants (démo)",
+      "settings": "Société, utilisateurs, apparence",
+      "setup": "Choix des modules à la première connexion",
+      "people": "Comptes, rôles et invitations",
+      "roles": "Droits par rôle et données sensibles",
+      "audit": "Actions et connexions de l'entreprise",
+      "personalization": "Icônes, texte, événements, barres, fenêtres, période, assistant et e-mails"
+    },
+    "plannedShort": "« {name} » arrive au lot {lot}"
+  },
+  "modules": {
+    "dashboard": {
+      "name": "Tableau de bord",
+      "desc": "Chiffres clés, ventes du mois"
+    },
+    "sales": {
+      "name": "Ventes",
+      "desc": "Devis, factures, avoirs"
+    },
+    "pos": {
+      "name": "Caisse",
+      "desc": "Encaissement en boutique"
+    },
+    "stock": {
+      "name": "Stock",
+      "desc": "Produits, mouvements, inventaires"
+    },
+    "purchases": {
+      "name": "Achats",
+      "desc": "Commandes et réceptions fournisseurs"
+    },
+    "finance": {
+      "name": "Finance",
+      "desc": "Trésorerie et comptabilité"
+    },
+    "apps": {
+      "name": "Applications",
+      "desc": "Installer ou retirer des modules"
+    },
+    "settings": {
+      "name": "Paramètres",
+      "desc": "Société, utilisateurs, apparence"
+    },
+    "components": {
+      "name": "Composants (démo)",
+      "desc": "Catalogue des composants"
+    },
+    "hr-employees": {
+      "name": "Employés",
+      "desc": "Fiches, départements, désignations"
+    },
+    "hr-attendance": {
+      "name": "Présence",
+      "desc": "Pointage, retards, heures"
+    },
+    "hr-payroll": {
+      "name": "Paie",
+      "desc": "Bulletins et charges sociales"
+    }
+  },
+  "families": {
+    "core": "Socle (toujours actif)",
+    "sales": "Ventes & CRM",
+    "supply": "Chaîne d'approvisionnement",
+    "finance": "Finance & Comptabilité",
+    "hr": "RH & Paie"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "subtitle": "Réglages de votre espace (démonstration)",
+    "appearance": "Apparence",
+    "appearanceHint": "Ces réglages sont retenus dans ce navigateur ; ils passeront dans votre profil avec la connexion (lot 1).",
+    "iconStyle": "Style des icônes de modules",
+    "iconStyleHint": "Mosaïque du menu, App Store et assistant. Le style par défaut est fixé par l'entreprise.",
+    "selection": "Couleur principale",
+    "selectionHint": "Boutons principaux, liens, et tout ce qui est choisi : bordure et coche des cartes, rubrique et menu en cours, cases cochées, interrupteurs, onglet actif. Clic droit sur une couleur pour en faire le choix par défaut de l'entreprise.",
+    "selectionColors": {
+      "green": "Vert",
+      "gold": "Or",
+      "blue": "Bleu",
+      "teal": "Turquoise",
+      "purple": "Violet",
+      "coral": "Corail"
+    },
+    "selectionPreview": "Aperçu",
+    "styles": {
+      "trait": "Actuel (trait)",
+      "bi": "A · Plat bicolore",
+      "multi": "B · Multicolore",
+      "grad": "C · Dégradé doux",
+      "duo": "D · Contour teinté",
+      "pill": "E · Pastille douce"
+    },
+    "iconPalette": "Palette des icônes",
+    "iconPaletteHint": "Les couleurs des icônes de modules, aux couleurs de votre marque. Le dessin ne change pas. En style Trait, les icônes suivent la couleur principale de l'interface.",
+    "palettes": {
+      "smart": {
+        "name": "Smart Collab",
+        "hint": "Les couleurs d'origine"
+      },
+      "eclat": {
+        "name": "Éclat",
+        "hint": "Orange, violet, turquoise et bleu"
+      },
+      "ivoire": {
+        "name": "Ivoire",
+        "hint": "Orange et vert, bleu marine profond"
+      }
+    },
+    "iconSize": "Taille des icônes de modules",
+    "iconSizeHint": "Sur téléphone, la taille est ramenée à Moyenne pour garder deux tuiles par ligne.",
+    "sizes": {
+      "s": "Petite",
+      "m": "Moyenne",
+      "l": "Grande",
+      "xl": "Très grande"
+    },
+    "preview": "Aperçu",
+    "wizard": "Présentation de l'assistant de choix des modules",
+    "wizardHint": "À la toute première connexion, la proposition 1 est utilisée.",
+    "wizards": {
+      "1": "Proposition 1 · coche verte",
+      "2": "Proposition 2 · cartes + récapitulatif"
+    },
+    "wizardsHint": {
+      "1": "Tuiles horizontales, coche verte sur l'icône, icône grisée si non choisie.",
+      "2": "Cartes carrées, case cochée de la couleur principale, panneau « Votre sélection »."
+    },
+    "otherSettings": "Les paramètres de la société arriveront plus tard.",
+    "barPosition": "Barre des écrans ouverts",
+    "barPositionHint": "Où s'affichent les écrans ouverts et les fenêtres réduites, en mode Liste comme en Mosaïque.",
+    "barPositions": {
+      "bottom": "En bas",
+      "top": "En haut"
+    },
+    "period": "Barre de période",
+    "periodHint": "Le choix de la période en tête du Tableau de bord : raccourcis proposés, raccourci au départ et calendrier.",
+    "periodShortcuts": "Raccourcis affichés",
+    "periodDefault": "Raccourci par défaut",
+    "weekStart": "Premier jour de la semaine dans le calendrier",
+    "weekStarts": {
+      "monday": "Lundi",
+      "sunday": "Dimanche"
+    },
+    "windows": {
+      "title": "Fenêtres",
+      "hint": "Mode Mosaïque, sur ordinateur : les fenêtres se rangent seules à chaque ouverture, fermeture ou réduction. Ici, l'apparence de la vue de toutes les fenêtres.",
+      "veil": "Vue de toutes les fenêtres (Alt + Entrée)",
+      "veils": {
+        "clear": "Presque transparent",
+        "light": "Voile léger et flou",
+        "strong": "Voile plus marqué"
+      },
+      "image": "Ajouter une image d'arrière-plan",
+      "changeImage": "Changer l'image",
+      "removeImage": "Retirer l'image",
+      "imageHint": "PNG, JPEG ou WebP. L'image est réduite et retenue sur cet appareil seulement ; elle ne quitte pas votre ordinateur.",
+      "saved": "Enregistré",
+      "tooBig": "Image trop lourde pour cet appareil : choisissez-en une plus petite.",
+      "badImage": "Ce fichier n'est pas une image lisible.",
+      "veilHint": "Le voile posé sur le bureau, derrière les aperçus des fenêtres. Les dessins montrent votre image dès que vous en ajoutez une.",
+      "layoutsTitle": "Disposition intelligente",
+      "layoutsHint": "Automatique : rien à régler. Pour mémoire, la façon dont les fenêtres se rangent.",
+      "layoutCount": "{count, plural, one {# fenêtre} other {# fenêtres}}",
+      "shortcutsTitle": "Raccourcis des fenêtres",
+      "shortcutsHint": "Pour mémoire.",
+      "enterKey": "Entrée",
+      "keys": {
+        "overview": "toutes les fenêtres",
+        "switch": "passer d'une fenêtre à l'autre",
+        "minimize": "réduire",
+        "maximize": "agrandir",
+        "close": "fermer (ou Alt + X)"
+      }
+    },
+    "emailTitle": "E-mails",
+    "emailHint": "Couleurs des e-mails envoyés par Smart Collab à vos collaborateurs (code, mot de passe oublié, invitation). Modèle : liseré latéral. Cliquez sur « Enregistrer » pour appliquer.",
+    "emailPalette": "Palette",
+    "emailPalettes": {
+      "default": "Bleu (par défaut)",
+      "smart": "Smart Collab",
+      "eclat": "Éclat",
+      "ivoire": "Ivoire",
+      "vert": "Ivoire vert",
+      "custom": "Personnalisée"
+    },
+    "emailPrimary": "Principale",
+    "emailAccent": "Accent",
+    "emailKind": "E-mail",
+    "emailKinds": {
+      "code": "Code de vérification",
+      "reset": "Mot de passe oublié",
+      "invite": "Invitation",
+      "changed": "Mot de passe modifié"
+    },
+    "emailLang": "Langue",
+    "emailDevice": "Appareil",
+    "emailDevices": {
+      "desk": "Ordinateur",
+      "phone": "Téléphone"
+    },
+    "emailLow": "Contraste faible : le texte du bouton reste peu lisible ({ratio}:1). Choisissez une couleur d'accent plus foncée ou plus claire.",
+    "emailAdjusted": "Texte du bouton ajusté automatiquement : {ink}.",
+    "emailInkWhite": "blanc",
+    "emailInkDark": "noir",
+    "emailSave": "Enregistrer",
+    "emailReset": "Rétablir par défaut",
+    "emailSaved": "Couleurs des e-mails enregistrées.",
+    "emailDemo": "Démonstration : rien n'est enregistré.",
+    "emailError": "Enregistrement refusé. Vos choix restent affichés ; rien n'a été modifié.",
+    "emailPreview": "Aperçu de l'e-mail",
+    "emailSubject": "Objet : {subject}",
+    "emailNotYet": "Smart Collab envoie l'invitation aux couleurs choisies ici. « Mot de passe oublié » et « Mot de passe modifié » sont communs à toutes les entreprises : ils partent avec la palette par défaut, réglable seulement par l'équipe Smart Collab. Le code de vérification n'est pas encore utilisé.",
+    "emailLowPrimary": "Couleur principale trop claire : le nom « Smart Collab » sera peu lisible sur fond blanc ({ratio}:1). Choisissez une couleur plus foncée.",
+    "emailFrom": "De : Smart Collab · {preheader}",
+    "emailSampleRole": "Caissier",
+    "personalization": {
+      "title": "Personnalisation",
+      "subtitle": "L'apparence de votre espace, rubrique par rubrique.",
+      "tile": "Icônes, texte, événements, barres, fenêtres, période, assistant, e-mails",
+      "sections": "Rubriques",
+      "forMe": "Pour moi",
+      "forCompany": "Entreprise",
+      "names": {
+        "icons": "Icônes",
+        "text": "Texte",
+        "selection": "Couleur principale",
+        "eventColors": "Couleurs d'événements",
+        "eventIcons": "Icônes d'événements",
+        "bars": "Menu et barres",
+        "windows": "Fenêtres",
+        "period": "Période",
+        "wizard": "Assistant",
+        "email": "E-mails",
+        "loginPage": "Page de connexion"
+      },
+      "hints": {
+        "icons": "Les tuiles des modules : mosaïque du menu, App Store et assistant.",
+        "text": "Taille, épaisseur, police et contraste du texte, pour vous.",
+        "selection": "La couleur des boutons principaux, des liens et de tout ce qui est choisi, partout dans l'application.",
+        "eventColors": "Une couleur par type de message, pour toute l'entreprise.",
+        "eventIcons": "Le style et l'icône de chaque événement, pour toute l'entreprise.",
+        "bars": "En mode Liste comme en Mosaïque.",
+        "windows": "Mode Mosaïque, sur ordinateur : les fenêtres se rangent seules à chaque ouverture, fermeture ou réduction.",
+        "period": "En tête du Tableau de bord.",
+        "wizard": "Le choix des modules proposé aux nouveaux utilisateurs.",
+        "email": "Les e-mails envoyés par Smart Collab à vos collaborateurs.",
+        "loginPage": "L'écran de connexion de votre entreprise : seul le panneau de gauche change."
+      },
+      "weekHint": "La première colonne du calendrier de la période.",
+      "weekLetters": "L,M,M,J,V,S,D",
+      "emailColors": "Couleurs des e-mails",
+      "default": "Par défaut",
+      "deviceOnly": "Enregistré sur cet appareil pour l'instant : le réglage pour toute l'entreprise viendra avec les autres réglages de l'entreprise.",
+      "loginPanel": "Panneau de gauche",
+      "loginPanelHint": "Affiché sur cet appareil et sur ceux où une personne de l'entreprise s'est déjà connectée."
+    },
+    "text": {
+      "locale": "fr-FR",
+      "illustration": "Illustration en direct",
+      "size": "Taille du texte",
+      "sizeHint": "Texte courant : {px} px. Titres, tableaux, menus et étiquettes grandissent dans la même proportion.",
+      "sizes": {
+        "s": "Petite",
+        "m": "Normale",
+        "l": "Grande",
+        "xl": "Très grande",
+        "xxl": "Maximale"
+      },
+      "weight": "Épaisseur",
+      "weightHint": "« Plus marquée » épaissit tout le texte d'un cran : utile sur un écran peu lumineux.",
+      "weights": {
+        "normal": "Normale",
+        "strong": "Plus marquée"
+      },
+      "weightSample": "Texte courant et",
+      "weightSampleBold": "titre en gras",
+      "font": "Style du texte (police)",
+      "fontHint": "10 polices libres de droits, avec les accents français et des chiffres de même largeur. Elles sont rangées dans Smart Collab : aucun site extérieur n'est appelé.",
+      "fonts": {
+        "inter": "Conçue pour les écrans d'application",
+        "roboto": "Familière (Android), neutre",
+        "open-sans": "Ouverte, très lisible",
+        "lato": "Chaleureuse, pour le commerce",
+        "source-sans": "Compacte, pour les tableaux denses",
+        "ibm-plex": "Technique, pour le génie électrique",
+        "nunito-sans": "Arrondie, pour le conseil",
+        "dm-sans": "Moderne, géométrique",
+        "public-sans": "Institutionnelle, pour l'audit",
+        "atkinson": "Pour les personnes malvoyantes"
+      },
+      "contrast": "Contraste du texte",
+      "contrasts": {
+        "std": "Standard",
+        "hi": "Renforcé",
+        "max": "Maximal"
+      },
+      "contrastHints": {
+        "std": "Contraste minimum 4,5 : 1 (norme WCAG AA).",
+        "hi": "Contraste minimum 7 : 1 (norme WCAG AAA). Textes secondaires plus foncés, bordures plus marquées.",
+        "max": "Noir sur blanc (ou blanc sur noir), contraste minimum 10 : 1."
+      },
+      "auto": "Ajustement automatique",
+      "autoHint": "Une couleur de texte trop pâle (texte secondaire, lien, alerte, état) est foncée ou éclaircie juste assez pour atteindre le contraste du niveau choisi. Au niveau Standard, la couleur principale des liens garde sa teinte d'origine.",
+      "contrastTable": "Contraste obtenu (minimum {min} : 1)",
+      "rows": {
+        "main": "Texte principal",
+        "secondary": "Texte secondaire",
+        "link": "Lien (couleur principale)",
+        "alert": "Alerte"
+      },
+      "readable": "Lisible",
+      "tooPale": "Trop pâle",
+      "scale": {
+        "page": "Titre de page",
+        "block": "Titre de bloc",
+        "body": "Texte courant",
+        "label": "Étiquette",
+        "note": "Note"
+      },
+      "sample": {
+        "product": "Huile de palme 5 L",
+        "reference": "Réf. HP-005 · Épicerie › Huiles · Fournisseur Sodeci Distribution",
+        "short": "Réf. HP-005 · Épicerie",
+        "site": "Site",
+        "stock": "En stock",
+        "price": "Prix de vente",
+        "lowStock": "Stock bas à Cocody : 2 restants.",
+        "link": "Voir le fournisseur",
+        "margin": "Marge",
+        "siteA": "Cocody",
+        "siteB": "Plateau"
+      },
+      "reset": "Réglages par défaut de Smart Collab",
+      "instant": "Chaque choix s'applique tout de suite, pour vous seulement, sur cet appareil.",
+      "resetTitle": "Revenir aux réglages par défaut ?",
+      "resetText": "Taille Normale, épaisseur Normale, police Inter, contraste Standard avec ajustement automatique.",
+      "resetConfirm": "Revenir aux réglages par défaut"
+    },
+    "events": {
+      "locale": "fr-FR",
+      "journalTitle": "Illustration · journal des événements",
+      "notifTitle": "Illustration · notifications",
+      "toastTitle": "Messages éphémères",
+      "colorsTitle": "Couleurs des événements",
+      "colorsHint": "Une couleur par type de message, pour le texte, les étiquettes et les icônes. Le chiffre à droite est le contraste obtenu sur fond clair et sur fond sombre (minimum {min} : 1 au niveau {level}).",
+      "levels": {
+        "std": "Standard",
+        "hi": "Renforcé",
+        "max": "Maximal"
+      },
+      "modes": {
+        "light": "Clair",
+        "dark": "Sombre"
+      },
+      "custom": "Autre",
+      "colorOf": "Couleur : {role}",
+      "readable": "Lisible",
+      "tooPale": "Trop pâle",
+      "tooClose": "Succès et Échec ont des couleurs trop proches : on ne les distingue plus que par l'icône.",
+      "autoOff": "L'ajustement automatique est désactivé pour vous (rubrique Texte) : les couleurs sont montrées telles quelles.",
+      "roles": {
+        "action": {
+          "name": "Action",
+          "hint": "liens, boutons"
+        },
+        "evenement": {
+          "name": "Événement",
+          "hint": "information neutre"
+        },
+        "alerte": {
+          "name": "Alerte",
+          "hint": "à regarder"
+        },
+        "validation": {
+          "name": "Validation",
+          "hint": "en attente d'approbation"
+        },
+        "succes": {
+          "name": "Succès",
+          "hint": "opération réussie"
+        },
+        "echec": {
+          "name": "Échec",
+          "hint": "erreur, refus"
+        },
+        "neutre": {
+          "name": "Neutre",
+          "hint": "brouillon, annulé, archivé"
+        }
+      },
+      "journal": {
+        "evenement": {
+          "title": "Connexion",
+          "detail": "Mariam Diallo s'est connectée depuis CAISSE-COCODY-1"
+        },
+        "alerte": {
+          "title": "Remise de 25 %",
+          "detail": "Ticket TK-0139 · au-dessus du seuil de 20 %"
+        },
+        "validation": {
+          "title": "À valider",
+          "detail": "Commande CF-0231, en attente d'Awa Koné"
+        },
+        "succes": {
+          "title": "Validé",
+          "detail": "BL-0087 réceptionné · 24 produits mis en stock"
+        },
+        "echec": {
+          "title": "Échec",
+          "detail": "Paiement Wave refusé"
+        },
+        "action": {
+          "title": "Action",
+          "detail": "Koffi Yao a exporté le journal en Excel"
+        }
+      },
+      "notif": {
+        "attente": {
+          "title": "Commande CF-0231 à valider",
+          "when": "il y a 12 min"
+        },
+        "stockbas": {
+          "title": "Stock bas : Huile 5 L à Cocody",
+          "when": "il y a 40 min"
+        },
+        "echecco": {
+          "title": "2 échecs de connexion · Mariam Diallo",
+          "when": "il y a 2 h"
+        },
+        "mention": {
+          "title": "Koffi Yao vous a mentionnée dans TR-0412",
+          "when": "il y a 3 h"
+        },
+        "retard": {
+          "title": "Facture FA-0098 : échéance dépassée",
+          "when": "hier"
+        },
+        "inventaire": {
+          "title": "Inventaire de Plateau clôturé",
+          "when": "hier"
+        }
+      },
+      "toast": {
+        "vente": {
+          "title": "Vente enregistrée",
+          "detail": "Ticket TK-0143"
+        },
+        "payko": {
+          "title": "Paiement refusé",
+          "detail": "Carte bancaire"
+        },
+        "horsligne": {
+          "title": "Caisse hors ligne",
+          "detail": "Les ventes sont gardées et seront envoyées"
+        },
+        "export": {
+          "title": "Export prêt",
+          "detail": "Télécharger le fichier"
+        }
+      },
+      "styleTitle": "Style des icônes",
+      "styleHint": "Une icône accompagne toujours la couleur d'un message : on reconnaît l'événement même sans voir les couleurs.",
+      "default": "Par défaut",
+      "styles": {
+        "trait": "Trait",
+        "douce": "Pastille douce",
+        "plein": "Pastille pleine",
+        "carre": "Carré plein"
+      },
+      "iconsTitle": "Icône de chaque événement",
+      "iconsHint": "Choisissez un événement pour changer son icône. Un point de couleur signale une icône changée.",
+      "groupFilter": "Groupes d'événements",
+      "eventList": "Événements",
+      "changed": "Icône changée",
+      "groups": {
+        "all": "Tout",
+        "status": "Statuts généraux",
+        "sales": "Ventes et caisse",
+        "stock": "Stock et achats",
+        "documents": "Documents et suivi",
+        "people": "Personnes",
+        "security": "Sécurité et système"
+      },
+      "list": {
+        "succes": "Succès",
+        "echec": "Échec",
+        "alerte": "Alerte",
+        "validation": "À valider",
+        "evenement": "Information",
+        "action": "Action",
+        "vente": "Vente enregistrée",
+        "payok": "Paiement reçu",
+        "payko": "Paiement refusé",
+        "momo": "Paiement mobile money",
+        "remise": "Remise accordée",
+        "avoir": "Avoir ou remboursement",
+        "stockbas": "Stock bas",
+        "rupture": "Rupture de stock",
+        "reception": "Marchandise reçue",
+        "transfert": "Transfert entre sites",
+        "inventaire": "Inventaire clôturé",
+        "prix": "Prix modifié",
+        "brouillon": "Brouillon",
+        "encours": "En cours",
+        "attente": "En attente",
+        "annule": "Annulé",
+        "archive": "Archivé",
+        "echeance": "Échéance proche",
+        "retard": "Échéance dépassée",
+        "export": "Export prêt",
+        "impression": "Impression",
+        "invitation": "Personne invitée",
+        "mention": "Mention",
+        "commentaire": "Commentaire",
+        "assignation": "Tâche assignée",
+        "connexion": "Connexion",
+        "echecco": "Échec de connexion",
+        "bloque": "Compte bloqué",
+        "droits": "Droits modifiés",
+        "horsligne": "Hors ligne",
+        "synchro": "Synchronisé",
+        "nouveaute": "Nouveauté de Smart Collab"
+      },
+      "iconFor": "Icône de « {event} »",
+      "restore": "Icône d'origine",
+      "search": "Rechercher une icône",
+      "catFilter": "Catégories d'icônes",
+      "library": "Bibliothèque d'icônes",
+      "libraryHint": "Cherchez ou filtrez, puis touchez l'icône voulue. « Terminé » revient à la liste des événements.",
+      "noIcon": "Aucune icône ne correspond.",
+      "cats": {
+        "all": "Tout",
+        "status": "Statut",
+        "time": "Temps",
+        "people": "Personnes",
+        "documents": "Documents",
+        "money": "Argent",
+        "stock": "Stock",
+        "system": "Système",
+        "action": "Action"
+      },
+      "icons": {
+        "circle-check": "Coche",
+        "circle-x": "Croix",
+        "triangle-alert": "Triangle",
+        "info": "Info",
+        "circle-alert": "Point d'exclamation",
+        "octagon-alert": "Panneau",
+        "octagon-x": "Stop",
+        "badge-check": "Badge validé",
+        "circle-help": "Question",
+        "ban": "Interdit",
+        "star": "Étoile",
+        "flag": "Drapeau",
+        "heart": "Cœur",
+        "thumbs-up": "Pouce levé",
+        "clock": "Horloge",
+        "hourglass": "Sablier",
+        "alarm-clock": "Réveil",
+        "calendar-x": "Calendrier barré",
+        "calendar": "Calendrier",
+        "calendar-clock": "Échéance",
+        "timer": "Minuteur",
+        "history": "Historique",
+        "loader": "Chargement",
+        "user-plus": "Ajout de personne",
+        "user-check": "Personne validée",
+        "user-x": "Personne retirée",
+        "user": "Personne",
+        "users": "Équipe",
+        "at-sign": "Arobase",
+        "message-square": "Message",
+        "mail": "E-mail",
+        "send": "Envoi",
+        "phone": "Téléphone",
+        "file-pen": "Brouillon",
+        "file-text": "Document",
+        "file-check": "Document validé",
+        "file-x": "Document refusé",
+        "files": "Documents",
+        "archive": "Archive",
+        "download": "Téléchargement",
+        "upload": "Envoi de fichier",
+        "printer": "Imprimante",
+        "clipboard-check": "Inventaire",
+        "receipt": "Ticket",
+        "banknote": "Billet",
+        "credit-card": "Carte bancaire",
+        "smartphone": "Mobile money",
+        "percent": "Remise",
+        "undo": "Retour",
+        "wallet": "Portefeuille",
+        "coins": "Pièces",
+        "piggy-bank": "Tirelire",
+        "landmark": "Banque",
+        "hand-coins": "Paiement",
+        "tag": "Étiquette de prix",
+        "package": "Carton",
+        "package-x": "Carton vide",
+        "truck": "Camion",
+        "warehouse": "Entrepôt",
+        "arrow-left-right": "Échange",
+        "barcode": "Code-barres",
+        "shopping-cart": "Panier",
+        "boxes": "Stock",
+        "scan-line": "Scan",
+        "store": "Boutique",
+        "bell": "Cloche",
+        "bell-ring": "Cloche qui sonne",
+        "lock": "Cadenas",
+        "lock-open": "Cadenas ouvert",
+        "key": "Clé",
+        "shield": "Bouclier",
+        "shield-check": "Bouclier validé",
+        "shield-alert": "Bouclier d'alerte",
+        "log-in": "Entrée",
+        "log-out": "Sortie",
+        "refresh": "Actualiser",
+        "wifi-off": "Hors ligne",
+        "cloud-check": "Synchronisé",
+        "sliders": "Réglages",
+        "zap": "Éclair",
+        "sparkles": "Nouveauté",
+        "eye": "Œil",
+        "arrow-right": "Flèche",
+        "pointer": "Pointeur",
+        "external": "Ouvrir ailleurs",
+        "circle-plus": "Ajouter",
+        "circle-minus": "Retirer"
+      },
+      "iconColorTitle": "Couleur des icônes",
+      "iconColorHint": "Par défaut, chaque icône prend la couleur de son type de message.",
+      "linked": "Même couleur que le texte de l'événement (recommandé)",
+      "save": "Enregistrer",
+      "reset": "Couleurs et icônes d'origine",
+      "unsaved": "Modifications non enregistrées.",
+      "forEveryone": "S'applique à toute l'entreprise après enregistrement.",
+      "saved": "Couleurs et icônes des événements enregistrées.",
+      "savedDemo": "Appliqué pour cette démonstration (non gardé sans connexion).",
+      "saveError": "Enregistrement impossible. Réessayez.",
+      "resetTitle": "Revenir aux couleurs et icônes d'origine ?",
+      "resetText": "Les couleurs, le style et les icônes de Smart Collab sont repris. Rien n'est enregistré tant que vous ne cliquez pas sur Enregistrer.",
+      "resetConfirm": "Reprendre l'origine",
+      "proposal": "Proposition {n} sur {total}",
+      "discard": "Annuler les modifications",
+      "done": "Terminé"
+    },
+    "layoutMode": "Affichage du menu principal",
+    "layoutModeHint": "Mosaïque : une tuile par module, chaque écran s'ouvre dans une fenêtre. Liste : les modules à gauche, l'écran à droite. Le bouton de l'en-tête permet aussi de passer de l'un à l'autre.",
+    "layoutModes": {
+      "list": "Liste",
+      "mosaic": "Mosaïque"
+    },
+    "defaults": {
+      "choose": "Choisir pour moi",
+      "chooseDraft": "Choisir (puis Enregistrer)",
+      "set": "Définir comme choix par défaut",
+      "company": "entreprise",
+      "origin": "Rétablir le défaut d'origine",
+      "adminOnly": "Seul un administrateur peut changer le choix par défaut de l'entreprise.",
+      "setDone": "« {label} » est le choix par défaut de l'entreprise.",
+      "originDone": "Choix d'origine de Smart Collab rétabli.",
+      "error": "Le choix par défaut n'a pas pu être enregistré.",
+      "keys": {
+        "iconStyle": "Style des icônes",
+        "iconPalette": "Palette des icônes",
+        "iconSize": "Taille des icônes",
+        "layoutMode": "Menu principal",
+        "barPosition": "Barre des écrans ouverts",
+        "overviewVeil": "Voile des fenêtres",
+        "weekStart": "Premier jour de la semaine",
+        "textSize": "Taille du texte",
+        "textWeight": "Épaisseur du texte",
+        "font": "Police",
+        "contrast": "Contraste",
+        "selection": "Couleur principale",
+        "eventIconStyle": "Style des icônes d'événements"
+      }
+    },
+    "loginPage": {
+      "title": "Page de connexion",
+      "mode": "Panneau de gauche",
+      "modes": {
+        "current": "Actuel",
+        "images": "Images",
+        "modules": "Modules"
+      },
+      "modesHint": {
+        "current": "Le panneau bleu marine de Smart Collab",
+        "images": "Vos images, dans un ordre au hasard",
+        "modules": "Des groupes de modules, à tour de rôle"
+      },
+      "images": "Images ({count} / {max})",
+      "imagesHint": "JPG, PNG ou WebP, 4 Mo au plus. Au moins {advised} images conseillées pour un défilement varié.",
+      "imagesDemo": "Démonstration : les images ne peuvent pas être déposées (aucun stockage).",
+      "imageAlt": "Image {n}",
+      "removeImage": "Retirer l'image {n}",
+      "addImages": "Ajouter des images",
+      "uploading": "Envoi de {count, plural, one {# image} other {# images}}…",
+      "tooMany": "{max} images au plus : les suivantes n'ont pas été ajoutées.",
+      "badType": "« {name} » : format refusé (JPG, PNG ou WebP).",
+      "tooBig": "« {name} » dépasse 4 Mo.",
+      "uploadError": "« {name} » n'a pas pu être envoyée. Réessayez.",
+      "veil": "Voile bleu marine",
+      "groups": "{count, plural, one {# groupe} other {# groupes}}",
+      "groupsHint": "Un groupe au hasard à chaque ouverture, puis les suivants. {max} modules au plus par groupe.",
+      "group": "Groupe {n} · {count, plural, one {# module} other {# modules}}",
+      "removeGroup": "Retirer le groupe",
+      "addGroup": "Ajouter un groupe",
+      "emptyGroup": "Choisissez au moins un module.",
+      "delay": "Changement toutes les",
+      "seconds": "{n} s",
+      "preview": "Aperçu",
+      "previewHint": "Sur la vraie page, l'ordre est tiré au hasard à chaque ouverture. Le panneau s'affiche sur les écrans larges (ordinateur).",
+      "save": "Enregistrer",
+      "cancel": "Annuler les changements",
+      "saved": "Page de connexion enregistrée.",
+      "savedDemo": "Page de connexion enregistrée (démonstration : dans ce navigateur seulement).",
+      "error": "La page de connexion n'a pas pu être enregistrée. Vos choix restent affichés.",
+      "percent": "{n} %",
+      "noImage": "Ajoutez au moins une image."
+    }
+  },
+  "store": {
+    "title": "Applications",
+    "subtitle": "Les modules de Smart Collab : installez ce dont votre entreprise a besoin.",
+    "installed": "Installée",
+    "install": "Installer",
+    "alwaysOn": "Toujours actif",
+    "installedToast": "« {name} » installée (démonstration)",
+    "demoNote": "Maquette : l'installation réelle, avec ses dépendances et la mise à jour du menu, arrive au lot 1.",
+    "upcoming": "À venir",
+    "needs": "Nécessite : {list}",
+    "uninstall": "Désinstaller",
+    "reinstall": "Réinstaller",
+    "archived": "Désinstallée (données conservées)",
+    "available": "Disponible",
+    "upcomingLot": "Utilisable au lot {lot}",
+    "notInPlan": "Non incluse dans votre formule",
+    "installTitle": "Installer {name}",
+    "installWillAdd": "Ces applications seront installées :",
+    "confirmInstall": "Installer",
+    "cancel": "Annuler",
+    "uninstallTitle": "Désinstaller {name}",
+    "uninstallKeepsData": "L'application disparaît du menu ; ses données sont conservées et réapparaîtront si vous la réinstallez.",
+    "uninstalledToast": "« {name} » désinstallée (données conservées)",
+    "errors": {
+      "forbidden": "Action non autorisée.",
+      "plan": "Application non incluse dans votre formule.",
+      "dependents": "Impossible : ces applications installées en dépendent : {list}.",
+      "reason": "Motif obligatoire (3 caractères au moins).",
+      "failed": "L'opération a échoué. Réessayez.",
+      "core": "Le socle est toujours actif : il ne se désinstalle pas."
+    },
+    "installedLiveToast": "« {name} » installée",
+    "familyFilter": "Famille",
+    "allFamilies": "Toutes les familles",
+    "searchApps": "Rechercher une application",
+    "noResult": "Aucune application ne correspond à votre recherche.",
+    "previewLot": "Aperçu : écran construit au lot {lot}",
+    "openDetail": "Voir la fiche de {name}",
+    "moreActions": "Autres actions pour {name}",
+    "offline": "Connexion nécessaire pour installer ou désinstaller une application.",
+    "family": "Famille",
+    "dependsOn": "A besoin de",
+    "usedBy": "Utilisée par",
+    "nothing": "Aucune",
+    "notInPlanHint": "Cette application n'est pas comprise dans votre formule d'abonnement. Contactez Smart Collab pour changer de formule.",
+    "reinstallTitle": "Réinstaller {name}",
+    "reinstallKeepsData": "Vos données archivées réapparaissent telles que vous les aviez laissées.",
+    "installWillAddAlso": "Installer {name} ajoutera aussi : {list}.",
+    "installAlone": "{name} sera installée.",
+    "cannotUninstallTitle": "Impossible de désinstaller {name}",
+    "cannotUninstall": "Ces applications installées en ont besoin : {list}. Désinstallez-les d'abord.",
+    "understood": "J'ai compris",
+    "retry": "Réessayer",
+    "loadError": "Impossible de charger les applications.",
+    "desc": {
+      "core": "Tableau de bord, Applications et Paramètres : toujours actif.",
+      "partners": "Clients et fournisseurs, partagés par tous les modules.",
+      "inventory": "Catalogue des produits, stocks, entrées et sorties.",
+      "finance": "Caisses, banques, encaissements et dépenses.",
+      "pos": "Encaisser au comptoir, ticket et tiroir-caisse, même hors ligne.",
+      "sales": "Devis, factures, avoirs et suivi des paiements.",
+      "crm": "Fiche client, relances et fidélité.",
+      "purchase": "Commandes fournisseurs, réceptions et réclamations.",
+      "transfers": "Mouvements de marchandises entre vos sites.",
+      "studio": "Réglages avancés, états imprimés et tableaux de bord.",
+      "control": "Alertes et journaux de contrôle de l'activité.",
+      "accounting": "Comptabilité SYSCOHADA et déclarations fiscales."
+    },
+    "forbidden": "Vous n'avez pas accès aux applications de l'entreprise. Demandez-le à votre administrateur."
+  },
+  "wizard": {
+    "step": "Première connexion · étape 3 sur 5",
+    "title": "Choisissez les modules de votre entreprise",
+    "intro": "Sélectionnez ce dont vous avez besoin. Les modules du socle sont toujours actifs.",
+    "later": "Vous pourrez en ajouter ou en retirer plus tard depuis l'App Store.",
+    "laterShort": "Modifiable plus tard depuis l'App Store.",
+    "count": "{count, plural, one {# module choisi} other {# modules choisis}}",
+    "modulesWord": "{count, plural, one {module} other {modules}}",
+    "alwaysOn": "Toujours actif",
+    "core": "Socle",
+    "selection": "Votre sélection",
+    "continue": "Continuer",
+    "hrExample": "exemple, modules à venir",
+    "continueToast": "Étape suivante : les utilisateurs (maquette, {count} modules choisis)"
+  },
+  "auth": {
+    "brandTagline": "L'ERP qui grandit avec votre entreprise.",
+    "signInTitle": "Connexion",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "capsLock": "Majuscules activées",
+    "signIn": "Se connecter",
+    "signingIn": "Connexion…",
+    "errors": {
+      "invalid": "E-mail ou mot de passe incorrect.",
+      "unavailable": "Connexion impossible pour le moment. Réessayez plus tard.",
+      "config": "Connexion indisponible : configuration du serveur incomplète.",
+      "expired": "Cette invitation n'est plus valable. Demandez une nouvelle invitation à l'administrateur de votre entreprise.",
+      "otherEmail": "Cette invitation est destinée à une autre adresse. Déconnectez-vous puis ouvrez de nouveau le lien.",
+      "code": "Code incorrect. Vérifiez l'heure de votre téléphone et réessayez.",
+      "noCompany": "Cette entreprise n'est pas disponible.",
+      "offline": "Connexion impossible sans réseau.",
+      "emailFormat": "Saisissez une adresse e-mail valide.",
+      "required": "Champ obligatoire.",
+      "passwordLength": "Au moins {min} caractères.",
+      "passwordMatch": "Les deux mots de passe ne sont pas identiques.",
+      "tooMany": "Trop de demandes. Réessayez dans quelques minutes.",
+      "linkExpired": "Ce lien a expiré ou a déjà servi.",
+      "weakPassword": "Ce mot de passe est trop faible ou identique à l'ancien. Choisissez-en un autre."
+    },
+    "companyTitle": "Choisissez l'entreprise",
+    "companyHint": "Votre compte a accès à plusieurs entreprises.",
+    "noCompany": "Votre compte n'a accès à aucune entreprise pour le moment.",
+    "signOut": "Se déconnecter",
+    "domains": {
+      "retail": "Commerce de détail",
+      "multisite": "Multi-sites",
+      "consulting": "Conseil",
+      "electrical": "Génie électrique",
+      "mixed": "Activités mixtes"
+    },
+    "mfaTitle": "Double authentification",
+    "mfaHint": "Saisissez le code à 6 chiffres affiché par votre application d'authentification.",
+    "code": "Code",
+    "verify": "Vérifier",
+    "verifying": "Vérification…",
+    "mfaSetupTitle": "Activer la double authentification",
+    "mfaSetupHint": "Scannez ce code avec votre application d'authentification (Google Authenticator, Microsoft Authenticator…), puis saisissez le code affiché.",
+    "mfaSecret": "Clé à saisir à la main",
+    "mfaRequired": "Votre rôle d'administrateur demande la double authentification.",
+    "activate": "Activer",
+    "inviteTitle": "Vous êtes invité(e) à rejoindre {company}",
+    "inviteSignIn": "Connectez-vous pour rejoindre {company}",
+    "fullName": "Nom complet",
+    "confirmPassword": "Confirmer le mot de passe",
+    "createAndJoin": "Créer mon compte et rejoindre",
+    "join": "Rejoindre {company}",
+    "signInToJoin": "Se connecter pour rejoindre",
+    "passwordRule": "Au moins {min} caractères.",
+    "version": "Version {version}",
+    "inviteInvalidTitle": "Invitation",
+    "backToSignIn": "Retour à la connexion",
+    "recoveryHint": "Saisissez un de vos codes de secours (10 caractères). Votre second facteur sera retiré : vous en activerez un nouveau.",
+    "recoveryCode": "Code de secours",
+    "useRecoveryCode": "Utiliser un code de secours",
+    "useAppCode": "Utiliser le code de l'application",
+    "recoveryTitle": "Codes de secours",
+    "recoveryIntro": "Gardez ces 8 codes en lieu sûr. Chacun ne sert qu'une fois, si vous perdez votre téléphone. Ils ne seront plus affichés.",
+    "recoveryDownload": "Télécharger les codes",
+    "recoveryNoted": "J'ai noté mes codes",
+    "continue": "Continuer",
+    "forgot": {
+      "link": "Mot de passe oublié ?",
+      "title": "Mot de passe oublié",
+      "hint": "Saisissez votre e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+      "send": "Recevoir le lien",
+      "sending": "Envoi…",
+      "sent": "Si un compte existe pour cette adresse, un e-mail vient de lui être envoyé. Le lien est valable 1 heure.",
+      "offline": "Envoi impossible sans réseau.",
+      "config": "Envoi indisponible : configuration du serveur incomplète."
+    },
+    "reset": {
+      "title": "Nouveau mot de passe",
+      "hint": "Choisissez le nouveau mot de passe de votre compte.",
+      "password": "Nouveau mot de passe",
+      "confirm": "Confirmez le mot de passe",
+      "ruleSame": "Les deux mots de passe sont identiques.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "newLink": "Demander un nouveau lien",
+      "done": "Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.",
+      "offline": "Enregistrement impossible sans réseau.",
+      "config": "Enregistrement indisponible : configuration du serveur incomplète.",
+      "signOutOthers": "Déconnecter mes autres appareils",
+      "signOutOthersHint": "Recommandé si vous pensez que quelqu'un d'autre a utilisé votre compte."
+    },
+    "strength": {
+      "label": "Solidité",
+      "value": "Solidité : {level}",
+      "0": "Très faible",
+      "1": "Faible",
+      "2": "Moyenne",
+      "3": "Bonne",
+      "4": "Excellente",
+      "tip": "Plus long, avec majuscules, chiffres et symboles, c'est plus sûr."
+    }
+  },
+  "admin": {
+    "peopleTitle": "Collaborateurs",
+    "peopleSubtitle": "Les personnes qui ont accès à l'entreprise, leurs rôles et les invitations en cours.",
+    "rolesTitle": "Profils et droits",
+    "rolesSubtitle": "Ce que chaque rôle peut faire. Les droits sont vérifiés par le serveur à chaque action.",
+    "tabRights": "Droits",
+    "tabSensitive": "Données sensibles",
+    "sensitiveHint": "Un champ masqué n'est jamais transmis aux personnes de ce rôle.",
+    "noSensitive": "Aucune donnée sensible pour les applications installées.",
+    "visible": "Visible",
+    "hidden": "Masqué",
+    "adminFixed": "L'administrateur a toujours tous les droits.",
+    "name": "Nom",
+    "email": "E-mail",
+    "roles": "Rôles",
+    "status": "Statut",
+    "active": "Actif",
+    "inactive": "Désactivé",
+    "you": "(vous)",
+    "invite": "Inviter une personne",
+    "inviteSend": "Créer l'invitation",
+    "inviteRole": "Rôle",
+    "inviteLanguage": "Langue",
+    "inviteValid": "Une invitation valable 7 jours sera créée pour {email}.",
+    "inviteLink": "Lien d'invitation (à copier si l'e-mail n'arrive pas) :",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "pending": "Invitations en cours",
+    "expires": "Expire le {date}",
+    "cancel": "Annuler l'invitation",
+    "cancelled": "Invitation annulée",
+    "editRoles": "Rôles et première fenêtre",
+    "deactivate": "Désactiver",
+    "reactivate": "Réactiver",
+    "reason": "Motif",
+    "deactivateConfirm": "Désactiver {name} ? La personne ne pourra plus accéder à l'entreprise ; son historique est conservé.",
+    "saved": "Enregistré",
+    "signedOutOnly": "Disponible une fois connecté à une entreprise.",
+    "noAccess": "Vous n'avez pas accès à cet écran.",
+    "errors": {
+      "forbidden": "Action non autorisée.",
+      "invalid": "Saisie incorrecte.",
+      "exists": "Cette personne est déjà membre.",
+      "self": "Action impossible sur votre propre compte.",
+      "reason": "Motif obligatoire (3 caractères au moins).",
+      "failed": "L'enregistrement a échoué. Réessayez.",
+      "onlyRole": "Des personnes n'ont que ce profil : donnez-leur d'abord un autre profil.",
+      "pendingInvites": "Des invitations en attente utilisent ce profil : annulez-les d'abord.",
+      "nameTaken": "Ce nom de profil existe déjà.",
+      "lastAdmin": "L'entreprise doit garder au moins un administrateur actif."
+    },
+    "settingsAdmin": "Administration",
+    "settingsPeople": "Comptes, rôles et invitations",
+    "settingsRoles": "Droits de chaque rôle et données sensibles",
+    "save": "Enregistrer",
+    "roleLabel": "Rôle",
+    "powerWarning": "Attention : un rôle qui peut « Modifier les profils et droits » peut se donner tous les droits, y compris administrateur.",
+    "profiles": "Profils",
+    "rightsCount": "{count, plural, =0 {aucun droit} one {# droit} other {# droits}}",
+    "membersCount": "{count, plural, =0 {personne} one {# personne} other {# personnes}}",
+    "createProfile": "Créer un profil",
+    "copyFrom": "Partir des droits de",
+    "emptyProfile": "Profil vide",
+    "nameFr": "Nom (français)",
+    "nameEn": "Nom (anglais)",
+    "rename": "Renommer",
+    "deactivateProfile": "Désactiver le profil",
+    "deactivateProfileConfirm": "Désactiver le profil « {name} » ? Il ne pourra plus être attribué ; l'historique est conservé.",
+    "pendingChanges": "{count, plural, one {# modification en attente} other {# modifications en attente}}",
+    "discard": "Annuler les modifications",
+    "filterAll": "Tous",
+    "filterActive": "Actifs",
+    "filterInactive": "Désactivés",
+    "appGroup": "Socle",
+    "inactiveProfile": "désactivé",
+    "renameNamed": "Renommer {name}",
+    "noPeople": "Personne ne correspond à ce filtre.",
+    "firstScreen": "Première fenêtre",
+    "firstScreenOf": "Première fenêtre du profil {name}",
+    "firstScreenNone": "Rien de réglé (dernier écran ouvert)",
+    "firstScreenAsProfile": "Comme son profil ({screen})",
+    "firstScreenHint": "L'écran qui s'ouvre seul après la connexion. S'il n'est pas disponible pour cette personne, le suivant prend le relais : son profil, puis son dernier écran, puis le Tableau de bord.",
+    "firstScreenLast": "dernier écran ouvert",
+    "auditTitle": "Journal d'audit",
+    "settingsAudit": "Qui a fait quoi, quand ; connexions et échecs",
+    "settingsSecurity": "Sécurité",
+    "inviteEmailed": "Invitation envoyée par e-mail à {email}.",
+    "inviteNotEmailed": "L'e-mail n'a pas pu partir : copiez le lien ci-dessous et transmettez-le à la personne."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "open": "Notifications",
+    "openUnread": "Notifications : {count, plural, one {# non lue} other {# non lues}}",
+    "close": "Fermer les notifications",
+    "unreadOnly": "Uniquement non lu",
+    "unread": "Non lue",
+    "empty": "Aucune notification",
+    "noUnread": "Aucune notification non lue",
+    "markAll": "Marquer tout comme lu",
+    "showAll": "Afficher toutes les notifications",
+    "appInstalled": {
+      "title": "Application installée",
+      "body": "« {app} » a été installée."
+    },
+    "appUninstalled": {
+      "title": "Application désinstallée",
+      "body": "« {app} » a été désinstallée ; ses données sont conservées."
+    },
+    "invitationAccepted": {
+      "title": "Invitation acceptée",
+      "body": "{person} a rejoint l'entreprise."
+    },
+    "trialEnds": {
+      "title": "Période d'essai",
+      "body": "{days, plural, =0 {Votre essai se termine aujourd'hui.} one {Votre essai se termine dans # jour.} other {Votre essai se termine dans # jours.}}"
+    }
+  },
+  "search": {
+    "dataLater": "Recherche de « {query} » : la recherche dans les données (ventes, stock, clients…) arrivera avec les modules. Pour l'instant, elle ouvre les écrans et les actions.",
+    "actions": {
+      "settings": "Paramètres",
+      "install": "Installer une application",
+      "installKeywords": "app store module",
+      "invite": "Inviter une personne",
+      "inviteKeywords": "collaborateur utilisateur équipe",
+      "role": "Créer un rôle",
+      "roleKeywords": "profil droits permissions"
+    }
+  },
+  "setup": {
+    "title": "Configurons votre espace",
+    "subtitle": "Première connexion · formule {plan}",
+    "stepsLabel": "Étapes de l'assistant",
+    "stepOf": "Étape {n} sur {total} · {name}",
+    "optional": "facultatif",
+    "back": "Précédent",
+    "continue": "Continuer",
+    "finish": "Terminer",
+    "later": "Plus tard",
+    "retry": "Réessayer",
+    "backToSummary": "Revenir au récapitulatif",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyFailed": "Copie impossible : sélectionnez le lien et copiez-le.",
+    "steps": {
+      "company": "Entreprise",
+      "domain": "Métier",
+      "modules": "Modules",
+      "users": "Utilisateurs",
+      "summary": "Récapitulatif"
+    },
+    "company": {
+      "title": "Votre entreprise",
+      "sub": "Ces informations figureront sur vos documents. Vous pourrez les modifier dans Paramètres → Société.",
+      "legalName": "Raison sociale",
+      "legalNameHint": "Pré-remplie par Smart Collab ; vous pouvez la corriger.",
+      "country": "Pays",
+      "timezone": "Fuseau horaire : {zone}",
+      "currency": "Devise",
+      "currencyValue": "Franc CFA (XOF) · affiché « F »",
+      "currencyHint": "Commune aux 8 pays de l'UEMOA.",
+      "locale": "Langue",
+      "phone": "Téléphone",
+      "rccmHint": "Registre du commerce et du crédit mobilier",
+      "later": "L'adresse, le logo, la TVA et l'exercice comptable se renseignent dans Paramètres → Société."
+    },
+    "sites": {
+      "title": "Vos sites",
+      "sub": "Boutique, dépôt ou bureau. Le premier est le site principal ; vous pourrez en ajouter d'autres plus tard.",
+      "main": "Site principal",
+      "mainShort": "site principal",
+      "other": "Site {n}",
+      "city": "Ville",
+      "namePlaceholder": "Ex. Boutique Plateau",
+      "remove": "Retirer ce site",
+      "add": "Ajouter un site"
+    },
+    "domain": {
+      "title": "Votre métier",
+      "sub": "Il pré-coche les modules utiles et propose les rôles adaptés. Rien n'est définitif.",
+      "preset": "{count, plural, one {# module pré-coché} other {# modules pré-cochés}}",
+      "none": "Aucun module pré-coché",
+      "changed": "Métier changé : les modules pré-cochés et les rôles proposés à l'étape 4 ont été mis à jour."
+    },
+    "domains": {
+      "retail": {
+        "name": "Commerce de détail",
+        "desc": "Une boutique : caisse, stock, clients."
+      },
+      "multisite": {
+        "name": "Multi-sites / Distribution",
+        "desc": "Plusieurs boutiques ou dépôts, transferts entre sites."
+      },
+      "electrical": {
+        "name": "Génie électrique",
+        "desc": "Négoce de matériel et prestations de chantier."
+      },
+      "consulting": {
+        "name": "Audit, conseil, projet",
+        "desc": "Missions, temps passé, facturation au forfait ou à l'heure."
+      },
+      "mixed": {
+        "name": "Mixte (personnalisé)",
+        "desc": "Vous choisissez vous-même chaque module."
+      }
+    },
+    "modules": {
+      "title": "Vos modules",
+      "sub": "Pré-cochés pour le métier « {domain} », parmi les modules de votre formule {plan}. Vous pourrez changer plus tard depuis Applications.",
+      "count": "{count, plural, one {# module sera installé} other {# modules seront installés}}, dont le socle. Les modules nécessaires à un autre s'ajoutent seuls et sont signalés en couleur.",
+      "alwaysOn": "Toujours actif",
+      "needed": "Ajouté car nécessaire",
+      "selection": "Votre sélection",
+      "word": "{count, plural, one {module} other {modules}}"
+    },
+    "cannotRemove": "« {name} » est nécessaire à : {list}. Retirez d'abord ce module.",
+    "autoAdded": "« {name} » a été ajouté car il est nécessaire à : {list}.",
+    "users": {
+      "title": "Invitez votre équipe",
+      "sub": "Chaque personne recevra un lien pour créer son mot de passe. Rôles proposés pour le métier « {domain} ».",
+      "name": "Nom",
+      "namePlaceholder": "Prénom Nom",
+      "email": "E-mail",
+      "role": "Rôle",
+      "remove": "Retirer cette personne",
+      "add": "Ajouter une personne",
+      "linksNote": "En attendant l'outil d'envoi d'e-mails, les liens d'invitation s'afficheront une seule fois à la fin, pour que vous les transmettiez vous-même. Ils sont valables 7 jours.",
+      "emailPlaceholder": "prenom@entreprise.ci"
+    },
+    "summary": {
+      "title": "Tout est prêt ?",
+      "sub": "Vérifiez avant de terminer. « Terminer » complète votre entreprise en une seule fois ; en cas d'échec, rien n'est enregistré.",
+      "edit": "Modifier",
+      "sites": "{count, plural, one {Site} other {Sites · #}}",
+      "modules": "Modules de votre formule {plan} · {count}",
+      "team": "{count, plural, =0 {Équipe} one {Équipe · # invitation} other {Équipe · # invitations}}",
+      "nobody": "Personne pour l'instant : vous pourrez inviter plus tard depuis Paramètres → Collaborateurs."
+    },
+    "prep": {
+      "title": "Préparation de votre espace…",
+      "company": "Entreprise et sites",
+      "modules": "Modules et leurs dépendances",
+      "roles": "Rôles du métier",
+      "invitations": "Invitations",
+      "audit": "Journal d'audit"
+    },
+    "fail": {
+      "title": "La configuration n'a pas abouti",
+      "text": "Rien n'a été enregistré : vous pouvez réessayer sans risque de doublon. Vos réponses sont conservées.",
+      "code": "Référence à transmettre à l'assistance : {code}"
+    },
+    "offline": {
+      "title": "Connexion nécessaire pour terminer",
+      "text": "Votre appareil n'est pas connecté à Internet. Vos réponses restent sur cette page ; reconnectez-vous puis réessayez."
+    },
+    "done": {
+      "title": "Bienvenue, {name}",
+      "text": "Votre espace est prêt, avec {count, plural, one {# module} other {# modules}}.",
+      "links": "Liens d'invitation à transmettre",
+      "linksHint": "Affichés une seule fois : copiez-les maintenant et envoyez-les par e-mail ou messagerie. Valables 7 jours ; plus tard, « Renvoyer » dans Collaborateurs en créera un nouveau.",
+      "open": "Ouvrir mon tableau de bord"
+    },
+    "waiting": {
+      "title": "Votre espace est en préparation",
+      "text": "L'administrateur de votre entreprise termine sa configuration. Vous pourrez vous connecter dès qu'elle sera prête."
+    },
+    "errors": {
+      "legalName": "Indiquez la raison sociale.",
+      "siteName": "Indiquez le nom du site (2 caractères au moins).",
+      "city": "Indiquez la ville.",
+      "siteDuplicate": "Deux sites portent ce nom.",
+      "domain": "Choisissez un métier pour continuer.",
+      "emailRequired": "Indiquez l'e-mail.",
+      "emailInvalid": "Cette adresse e-mail n'est pas valide.",
+      "emailSelf": "C'est votre propre adresse : vous êtes déjà administrateur.",
+      "emailDuplicate": "Cette personne est déjà dans la liste.",
+      "invalid": "Certaines informations sont incomplètes. Vérifiez les étapes."
+    },
+    "countries": {
+      "CI": {
+        "name": "Côte d'Ivoire",
+        "fiscal": "NCC",
+        "fiscalHint": "Numéro de compte contribuable (DGI)",
+        "zone": "Abidjan (GMT)",
+        "city": "Abidjan"
+      },
+      "SN": {
+        "name": "Sénégal",
+        "fiscal": "NINEA",
+        "fiscalHint": "Numéro d'identification national des entreprises",
+        "zone": "Dakar (GMT)",
+        "city": "Dakar"
+      },
+      "BF": {
+        "name": "Burkina Faso",
+        "fiscal": "IFU",
+        "fiscalHint": "Identifiant financier unique",
+        "zone": "Ouagadougou (GMT)",
+        "city": "Ouagadougou"
+      },
+      "ML": {
+        "name": "Mali",
+        "fiscal": "NIF",
+        "fiscalHint": "Numéro d'identification fiscale",
+        "zone": "Bamako (GMT)",
+        "city": "Bamako"
+      },
+      "BJ": {
+        "name": "Bénin",
+        "fiscal": "IFU",
+        "fiscalHint": "Identifiant fiscal unique",
+        "zone": "Porto-Novo (GMT+1)",
+        "city": "Cotonou"
+      },
+      "TG": {
+        "name": "Togo",
+        "fiscal": "NIF",
+        "fiscalHint": "Numéro d'identification fiscale",
+        "zone": "Lomé (GMT)",
+        "city": "Lomé"
+      },
+      "NE": {
+        "name": "Niger",
+        "fiscal": "NIF",
+        "fiscalHint": "Numéro d'identification fiscale",
+        "zone": "Niamey (GMT+1)",
+        "city": "Niamey"
+      },
+      "GW": {
+        "name": "Guinée-Bissau",
+        "fiscal": "NIF",
+        "fiscalHint": "Numéro d'identification fiscale",
+        "zone": "Bissau (GMT)",
+        "city": "Bissau"
+      }
+    }
+  },
+  "firstScreen": {
+    "skipped": "L'écran « {screen} » n'est pas disponible : « {instead} » s'ouvre à la place.",
+    "removed": "écran retiré"
+  },
+  "audit": {
+    "roleNamed": "Profil {role}",
+    "title": "Journal d'audit",
+    "unavailable": "Disponible une fois connecté à une entreprise, avec le droit « Consulter les journaux ».",
+    "tabs": {
+      "actions": "Actions",
+      "access": "Connexions"
+    },
+    "filters": {
+      "person": "Personne",
+      "allPeople": "Toutes les personnes",
+      "type": "Type",
+      "allTypes": "Tous les types",
+      "allEvents": "Tous les événements",
+      "failures": "Échecs et blocages",
+      "logins": "Connexions réussies",
+      "search": "Rechercher (application, rôle, adresse e-mail…)",
+      "passwords": "Mot de passe"
+    },
+    "kinds": {
+      "apps": "Applications",
+      "roles": "Rôles et droits",
+      "people": "Personnes et invitations",
+      "company": "Entreprise",
+      "other": "Autres"
+    },
+    "kpi": {
+      "actions": "actions",
+      "fail": "échecs de connexion",
+      "login": "connexions réussies",
+      "people": "personnes actives"
+    },
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "system": "Smart Collab (automatique)",
+    "unknownPerson": "Personne inconnue",
+    "empty": "Rien sur cette période. Élargissez les dates ou retirez un filtre.",
+    "demo": "Démonstration : journal fictif.",
+    "truncated": "Plus de 1 000 lignes sur cette période : seules les plus récentes sont affichées. Réduisez les dates pour voir le reste.",
+    "hint": "Cliquez un compteur pour filtrer, un événement pour l'ouvrir.",
+    "when": "Quand",
+    "by": "Par",
+    "on": "Sur quoi",
+    "reason": "Motif",
+    "before": "Avant",
+    "after": "Après",
+    "details": "Détails",
+    "person": "Personne",
+    "ip": "Adresse réseau",
+    "device": "Appareil",
+    "yes": "Oui",
+    "no": "Non",
+    "actions": {
+      "install": "Installation",
+      "uninstall": "Désinstallation",
+      "update": "Modification",
+      "create": "Création",
+      "cancel": "Annulation",
+      "accept": "Acceptation",
+      "configure": "Configuration",
+      "replay": "Relance"
+    },
+    "event": {
+      "login": "Connexion",
+      "login_failed": "Échec",
+      "logout": "Déconnexion",
+      "role_changed": "Rôle modifié",
+      "locked": "Compte bloqué",
+      "password_reset_requested": "Lien de mot de passe demandé",
+      "password_changed": "Mot de passe modifié"
+    },
+    "what": {
+      "app": {
+        "install": "Application installée",
+        "uninstall": "Application désinstallée"
+      },
+      "bridge": {
+        "install": "Pont activé",
+        "uninstall": "Pont archivé"
+      },
+      "event": {
+        "replay": "Événement relancé"
+      },
+      "role": {
+        "create": "Profil créé",
+        "update": "Profil modifié",
+        "cancel": "Profil désactivé"
+      },
+      "role_permission": {
+        "update": "Droit modifié"
+      },
+      "field_mask": {
+        "update": "Masque de champ modifié"
+      },
+      "invitation": {
+        "create": "Invitation envoyée",
+        "cancel": "Invitation annulée",
+        "accept": "Invitation acceptée"
+      },
+      "membership": {
+        "update": "Accès réactivé",
+        "cancel": "Accès désactivé"
+      },
+      "member_roles": {
+        "update": "Profils d'une personne modifiés"
+      },
+      "tenant": {
+        "create": "Entreprise créée",
+        "configure": "Entreprise configurée"
+      },
+      "other": "{action} · {entity}",
+      "event_theme": {
+        "update": "Couleurs et icônes des événements modifiées"
+      },
+      "email_theme": {
+        "update": "Couleurs des e-mails modifiées"
+      },
+      "appearance_defaults": {
+        "update": "Choix par défaut modifié"
+      }
+    },
+    "keys": {
+      "permission": "Droit",
+      "granted": "Accordé",
+      "masked": "Masqué",
+      "field": "Champ",
+      "entity": "Donnée",
+      "requested": "Demandée",
+      "role_id": "Profil",
+      "email": "E-mail",
+      "full_name": "Nom",
+      "is_active": "Actif",
+      "first_screen": "Première fenêtre",
+      "locale": "Langue"
+    },
+    "kv": "{key} : {value}",
+    "adminOnly": "réservé aux administrateurs",
+    "restricted": "accès réservé",
+    "withRole": "{who} ({role})",
+    "reasons": {
+      "password": "Mot de passe incorrect",
+      "code": "Code de vérification incorrect",
+      "recovery": "Code de secours incorrect",
+      "lockout": "{max} échecs : compte bloqué {minutes} min",
+      "lockoutPlain": "Trop d'échecs : compte bloqué"
+    }
+  },
+  "email": {
+    "hello": "Bonjour {name},",
+    "fallback": "Si le bouton ne marche pas, copiez ce lien dans votre navigateur :",
+    "ignore": "Vous n'êtes pas à l'origine de cette demande ? Ignorez cet e-mail : rien ne sera modifié.",
+    "footer": "Smart Collab · ERP modulaire · E-mail automatique, merci de ne pas répondre.",
+    "code": {
+      "subject": "Votre code Smart Collab : {code}",
+      "preheader": "Ce code est valable 15 minutes.",
+      "title": "Votre code de vérification",
+      "intro": "Saisissez ce code dans Smart Collab pour confirmer votre adresse e-mail.",
+      "validity": "Il est valable **15 minutes** et ne sert qu'une fois."
+    },
+    "reset": {
+      "subject": "Choisissez un nouveau mot de passe",
+      "preheader": "Ce lien est valable 1 heure.",
+      "title": "Mot de passe oublié",
+      "intro": "Vous avez demandé à changer le mot de passe de votre compte Smart Collab.",
+      "button": "Choisir un nouveau mot de passe",
+      "validity": "Ce lien est valable **1 heure** et ne sert qu'une fois. Votre mot de passe actuel reste valable tant que vous n'en avez pas choisi un autre."
+    },
+    "invite": {
+      "subject": "{inviter} vous invite sur Smart Collab",
+      "preheader": "{company} · {role}",
+      "title": "Vous êtes invité(e) à rejoindre {company}",
+      "intro": "**{inviter}** vous invite à rejoindre **{company}** sur Smart Collab, avec le profil **{role}**.",
+      "button": "Accepter l'invitation",
+      "validity": "Cette invitation est valable **7 jours** et ne sert qu'une fois."
+    },
+    "changed": {
+      "subject": "Votre mot de passe a été modifié",
+      "preheader": "Si ce n'était pas vous, protégez votre compte maintenant.",
+      "title": "Mot de passe modifié",
+      "intro": "Le mot de passe de votre compte Smart Collab vient d'être modifié.",
+      "button": "Ce n'était pas moi",
+      "validity": "Si vous êtes à l'origine de ce changement, vous n'avez rien à faire.",
+      "ignore": "Ce n'était pas vous ? Le bouton ci-dessus vous permet de demander tout de suite un lien pour choisir un nouveau mot de passe ; prévenez ensuite votre administrateur."
+    }
+  },
+  "loginShowcase": {
+    "modules": {
+      "dashboard": {
+        "name": "Tableau de bord",
+        "desc": "Chiffres clés de l'entreprise"
+      },
+      "sales": {
+        "name": "Ventes",
+        "desc": "Devis, factures, avoirs"
+      },
+      "pos": {
+        "name": "Caisse",
+        "desc": "Encaissement en boutique"
+      },
+      "stock": {
+        "name": "Stock",
+        "desc": "Produits et inventaires"
+      },
+      "purchases": {
+        "name": "Achats",
+        "desc": "Commandes et réceptions"
+      },
+      "partners": {
+        "name": "Tiers",
+        "desc": "Clients et fournisseurs"
+      },
+      "crm": {
+        "name": "CRM & Clients",
+        "desc": "Prospects et relation client"
+      },
+      "finance": {
+        "name": "Finance",
+        "desc": "Trésorerie et paiements"
+      },
+      "accounting": {
+        "name": "Comptabilité",
+        "desc": "Écritures SYSCOHADA"
+      },
+      "billing": {
+        "name": "Facturation",
+        "desc": "Factures et relances"
+      },
+      "reports": {
+        "name": "Rapports & BI",
+        "desc": "Tableaux et analyses"
+      },
+      "hr-employees": {
+        "name": "Employés",
+        "desc": "Fiches et départements"
+      },
+      "hr-attendance": {
+        "name": "Présence",
+        "desc": "Pointage et heures"
+      },
+      "hr-payroll": {
+        "name": "Paie",
+        "desc": "Bulletins et charges"
+      },
+      "timesheets": {
+        "name": "Feuilles de temps",
+        "desc": "Temps passé par tâche"
+      },
+      "project": {
+        "name": "Projets",
+        "desc": "Tâches et échéances"
+      },
+      "worksite": {
+        "name": "Chantiers",
+        "desc": "Suivi des chantiers"
+      },
+      "sites": {
+        "name": "Sites & Entrepôts",
+        "desc": "Boutiques et dépôts"
+      },
+      "transfers": {
+        "name": "Transferts",
+        "desc": "Entre sites et entrepôts"
+      },
+      "control": {
+        "name": "Centre de contrôle",
+        "desc": "Alertes et validations"
+      },
+      "studio": {
+        "name": "Studio",
+        "desc": "Écrans et champs sur mesure"
+      }
+    }
+  }
+}
