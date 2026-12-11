@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { authConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { demoPermissions, demoProfile } from "@/lib/apps/demo-store";
 
 /** Démonstration sans connexion : les choix par défaut sont gardés dans le navigateur (aucune base) */
 const DEMO_COOKIE = "sc-demo-defaults";
@@ -39,6 +40,9 @@ export async function saveCompanyDefault(rawKey: unknown, rawValue: unknown): Pr
   if (!parsed.success) return { ok: false };
   const { key, value } = parsed.data;
   if (!authConfigured) {
+    // Profil de démonstration (lot 2, étape 0) : même droit que la base (core.settings.manage)
+    const profile = await demoProfile();
+    if (profile && !demoPermissions(profile).includes("core.settings.manage")) return { ok: false };
     const store = await cookies();
     const current = await loadCompanyDefaults();
     const next: CompanyDefaults = { ...current };

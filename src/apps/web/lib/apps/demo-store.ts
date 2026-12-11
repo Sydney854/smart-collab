@@ -77,7 +77,8 @@ export async function demoInstalled(): Promise<string[]> {
 /** Applications retirées : « archivées » (données conservées), comme dans la base */
 async function demoArchived(): Promise<string[]> {
   const raw = (await cookies()).get(`${DEMO_APPS_COOKIE}-archivees`)?.value ?? "";
-  return raw.split(".").filter(Boolean);
+  const known = new Set(DEMO_APPS.map((a) => a.id));
+  return raw.split(".").filter((id) => known.has(id));
 }
 
 async function save(installed: string[], archived: string[]) {
