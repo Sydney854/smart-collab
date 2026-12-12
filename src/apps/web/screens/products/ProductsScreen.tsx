@@ -26,10 +26,9 @@ import {
   scopeToSite,
   sortProducts,
 } from "@smart-collab/ui/lib/products";
-import { PlusIcon, PrinterIcon, RotateCcwIcon, ScanBarcodeIcon } from "lucide-react";
+import { InfoIcon, PlusIcon, PrinterIcon, RotateCcwIcon, ScanBarcodeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useContext, useMemo, useState } from "react";
-import { PlannedScreen } from "../PlannedScreen";
 import { PresentationPicker } from "./PresentationPicker";
 import { ProductSheetA, ProductSheetD } from "./ProductSheets";
 
@@ -38,17 +37,17 @@ export const DEMO_TODAY = "2026-12-12";
 type View = "overview" | "catalog" | "product" | "create" | "labels";
 
 /**
- * Produits et stocks. En démonstration sans connexion : écran complet sur données fictives,
- * dans la présentation choisie par l'entreprise. Connecté : prévu au lot 2 (branchement aux vraies données).
+ * Produits et stocks : écran complet sur données fictives, dans la présentation choisie par l'entreprise.
+ * Connecté, la même démonstration s'affiche avec un bandeau « données fictives, rien n'est enregistré »
+ * en attendant le branchement aux vraies données (demande de la cheffe de projet, 12/12/2026).
+ * Rien n'est lu ni écrit dans la base : tout reste en mémoire dans le navigateur.
  */
 export function ProductsScreen() {
   const scope = useContext(StorageScopeContext);
-  const t = useTranslations("apps");
-  if (scope !== "demo") return <PlannedScreen name={t("stock")} lot={2} />;
-  return <ProductsDemo />;
+  return <ProductsDemo connected={scope !== "demo"} />;
 }
 
-function ProductsDemo() {
+function ProductsDemo({ connected }: { connected: boolean }) {
   const t = useTranslations("ui.products");
   const toast = useToast();
   const [presentation] = useCatalogPresentation();
@@ -172,6 +171,12 @@ function ProductsDemo() {
 
   return (
     <div className="flex flex-col gap-4" data-presentation={presentation} data-testid="products-screen">
+      {connected && (
+        <p role="note" data-testid="products-demo-banner" className="flex items-start gap-2 rounded-xl border border-amber/40 bg-amber-l px-3 py-2 text-sm text-amber">
+          <InfoIcon className="mt-0.5 size-4 shrink-0" />
+          {t("connectedDemo")}
+        </p>
+      )}
       <PresentationPicker />
       {nav}
 
@@ -242,7 +247,7 @@ function ProductsDemo() {
               {t("labels.printCount", { n: lines.reduce((a, l) => a + l.qty, 0) })}
             </Button>
           </div>
-          <LabelLayoutBar startCell={startCell} onStartCell={setStartCell} margins={margins} onMargins={setMargins} />
+          <LabelLayoutBar margins={margins} onMargins={setMargins} />
           <div className="grid gap-4 xl:grid-cols-[1fr_18rem]">
             <div className="flex flex-col gap-3 rounded-xl border bg-card p-3 shadow-card">
               <LabelEntryLine products={catalogue} onAdd={addLine} />
@@ -264,6 +269,7 @@ function ProductsDemo() {
             options={options}
             company={DEMO_COMPANY}
             startCell={startCell}
+            onStartCell={setStartCell}
             margins={margins}
             onDone={(message) => toast.success(message)}
           />

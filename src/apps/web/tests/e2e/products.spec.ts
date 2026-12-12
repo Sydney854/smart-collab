@@ -114,14 +114,24 @@ test("étiquettes : saisie au clavier, suppression par Suppr, fenêtre d'impress
   }
   await expect(queue.locator("[data-label-line]")).toHaveCount(0);
 
+  // Dates au bouton date Smart Collab, en jj/mm/aaaa (décision A2 du 12/12/2026) ; plus de champ de date du navigateur
+  await expect(screen(page).locator('input[type="date"]')).toHaveCount(0);
+  await expect(screen(page).getByRole("button", { name: "Date d'étiquetage : 12/12/2026" })).toBeVisible();
   await product.fill("Robe");
   await product.press("Enter");
   await page.keyboard.type("2");
-  await page.keyboard.press("Enter");
+  await entry.getByRole("button", { name: "Péremption : jj/mm/aaaa" }).click();
+  await page.getByRole("button", { name: /20 décembre 2026/ }).click();
+  await expect(entry.getByRole("button", { name: /^Péremption : 20\/12\/2026$/ })).toBeVisible();
+  await entry.getByLabel("Quantité").press("Enter");
+  await expect(queue.locator("[data-label-line]").first()).toContainText("20/12/2026");
+  // « 1re étiquette » n'est plus sur l'écran : dans la fenêtre d'impression, format A4 seulement (décision A3)
+  await expect(screen(page).getByRole("combobox", { name: /1ʳᵉ étiquette/ })).toHaveCount(0);
   await screen(page).getByRole("button", { name: /^Imprimer \(/ }).click();
   const win = page.getByTestId("print-window");
   await expect(win.locator("[data-label-tag]")).toHaveCount(2);
   await expect(win.getByRole("tab")).toHaveText(["Aperçu", "Imprimer", "Exporter"]);
+  await expect(win.getByRole("combobox", { name: /1ʳᵉ étiquette/ })).toBeVisible();
   await win.getByRole("tab", { name: "Imprimer" }).click();
   await win.getByRole("button", { name: "Lancer l'impression" }).click();
   await expect(page.getByText(/Envoyé à .* \(démonstration\)/)).toBeVisible();

@@ -704,7 +704,8 @@
             "pdf": "Imprimante PDF"
           }
         },
-        "mm": "mm"
+        "mm": "mm",
+        "marginsTitle": "Marges de la planche"
       },
       "overview": {
         "title": "Vue d'ensemble",
@@ -811,7 +812,10 @@
         "rule": "La présentation ne change que l'affichage : données, calculs, droits et filtres restent les mêmes. Vue d'ensemble, Création et Étiquettes sont identiques dans les deux.",
         "storage": "Pour l'instant, le choix est gardé dans ce navigateur ; il passera dans les réglages de l'entreprise.",
         "reset": "Revenir à la présentation par défaut de Smart Collab"
-      }
+      },
+      "datePlaceholder": "jj/mm/aaaa",
+      "clearDate": "Effacer la date",
+      "connectedDemo": "Démonstration : données fictives, rien n'est enregistré. Les vrais produits de votre entreprise s'afficheront ici une fois le branchement aux données terminé."
     }
   },
   "dashboard": {

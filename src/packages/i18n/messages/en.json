@@ -704,7 +704,8 @@
             "pdf": "PDF printer"
           }
         },
-        "mm": "mm"
+        "mm": "mm",
+        "marginsTitle": "Sheet margins"
       },
       "overview": {
         "title": "Overview",
@@ -811,7 +812,10 @@
         "rule": "The presentation only changes the display: data, calculations, rights and filters stay the same. Overview, Creation and Labels are identical in both.",
         "storage": "For now, the choice is kept in this browser; it will move to the company settings.",
         "reset": "Back to the Smart Collab default presentation"
-      }
+      },
+      "datePlaceholder": "mm/dd/yyyy",
+      "clearDate": "Clear the date",
+      "connectedDemo": "Demo: fictitious data, nothing is saved. Your company's real products will appear here once the data connection is finished."
     }
   },
   "dashboard": {

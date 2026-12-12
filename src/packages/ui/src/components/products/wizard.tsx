@@ -10,7 +10,7 @@ import { type Genre, GENRES, type Product, VAT_RATES, DEFAULT_VAT, marginOf, uni
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { money } from "./parts";
+import { DateField, money } from "./parts";
 
 /** En-tête d'assistant : étapes numérotées, chacune cliquable, coche sur les étapes passées */
 export function StepWizard({ steps, current, onStep, children, footer }: { steps: string[]; current: number; onStep: (i: number) => void; children: ReactNode; footer: ReactNode }) {
@@ -217,8 +217,8 @@ export function ProductCreateWizard({ products, sites, nextReference, onCreate, 
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
             {label(t("fields.promo"), false, <Input type="number" min={0} step={100} {...register("promo")} />)}
-            {label(t("fields.promoFrom"), false, <Input type="date" {...register("promoFrom")} />)}
-            {label(t("fields.promoTo"), false, <Input type="date" {...register("promoTo")} />)}
+            {label(t("fields.promoFrom"), false, <DateField value={v.promoFrom ?? ""} max={v.promoTo || undefined} label={t("fields.promoFrom")} className="w-full" onChange={(d) => setValue("promoFrom", d, { shouldTouch: true })} />)}
+            {label(t("fields.promoTo"), false, <DateField value={v.promoTo ?? ""} min={v.promoFrom || undefined} label={t("fields.promoTo")} className="w-full" onChange={(d) => setValue("promoTo", d, { shouldTouch: true })} />)}
           </div>
           <p className="text-xs text-muted-foreground">{t("calculated")}</p>
         </div>

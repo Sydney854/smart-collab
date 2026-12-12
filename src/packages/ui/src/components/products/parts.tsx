@@ -2,10 +2,14 @@
 
 import { CalendarDaysIcon, FootprintsIcon, GemIcon, LampIcon, MapPinIcon, NotebookPenIcon, ShirtIcon, ShoppingBagIcon, SparklesIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { formatMoney } from "../../format";
 import type { AbcClass, Product, Rotation } from "../../lib/products";
+import { useDateLocale, useFormatDate } from "../../lib/dates";
 import { DateButton } from "../PeriodBar";
+import { Button } from "../ui/button";
+import { Calendar } from "../ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
 /** Devise affichée dans la démonstration (maquette validée : FCFA) */
@@ -169,5 +173,74 @@ export function PeriodSiteBar({
       <span className="hidden flex-1 sm:block" />
       <SiteSelect sites={sites} value={site} onChange={onSite} label />
     </div>
+  );
+}
+
+/**
+ * Champ de date des formulaires (péremption, date d'étiquetage, promotion) : bouton date Smart Collab,
+ * jj/mm/aaaa en français (décision du 12/12/2026, A2). Valeur au format AAAA-MM-JJ, vide si aucune date.
+ */
+export function DateField({
+  value,
+  onChange,
+  label,
+  disabled,
+  min,
+  max,
+  className = "",
+}: {
+  value: string;
+  onChange: (iso: string) => void;
+  label: string;
+  disabled?: boolean;
+  min?: string;
+  max?: string;
+  className?: string;
+}) {
+  const t = useTranslations("ui.products");
+  const tp = useTranslations("ui.period");
+  const locale = useDateLocale();
+  const formatDate = useFormatDate();
+  const [open, setOpen] = useState(false);
+  const date = value ? fromIso(value) : undefined;
+  const text = date ? formatDate(date, "dd/MM/yyyy") : t("datePlaceholder");
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button type="button" variant="outline" disabled={disabled} aria-label={tp("dateLabel", { label, date: text })} className={`h-9 justify-start font-normal tabular-nums ${className}`}>
+          <CalendarDaysIcon />
+          <span className={date ? "" : "text-muted-foreground"}>{text}</span>
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0" align="start">
+        <Calendar
+          mode="single"
+          locale={locale}
+          selected={date}
+          defaultMonth={date}
+          disabled={(d) => Boolean((min && toIso(d) < min) || (max && toIso(d) > max))}
+          onSelect={(d) => {
+            onChange(d ? toIso(d) : "");
+            setOpen(false);
+          }}
+        />
+        {value && (
+          <div className="border-t p-1">
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="w-full"
+              onClick={() => {
+                onChange("");
+                setOpen(false);
+              }}
+            >
+              {t("clearDate")}
+            </Button>
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }

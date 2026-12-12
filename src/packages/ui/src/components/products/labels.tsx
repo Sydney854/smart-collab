@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "../ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
-import { money } from "./parts";
+import { DateField, money } from "./parts";
 
 export type LabelOptions = { showName: boolean; showPrice: boolean; priceKind: "shop" | "promo"; showDate: boolean; date: string; showCompany: boolean };
 export type LabelMargins = { top: number; left: number; right: number };
@@ -150,7 +150,7 @@ export function LabelEntryLine({ products, onAdd }: { products: Product[]; onAdd
       </label>
       <label className="flex flex-col gap-1 text-xs font-medium">
         {t("expiry")}
-        <Input type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} onKeyDown={onEnter} />
+        <DateField value={expiry} onChange={setExpiry} label={t("expiry")} className="w-full" />
       </label>
       <Button size="icon" onClick={add} aria-label={t("addLine")}>
         <PlusIcon />
@@ -258,15 +258,15 @@ export function LabelOptionsPanel({ options, onChange, hasPromo }: { options: La
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {check("showDate", t("options.date"))}
-        <Input type="date" className="h-8 w-[9.5rem]" value={options.date} disabled={!options.showDate} onChange={(e) => onChange({ ...options, date: e.target.value })} aria-label={t("options.date")} />
+        <DateField value={options.date} disabled={!options.showDate} onChange={(date) => onChange({ ...options, date })} label={t("options.date")} className="h-8" />
       </div>
       {check("showCompany", t("options.company"))}
     </div>
   );
 }
 
-/** Marquage (1ʳᵉ étiquette libre) et marges */
-export function LabelLayoutBar({ startCell, onStartCell, margins, onMargins }: { startCell: number; onStartCell: (n: number) => void; margins: LabelMargins; onMargins: (m: LabelMargins) => void }) {
+/** Marges de la planche (la 1ʳᵉ étiquette se choisit dans la fenêtre d'impression, format A4 : décision du 12/12/2026, A3) */
+export function LabelLayoutBar({ margins, onMargins }: { margins: LabelMargins; onMargins: (m: LabelMargins) => void }) {
   const t = useTranslations("ui.products.labels");
   const mm = (key: keyof LabelMargins) => (
     <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -276,24 +276,8 @@ export function LabelLayoutBar({ startCell, onStartCell, margins, onMargins }: {
     </label>
   );
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3 shadow-card">
-      <label className="flex items-center gap-1.5 text-sm font-medium">
-        {t("startCell")}
-        <Select value={String(startCell)} onValueChange={(v) => onStartCell(Number(v))}>
-          <SelectTrigger size="sm" className="w-20" aria-label={t("startCell")}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {Array.from({ length: LABEL_FORMATS.a4.perPage }, (_, i) => (
-              <SelectItem key={i} value={String(i)}>
-                {i + 1}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </label>
-      <span className="text-xs text-muted-foreground">{t("startCellHint", { n: startCell })}</span>
-      <span className="flex-1" />
+    <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border bg-card p-3 shadow-card">
+      <span className="mr-auto text-sm font-medium">{t("marginsTitle")}</span>
       {mm("top")}
       {mm("left")}
       {mm("right")}
@@ -321,6 +305,7 @@ export function LabelPrintWindow({
   options,
   company,
   startCell,
+  onStartCell,
   margins,
   onDone,
 }: {
@@ -331,6 +316,7 @@ export function LabelPrintWindow({
   options: LabelOptions;
   company: string;
   startCell: number;
+  onStartCell: (n: number) => void;
   margins: LabelMargins;
   onDone: (message: string) => void;
 }) {
@@ -432,6 +418,26 @@ export function LabelPrintWindow({
                 </SelectContent>
               </Select>
             </label>
+            {format === "a4" && (
+              <label className="flex flex-col gap-1 text-xs font-medium">
+                {t("startCell")}
+                <span className="flex items-center gap-2">
+                  <Select value={String(startCell)} onValueChange={(v) => { onStartCell(Number(v)); setPage(0); }}>
+                    <SelectTrigger size="sm" className="w-20" aria-label={t("startCell")}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: LABEL_FORMATS.a4.perPage }, (_, i) => (
+                        <SelectItem key={i} value={String(i)}>
+                          {i + 1}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <span className="font-normal text-muted-foreground">{t("startCellHint", { n: startCell })}</span>
+                </span>
+              </label>
+            )}
             <label className="flex flex-col gap-1 text-xs font-medium">
               {t("print.copies")}
               <Input type="number" min={1} max={20} className="h-8 w-20" value={copies} onChange={(e) => setCopies(Math.max(1, Number(e.target.value) || 1))} />
