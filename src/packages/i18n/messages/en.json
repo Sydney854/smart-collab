@@ -399,6 +399,413 @@
       "modeConfirm": "Switch without saving",
       "signOut": "A screen has unsaved changes. Sign out anyway? They will be lost.",
       "signOutConfirm": "Sign out without saving"
+    },
+    "products": {
+      "classLabel": "Class {abc}",
+      "rotation": {
+        "fast": "Fast",
+        "medium": "Medium",
+        "slow": "Slow"
+      },
+      "genre": {
+        "women": "Women",
+        "men": "Men",
+        "unisex": "Unisex",
+        "none": "No gender"
+      },
+      "site": "Site",
+      "allSites": "All sites",
+      "allSitesShort": "all sites",
+      "periodBar": "Period and site",
+      "period": "Period",
+      "year": "Year",
+      "shortcut": "Shortcut",
+      "shortcuts": {
+        "today": "Today",
+        "week": "This week",
+        "month": "This month",
+        "year": "Whole year",
+        "custom": "Chosen dates"
+      },
+      "from": "From",
+      "to": "to",
+      "openFiltered": "Open the filtered catalogue",
+      "matrix": {
+        "title": "Turnover × ABC class",
+        "description": "Click a cell to see its products.",
+        "pick": "Pick a cell to list its products.",
+        "cell": "Class {abc}, turnover {rotation}: {count} product(s)"
+      },
+      "filters": {
+        "view": "Saved view",
+        "search": "Search a code or a name…",
+        "family": "Family",
+        "allFamilies": "All families",
+        "subFamily": "Sub-family",
+        "allSubFamilies": "All sub-families",
+        "rotation": "Turnover",
+        "allRotations": "All turnover rates",
+        "deliveryNote": "Filter by delivery note"
+      },
+      "views": {
+        "all": "All products",
+        "A": "Class A",
+        "B": "Class B",
+        "C": "Class C",
+        "dormant": "Dormant products",
+        "consignment": "Consignment",
+        "outOfStock": "Out of stock",
+        "negativeMargin": "Negative margin"
+      },
+      "references": "{count, plural, one {# item} other {# items}}",
+      "drill": {
+        "banner": "Catalogue filtered from the overview",
+        "count": "{count, plural, one {# product} other {# products}}",
+        "clear": "Remove the filter"
+      },
+      "sort": {
+        "label": "Sort",
+        "name": "Name",
+        "code": "Code",
+        "stockDesc": "Stock, highest first",
+        "priceDesc": "Price, highest first",
+        "priceAsc": "Price, lowest first",
+        "revenueDesc": "Revenue"
+      },
+      "display": "Display",
+      "table": "Table",
+      "mosaic": "Mosaic",
+      "bubble": {
+        "prices": "Prices",
+        "margin": "Margin",
+        "stockBySite": "Stock by site",
+        "receivedSold": "Received / sold",
+        "variants": "Variants"
+      },
+      "purchasePrice": "Purchase price",
+      "salePrice": "Sale price",
+      "unitsShort": "{n} u.",
+      "unitsLong": "{n, plural, one {# unit} other {# units}}",
+      "total": "Total",
+      "empty": "No product matches these filters.",
+      "stockOf": "Stock {site}",
+      "columns": {
+        "code": "Code",
+        "product": "Product",
+        "category": "Category",
+        "qty": "Quantity",
+        "status": "Status",
+        "sale": "Sale price",
+        "purchase": "Purchase price",
+        "action": "Action",
+        "actionFor": "Open the sheet of {name}"
+      },
+      "pager": "Page {page} of {pages} · {count} products",
+      "previous": "Previous",
+      "next": "Next",
+      "history": {
+        "natures": "Movement type",
+        "nature": {
+          "all": "All",
+          "purchase": "Purchases (DN)",
+          "sale": "Sales",
+          "correction": "Corrections",
+          "transfer": "Transfers"
+        },
+        "date": "Date",
+        "natureCol": "Type",
+        "ref": "Reference",
+        "qty": "Quantity",
+        "empty": "No movement of this type in the period."
+      },
+      "received": "Received",
+      "sold": "Sold",
+      "available": "Available",
+      "alert": "Alert",
+      "outOfStock": "Out of stock",
+      "belowThreshold": "Below threshold",
+      "fields": {
+        "name": "Name",
+        "reference": "Reference",
+        "barcode": "Barcode",
+        "category": "Category",
+        "subCategory": "Sub-category",
+        "genre": "Gender",
+        "supply": "Supply mode",
+        "purchase": "Purchase price excl. VAT",
+        "sale": "Sale price incl. VAT",
+        "promo": "Promotional price",
+        "vat": "VAT",
+        "unitMargin": "Unit margin excl. VAT",
+        "marginRate": "Margin rate",
+        "coefficient": "Coefficient",
+        "supplier": "Supplier",
+        "leadTime": "Delivery time",
+        "minQty": "Minimum quantity",
+        "lastReceipt": "Last receipt"
+      },
+      "supply": {
+        "firm": "Firm purchase",
+        "consignment": "Consignment"
+      },
+      "variant": "Variant",
+      "size": "Size {v}",
+      "noVariants": "No variant for this product.",
+      "fictitious": "{name} (fictitious)",
+      "days": "{n} days",
+      "noDocuments": "No document for this product.",
+      "later": "Available once real data are connected",
+      "add": "Add",
+      "tabs": {
+        "identity": "Identity",
+        "prices": "Prices and margins",
+        "variants": "Variants",
+        "stock": "Stock by site",
+        "supplier": "Supplier and supply",
+        "history": "History",
+        "documents": "Documents"
+      },
+      "create": {
+        "title": "New product",
+        "steps": {
+          "scan": "Scan or take a photo",
+          "info": "Details",
+          "prices": "Price and margin",
+          "stock": "Stock and variants"
+        },
+        "errors": {
+          "name": "Enter the name.",
+          "category": "Choose a category.",
+          "supplier": "Choose a supplier.",
+          "sale": "Enter the sale price."
+        },
+        "choose": "Choose…",
+        "chooseCategoryFirst": "Choose the category first",
+        "fields": {
+          "name": "Name",
+          "reference": "Reference",
+          "barcode": "Barcode",
+          "category": "Category",
+          "subCategory": "Sub-category",
+          "genre": "Gender",
+          "supplier": "Supplier",
+          "supply": "Supply mode",
+          "unit": "Unit",
+          "vat": "VAT",
+          "receivedSite": "Receiving site",
+          "purchase": "Purchase price excl. VAT",
+          "sale": "Sale price incl. VAT",
+          "promo": "Promotional price",
+          "promoFrom": "Promotion from",
+          "promoTo": "to",
+          "threshold": "Alert threshold",
+          "received": "Quantity received",
+          "variants": "Variants"
+        },
+        "units": {
+          "piece": "Piece",
+          "pair": "Pair",
+          "lot": "Lot",
+          "kg": "Kilogram",
+          "liter": "Litre"
+        },
+        "cancel": "Cancel",
+        "back": "Back",
+        "continue": "Continue",
+        "createAndPrint": "Create and print labels",
+        "create": "Create the product",
+        "scanHint": "Scan the product barcode or take a photo: known fields fill in by themselves.",
+        "openCamera": "Open the camera",
+        "manual": "Enter by hand",
+        "exempt": "Exempt",
+        "marginHt": "Margin excl. VAT",
+        "rate": "Rate",
+        "coefficient": "Coefficient",
+        "calculated": "The margin rate and coefficient are calculated, not entered.",
+        "openingHint": "Creates the opening stock movement.",
+        "created": "“{name}” created (demo, nothing is saved)."
+      },
+      "labels": {
+        "title": "Barcode printing",
+        "reset": "Reset",
+        "printCount": "Print ({n})",
+        "optionsTitle": "Label options",
+        "lot": "Lot",
+        "expiry": "Expiry",
+        "product": "Product",
+        "productHint": "Code or name",
+        "code": "Code",
+        "price": "Price",
+        "qty": "Quantity",
+        "lotNumber": "Lot no.",
+        "addLine": "Add the line",
+        "emptyQueue": "No label yet. Enter a product then press Enter.",
+        "queue": "Labels to print",
+        "delete": "Delete",
+        "deleteHint": "Click a line (Ctrl + click for several) then Delete, or right-click → Delete.",
+        "options": {
+          "name": "Product name",
+          "price": "Price",
+          "priceKind": "Price shown",
+          "shop": "Shop sale price",
+          "promo": "Promotional price",
+          "noPromo": "no promotion",
+          "date": "Labelling date",
+          "company": "Company name"
+        },
+        "margins": {
+          "top": "Top",
+          "left": "Left",
+          "right": "Right"
+        },
+        "startCell": "1st label · Marking",
+        "startCellHint": "{n, plural, =0 {New sheet} one {# cell already used} other {# cells already used}}",
+        "print": {
+          "title": "Preview · Label sheet",
+          "description": "The preview only appears here.",
+          "preview": "Preview",
+          "print": "Print",
+          "export": "Export",
+          "zoom": "Zoom",
+          "fitWidth": "Width",
+          "fitPage": "Whole page",
+          "prevPage": "Previous page",
+          "nextPage": "Next page",
+          "pageOf": "Page {page} / {pages}",
+          "sent": "Sent to {printer} (demo).",
+          "launch": "Start printing",
+          "printer": "Printer",
+          "status": {
+            "ready": "Ready",
+            "paper": "Paper running low"
+          },
+          "format": "Format",
+          "a4": "A4 · 40 labels",
+          "roll": "Roll 50 × 30",
+          "copies": "Copies",
+          "exported": "{format} export ready (demo).",
+          "exports": {
+            "duplicate": "Duplicate",
+            "word": "Word",
+            "excel": "Excel",
+            "pdf": "PDF",
+            "html": "HTML",
+            "xml": "XML"
+          },
+          "pages": "Pages",
+          "count": "{n, plural, one {# label} other {# labels}}",
+          "start": "Starts at cell {n}",
+          "products": "{n, plural, one {# product} other {# products}}",
+          "pagesCount": "{n, plural, one {# page} other {# pages}}",
+          "close": "Close"
+        }
+      },
+      "overview": {
+        "title": "Overview",
+        "subtitle": "{products} products · {sites} sites",
+        "kpi": {
+          "revenue": "Revenue",
+          "revenueHint": "over the period",
+          "margin": "Margin",
+          "marginHint": "{rate} % of revenue excl. VAT",
+          "sold": "Products sold",
+          "soldHint": "out of {total}",
+          "classified": "Classified products",
+          "classifiedHint": "have a category",
+          "classA": "Class A",
+          "classAHint": "80 % of revenue",
+          "units": "Units sold",
+          "unitsHint": "over the period"
+        },
+        "health": {
+          "title": "Stock health",
+          "description": "Score out of 100 and actions to take.",
+          "outOfStock": "{n} out of stock",
+          "low": "{n} below threshold",
+          "dormant": "{n} dormant",
+          "cards": {
+            "outOfStock": "Out of stock",
+            "order": "Order",
+            "low": "Below threshold",
+            "prepare": "Prepare the order",
+            "dormant": "Dormant",
+            "promo": "Create a promotion",
+            "counts": "Overdue counts",
+            "inventory": "Start the stock count"
+          }
+        },
+        "best": {
+          "title": "Best sellers",
+          "week": "This week",
+          "month": "This month",
+          "units": "{n} sold"
+        },
+        "analyses": "Analyses",
+        "distribution": {
+          "title": "Stock breakdown",
+          "description": "Stock value at purchase price: {value}",
+          "axis": "Break down by"
+        },
+        "rotation": {
+          "title": "Stock turnover",
+          "description": "Fast ≥ 60 % sold, Medium 30 to 60 %, Slow < 30 %.",
+          "slowest": "Slowest turnover",
+          "seeAll": "See the {n} slow-moving products"
+        },
+        "products": "products",
+        "revenue": "Revenue",
+        "marginHt": "Margin excl. VAT",
+        "rate": "Rate",
+        "profit": {
+          "byFamily": "Profitability by category",
+          "bySupplier": "Profitability by supplier",
+          "hint": "Click a row to open the filtered catalogue."
+        },
+        "openInCatalog": "Open in the catalogue"
+      },
+      "nav": {
+        "overview": "Overview",
+        "catalog": "Products",
+        "labels": "Labels"
+      },
+      "catalogTitleA": "Products",
+      "catalogTitleD": "Catalogue",
+      "scan": "Scan",
+      "scanDemo": "The scanner will open once connected (demo).",
+      "newShort": "Product",
+      "newProduct": "New product",
+      "breadcrumb": "Breadcrumb",
+      "back": "Back",
+      "demoOnly": "Demo: this action will be available once real data are connected.",
+      "archive": "Archive",
+      "edit": "Edit",
+      "status": "Status",
+      "class": "Class",
+      "totalStock": "Total stock",
+      "quick": {
+        "adjust": "Adjust",
+        "transfer": "Transfer",
+        "order": "Order",
+        "label": "Label"
+      },
+      "thresholdInfo": "Alert threshold: {n} per site.",
+      "allInfo": "All the information ({n} sections)",
+      "presentation": {
+        "label": "Catalogue presentation",
+        "demoLabel": "Presentation",
+        "demoHint": "Demo: the same setting as Settings → Personalisation.",
+        "dreamserp": {
+          "name": "A · DreamsERP",
+          "hint": "Table or mosaic, sheet on its own page"
+        },
+        "terrain": {
+          "name": "D · Visual and field",
+          "hint": "Mosaic, sheet with quick buttons"
+        },
+        "rule": "The presentation only changes the display: data, calculations, rights and filters stay the same. Overview, Creation and Labels are identical in both.",
+        "storage": "For now, the choice is kept in this browser; it will move to the company settings.",
+        "reset": "Back to the Smart Collab default presentation"
+      }
     }
   },
   "dashboard": {
@@ -672,7 +1079,8 @@
         "period": "Period",
         "wizard": "Wizard",
         "email": "Emails",
-        "loginPage": "Sign-in page"
+        "loginPage": "Sign-in page",
+        "catalog": "Catalogue presentation"
       },
       "hints": {
         "icons": "Module tiles: menu mosaic, App Store and wizard.",
@@ -685,7 +1093,8 @@
         "period": "At the top of the Dashboard.",
         "wizard": "The module choice offered to new users.",
         "email": "Emails Smart Collab sends to your team.",
-        "loginPage": "Your company's sign-in screen: only the left panel changes."
+        "loginPage": "Your company's sign-in screen: only the left panel changes.",
+        "catalog": "How Products and stock is displayed for the whole company."
       },
       "weekHint": "The first column of the period calendar.",
       "weekLetters": "M,T,W,T,F,S,S",
@@ -693,7 +1102,9 @@
       "default": "Default",
       "deviceOnly": "Saved on this device for now: the company-wide setting will come with the other company settings.",
       "loginPanel": "Left panel",
-      "loginPanelHint": "Shown on devices where someone from your company has already signed in."
+      "loginPanelHint": "Shown on devices where someone from your company has already signed in.",
+      "catalogTitle": "Products and stock presentation",
+      "catalogHint": "Two presentations to choose from; only the display changes."
     },
     "text": {
       "locale": "en-GB",

@@ -24,6 +24,7 @@ import { AppStoreScreen } from "./AppStoreScreen";
 import { ComponentsScreen } from "./ComponentsScreen";
 import { DashboardScreen } from "./DashboardScreen";
 import { PlannedScreen } from "./PlannedScreen";
+import { ProductsScreen } from "./products/ProductsScreen";
 import { SettingsScreen } from "./SettingsScreen";
 import { requestSettingsPage } from "./settings/SettingsNav";
 import { SetupWizardScreen } from "./SetupWizardScreen";
@@ -58,7 +59,7 @@ export function useScreens(): ScreenDef[] {
     const list: GatedScreen[] = [
       { key: "dashboard", label: t("dashboard"), description: d("dashboard"), icon: <LayoutDashboardIcon />, moduleIcon: "dashboard", render: () => <DashboardScreen /> },
       { key: "sales", label: t("sales"), description: d("sales"), icon: <ReceiptIcon />, moduleIcon: "sales", render: planned("sales"), app: "sales" },
-      { key: "stock", label: t("stock"), description: d("stock"), icon: <BoxesIcon />, moduleIcon: "stock", render: planned("stock"), app: "inventory" },
+      { key: "stock", label: t("stock"), description: d("stock"), icon: <BoxesIcon />, moduleIcon: "stock", render: () => <ProductsScreen />, app: "inventory" },
       { key: "purchases", label: t("purchases"), description: d("purchases"), icon: <TruckIcon />, moduleIcon: "purchases", render: planned("purchases"), app: "purchase" },
       { key: "pos", label: t("pos"), description: d("pos"), icon: <StoreIcon />, moduleIcon: "pos", render: planned("pos"), app: "pos" },
       { key: "finance", label: t("finance"), description: d("finance"), icon: <WalletIcon />, moduleIcon: "finance", render: planned("finance"), app: "finance" },
