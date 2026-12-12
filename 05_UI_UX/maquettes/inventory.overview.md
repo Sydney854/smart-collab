@@ -1,6 +1,6 @@
 # inventory.overview — Produits & Stocks — vue d'ensemble
 
-**Statut : proposée**
+**Statut : remplacée** par produits.overview (décision du 12/12/2026 : 2 présentations au choix de l'entreprise). Cette fiche est gardée pour l'historique ; elle ne fait plus foi.
 
 | | |
 |---|---|

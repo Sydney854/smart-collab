@@ -27,11 +27,19 @@ Source : les 130 captures de `03_SOURCES_REFERENCE/prototype/CAPTURES.md` (chaqu
 | `core` | [settings-appearance](core.settings-appearance.md) | Paramètres — Apparence | 1 | 1 (DreamsERP) + maquette M-22 | proposée |
 | `core` | [settings-security](core.settings-security.md) | Paramètres — Sécurité | 1 | 1 (DreamsERP) | proposée |
 | `core` | [profile](core.profile.md) | Mon profil | 1 | 3 (DreamsERP) | proposée |
-| `inventory` | [overview](inventory.overview.md) | Produits & Stocks — vue d'ensemble | 2 | 1 | proposée |
-| `inventory` | [catalog](inventory.catalog.md) | Catalogue produits — liste | 2 | 3 | proposée |
-| `inventory` | [product](inventory.product.md) | Fiche produit (7 onglets) et fenêtre flottante | 2 | 8 | proposée |
-| `inventory` | [product-create](inventory.product-create.md) | Création d'un produit | 2 | 1 | proposée |
-| `inventory` | [labels](inventory.labels.md) | Étiquettes produits | 2 | 1 | proposée |
+| `inventory` | [overview](produits.overview.md) | Vue d'ensemble | 2 | maquette validée v5 | validée le 12/12/2026 |
+| `inventory` | [catalog-a](produits.catalog-a.md) | Catalogue — présentation A · DreamsERP | 2 | maquette validée v5 | validée le 12/12/2026 |
+| `inventory` | [catalog-d](produits.catalog-d.md) | Catalogue — présentation D · Visuel et terrain | 2 | maquette validée v5 | validée le 12/12/2026 |
+| `inventory` | [product-a](produits.product-a.md) | Fiche produit — présentation A · DreamsERP | 2 | maquette validée v5 | validée le 12/12/2026 |
+| `inventory` | [product-d](produits.product-d.md) | Fiche produit — présentation D · Visuel et terrain | 2 | maquette validée v5 | validée le 12/12/2026 |
+| `inventory` | [create](produits.create.md) | Création d'un produit (assistant) | 2 | maquette validée v5 | validée le 12/12/2026 |
+| `inventory` | [labels](produits.labels.md) | Étiquettes | 2 | maquette validée v5 | validée le 12/12/2026 |
+| `inventory` | [print-window](produits.print-window.md) | Fenêtre d'impression des étiquettes | 2 | maquette validée v5 | validée le 12/12/2026 |
+| `inventory` | [overview](inventory.overview.md) | Produits & Stocks — vue d'ensemble | 2 | 1 | remplacée (12/12/2026) |
+| `inventory` | [catalog](inventory.catalog.md) | Catalogue produits — liste | 2 | 3 | remplacée (12/12/2026) |
+| `inventory` | [product](inventory.product.md) | Fiche produit (7 onglets) et fenêtre flottante | 2 | 8 | remplacée (12/12/2026) |
+| `inventory` | [product-create](inventory.product-create.md) | Création d'un produit | 2 | 1 | remplacée (12/12/2026) |
+| `inventory` | [labels](inventory.labels.md) | Étiquettes produits | 2 | 1 | remplacée (12/12/2026) |
 | `pos` | [cart](pos.cart.md) | Caisse — saisie de la vente (panier) | 3 | 2 | proposée |
 | `pos` | [held-sales](pos.held-sales.md) | Caisse — ventes en attente | 3 | 1 | proposée |
 | `pos` | [sales-list](pos.sales-list.md) | Caisse — liste des ventes et ticket | 3 | 4 | proposée |

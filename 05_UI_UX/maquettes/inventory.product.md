@@ -1,6 +1,6 @@
 # inventory.product — Fiche produit (7 onglets) et fenêtre flottante
 
-**Statut : proposée**
+**Statut : remplacée** par produits.product-a et produits.product-d (décision du 12/12/2026 : 2 présentations au choix de l'entreprise). Cette fiche est gardée pour l'historique ; elle ne fait plus foi.
 
 | | |
 |---|---|

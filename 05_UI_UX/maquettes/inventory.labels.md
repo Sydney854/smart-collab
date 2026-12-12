@@ -1,6 +1,6 @@
 # inventory.labels — Étiquettes produits
 
-**Statut : proposée**
+**Statut : remplacée** par produits.labels (décision du 12/12/2026 : 2 présentations au choix de l'entreprise). Cette fiche est gardée pour l'historique ; elle ne fait plus foi.
 
 | | |
 |---|---|
