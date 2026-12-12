@@ -157,3 +157,27 @@ test("Personnalisation : choix de la présentation et retour au défaut", async 
   await setting.getByRole("button", { name: "Revenir à la présentation par défaut de Smart Collab" }).click();
   await expect(setting.locator("[data-presentation=dreamserp]")).toHaveAttribute("aria-checked", "true");
 });
+
+test("anglais, thème sombre : aucun débordement, aucun texte français, aucune erreur dans la console (contrôle qualité du 12/12/2026)", async ({ page, context }) => {
+  await context.addCookies(
+    [["NEXT_LOCALE", "en"], ["sc-theme", "dark"]].map(([name, value]) => ({ name, value, url: URL })),
+  );
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await openStock(page);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const check = async () => {
+    const [scroll, width] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+    expect(scroll).toBeLessThanOrEqual(width);
+    await expect(screen(page)).not.toContainText(/Vue d'ensemble|Étiquettes|Produits|tous les sites/);
+  };
+  await check();
+  await tab(page, "Products").click();
+  await check();
+  await page.locator("[data-product]").first().click();
+  await check();
+  await tab(page, "Labels").click();
+  await check();
+  expect(errors).toEqual([]);
+});
