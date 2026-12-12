@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useContext, useSyncExternalStore } from "react";
+import { StorageScopeContext } from "../components/SearchDialog";
 import { CATALOG_PRESENTATION_KEY, type CatalogPresentation, DEFAULT_CATALOG_PRESENTATION, parseCatalogPresentation } from "../lib/products";
 
 /**
@@ -10,9 +11,11 @@ import { CATALOG_PRESENTATION_KEY, type CatalogPresentation, DEFAULT_CATALOG_PRE
  */
 const EVENT = "sc-catalog-presentation";
 
-function read(): CatalogPresentation {
+/** Une clé par compte (démonstration ou entreprise) : le choix d'un compte ne s'applique pas au suivant */
+const keyOf = (scope: string) => `${CATALOG_PRESENTATION_KEY}:${scope}`;
+function read(key: string): CatalogPresentation {
   try {
-    return parseCatalogPresentation(window.localStorage.getItem(CATALOG_PRESENTATION_KEY));
+    return parseCatalogPresentation(window.localStorage.getItem(key));
   } catch {
     return DEFAULT_CATALOG_PRESENTATION;
   }
@@ -27,16 +30,17 @@ function subscribe(callback: () => void) {
 }
 
 export function useCatalogPresentation(): [CatalogPresentation, (p: CatalogPresentation) => void, () => void] {
-  const value = useSyncExternalStore(subscribe, read, () => DEFAULT_CATALOG_PRESENTATION);
+  const key = keyOf(useContext(StorageScopeContext));
+  const value = useSyncExternalStore(subscribe, () => read(key), () => DEFAULT_CATALOG_PRESENTATION);
   const set = useCallback((p: CatalogPresentation) => {
     try {
-      if (p === DEFAULT_CATALOG_PRESENTATION) window.localStorage.removeItem(CATALOG_PRESENTATION_KEY);
-      else window.localStorage.setItem(CATALOG_PRESENTATION_KEY, parseCatalogPresentation(p));
+      if (p === DEFAULT_CATALOG_PRESENTATION) window.localStorage.removeItem(key);
+      else window.localStorage.setItem(key, parseCatalogPresentation(p));
     } catch {
       /* navigateur sans stockage : le choix vaut pour la page ouverte seulement */
     }
     window.dispatchEvent(new Event(EVENT));
-  }, []);
+  }, [key]);
   const reset = useCallback(() => set(DEFAULT_CATALOG_PRESENTATION), [set]);
   return [value, set, reset];
 }

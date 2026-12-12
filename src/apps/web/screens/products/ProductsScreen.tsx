@@ -21,6 +21,7 @@ import {
   demoDeliveryNotes,
   demoProducts,
   filterProducts,
+  labelPrice,
   rotationOf,
   scopeToSite,
   sortProducts,
@@ -65,13 +66,14 @@ function ProductsDemo() {
   // Étiquettes
   const [lines, setLines] = useState<LabelLine[]>([]);
   const [uid, setUid] = useState(1);
-  const [options, setOptions] = useState<LabelOptions>({ showName: true, showPrice: true, priceKind: "shop", showDate: false, date: DEMO_TODAY, showCompany: true });
+  const [options, setOptions] = useState<LabelOptions>({ showName: true, showPrice: true, priceKind: "shop", showDate: true, date: DEMO_TODAY, showCompany: true });
   const [startCell, setStartCell] = useState(0);
   const [margins, setMargins] = useState<LabelMargins>({ top: 10, left: 5, right: 5 });
   const [printOpen, setPrintOpen] = useState(false);
 
   const scoped = useMemo(() => scopeToSite(catalogue, site), [catalogue, site]);
-  const list = useMemo(() => sortProducts(filterProducts(catalogue, filters, notes), sort, site), [catalogue, filters, notes, sort, site]);
+  // Même ensemble que la vue d'ensemble : un site choisi s'applique au stock, à la rotation et au classement ABC
+  const list = useMemo(() => sortProducts(filterProducts(scoped, filters, notes), sort, site), [scoped, filters, notes, sort, site]);
   const product = catalogue.find((p) => p.id === current) ?? null;
 
   const open = useCallback((p: Product) => {
@@ -197,7 +199,7 @@ function ProductsDemo() {
               }}
             />
           )}
-          <CatalogFilterBar products={catalogue} filters={filters} onChange={setFilters} count={list.length} deliveryNotes={notes} />
+          <CatalogFilterBar products={scoped} filters={filters} onChange={setFilters} count={list.length} deliveryNotes={notes} />
           {terrain ? (
             <>
               <CatalogToolbar sort={sort} onSort={setSort} />
@@ -244,7 +246,10 @@ function ProductsDemo() {
           <div className="grid gap-4 xl:grid-cols-[1fr_18rem]">
             <div className="flex flex-col gap-3 rounded-xl border bg-card p-3 shadow-card">
               <LabelEntryLine products={catalogue} onAdd={addLine} />
-              <LabelQueue lines={lines} onRemove={(uids) => setLines((xs) => xs.filter((l) => !uids.includes(l.uid)))} />
+              <LabelQueue
+                lines={lines}
+                priceOf={(l) => labelPrice(l, catalogue.find((p) => p.id === l.productId)?.promo ?? 0, options.priceKind).price}
+                onRemove={(uids) => setLines((xs) => xs.filter((l) => !uids.includes(l.uid)))} />
             </div>
             <div className="rounded-xl border bg-card p-3 shadow-card">
               <h3 className="mb-2 text-sm font-semibold">{t("labels.optionsTitle")}</h3>

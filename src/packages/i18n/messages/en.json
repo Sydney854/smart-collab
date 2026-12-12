@@ -697,8 +697,14 @@
           "start": "Starts at cell {n}",
           "products": "{n, plural, one {# product} other {# products}}",
           "pagesCount": "{n, plural, one {# page} other {# pages}}",
-          "close": "Close"
-        }
+          "printers": {
+            "counter": "Till label printer 1",
+            "office": "Office laser",
+            "storeroom": "Storeroom label printer",
+            "pdf": "PDF printer"
+          }
+        },
+        "mm": "mm"
       },
       "overview": {
         "title": "Overview",
@@ -748,7 +754,7 @@
         },
         "rotation": {
           "title": "Stock turnover",
-          "description": "Fast ≥ 60 % sold, Medium 30 to 60 %, Slow < 30 %.",
+          "description": "Fast ≥ 60 % sold, Medium 30 to 60 %, Slow < 30 % (adjustable thresholds).",
           "slowest": "Slowest turnover",
           "seeAll": "See the {n} slow-moving products"
         },

@@ -1,9 +1,9 @@
 "use client";
 
-import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, PlusIcon, PrinterIcon, Trash2Icon, XIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, PlusIcon, PrinterIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type KeyboardEvent, useMemo, useRef, useState } from "react";
-import { type LabelFormat, type LabelLine, LABEL_FORMATS, type Product, expandLabels, labelPages, toggleSelection } from "../../lib/products";
+import { type LabelFormat, type LabelLine, LABEL_FORMATS, type Product, expandLabels, labelPages, labelPrice, toggleSelection } from "../../lib/products";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "../ui/context-menu";
@@ -19,8 +19,7 @@ export type LabelMargins = { top: number; left: number; right: number };
 /** Une étiquette au format DreamsERP : entreprise, nom, code-barres, code · lot, péremption, date, prix */
 export function LabelTag({ line, product, options, company }: { line: LabelLine; product?: Product; options: LabelOptions; company: string }) {
   const t = useTranslations("ui.products.labels");
-  const promo = options.priceKind === "promo" && product?.promo ? product.promo : 0;
-  const shown = promo || line.price;
+  const { price: shown, struck } = labelPrice(line, product?.promo ?? 0, options.priceKind);
   // Bâtons du code-barres dérivés du code (démonstration : pas un vrai EAN)
   const bars = useMemo(() => [...line.code].flatMap((c) => [(c.charCodeAt(0) % 3) + 1, 1, (c.charCodeAt(0) % 2) + 1, 2]), [line.code]);
   return (
@@ -40,7 +39,7 @@ export function LabelTag({ line, product, options, company }: { line: LabelLine;
       {options.showDate && <span className="text-[7px]">{options.date.split("-").reverse().join("/")}</span>}
       {options.showPrice && (
         <span className="text-[10px] font-bold tabular-nums">
-          {promo ? <s className="mr-1 font-normal opacity-60">{money(line.price)}</s> : null}
+          {struck ? <s className="mr-1 font-normal opacity-60">{money(struck)}</s> : null}
           {money(shown)}
         </span>
       )}
@@ -77,7 +76,8 @@ export function LabelEntryLine({ products, onAdd }: { products: Product[]; onAdd
   function add() {
     if (!picked) return productRef.current?.focus();
     const n = Math.max(1, Math.round(Number(qty) || 1));
-    onAdd({ productId: picked.id, code: picked.code, name: picked.name, price: Math.max(0, Math.round(Number(price) || picked.sale)), qty: n, lot: lot.trim(), expiry });
+    const typed = Math.max(0, Math.round(Number(price) || picked.sale));
+    onAdd({ productId: picked.id, code: picked.code, name: picked.name, price: typed, customPrice: typed !== picked.sale, qty: n, lot: lot.trim(), expiry });
     setPicked(null);
     setQuery("");
     setPrice("");
@@ -163,7 +163,7 @@ export function LabelEntryLine({ products, onAdd }: { products: Product[]; onAdd
  * File d'impression : sélection d'une ligne au clic (Ctrl + clic pour plusieurs), suppression par la touche
  * Suppr ou par le clic droit → Supprimer. Pas de bouton corbeille.
  */
-export function LabelQueue({ lines, onRemove }: { lines: LabelLine[]; onRemove: (uids: number[]) => void }) {
+export function LabelQueue({ lines, onRemove, priceOf }: { lines: LabelLine[]; onRemove: (uids: number[]) => void; priceOf: (l: LabelLine) => number }) {
   const t = useTranslations("ui.products.labels");
   const [selected, setSelected] = useState<number[]>([]);
   const remove = (uids: number[]) => {
@@ -191,9 +191,9 @@ export function LabelQueue({ lines, onRemove }: { lines: LabelLine[]; onRemove: 
             }}
             className="overflow-x-auto rounded-lg border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            <div className="grid min-w-[36rem] grid-cols-[6rem_1fr_7rem_4rem_6rem_7rem] gap-2 border-b bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground">
-              <span>{t("code")}</span>
+            <div className="grid min-w-[36rem] grid-cols-[1fr_6rem_7rem_4rem_6rem_7rem] gap-2 border-b bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground">
               <span>{t("product")}</span>
+              <span>{t("code")}</span>
               <span className="text-right">{t("price")}</span>
               <span className="text-right">{t("qty")}</span>
               <span>{t("lotNumber")}</span>
@@ -207,11 +207,11 @@ export function LabelQueue({ lines, onRemove }: { lines: LabelLine[]; onRemove: 
                 data-label-line={l.code}
                 onClick={(e) => setSelected((s) => toggleSelection(s, l.uid, e.ctrlKey || e.metaKey))}
                 onContextMenu={() => !selected.includes(l.uid) && setSelected([l.uid])}
-                className="grid min-w-[36rem] cursor-pointer grid-cols-[6rem_1fr_7rem_4rem_6rem_7rem] gap-2 border-b px-3 py-2 text-sm last:border-b-0 hover:bg-muted/50 aria-selected:bg-selection aria-selected:text-selection-foreground"
+                className="grid min-w-[36rem] cursor-pointer grid-cols-[1fr_6rem_7rem_4rem_6rem_7rem] gap-2 border-b px-3 py-2 text-sm last:border-b-0 hover:bg-muted/50 aria-selected:bg-selection aria-selected:text-selection-foreground"
               >
-                <span className="tabular-nums">{l.code}</span>
                 <span className="truncate">{l.name}</span>
-                <span className="text-right tabular-nums">{money(l.price)}</span>
+                <span className="tabular-nums">{l.code}</span>
+                <span className="text-right tabular-nums">{money(priceOf(l))}</span>
                 <span className="text-right tabular-nums">{l.qty}</span>
                 <span>{l.lot || "—"}</span>
                 <span className="tabular-nums">{l.expiry ? l.expiry.split("-").reverse().join("/") : "—"}</span>
@@ -272,7 +272,7 @@ export function LabelLayoutBar({ startCell, onStartCell, margins, onMargins }: {
     <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
       {t(`margins.${key}`)}
       <Input type="number" min={0} max={30} className="h-8 w-16" value={margins[key]} onChange={(e) => onMargins({ ...margins, [key]: Math.max(0, Number(e.target.value) || 0) })} />
-      mm
+      {t("mm")}
     </label>
   );
   return (
@@ -302,10 +302,10 @@ export function LabelLayoutBar({ startCell, onStartCell, margins, onMargins }: {
 }
 
 export const DEMO_PRINTERS = [
-  { id: "zebra", name: "Étiqueteuse caisse 1", status: "ready" },
-  { id: "laser", name: "Laser bureau", status: "ready" },
-  { id: "roll", name: "Étiqueteuse réserve", status: "paper" },
-  { id: "pdf", name: "Imprimante PDF", status: "ready" },
+  { id: "counter", status: "ready" },
+  { id: "office", status: "ready" },
+  { id: "storeroom", status: "paper" },
+  { id: "pdf", status: "ready" },
 ] as const;
 const EXPORTS = ["duplicate", "word", "excel", "pdf", "html", "xml"] as const;
 
@@ -335,7 +335,7 @@ export function LabelPrintWindow({
   onDone: (message: string) => void;
 }) {
   const t = useTranslations("ui.products.labels");
-  const [tab, setTab] = useState("preview");
+  const [tab, setTab] = useState("print");
   const [zoom, setZoom] = useState<"100" | "width" | "page">("width");
   const [format, setFormat] = useState<LabelFormat>("a4");
   const [printer, setPrinter] = useState<string>(DEMO_PRINTERS[0].id);
@@ -346,6 +346,7 @@ export function LabelPrintWindow({
   const current = Math.min(page, pages.length - 1);
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const printerInfo = DEMO_PRINTERS.find((p) => p.id === printer) ?? DEMO_PRINTERS[0];
+  const printerName = (id: string) => t(`print.printers.${id}`);
   const cols = LABEL_FORMATS[format].columns;
   const sheetWidth = zoom === "100" ? "w-[595px]" : zoom === "page" ? "w-[300px]" : "w-full max-w-[640px]";
   const sheet = (cells: (LabelLine | null)[], small = false) => (
@@ -399,7 +400,7 @@ export function LabelPrintWindow({
             </Button>
           </TabsContent>
           <TabsContent value="print" className="flex flex-wrap items-end gap-3">
-            <Button onClick={() => onDone(t("print.sent", { printer: printerInfo.name }))} disabled={!labels.length}>
+            <Button onClick={() => onDone(t("print.sent", { printer: printerName(printerInfo.id) }))} disabled={!labels.length}>
               <PrinterIcon />
               {t("print.launch")}
             </Button>
@@ -412,7 +413,7 @@ export function LabelPrintWindow({
                 <SelectContent>
                   {DEMO_PRINTERS.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      {p.name} · {t(`print.status.${p.status}`)}
+                      {printerName(p.id)} · {t(`print.status.${p.status}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -462,15 +463,10 @@ export function LabelPrintWindow({
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 border-t pt-2 text-xs text-muted-foreground" data-testid="print-status">
           <span>{t("print.count", { n: labels.length * copies })}</span>
-          <span>{t("print.start", { n: startCell + 1 })}</span>
+          {format === "a4" && <span>{t("print.start", { n: startCell + 1 })}</span>}
           <span>{t("print.products", { n: lines.length })}</span>
           <span>{t("print.pagesCount", { n: pages.length })}</span>
-          <span>{printerInfo.name}</span>
-          <span className="flex-1" />
-          <Button size="sm" variant="ghost" onClick={() => onOpenChange(false)}>
-            <XIcon />
-            {t("print.close")}
-          </Button>
+          <span>{printerName(printerInfo.id)}</span>
         </div>
       </DialogContent>
     </Dialog>

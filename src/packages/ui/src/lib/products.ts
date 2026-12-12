@@ -385,7 +385,15 @@ export function abcRotationMatrix(products: Product[]): Record<AbcClass, Record<
 /* Étiquettes                                                          */
 /* ------------------------------------------------------------------ */
 
-export type LabelLine = { uid: number; productId: number; code: string; name: string; price: number; qty: number; lot: string; expiry: string };
+/** `customPrice` : prix saisi sur la ligne, qui passe avant le prix du catalogue (boutique ou promotion) */
+export type LabelLine = { uid: number; productId: number; code: string; name: string; price: number; customPrice?: boolean; qty: number; lot: string; expiry: string };
+
+/** Prix imprimé : le prix saisi sur la ligne, sinon le prix promotionnel (si choisi et existant), sinon le prix boutique */
+export function labelPrice(line: LabelLine, promo: number, kind: "shop" | "promo"): { price: number; struck: number } {
+  if (line.customPrice) return { price: line.price, struck: 0 };
+  if (kind === "promo" && promo > 0) return { price: promo, struck: line.price };
+  return { price: line.price, struck: 0 };
+}
 export const LABEL_FORMATS = { a4: { perPage: 40, columns: 4 }, roll: { perPage: 1, columns: 1 } } as const;
 export type LabelFormat = keyof typeof LABEL_FORMATS;
 

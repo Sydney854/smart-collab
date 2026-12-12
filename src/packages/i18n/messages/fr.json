@@ -697,8 +697,14 @@
           "start": "Départ case {n}",
           "products": "{n, plural, one {# produit} other {# produits}}",
           "pagesCount": "{n, plural, one {# page} other {# pages}}",
-          "close": "Fermer"
-        }
+          "printers": {
+            "counter": "Étiqueteuse caisse 1",
+            "office": "Laser bureau",
+            "storeroom": "Étiqueteuse réserve",
+            "pdf": "Imprimante PDF"
+          }
+        },
+        "mm": "mm"
       },
       "overview": {
         "title": "Vue d'ensemble",
@@ -748,7 +754,7 @@
         },
         "rotation": {
           "title": "Rotation du stock",
-          "description": "Rapide ≥ 60 % vendu, Moyenne de 30 à 60 %, Faible < 30 %.",
+          "description": "Rapide ≥ 60 % vendu, Moyenne de 30 à 60 %, Faible < 30 % (seuils réglables).",
           "slowest": "Rotation la plus faible",
           "seeAll": "Voir les {n} produits à rotation faible"
         },

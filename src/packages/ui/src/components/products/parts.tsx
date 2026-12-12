@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { formatMoney } from "../../format";
 import type { AbcClass, Product, Rotation } from "../../lib/products";
-import { Input } from "../ui/input";
+import { DateButton } from "../PeriodBar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
 /** Devise affichée dans la démonstration (maquette validée : FCFA) */
@@ -77,6 +77,9 @@ export function SiteSelect({ sites, value, onChange, label }: { sites: string[];
     </div>
   );
 }
+
+const fromIso = (iso: string) => new Date(`${iso}T12:00:00`);
+const toIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 export const PERIOD_SHORTCUTS = ["today", "week", "month", "year"] as const;
 export type PeriodShortcut = (typeof PERIOD_SHORTCUTS)[number];
@@ -161,14 +164,8 @@ export function PeriodSiteBar({
           </SelectContent>
         </Select>
       )}
-      <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
-        {t("from")}
-        <Input type="date" className="h-8 w-[9.5rem]" value={period.from} max={period.to} onChange={(e) => e.target.value && onPeriod({ ...period, shortcut: "custom", from: e.target.value })} />
-      </label>
-      <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
-        {t("to")}
-        <Input type="date" className="h-8 w-[9.5rem]" value={period.to} min={period.from} onChange={(e) => e.target.value && onPeriod({ ...period, shortcut: "custom", to: e.target.value })} />
-      </label>
+      <DateButton label={t("from")} value={fromIso(period.from)} disabled={(d) => d > fromIso(period.to)} onSelect={(d) => onPeriod({ ...period, shortcut: "custom", from: toIso(d) })} />
+      <DateButton label={t("to")} value={fromIso(period.to)} disabled={(d) => d < fromIso(period.from)} onSelect={(d) => onPeriod({ ...period, shortcut: "custom", to: toIso(d) })} />
       <span className="hidden flex-1 sm:block" />
       <SiteSelect sites={sites} value={site} onChange={onSite} label />
     </div>

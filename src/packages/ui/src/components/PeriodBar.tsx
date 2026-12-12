@@ -32,7 +32,7 @@ export function periodRange(key: Exclude<PeriodKey, "custom">, today: Date = new
 }
 
 /** Bouton de date : un seul mois de calendrier, qui se referme dès qu'une date est choisie. */
-function DateButton({
+export function DateButton({
   label,
   value,
   onSelect,

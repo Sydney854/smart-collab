@@ -158,7 +158,7 @@ export function DrillBanner({ label, count, onClear }: { label: string; count: n
 export function CatalogToolbar({ sort, onSort, mode, onMode }: { sort: ProductSort; onSort: (s: ProductSort) => void; mode?: "table" | "mosaic"; onMode?: (m: "table" | "mosaic") => void }) {
   const t = useTranslations("ui.products");
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center justify-end gap-2">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button size="sm" variant="outline">
@@ -206,7 +206,10 @@ export function ProductBubble({ product: p, sites }: { product: Product; sites: 
   const head = (label: string) => <div className="mt-2 mb-0.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">{label}</div>;
   return (
     <div className="w-64 text-xs" data-testid="product-bubble">
-      <div className="mb-1 font-semibold text-sm">{p.name}</div>
+      <div className="font-semibold text-sm">{p.name}</div>
+      <div className="mb-1 text-muted-foreground">
+        {p.family} · {p.subFamily}
+      </div>
       {head(t("bubble.prices"))}
       {row(t("purchasePrice"), money(p.purchase))}
       {row(t("salePrice"), money(p.sale))}
@@ -307,10 +310,10 @@ export function ProductTable({ products, site, sites, onOpen }: { products: Prod
         ),
       },
       { id: "category", header: t("columns.category"), cell: ({ row }) => row.original.family },
-      { id: "qty", header: t("columns.qty"), cell: ({ row }) => <span className="tabular-nums">{units(siteStock(row.original, site))}</span> },
+      { id: "qty", header: t("columns.qty"), cell: ({ row }) => <span className="block text-right tabular-nums">{units(siteStock(row.original, site))}</span> },
       { id: "status", header: t("columns.status"), cell: ({ row }) => <StatusBadge status={stockStatus(row.original, site)} /> },
-      { id: "sale", header: t("columns.sale"), cell: ({ row }) => <span className="tabular-nums">{money(row.original.sale)}</span> },
-      { id: "purchase", header: t("columns.purchase"), cell: ({ row }) => <span className="tabular-nums">{money(row.original.purchase)}</span> },
+      { id: "sale", header: t("columns.sale"), cell: ({ row }) => <span className="block text-right tabular-nums">{money(row.original.sale)}</span> },
+      { id: "purchase", header: t("columns.purchase"), cell: ({ row }) => <span className="block text-right tabular-nums">{money(row.original.purchase)}</span> },
       {
         id: "action",
         header: () => <span className="sr-only">{t("columns.action")}</span>,

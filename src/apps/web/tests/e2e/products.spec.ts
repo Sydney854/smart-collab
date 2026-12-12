@@ -74,7 +74,7 @@ test("présentation D : mosaïque seule, fiche à boutons rapides ; le choix res
   await sheet.getByRole("button", { name: "Étiquette" }).click();
   await expect(page.getByTestId("label-queue").locator("[data-label-line]")).toHaveCount(1);
   // Une valeur inconnue est ignorée : retour à la présentation par défaut
-  await page.evaluate(() => localStorage.setItem("sc-catalog-presentation", "E"));
+  await page.evaluate(() => localStorage.setItem("sc-catalog-presentation:demo", "E"));
   await page.reload();
   await expect(screen(page)).toHaveAttribute("data-presentation", "dreamserp");
 });

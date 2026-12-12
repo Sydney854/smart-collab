@@ -8,6 +8,7 @@ import {
   expandLabels,
   filterProducts,
   labelPages,
+  labelPrice,
   marginOf,
   parseCatalogPresentation,
   rotationOf,
@@ -99,6 +100,10 @@ describe("vue d'ensemble", () => {
     const siteA = scopeToSite(products, 0);
     expect(siteA.every((p) => p.stock.every((s, i) => i === 0 || s === 0))).toBe(true);
     expect(scopeToSite(products, -1)).toBe(products);
+    // Vue d'ensemble sur un site → catalogue filtré sur le même ensemble (mêmes chiffres)
+    const siteD = scopeToSite(products, 3);
+    const outD = stockHealth(siteD).outOfStock;
+    expect(filterProducts(siteD, { ...EMPTY_FILTERS, drill: { status: "outOfStock" } }).length).toBe(outD);
   });
 });
 
@@ -117,6 +122,13 @@ describe("étiquettes", () => {
     expect(pages[1].length).toBe(10);
     expect(labelPages(labels, "roll", 5).length).toBe(45);
     expect(labelPages([], "a4")).toEqual([[]]);
+  });
+  it("prix imprimé : le prix saisi passe avant la promotion, puis promotion, puis prix boutique", () => {
+    const line = { uid: 1, productId: 1, code: "X", name: "x", price: 10000, qty: 1, lot: "", expiry: "" };
+    expect(labelPrice({ ...line, customPrice: true, price: 9000 }, 8500, "promo")).toEqual({ price: 9000, struck: 0 });
+    expect(labelPrice(line, 8500, "promo")).toEqual({ price: 8500, struck: 10000 });
+    expect(labelPrice(line, 0, "promo")).toEqual({ price: 10000, struck: 0 });
+    expect(labelPrice(line, 8500, "shop")).toEqual({ price: 10000, struck: 0 });
   });
   it("sélection au clic, Ctrl + clic pour plusieurs", () => {
     expect(toggleSelection([], 1, false)).toEqual([1]);
