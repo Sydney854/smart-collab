@@ -692,6 +692,8 @@
           "print": "Print",
           "export": "Export",
           "zoom": "Zoom",
+          "zoom100": "100%",
+          "rangesExample": "1-10, 25",
           "fitWidth": "Width",
           "fitPage": "Whole page",
           "prevPage": "Previous page",

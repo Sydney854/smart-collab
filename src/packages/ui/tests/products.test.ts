@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { variantLabel } from "../src/components/products/wizard";
 import {
   EMPTY_FILTERS,
   EMPTY_SEARCH,
@@ -179,5 +180,18 @@ describe("étiquettes", () => {
     expect(toggleSelection([1], 1, false)).toEqual([]);
     expect(toggleSelection([1], 2, true)).toEqual([1, 2]);
     expect(toggleSelection([1, 2], 1, true)).toEqual([2]);
+  });
+});
+
+describe("variantLabel (déclinaison saisie librement)", () => {
+  const name = (u: string) => ({ piece: "Pièce", pair: "Paire" })[u] ?? u;
+  it("affiche « Attribut : Valeur », sans unité quand elle suit celle du produit", () => {
+    expect(variantLabel({ name: "Couleur", value: "Bleu", unit: "piece", ownUnit: false }, "piece", name)).toBe("Couleur : Bleu");
+  });
+  it("ajoute l'unité propre à la ligne entre parenthèses", () => {
+    expect(variantLabel({ name: "Taille", value: "42", unit: "pair", ownUnit: true }, "piece", name)).toBe("Taille : 42 (Paire)");
+  });
+  it("sans attribut, garde la valeur seule", () => {
+    expect(variantLabel({ name: " ", value: "Lot de 3", unit: "piece", ownUnit: false }, "piece", name)).toBe("Lot de 3");
   });
 });

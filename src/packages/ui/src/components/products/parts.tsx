@@ -12,7 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 /** Devise affichée dans la démonstration (maquette validée : FCFA) */
 export const CURRENCY = "FCFA";
 export const money = (n: number) => formatMoney(Math.round(n), CURRENCY);
-export const units = (n: number) => new Intl.NumberFormat("fr-FR").format(n).replace(/ /g, " ");
+/** Quantités groupées par milliers, comme les montants (même convention dans toute l'application) */
+export const units = (n: number) => formatMoney(n, "").trim();
 
 const HUES = ["bg-blue-l text-blue", "bg-green-l text-green-strong", "bg-amber-l text-amber", "bg-purple-l text-purple", "bg-teal-l text-teal", "bg-red-l text-red-strong", "bg-primary/15 text-gold-strong"];
 const FAMILY_ICONS: Record<string, ReactNode> = {

@@ -197,7 +197,7 @@ test("étiquettes : saisie au clavier, prix boutique / promo exclusifs, N° de l
   await expect(win.getByRole("heading", { name: "Prévisualisation · Planche d'étiquettes" })).toBeVisible();
   await expect(win.locator("[data-label-tag]")).toHaveCount(2);
   await expect(win).not.toContainText("L-22");
-  await expect(win.locator("[data-label-price]").first()).toContainText(/ F$/);
+  await expect(win.locator("[data-label-price]").first()).toContainText(/\sF$/);
   await expect(win.getByRole("tab")).toHaveText(["Aperçu", "Imprimer", "Exporter", "Rechercher", "Annoter"]);
   await expect(page.getByTestId("start-cell")).toBeVisible();
   await page.getByTestId("print-launch").click();
@@ -231,6 +231,7 @@ test("création, page complète par défaut : coefficient calculé ou ajusté, m
   await expect(page.getByTestId("coef-tag")).toHaveText("auto");
   await expect(form.locator("[data-field=coefficient]")).toHaveValue("2.95");
   await expect(page.getByTestId("rate-box")).toHaveText("150 %");
+  await expect(page.getByText("Taux de marge", { exact: true })).toBeVisible();
   await form.locator("[data-field=coefficient]").fill("3");
   await expect(page.getByTestId("coef-tag")).toHaveText("ajusté");
   await expect(form.locator("input[name=sale]")).toHaveValue("12000");
@@ -253,6 +254,20 @@ test("création, page complète par défaut : coefficient calculé ou ajusté, m
   await page.locator("[data-section=variants] summary").click();
   await expect(page.locator("[data-section=variants]")).toContainText("Couleur : Bleu");
   await expect(page.locator("[data-section=variants]")).not.toContainText("Taille Couleur");
+});
+
+test("fiche visuelle : un site en rupture s'affiche en rouge", async ({ page }) => {
+  await openStock(page);
+  await tab(page, "Produits").click();
+  await screen(page).getByRole("searchbox").fill("T-shirt coton");
+  const row = screen(page).locator("tr[data-product=PRD-0406]");
+  await row.getByRole("button", { name: /Ouvrir la fiche de/ }).click();
+  await page.getByRole("menuitem", { name: "Aperçu" }).click();
+  await page.getByTestId("product-preview").getByRole("button", { name: /Ouvrir la fiche/ }).click();
+  const out = page.getByTestId("product-sheet-visual").locator("[data-out]");
+  await expect(out).toHaveCount(1);
+  await expect(out).toHaveText("0");
+  await expect(out).toHaveClass(/text-red-strong/);
 });
 
 test("Personnalisation (administrateur) : fiche produit et création, puis retour aux réglages par défaut", async ({ page }) => {

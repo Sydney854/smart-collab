@@ -7,6 +7,7 @@ import { type ReactNode, useEffect, useId, useState } from "react";
 import { type UseFormReturn, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { type Genre, GENRES, type Product, type ProductCreationKind, VAT_RATES, DEFAULT_VAT, marginOf, unique } from "../../lib/products";
+import { formatMoney } from "../../format";
 import { useToast } from "../Toast";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -644,7 +645,7 @@ function ShortLayout({ form, products, nextReference, company, today, onCreate, 
               <span aria-hidden className="my-1 h-6 bg-[repeating-linear-gradient(90deg,currentColor_0_1px,transparent_1px_3px,currentColor_3px_5px,transparent_5px_6px)]" />
               <span className="flex justify-between">
                 <span>{dd}</span>
-                <b className="text-xs">{f.sale ? `${new Intl.NumberFormat("fr-FR").format(f.sale)} F` : "—"}</b>
+                <b className="text-xs">{f.sale ? formatMoney(f.sale, "F") : "—"}</b>
               </span>
             </div>
           </Card>

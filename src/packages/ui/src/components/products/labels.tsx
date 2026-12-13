@@ -41,6 +41,8 @@ import { Checkbox } from "../ui/checkbox";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "../ui/context-menu";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
+import { formatMoney } from "../../format";
+import { useIsoDate } from "../../lib/dates";
 import { DateField, money } from "./parts";
 
 /**
@@ -50,11 +52,11 @@ import { DateField, money } from "./parts";
 export type LabelOptions = { showName: boolean; price: "shop" | "promo" | "none"; showLot: boolean; showDate: boolean; date: string; showCompany: boolean };
 export type LabelMargins = { top: number; left: number; right: number };
 
-const dmy = (iso: string) => iso.split("-").reverse().join("/");
-const francs = (n: number) => `${new Intl.NumberFormat("fr-FR").format(Math.round(n)).replace(/\u202f|\u00a0/g, " ")} F`;
+const francs = (n: number) => formatMoney(Math.round(n), "F");
 
 /** Une étiquette (modèle du prototype) : entreprise, désignation, code-barres, puis date à gauche et prix à droite */
 export function LabelTag({ line, product, options, company }: { line: LabelLine; product?: Product; options: LabelOptions; company: string }) {
+  const dmy = useIsoDate();
   const t = useTranslations("ui.products.labels");
   const { price: shown, struck } = labelPrice(line, product?.promo ?? 0, options.price === "promo" ? "promo" : "shop");
   const digits = product?.barcode || demoBarcode(line.productId);
@@ -213,6 +215,7 @@ export function LabelEntryLine({ products, onAdd, showLot = true }: { products: 
  * Suppr ou par le clic droit → Supprimer. Pas de bouton corbeille.
  */
 export function LabelQueue({ lines, onRemove, priceOf, showLot = true }: { lines: LabelLine[]; onRemove: (uids: number[]) => void; priceOf: (l: LabelLine) => number; showLot?: boolean }) {
+  const dmy = useIsoDate();
   const t = useTranslations("ui.products.labels");
   const cols = showLot ? "grid-cols-[1fr_6rem_7rem_4rem_6rem_7rem]" : "grid-cols-[1fr_6rem_7rem_4rem_7rem]";
   const [selected, setSelected] = useState<number[]>([]);
@@ -264,7 +267,7 @@ export function LabelQueue({ lines, onRemove, priceOf, showLot = true }: { lines
                 <span className="text-right tabular-nums">{money(priceOf(l))}</span>
                 <span className="text-right tabular-nums">{l.qty}</span>
                 {showLot && <span>{l.lot || "—"}</span>}
-                <span className="tabular-nums">{l.expiry ? l.expiry.split("-").reverse().join("/") : "—"}</span>
+                <span className="tabular-nums">{l.expiry ? dmy(l.expiry) : "—"}</span>
               </div>
             ))}
           </div>
@@ -458,7 +461,7 @@ export function LabelPrintWindow({
   const printerName = (id: string) => t(`print.printers.${id}`);
   const statusName = (s: string) => t(`print.status.${s}`);
   const cols = LABEL_FORMATS[format].columns;
-  const zoomLabel = { "100": "100 %", width: t("print.fitWidth"), page: t("print.fitPage"), two: t("print.twoPages") }[zoom];
+  const zoomLabel = { "100": t("print.zoom100"), width: t("print.fitWidth"), page: t("print.fitPage"), two: t("print.twoPages") }[zoom];
   const q = find.trim().toLowerCase();
   const sheet = (cells: (LabelLine | null)[], n: number) => (
     <div
@@ -592,7 +595,7 @@ export function LabelPrintWindow({
               <label key={r} className="flex items-center gap-1.5">
                 <input type="radio" name="sc-print-range" checked={range === r} onChange={() => setRange(r)} />
                 {t(`print.ranges.${r}`)}
-                {r === "custom" && <input disabled={range !== "custom"} placeholder="1-10, 25" aria-label={t("print.ranges.custom")} className="h-6 w-24 rounded border bg-card px-1.5" />}
+                {r === "custom" && <input disabled={range !== "custom"} placeholder={t("print.rangesExample")} aria-label={t("print.ranges.custom")} className="h-6 w-24 rounded border bg-card px-1.5" />}
               </label>
             ))}
           </div>

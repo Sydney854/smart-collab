@@ -25,3 +25,12 @@ export function useFormatDate() {
   const lang = useLocale();
   return (date: Date, pattern: string) => formatDate(date, localizePattern(pattern, lang), { locale });
 }
+
+/** Date ISO (aaaa-mm-jj) affichée jj/mm/aaaa en français, mm/jj/aaaa en anglais (décision A2 du 12/12/2026). */
+export function useIsoDate() {
+  const fmt = useFormatDate();
+  return (iso: string) => {
+    const [y, m, d] = iso.split("-").map(Number);
+    return y && m && d ? fmt(new Date(y, m - 1, d), "dd/MM/yyyy") : iso;
+  };
+}

@@ -4,6 +4,7 @@ import { FileTextIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState } from "react";
 import { MOVEMENT_NATURES, type Movement, type MovementNature, type Product, DEFAULT_VAT, marginOf } from "../../lib/products";
+import { useIsoDate } from "../../lib/dates";
 import { Button } from "../ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
@@ -21,10 +22,10 @@ function Field({ label, children, tone = "" }: { label: string; children: ReactN
   );
 }
 const Fields = ({ children }: { children: ReactNode }) => <div className="grid gap-2 sm:grid-cols-2">{children}</div>;
-const dmy = (iso: string) => iso.split("-").reverse().join("/");
 
 /** Historique filtrable : période (calendrier avec raccourcis), site, nature avec compteurs */
 export function ProductHistory({ movements, sites }: { movements: Movement[]; sites: string[]; today?: string }) {
+  const dmy = useIsoDate();
   const t = useTranslations("ui.products");
   const [period, setPeriod] = useState<ProductPeriod>(defaultPeriod);
   const { from, to } = periodIso(period);
