@@ -374,6 +374,8 @@ test("fiche visuelle : un site en rupture s'affiche en rouge", async ({ page }) 
 });
 
 test("fiche : « Retour » revient à l'écran précédent, toutes les rubriques se modifient, déclinaison et document ajoutés", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await openStock(page);
   // Vue d'ensemble → fiche (tuile « Les plus vendus ») → Étiquette, puis Retour deux fois
   const best = page.getByTestId("best-sellers").locator("[data-best]").first();
@@ -413,11 +415,15 @@ test("fiche : « Retour » revient à l'écran précédent, toutes les rubriques
   await expect(panel.getByLabel("Fournisseur")).toHaveJSProperty("tagName", "SELECT");
   await panel.getByLabel("Délai de livraison (jours)").fill("7");
   await expect(panel.locator("[data-readonly]")).toHaveCount(2);
+  await expect(panel.locator("[data-readonly]").last()).toContainText("BL-1144");
   // Déclinaisons : ajout d'une ligne avec son code-barres
   await all.locator("[role=tab][data-section=variants]").click();
   const before = await panel.getByTestId("variant-barcode").count();
-  await panel.locator("[data-variant-input=name]").fill("Couleur");
+  // L'attribut et la valeur sont obligatoires ; la quantité est dans l'unité du produit
   await panel.locator("[data-variant-input=value]").fill("Vert");
+  await expect(panel.getByTestId("variant-add-button")).toBeDisabled();
+  await expect(panel.getByText("Quantité (pièce)").first()).toBeVisible();
+  await panel.locator("[data-variant-input=name]").fill("Couleur");
   await panel.getByTestId("variant-add-button").click();
   await expect(panel.getByTestId("variant-barcode")).toHaveCount(before + 1);
   await expect(panel.locator("tr[data-new]")).toContainText("Couleur : Vert");
@@ -434,6 +440,9 @@ test("fiche : « Retour » revient à l'écran précédent, toutes les rubriques
   await all.locator("[role=tab][data-section=identity]").click();
   await expect(panel.getByLabel("Référence")).toHaveValue("SC-TEST-1");
   await expect(panel.locator("[data-changed]")).toHaveCount(0);
+  // Aucun débordement horizontal, aucune erreur dans la console
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  expect(errors).toEqual([]);
 });
 
 test("Personnalisation (administrateur) : fiche produit et création, puis retour aux réglages par défaut", async ({ page }) => {
