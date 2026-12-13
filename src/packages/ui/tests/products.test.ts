@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   EMPTY_FILTERS,
-  availableViews,
+  EMPTY_SEARCH,
+  availableSearchTypes,
   classifyAbc,
+  demoBarcode,
   demoDeliveryNotes,
   demoProducts,
   expandLabels,
@@ -10,19 +12,29 @@ import {
   labelPages,
   labelPrice,
   marginOf,
-  parseCatalogPresentation,
+  drillToSearch,
+  nextColumnSort,
+  parseProductCreation,
+  parseProductSheet,
   rotationOf,
+  scopeOptions,
+  sortProducts,
   scopeToSite,
   stockDistribution,
   stockHealth,
   toggleSelection,
 } from "../src/lib/products";
 
-describe("présentation du catalogue (liste fermée)", () => {
-  it("garde dreamserp et terrain, ignore tout le reste", () => {
-    expect(parseCatalogPresentation("terrain")).toBe("terrain");
-    expect(parseCatalogPresentation("dreamserp")).toBe("dreamserp");
-    for (const v of ["E", "", null, undefined, 3, "TERRAIN", "<script>"]) expect(parseCatalogPresentation(v)).toBe("dreamserp");
+describe("réglages fiche produit et création (listes fermées)", () => {
+  it("fiche : page ou visuelle, visuelle par défaut ; création : page complète par défaut", () => {
+    expect(parseProductSheet("page")).toBe("page");
+    expect(parseProductSheet("visual")).toBe("visual");
+    expect(parseProductCreation("wizard")).toBe("wizard");
+    expect(parseProductCreation("short")).toBe("short");
+    for (const v of ["E", "", null, undefined, 3, "PAGE", "<script>", "terrain"]) {
+      expect(parseProductSheet(v)).toBe("visual");
+      expect(parseProductCreation(v)).toBe("page");
+    }
   });
 });
 
@@ -55,32 +67,63 @@ describe("données fictives", () => {
     expect(products.every((p) => p.stock.length === 4 && p.received[3] === 0)).toBe(true);
     expect(products.every((p) => p.stock.every((s, i) => s === p.received[i] - p.sold[i]))).toBe(true);
   });
-  it("les vues sont proposées selon les données et comptent leurs produits", () => {
-    const views = availableViews(products);
-    expect(views[0]).toEqual({ view: "all", count: products.length });
-    expect(views.every((v) => v.view === "all" || v.count > 0)).toBe(true);
-    // Sans aucun dépôt-vente, la vue n'est pas proposée
-    expect(availableViews(products.map((p) => ({ ...p, consignment: false }))).some((v) => v.view === "consignment")).toBe(false);
+  it("les types de recherche sont proposés selon les données et comptent leurs produits", () => {
+    const types = availableSearchTypes(products);
+    expect(types[0]).toEqual({ type: "all", count: products.length });
+    expect(types.every((v) => v.type === "all" || v.count > 0)).toBe(true);
+    // Sans aucun dépôt-vente, le type n'est pas proposé
+    expect(availableSearchTypes(products.map((p) => ({ ...p, consignment: false }))).some((v) => v.type === "consignment")).toBe(false);
+  });
+  it("code-barres EAN-13 attribué à l'enregistrement (clé de contrôle juste)", () => {
+    const code = demoBarcode(549);
+    expect(code).toMatch(/^2000\d{9}$/);
+    const sum = code.slice(0, 12).split("").reduce((a, d, i) => a + Number(d) * (i % 2 ? 3 : 1), 0);
+    expect((sum + Number(code[12])) % 10).toBe(0);
   });
 });
 
-describe("filtres du catalogue (communs A et D)", () => {
+describe("recherche avancée du catalogue", () => {
   const products = demoProducts();
-  it("vue, recherche, famille, sous-famille, rotation et bon de livraison se cumulent", () => {
-    const family = filterProducts(products, { ...EMPTY_FILTERS, family: "Bijoux" });
-    expect(family.length).toBe(4);
-    expect(filterProducts(products, { ...EMPTY_FILTERS, family: "Bijoux", subFamily: "Bagues" }).map((p) => p.name)).toEqual(["Bague argent"]);
-    expect(filterProducts(products, { ...EMPTY_FILTERS, query: "prd-0401" }).length).toBe(1);
-    const slow = filterProducts(products, { ...EMPTY_FILTERS, rotation: "slow" });
-    expect(slow.every((p) => p.rotation === "slow")).toBe(true);
-    const notes = demoDeliveryNotes(products);
-    expect(filterProducts(products, { ...EMPTY_FILTERS, deliveryNote: notes[0].ref }, notes).map((p) => p.id)).toEqual(notes[0].ids);
+  const notes = demoDeliveryNotes(products);
+  const run = (search: typeof EMPTY_SEARCH, query = "") => filterProducts(products, { query, search }, notes);
+  it("type de recherche + champ d'application + valeurs cochées se cumulent", () => {
+    expect(run({ type: "all", scope: "family", values: ["Bijoux"] }).length).toBe(4);
+    expect(run({ type: "all", scope: "subFamily", values: ["Bagues"] }).map((p) => p.name)).toEqual(["Bague argent"]);
+    expect(run(EMPTY_SEARCH, "prd-0401").length).toBe(1);
+    expect(run({ type: "dormant", scope: "all", values: [] }).every((p) => p.rotation === "slow")).toBe(true);
+    expect(run({ type: "all", scope: "deliveryNote", values: [notes[0].ref] }).map((p) => p.id)).toEqual(notes[0].ids);
+    // Plusieurs valeurs cochées = l'une ou l'autre
+    const two = run({ type: "all", scope: "family", values: ["Bijoux", "Chaussures"] });
+    expect(two.every((p) => ["Bijoux", "Chaussures"].includes(p.family))).toBe(true);
+    // Aucune valeur cochée = tout le champ
+    expect(run({ type: "all", scope: "family", values: [] }).length).toBe(products.length);
   });
-  it("filtre venu de la vue d'ensemble (bandeau Retirer le filtre)", () => {
-    const a = filterProducts(products, { ...EMPTY_FILTERS, drill: { abc: "A", rotation: "fast" } });
+  it("les valeurs à cocher comptent les produits du type choisi", () => {
+    const opts = scopeOptions(products, { type: "A", scope: "rotation", values: [] });
+    expect(opts.map((o) => o.value)).toEqual(["fast", "medium", "slow"].filter((r) => products.some((p) => p.rotation === r)));
+    expect(opts.reduce((a, o) => a + o.count, 0)).toBe(products.filter((p) => p.abc === "A").length);
+    expect(scopeOptions(products, { type: "all", scope: "outOfStock", values: [] })).toEqual([]);
+  });
+  it("les clics de la vue d'ensemble deviennent une recherche avancée", () => {
+    expect(drillToSearch({ abc: "A", rotation: "fast" })).toEqual({ type: "A", scope: "rotation", values: ["fast"] });
+    const a = run(drillToSearch({ abc: "A", rotation: "fast" }));
     expect(a.every((p) => p.abc === "A" && p.rotation === "fast")).toBe(true);
-    expect(filterProducts(products, { ...EMPTY_FILTERS, drill: { supplier: "Perles d'Or" } }).length).toBe(4);
-    expect(filterProducts(products, { ...EMPTY_FILTERS, drill: { site: 3 } }).length).toBe(0);
+    expect(run(drillToSearch({ supplier: "Perles d'Or" })).length).toBe(4);
+    expect(run(drillToSearch({ site: 3 })).length).toBe(0);
+    expect(drillToSearch({ status: "dormant" })).toEqual({ type: "dormant", scope: "all", values: [] });
+  });
+  it("tri : nouveautés / plus anciens, puis en-têtes croissant → décroissant → sans tri", () => {
+    expect(sortProducts(products, "newest")[0].id).toBe(Math.max(...products.map((p) => p.id)));
+    expect(sortProducts(products, "oldest")[0].id).toBe(Math.min(...products.map((p) => p.id)));
+    let c = nextColumnSort(null, "sale");
+    expect(c).toEqual({ column: "sale", dir: "asc" });
+    const asc = sortProducts(products, "newest", -1, c);
+    expect(asc[0].sale).toBe(Math.min(...products.map((p) => p.sale)));
+    c = nextColumnSort(c, "sale");
+    expect(c).toEqual({ column: "sale", dir: "desc" });
+    expect(sortProducts(products, "newest", -1, c)[0].sale).toBe(Math.max(...products.map((p) => p.sale)));
+    expect(nextColumnSort(c, "sale")).toBeNull();
+    expect(nextColumnSort(c, "code")).toEqual({ column: "code", dir: "asc" });
   });
 });
 
@@ -103,7 +146,7 @@ describe("vue d'ensemble", () => {
     // Vue d'ensemble sur un site → catalogue filtré sur le même ensemble (mêmes chiffres)
     const siteD = scopeToSite(products, 3);
     const outD = stockHealth(siteD).outOfStock;
-    expect(filterProducts(siteD, { ...EMPTY_FILTERS, drill: { status: "outOfStock" } }).length).toBe(outD);
+    expect(filterProducts(siteD, { ...EMPTY_FILTERS, search: drillToSearch({ status: "outOfStock" }) }).length).toBe(outD);
   });
 });
 

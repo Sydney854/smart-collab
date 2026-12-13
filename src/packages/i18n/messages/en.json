@@ -349,7 +349,9 @@
       "q2": "Q2",
       "q3": "Q3",
       "q4": "Q4",
-      "lastYear": "Last year"
+      "lastYear": "Last year",
+      "placeholder": "dd/mm/yyyy",
+      "clear": "Clear date"
     },
     "keys": {
       "helpTitle": "Window shortcuts",
@@ -437,25 +439,7 @@
         "cell": "Class {abc}, turnover {rotation}: {count} product(s)"
       },
       "filters": {
-        "view": "Saved view",
-        "search": "Search a code or a name…",
-        "family": "Family",
-        "allFamilies": "All families",
-        "subFamily": "Sub-family",
-        "allSubFamilies": "All sub-families",
-        "rotation": "Turnover",
-        "allRotations": "All turnover rates",
-        "deliveryNote": "Filter by delivery note"
-      },
-      "views": {
-        "all": "All products",
-        "A": "Class A",
-        "B": "Class B",
-        "C": "Class C",
-        "dormant": "Dormant products",
-        "consignment": "Consignment",
-        "outOfStock": "Out of stock",
-        "negativeMargin": "Negative margin"
+        "search": "Search a code or a name…"
       },
       "references": "{count, plural, one {# item} other {# items}}",
       "drill": {
@@ -465,14 +449,9 @@
       },
       "sort": {
         "label": "Sort",
-        "name": "Name",
-        "code": "Code",
-        "stockDesc": "Stock, highest first",
-        "priceDesc": "Price, highest first",
-        "priceAsc": "Price, lowest first",
-        "revenueDesc": "Revenue"
+        "newest": "Newest",
+        "oldest": "Oldest"
       },
-      "display": "Display",
       "table": "Table",
       "mosaic": "Mosaic",
       "bubble": {
@@ -500,9 +479,6 @@
         "action": "Action",
         "actionFor": "Open the sheet of {name}"
       },
-      "pager": "Page {page} of {pages} · {count} products",
-      "previous": "Previous",
-      "next": "Next",
       "history": {
         "natures": "Movement type",
         "nature": {
@@ -568,10 +544,10 @@
       "create": {
         "title": "New product",
         "steps": {
-          "scan": "Scan or take a photo",
           "info": "Details",
           "prices": "Price and margin",
-          "stock": "Stock and variants"
+          "stock": "Stock and variants",
+          "photo": "Take a photo"
         },
         "errors": {
           "name": "Enter the name.",
@@ -596,34 +572,86 @@
           "purchase": "Purchase price excl. VAT",
           "sale": "Sale price incl. VAT",
           "promo": "Promotional price",
-          "promoFrom": "Promotion from",
-          "promoTo": "to",
+          "promoFrom": "From",
+          "promoTo": "To",
           "threshold": "Alert threshold",
           "received": "Quantity received",
-          "variants": "Variants"
+          "variants": "Variants",
+          "description": "Description",
+          "status": "Status"
         },
         "units": {
           "piece": "Piece",
           "pair": "Pair",
           "lot": "Lot",
           "kg": "Kilogram",
-          "liter": "Litre"
+          "liter": "Litre",
+          "meter": "Metre"
         },
         "cancel": "Cancel",
         "back": "Back",
         "continue": "Continue",
         "createAndPrint": "Create and print labels",
         "create": "Create the product",
-        "scanHint": "Scan the product barcode or take a photo: known fields fill in by themselves.",
-        "openCamera": "Open the camera",
-        "manual": "Enter by hand",
         "exempt": "Exempt",
         "marginHt": "Margin excl. VAT",
         "rate": "Rate",
         "coefficient": "Coefficient",
-        "calculated": "The margin rate and coefficient are calculated, not entered.",
         "openingHint": "Creates the opening stock movement.",
-        "created": "“{name}” created (demo, nothing is saved)."
+        "created": "Product {code} created · barcode {barcode} assigned (demo).",
+        "wizardHint": "In 4 steps · works on phones too",
+        "shortHint": "One short screen; the rest is folded",
+        "pageHint": "The whole sheet on one page",
+        "inFcfa": "in F",
+        "coefAdjusted": "adjusted",
+        "coefAuto": "auto",
+        "coefHint": "Calculated: price incl. VAT ÷ purchase price. Change it: the sale price follows.",
+        "marginHint": "Calculated: price excl. VAT − purchase price",
+        "rateHint": "Calculated: margin excl. VAT ÷ purchase price",
+        "promoHint": "in F, optional",
+        "promoPeriod": "Promotion period",
+        "promoPeriodHint": "The promotional price only applies between these two dates.",
+        "referenceHint": "Suggested automatically",
+        "barcodeAuto": "Assigned on save",
+        "barcodeHint": "One per variant, printable right away",
+        "optional": "Optional",
+        "thresholdHint": "Alert when a site's stock falls below it",
+        "unitHint": "Variants take this unit unless you change it on the row.",
+        "variantName": "Attribute",
+        "variantNameHint": "e.g. Size, Colour",
+        "variantValue": "Value",
+        "variantValueHint": "e.g. M, Blue",
+        "variantUnit": "Unit",
+        "sameAsProduct": "same as product",
+        "removeVariant": "Remove variant {n}",
+        "addVariant": "Add a variant",
+        "variantsHint": "Each variant will get its own barcode and stock on save.",
+        "photoTitle": "Take a photo of the product",
+        "photoHint": "Or choose an image; the photo will show on the sheet and in the catalogue.",
+        "withoutPhoto": "Continue without a photo",
+        "barcodeInfo": "The barcode is not typed: it is assigned automatically when the product is saved (one per variant).",
+        "promoTitle": "Promotion",
+        "choosePhoto": "Choose an image",
+        "photoAlt": "Chosen photo",
+        "dropPhoto": "Click or drop an image",
+        "createShort": "Create",
+        "ctrlEnter": "Ctrl Enter",
+        "moreOptions": "More options (barcode, threshold, unit, variants, promotion)",
+        "shortInfo": "Anything optional is folded; complete the sheet later.",
+        "livePreview": "Live preview",
+        "livePreviewHint": "As it will appear at the till and on the label",
+        "previewName": "Product name",
+        "duplicate": "Possible duplicate",
+        "sameSupplier": "same supplier",
+        "asVariant": "Added as a variant of {code} (demo).",
+        "createVariant": "Create a variant",
+        "newCrumb": "New",
+        "save": "Save the product",
+        "basics": "Basic information",
+        "openingInfo": "Opening stock comes in through an opening movement, not here.",
+        "photo": "Product photo",
+        "statusActive": "Active",
+        "statusDraft": "Draft"
       },
       "labels": {
         "title": "Barcode printing",
@@ -645,13 +673,12 @@
         "deleteHint": "Click a line (Ctrl + click for several) then Delete, or right-click → Delete.",
         "options": {
           "name": "Product name",
-          "price": "Price",
-          "priceKind": "Price shown",
-          "shop": "Shop sale price",
+          "shop": "Shop price",
           "promo": "Promotional price",
           "noPromo": "no promotion",
           "date": "Labelling date",
-          "company": "Company name"
+          "company": "Company name",
+          "priceRule": "Only one of the two; none ticked = no price on the label."
         },
         "margins": {
           "top": "Top",
@@ -662,7 +689,6 @@
         "startCellHint": "{n, plural, =0 {New sheet} one {# cell already used} other {# cells already used}}",
         "print": {
           "title": "Preview · Label sheet",
-          "description": "The preview only appears here.",
           "preview": "Preview",
           "print": "Print",
           "export": "Export",
@@ -671,7 +697,6 @@
           "fitPage": "Whole page",
           "prevPage": "Previous page",
           "nextPage": "Next page",
-          "pageOf": "Page {page} / {pages}",
           "sent": "Sent to {printer} (demo).",
           "launch": "Start printing",
           "printer": "Printer",
@@ -680,8 +705,8 @@
             "paper": "Paper running low"
           },
           "format": "Format",
-          "a4": "A4 · 40 labels",
-          "roll": "Roll 50 × 30",
+          "a4": "A4 · 40",
+          "roll": "Roll 50×30",
           "copies": "Copies",
           "exported": "{format} export ready (demo).",
           "exports": {
@@ -693,19 +718,74 @@
             "xml": "XML"
           },
           "pages": "Pages",
-          "count": "{n, plural, one {# label} other {# labels}}",
-          "start": "Starts at cell {n}",
-          "products": "{n, plural, one {# product} other {# products}}",
-          "pagesCount": "{n, plural, one {# page} other {# pages}}",
+          "start": "starting at cell {n}",
           "printers": {
             "counter": "Till label printer 1",
             "office": "Office laser",
             "storeroom": "Storeroom label printer",
             "pdf": "PDF printer"
-          }
+          },
+          "close": "Close",
+          "tabs": {
+            "preview": "Preview",
+            "print": "Print",
+            "export": "Export",
+            "search": "Search",
+            "annotate": "Annotate"
+          },
+          "twoPages": "Two pages",
+          "mode": "Mode",
+          "modes": {
+            "move": "Move",
+            "select": "Select",
+            "target": "Crosshair",
+            "annotate": "Annotation",
+            "lasso": "Lasso zoom",
+            "zoomIn": "Zoom in",
+            "zoomOut": "Zoom out"
+          },
+          "display": "Display",
+          "fullScreen": "Full screen",
+          "thumbnails": "Thumbnail pane",
+          "properties": "Printer properties (demo).",
+          "propertiesButton": "Printer properties",
+          "settings": "Settings",
+          "color": "Colour",
+          "bw": "Black and white",
+          "duplex": "Two-sided",
+          "rollShort": "roll",
+          "cell": "Cell {n}",
+          "range": "Pages to print",
+          "ranges": {
+            "all": "All pages",
+            "current": "Current page",
+            "custom": "Pages"
+          },
+          "collate": "Collated",
+          "send": "Send",
+          "mailInline": "E-mail with inline content",
+          "mailPdf": "E-mail with PDF attached",
+          "mailed": "E-mail prepared (demo).",
+          "fileName": "File name",
+          "fileValue": "Label_sheet_{date}",
+          "searchLabel": "Search",
+          "searchHint": "Search in the document…",
+          "annotation": "Annotation",
+          "tools": {
+            "highlight": "Highlight",
+            "comment": "Comment",
+            "text": "Free text",
+            "erase": "Erase"
+          },
+          "goodToKnow": "Good to know",
+          "annotationInfo": "Annotations are kept with the document and appear when printing and in the PDF export.",
+          "pageN": "Page {n}",
+          "statusLine": "{labels, plural, one {# label} other {# labels}} · {products, plural, one {# product} other {# products}} · {pages, plural, one {# sheet} other {# sheets}} {format}",
+          "description": "Demo: nothing is actually printed or sent."
         },
         "mm": "mm",
-        "marginsTitle": "Sheet margins"
+        "marginsTitle": "Sheet margins",
+        "expiryShort": "Exp."
       },
       "overview": {
         "title": "Overview",
@@ -776,10 +856,8 @@
         "labels": "Labels"
       },
       "catalogTitleA": "Products",
-      "catalogTitleD": "Catalogue",
       "scan": "Scan",
       "scanDemo": "The scanner will open once connected (demo).",
-      "newShort": "Product",
       "newProduct": "New product",
       "breadcrumb": "Breadcrumb",
       "back": "Back",
@@ -797,25 +875,110 @@
       },
       "thresholdInfo": "Alert threshold: {n} per site.",
       "allInfo": "All the information ({n} sections)",
-      "presentation": {
-        "label": "Catalogue presentation",
-        "demoLabel": "Presentation",
-        "demoHint": "Demo: the same setting as Settings → Personalisation.",
-        "dreamserp": {
-          "name": "A · DreamsERP",
-          "hint": "Table or mosaic, sheet on its own page"
-        },
-        "terrain": {
-          "name": "D · Visual and field",
-          "hint": "Mosaic, sheet with quick buttons"
-        },
-        "rule": "The presentation only changes the display: data, calculations, rights and filters stay the same. Overview, Creation and Labels are identical in both.",
-        "storage": "For now, the choice is kept in this browser; it will move to the company settings.",
-        "reset": "Back to the Smart Collab default presentation"
-      },
       "datePlaceholder": "mm/dd/yyyy",
       "clearDate": "Clear the date",
-      "connectedDemo": "Demo: fictitious data, nothing is saved. Your company's real products will appear here once the data connection is finished."
+      "connectedDemo": "Demo: fictitious data, nothing is saved. Your company's real products will appear here once the data connection is finished.",
+      "search": {
+        "open": "Advanced search",
+        "title": "Advanced search",
+        "run": "Run",
+        "close": "Close",
+        "hint": "Choose a search type, then the scope and its values.",
+        "typeTitle": "Search type (our filters)",
+        "scopeTitle": "Scope of the criteria",
+        "nothingToTick": "Nothing to tick for this scope: the condition applies as is.",
+        "matching": "{count, plural, =0 {No product matches} one {# product matches} other {# products match}}",
+        "reset": "Clear all",
+        "cancel": "Cancel",
+        "clear": "Remove search",
+        "edit": "Edit",
+        "types": {
+          "all": "Product list (all)",
+          "negativeMargin": "Negative margin",
+          "dormant": "Dormant",
+          "restock": "To restock (stock ≤ threshold)",
+          "A": "Class A",
+          "B": "Class B",
+          "C": "Class C",
+          "singleSite": "Sold at one site only",
+          "consignment": "Consignment",
+          "promo": "On promotion",
+          "deliveryNote": "Delivery note received"
+        },
+        "scopes": {
+          "all": "All products",
+          "family": "A category",
+          "subFamily": "A sub-category",
+          "supplier": "A supplier",
+          "abc": "A class (A/B/C)",
+          "rotation": "A turnover",
+          "genre": "A gender",
+          "site": "A site (in stock)",
+          "deliveryNote": "A delivery note",
+          "outOfStock": "Out-of-stock products",
+          "lowStock": "Products below threshold"
+        }
+      },
+      "sortBy": "Sort by {column}",
+      "actions": {
+        "preview": "Preview",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "listEnd": "{count, plural, one {# product} other {# products}} · continuous list, no pages",
+      "promoPill": "Promo {price}",
+      "preview": {
+        "title": "Product preview",
+        "hint": "Summary of the sheet: photo, price, quick buttons and stock per site.",
+        "openSheet": "Open the sheet ({n} sections)"
+      },
+      "editing": "Editing the sheet",
+      "cancelEdit": "Cancel",
+      "saveEdit": "Save",
+      "saved": "“{name}” saved (demo, nothing is stored).",
+      "archived": "“{name}” archived · reason: {reason} (demo).",
+      "deleted": "“{name}” deleted (demo).",
+      "remove": {
+        "archiveTitle": "Archive “{name}”?",
+        "deleteTitle": "Delete “{name}”?",
+        "archiveText": "This product has stock movements: it is not deleted but archived (it leaves the lists, its history stays). Give the reason.",
+        "deleteText": "This product has no movement: it will be deleted.",
+        "archive": "Archive",
+        "delete": "Delete"
+      },
+      "displaySettings": {
+        "sheetLabel": "Product sheet",
+        "creationLabel": "Creating a product",
+        "option": "Option {n} · {name}",
+        "sheet": {
+          "page": {
+            "name": "DreamsERP page",
+            "hint": "Photo on the left, 7 tabs"
+          },
+          "visual": {
+            "name": "Visual sheet",
+            "hint": "Large photo, quick buttons, stock per site"
+          }
+        },
+        "creation": {
+          "wizard": {
+            "name": "Wizard",
+            "hint": "4 steps, works on phones too"
+          },
+          "short": {
+            "name": "Short screen",
+            "hint": "The essentials, live preview"
+          },
+          "page": {
+            "name": "Full page",
+            "hint": "The whole sheet on one page"
+          }
+        },
+        "rule": "Same fields in all 3 ways of creating; the barcode is assigned on save. Only the layout changes.",
+        "storage": "For now the choice is kept in this browser; it will be saved for the whole company once data is connected.",
+        "reset": "Back to default settings"
+      },
+      "display": "Display"
     }
   },
   "dashboard": {
@@ -1090,7 +1253,7 @@
         "wizard": "Wizard",
         "email": "Emails",
         "loginPage": "Sign-in page",
-        "catalog": "Catalogue presentation"
+        "catalog": "Products and stock"
       },
       "hints": {
         "icons": "Module tiles: menu mosaic, App Store and wizard.",
@@ -1113,8 +1276,8 @@
       "deviceOnly": "Saved on this device for now: the company-wide setting will come with the other company settings.",
       "loginPanel": "Left panel",
       "loginPanelHint": "Shown on devices where someone from your company has already signed in.",
-      "catalogTitle": "Products and stock presentation",
-      "catalogHint": "Two presentations to choose from; only the display changes."
+      "catalogTitle": "Products and stock",
+      "catalogHint": "Product sheet and how products are created; only the layout changes."
     },
     "text": {
       "locale": "en-GB",

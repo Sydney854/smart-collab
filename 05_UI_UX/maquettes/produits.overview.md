@@ -1,6 +1,6 @@
 # produits.overview — Vue d'ensemble
 
-**Statut : validée le 12/12/2026** (maquette cliquable, version 5)
+**Statut : validée le 12/12/2026** (maquette cliquable, version 5) · **mise à jour du 8ᵉ tour validée le 13/12/2026** ([maquette du 8ᵉ tour](https://claude.ai/artifact/W6odzEAsLdkdF36wHW3GNp), version 5)
 
 | | |
 |---|---|
@@ -44,3 +44,7 @@ Données de la maquette et de la démonstration : fictives (boutique de démonst
 - Français et anglais ; thème clair et sombre ; largeur à partir de 390 px.
 - Droits vérifiés côté serveur au branchement (lot 2) : `inventory.product.view`, `.create`, `.update`, `.archive` ; prix d'achat et marges masqués sans le droit.
 - Lucide pour les icônes d'interface ; les tuiles de modules gardent les icônes validées (`05_UI_UX/references/icones-modules-valides.json`).
+
+## Mise à jour du 8ᵉ tour (validée le 13/12/2026)
+
+Période au modèle Smart Collab : « Raccourci » (liste réglable dans Paramètres), puis Du / Au au calendrier Smart Collab (année, 12 mois, jours ; jours futurs désactivés) ; site à droite.

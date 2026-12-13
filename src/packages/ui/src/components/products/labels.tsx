@@ -1,48 +1,92 @@
 "use client";
 
-import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, PlusIcon, PrinterIcon, Trash2Icon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  ChevronUpIcon,
+  CopyIcon,
+  CrosshairIcon,
+  EraserIcon,
+  EyeIcon,
+  FileCodeIcon,
+  FileSpreadsheetIcon,
+  FileTextIcon,
+  GlobeIcon,
+  HandIcon,
+  HighlighterIcon,
+  MailIcon,
+  Maximize2Icon,
+  MessageSquareIcon,
+  Minimize2Icon,
+  MousePointerIcon,
+  PanelLeftIcon,
+  PaperclipIcon,
+  PenLineIcon,
+  PlusIcon,
+  PrinterIcon,
+  ScanSearchIcon,
+  SearchIcon,
+  Settings2Icon,
+  Share2Icon,
+  Trash2Icon,
+  TypeIcon,
+  XIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type KeyboardEvent, useMemo, useRef, useState } from "react";
-import { type LabelFormat, type LabelLine, LABEL_FORMATS, type Product, expandLabels, labelPages, labelPrice, toggleSelection } from "../../lib/products";
+import { type KeyboardEvent, type ReactNode, useMemo, useRef, useState } from "react";
+import { type LabelFormat, type LabelLine, LABEL_FORMATS, type Product, demoBarcode, expandLabels, labelPages, labelPrice, toggleSelection } from "../../lib/products";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "../ui/context-menu";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { DateField, money } from "./parts";
 
-export type LabelOptions = { showName: boolean; showPrice: boolean; priceKind: "shop" | "promo"; showDate: boolean; date: string; showCompany: boolean };
+/**
+ * Options d'étiquette (7e tour) : prix boutique et prix promotionnel sur deux cases qui ne peuvent pas être
+ * cochées ensemble (aucune cochée = pas de prix) ; « N° de lot » décoché = ni saisie, ni colonne, ni lot imprimé.
+ */
+export type LabelOptions = { showName: boolean; price: "shop" | "promo" | "none"; showLot: boolean; showDate: boolean; date: string; showCompany: boolean };
 export type LabelMargins = { top: number; left: number; right: number };
 
-/** Une étiquette au format DreamsERP : entreprise, nom, code-barres, code · lot, péremption, date, prix */
+const dmy = (iso: string) => iso.split("-").reverse().join("/");
+const francs = (n: number) => `${new Intl.NumberFormat("fr-FR").format(Math.round(n)).replace(/\u202f|\u00a0/g, " ")} F`;
+
+/** Une étiquette (modèle du prototype) : entreprise, désignation, code-barres, puis date à gauche et prix à droite */
 export function LabelTag({ line, product, options, company }: { line: LabelLine; product?: Product; options: LabelOptions; company: string }) {
   const t = useTranslations("ui.products.labels");
-  const { price: shown, struck } = labelPrice(line, product?.promo ?? 0, options.priceKind);
-  // Bâtons du code-barres dérivés du code (démonstration : pas un vrai EAN)
-  const bars = useMemo(() => [...line.code].flatMap((c) => [(c.charCodeAt(0) % 3) + 1, 1, (c.charCodeAt(0) % 2) + 1, 2]), [line.code]);
+  const { price: shown, struck } = labelPrice(line, product?.promo ?? 0, options.price === "promo" ? "promo" : "shop");
+  const digits = product?.barcode || demoBarcode(line.productId);
+  // Bâtons du code-barres dérivés des chiffres (démonstration : dessin, pas un vrai EAN lisible)
+  const bars = useMemo(() => [...digits].flatMap((c) => [(Number(c) % 3) + 1, 1, (Number(c) % 2) + 1, 1]), [digits]);
+  const lot = options.showLot && line.lot;
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-0.5 overflow-hidden rounded-sm border border-dashed border-border bg-card p-1 text-center leading-tight text-foreground" data-label-tag>
-      {options.showCompany && <span className="text-[7px] font-bold tracking-wide uppercase">{company}</span>}
-      {options.showName && <span className="line-clamp-1 text-[8px] font-semibold">{line.name}</span>}
-      <span aria-hidden className="flex h-5 items-stretch gap-px">
+    <div className="flex h-full flex-col justify-between overflow-hidden rounded-[3px] border border-border/70 bg-card px-1 py-0.5 leading-tight text-foreground" data-label-tag>
+      {options.showCompany && <span className="truncate text-center text-[6.5px] font-bold tracking-wide uppercase">{company}</span>}
+      {options.showName && <span className="truncate text-center text-[7.5px] font-semibold">{line.name}</span>}
+      <span aria-hidden className="mx-auto flex h-4 items-stretch gap-px">
         {bars.map((w, i) => (
-          <span key={i} className={i % 2 ? "bg-transparent" : "bg-foreground"} style={{ width: w }} />
+          <span key={i} className={i % 2 ? "bg-transparent" : "bg-foreground"} style={{ width: w * 0.7 }} />
         ))}
       </span>
-      <span className="text-[7px] tabular-nums">
-        {line.code}
-        {line.lot ? ` · ${t("lot")} ${line.lot}` : ""}
-      </span>
-      {line.expiry && <span className="text-[7px]">{t("expiry")} {line.expiry.split("-").reverse().join("/")}</span>}
-      {options.showDate && <span className="text-[7px]">{options.date.split("-").reverse().join("/")}</span>}
-      {options.showPrice && (
-        <span className="text-[10px] font-bold tabular-nums">
-          {struck ? <s className="mr-1 font-normal opacity-60">{money(struck)}</s> : null}
-          {money(shown)}
+      <span className="text-center text-[6px] tracking-wider tabular-nums">{digits}</span>
+      {(lot || line.expiry) && (
+        <span className="truncate text-center text-[6px]" data-label-lot>
+          {lot ? `${t("lot")} ${line.lot}` : ""}
+          {lot && line.expiry ? " · " : ""}
+          {line.expiry ? `${t("expiryShort")} ${dmy(line.expiry)}` : ""}
         </span>
       )}
+      <span className="flex items-baseline justify-between gap-1">
+        <span className="text-[6px] tabular-nums">{options.showDate ? dmy(options.date) : ""}</span>
+        {options.price !== "none" && (
+          <span className="text-[9px] font-bold whitespace-nowrap tabular-nums" data-label-price>
+            {struck ? <s className="mr-0.5 text-[6px] font-normal opacity-60">{francs(struck)}</s> : null}
+            {francs(shown)}
+          </span>
+        )}
+      </span>
     </div>
   );
 }
@@ -51,7 +95,7 @@ export function LabelTag({ line, product, options, company }: { line: LabelLine;
  * Ligne de saisie des étiquettes : produit (code ou désignation, suggestions), code et prix préremplis
  * (prix modifiable), quantité, lot, péremption, puis + ou Entrée.
  */
-export function LabelEntryLine({ products, onAdd }: { products: Product[]; onAdd: (line: Omit<LabelLine, "uid">) => void }) {
+export function LabelEntryLine({ products, onAdd, showLot = true }: { products: Product[]; onAdd: (line: Omit<LabelLine, "uid">) => void; showLot?: boolean }) {
   const t = useTranslations("ui.products.labels");
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<Product | null>(null);
@@ -77,7 +121,7 @@ export function LabelEntryLine({ products, onAdd }: { products: Product[]; onAdd
     if (!picked) return productRef.current?.focus();
     const n = Math.max(1, Math.round(Number(qty) || 1));
     const typed = Math.max(0, Math.round(Number(price) || picked.sale));
-    onAdd({ productId: picked.id, code: picked.code, name: picked.name, price: typed, customPrice: typed !== picked.sale, qty: n, lot: lot.trim(), expiry });
+    onAdd({ productId: picked.id, code: picked.code, name: picked.name, price: typed, customPrice: typed !== picked.sale, qty: n, lot: showLot ? lot.trim() : "", expiry });
     setPicked(null);
     setQuery("");
     setPrice("");
@@ -93,7 +137,10 @@ export function LabelEntryLine({ products, onAdd }: { products: Product[]; onAdd
     }
   };
   return (
-    <div className="grid grid-cols-2 items-end gap-2 sm:grid-cols-[minmax(12rem,2fr)_minmax(7rem,1fr)_minmax(7rem,1fr)_5rem_minmax(6rem,1fr)_minmax(8rem,1fr)_auto]" data-testid="label-entry">
+    <div
+      className={`grid grid-cols-2 items-end gap-2 ${showLot ? "sm:grid-cols-[minmax(12rem,2fr)_minmax(7rem,1fr)_minmax(7rem,1fr)_5rem_minmax(6rem,1fr)_minmax(8rem,1fr)_auto]" : "sm:grid-cols-[minmax(12rem,2fr)_minmax(7rem,1fr)_minmax(7rem,1fr)_5rem_minmax(8rem,1fr)_auto]"}`}
+      data-testid="label-entry"
+    >
       <label className="relative col-span-2 flex flex-col gap-1 text-xs font-medium sm:col-span-1">
         {t("product")}
         <Input
@@ -144,14 +191,16 @@ export function LabelEntryLine({ products, onAdd }: { products: Product[]; onAdd
         {t("qty")}
         <Input ref={qtyRef} type="number" min={1} value={qty} onChange={(e) => setQty(e.target.value)} onKeyDown={onEnter} />
       </label>
-      <label className="flex flex-col gap-1 text-xs font-medium">
-        {t("lotNumber")}
-        <Input value={lot} onChange={(e) => setLot(e.target.value)} onKeyDown={onEnter} />
-      </label>
-      <label className="flex flex-col gap-1 text-xs font-medium">
+      {showLot && (
+        <label className="flex flex-col gap-1 text-xs font-medium">
+          {t("lotNumber")}
+          <Input value={lot} onChange={(e) => setLot(e.target.value)} onKeyDown={onEnter} data-testid="label-lot" />
+        </label>
+      )}
+      <div className="flex flex-col gap-1 text-xs font-medium">
         {t("expiry")}
-        <DateField value={expiry} onChange={setExpiry} label={t("expiry")} className="w-full" />
-      </label>
+        <DateField future value={expiry} onChange={setExpiry} label={t("expiry")} testId="label-expiry" />
+      </div>
       <Button size="icon" onClick={add} aria-label={t("addLine")}>
         <PlusIcon />
       </Button>
@@ -163,8 +212,9 @@ export function LabelEntryLine({ products, onAdd }: { products: Product[]; onAdd
  * File d'impression : sélection d'une ligne au clic (Ctrl + clic pour plusieurs), suppression par la touche
  * Suppr ou par le clic droit → Supprimer. Pas de bouton corbeille.
  */
-export function LabelQueue({ lines, onRemove, priceOf }: { lines: LabelLine[]; onRemove: (uids: number[]) => void; priceOf: (l: LabelLine) => number }) {
+export function LabelQueue({ lines, onRemove, priceOf, showLot = true }: { lines: LabelLine[]; onRemove: (uids: number[]) => void; priceOf: (l: LabelLine) => number; showLot?: boolean }) {
   const t = useTranslations("ui.products.labels");
+  const cols = showLot ? "grid-cols-[1fr_6rem_7rem_4rem_6rem_7rem]" : "grid-cols-[1fr_6rem_7rem_4rem_7rem]";
   const [selected, setSelected] = useState<number[]>([]);
   const remove = (uids: number[]) => {
     if (!uids.length) return;
@@ -191,12 +241,12 @@ export function LabelQueue({ lines, onRemove, priceOf }: { lines: LabelLine[]; o
             }}
             className="overflow-x-auto rounded-lg border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            <div className="grid min-w-[36rem] grid-cols-[1fr_6rem_7rem_4rem_6rem_7rem] gap-2 border-b bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground">
+            <div className={`grid min-w-[36rem] ${cols} gap-2 border-b bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground`}>
               <span>{t("product")}</span>
               <span>{t("code")}</span>
               <span className="text-right">{t("price")}</span>
               <span className="text-right">{t("qty")}</span>
-              <span>{t("lotNumber")}</span>
+              {showLot && <span>{t("lotNumber")}</span>}
               <span>{t("expiry")}</span>
             </div>
             {lines.map((l) => (
@@ -207,13 +257,13 @@ export function LabelQueue({ lines, onRemove, priceOf }: { lines: LabelLine[]; o
                 data-label-line={l.code}
                 onClick={(e) => setSelected((s) => toggleSelection(s, l.uid, e.ctrlKey || e.metaKey))}
                 onContextMenu={() => !selected.includes(l.uid) && setSelected([l.uid])}
-                className="grid min-w-[36rem] cursor-pointer grid-cols-[1fr_6rem_7rem_4rem_6rem_7rem] gap-2 border-b px-3 py-2 text-sm last:border-b-0 hover:bg-muted/50 aria-selected:bg-selection aria-selected:text-selection-foreground"
+                className={`grid min-w-[36rem] cursor-pointer ${cols} gap-2 border-b px-3 py-2 text-sm last:border-b-0 hover:bg-muted/50 aria-selected:bg-selection aria-selected:text-selection-foreground`}
               >
                 <span className="truncate">{l.name}</span>
                 <span className="tabular-nums">{l.code}</span>
                 <span className="text-right tabular-nums">{money(priceOf(l))}</span>
                 <span className="text-right tabular-nums">{l.qty}</span>
-                <span>{l.lot || "—"}</span>
+                {showLot && <span>{l.lot || "—"}</span>}
                 <span className="tabular-nums">{l.expiry ? l.expiry.split("-").reverse().join("/") : "—"}</span>
               </div>
             ))}
@@ -231,36 +281,39 @@ export function LabelQueue({ lines, onRemove, priceOf }: { lines: LabelLine[]; o
   );
 }
 
-/** Options d'étiquette (nom, prix boutique ou promo, date, entreprise) */
+/** Options d'étiquette : nom, prix boutique, prix promotionnel (jamais les deux), N° de lot, date, entreprise */
 export function LabelOptionsPanel({ options, onChange, hasPromo }: { options: LabelOptions; onChange: (o: LabelOptions) => void; hasPromo: boolean }) {
   const t = useTranslations("ui.products.labels");
-  const check = (key: "showName" | "showPrice" | "showDate" | "showCompany", text: string) => (
-    <label className="flex items-center gap-2 text-sm">
-      <Checkbox checked={options[key]} onCheckedChange={(c) => onChange({ ...options, [key]: c === true })} />
-      {text}
-    </label>
+  const row = (checked: boolean, on: (c: boolean) => void, text: string, testId: string, extra?: ReactNode) => (
+    <div className="flex flex-wrap items-center gap-2">
+      <label className="flex items-center gap-2 text-sm">
+        <Checkbox checked={checked} onCheckedChange={(c) => on(c === true)} data-testid={testId} />
+        {text}
+      </label>
+      {extra}
+    </div>
   );
   return (
-    <div className="flex flex-col gap-2.5">
-      {check("showName", t("options.name"))}
-      <div className="flex flex-wrap items-center gap-2">
-        {check("showPrice", t("options.price"))}
-        <Select value={options.priceKind} onValueChange={(v) => onChange({ ...options, priceKind: v as "shop" | "promo" })} disabled={!options.showPrice}>
-          <SelectTrigger size="sm" aria-label={t("options.priceKind")}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="shop">{t("options.shop")}</SelectItem>
-            <SelectItem value="promo">{t("options.promo")}</SelectItem>
-          </SelectContent>
-        </Select>
-        {options.priceKind === "promo" && !hasPromo && <span className="rounded-full bg-amber-l px-2 py-0.5 text-xs text-amber">{t("options.noPromo")}</span>}
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {check("showDate", t("options.date"))}
-        <DateField value={options.date} disabled={!options.showDate} onChange={(date) => onChange({ ...options, date })} label={t("options.date")} className="h-8" />
-      </div>
-      {check("showCompany", t("options.company"))}
+    <div className="flex flex-col gap-2.5" data-testid="label-options">
+      {row(options.showName, (c) => onChange({ ...options, showName: c }), t("options.name"), "opt-name")}
+      {row(options.price === "shop", (c) => onChange({ ...options, price: c ? "shop" : "none" }), t("options.shop"), "opt-shop")}
+      {row(
+        options.price === "promo",
+        (c) => onChange({ ...options, price: c ? "promo" : "none" }),
+        t("options.promo"),
+        "opt-promo",
+        options.price === "promo" && !hasPromo ? <span className="rounded-full bg-amber-l px-2 py-0.5 text-xs text-amber">{t("options.noPromo")}</span> : null,
+      )}
+      <p className="-mt-1 pl-6 text-xs text-muted-foreground">{t("options.priceRule")}</p>
+      {row(options.showLot, (c) => onChange({ ...options, showLot: c }), t("lotNumber"), "opt-lot")}
+      {row(
+        options.showDate,
+        (c) => onChange({ ...options, showDate: c }),
+        t("options.date"),
+        "opt-date",
+        <DateField value={options.date} disabled={!options.showDate} onChange={(date) => onChange({ ...options, date })} label={t("options.date")} className="w-36" testId="label-date" />,
+      )}
+      {row(options.showCompany, (c) => onChange({ ...options, showCompany: c }), t("options.company"), "opt-company")}
     </div>
   );
 }
@@ -291,11 +344,71 @@ export const DEMO_PRINTERS = [
   { id: "storeroom", status: "paper" },
   { id: "pdf", status: "ready" },
 ] as const;
-const EXPORTS = ["duplicate", "word", "excel", "pdf", "html", "xml"] as const;
+const EXPORTS = [
+  ["duplicate", <CopyIcon key="d" />],
+  ["word", <FileTextIcon key="w" />],
+  ["excel", <FileSpreadsheetIcon key="x" />],
+  ["pdf", <FileTextIcon key="p" />],
+  ["html", <GlobeIcon key="h" />],
+  ["xml", <FileCodeIcon key="c" />],
+] as const;
+const TABS = [
+  ["preview", <EyeIcon key="e" />],
+  ["print", <PrinterIcon key="p" />],
+  ["export", <Share2Icon key="s" />],
+  ["search", <SearchIcon key="r" />],
+  ["annotate", <PenLineIcon key="a" />],
+] as const;
+type PrintTab = (typeof TABS)[number][0];
+type Zoom = "100" | "width" | "page" | "two";
+const MODES = [
+  ["move", <HandIcon key="1" />],
+  ["select", <MousePointerIcon key="2" />],
+  ["target", <CrosshairIcon key="3" />],
+  ["annotate", <PenLineIcon key="4" />],
+  ["lasso", <ScanSearchIcon key="5" />],
+  ["zoomIn", <ZoomInIcon key="6" />],
+  ["zoomOut", <ZoomOutIcon key="7" />],
+] as const;
+const TOOLS = [
+  ["highlight", <HighlighterIcon key="1" />],
+  ["comment", <MessageSquareIcon key="2" />],
+  ["text", <TypeIcon key="3" />],
+  ["erase", <EraserIcon key="4" />],
+] as const;
+
+/** Groupe du ruban : contenu, puis sa légende en dessous (modèle du prototype) */
+function Group({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label} className="flex shrink-0 flex-col justify-between gap-1 border-r px-3 last:border-r-0">
+      <div className="flex min-h-14 items-center gap-1">{children}</div>
+      <span className="text-center text-[11px] text-muted-foreground">{label}</span>
+    </div>
+  );
+}
+/** Bouton du ruban : icône au-dessus du texte */
+function Tile({ icon, label, on, onClick, tone, disabled, testId }: { icon: ReactNode; label: string; on?: boolean; onClick?: () => void; tone?: "go"; disabled?: boolean; testId?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={on}
+      data-testid={testId}
+      className={`flex min-w-14 flex-col items-center gap-0.5 rounded-md px-2 py-1 text-[11px] leading-tight outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 [&_svg]:size-5 ${
+        tone === "go" ? "bg-green-strong text-on-strong hover:bg-green-strong/90" : "hover:bg-muted aria-pressed:bg-blue-l aria-pressed:text-blue"
+      }`}
+    >
+      {icon}
+      <span className="max-w-20 text-center">{label}</span>
+    </button>
+  );
+}
 
 /**
- * Fenêtre d'impression : l'aperçu n'apparaît qu'ici. Onglets Aperçu (zoom, pages), Imprimer
- * (imprimante et son état, A4 ou rouleau, copies), Exporter (Duplicata, Word, Excel, PDF, HTML, XML).
+ * Fenêtre d'impression (modèle du prototype, 7e tour) : titre et zoom, onglets Aperçu / Imprimer / Exporter /
+ * Rechercher / Annoter avec un ruban de groupes légendés, miniatures des pages, planche A4 de 40 étiquettes
+ * (5 × 8) sur fond gris, puis la barre d'état. Démonstration : rien n'est réellement imprimé ni envoyé.
  */
 export function LabelPrintWindow({
   open,
@@ -308,6 +421,7 @@ export function LabelPrintWindow({
   onStartCell,
   margins,
   onDone,
+  today,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -319,164 +433,295 @@ export function LabelPrintWindow({
   onStartCell: (n: number) => void;
   margins: LabelMargins;
   onDone: (message: string) => void;
+  today: string;
 }) {
   const t = useTranslations("ui.products.labels");
-  const [tab, setTab] = useState("print");
-  const [zoom, setZoom] = useState<"100" | "width" | "page">("width");
+  const [tab, setTab] = useState<PrintTab>("print");
+  const [zoom, setZoom] = useState<Zoom>("width");
+  const [mode, setMode] = useState("move");
+  const [tool, setTool] = useState("");
+  const [full, setFull] = useState(false);
+  const [thumbs, setThumbs] = useState(true);
   const [format, setFormat] = useState<LabelFormat>("a4");
   const [printer, setPrinter] = useState<string>(DEMO_PRINTERS[0].id);
+  const [color, setColor] = useState<"color" | "bw">("color");
+  const [duplex, setDuplex] = useState(false);
+  const [range, setRange] = useState<"all" | "current" | "custom">("all");
   const [copies, setCopies] = useState(1);
   const [page, setPage] = useState(0);
+  const [find, setFind] = useState("");
   const labels = useMemo(() => expandLabels(lines), [lines]);
   const pages = useMemo(() => labelPages(labels, format, startCell), [labels, format, startCell]);
   const current = Math.min(page, pages.length - 1);
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const printerInfo = DEMO_PRINTERS.find((p) => p.id === printer) ?? DEMO_PRINTERS[0];
   const printerName = (id: string) => t(`print.printers.${id}`);
+  const statusName = (s: string) => t(`print.status.${s}`);
   const cols = LABEL_FORMATS[format].columns;
-  const sheetWidth = zoom === "100" ? "w-[595px]" : zoom === "page" ? "w-[300px]" : "w-full max-w-[640px]";
-  const sheet = (cells: (LabelLine | null)[], small = false) => (
+  const zoomLabel = { "100": "100 %", width: t("print.fitWidth"), page: t("print.fitPage"), two: t("print.twoPages") }[zoom];
+  const q = find.trim().toLowerCase();
+  const sheet = (cells: (LabelLine | null)[], n: number) => (
     <div
-      className={`grid gap-1 bg-card shadow-card ${small ? "w-full p-1" : `${sheetWidth} mx-auto`}`}
-      style={small ? { gridTemplateColumns: `repeat(${cols}, 1fr)` } : { gridTemplateColumns: `repeat(${cols}, 1fr)`, padding: `${margins.top * 2}px ${margins.right * 2}px 8px ${margins.left * 2}px` }}
+      key={n}
+      data-sheet-page={n + 1}
+      className={`mx-auto grid content-start gap-[3px] bg-card text-foreground shadow-lg ${format === "roll" ? "w-[220px] p-2" : zoom === "100" ? "w-[595px]" : zoom === "page" ? "w-[430px]" : zoom === "two" ? "w-[min(100%,420px)]" : "w-full max-w-[760px]"}`}
+      style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, ...(format === "a4" ? { padding: `${14 + margins.top * 2}px ${10 + margins.right * 2}px 14px ${10 + margins.left * 2}px` } : {}) }}
     >
       {Array.from({ length: format === "a4" ? LABEL_FORMATS.a4.perPage : Math.max(1, cells.length) }, (_, i) => {
         const l = cells[i];
+        const hit = q && l && `${l.name} ${l.code}`.toLowerCase().includes(q);
         return (
-          <div key={i} className={format === "a4" ? "aspect-[52/30]" : "aspect-[50/30]"}>
-            {l ? small ? <span className="block size-full rounded-[1px] bg-foreground/60" /> : <LabelTag line={l} product={byId.get(l.productId)} options={options} company={company} /> : <span className="block size-full rounded-sm border border-dashed border-foreground/15" />}
+          <div key={i} className={`${format === "a4" ? "aspect-[38/21]" : "aspect-[50/30]"} ${hit ? "rounded-[3px] ring-2 ring-amber" : ""}`}>
+            {l ? <LabelTag line={l} product={byId.get(l.productId)} options={options} company={company} /> : <span className="block size-full rounded-[3px] border border-dashed border-foreground/10" />}
           </div>
         );
       })}
     </div>
   );
+  const ribbon: Record<PrintTab, ReactNode> = {
+    preview: (
+      <>
+        <Group label={t("print.zoom")}>
+          <Tile icon={<ZoomInIcon />} label={zoomLabel} on onClick={() => setZoom("100")} />
+          <div className="flex flex-col items-start text-xs">
+            {(["width", "page", "two"] as const).map((z) => (
+              <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)} className="rounded px-1.5 py-0.5 hover:bg-muted aria-pressed:font-semibold aria-pressed:text-blue">
+                {{ width: t("print.fitWidth"), page: t("print.fitPage"), two: t("print.twoPages") }[z]}
+              </button>
+            ))}
+          </div>
+        </Group>
+        <Group label={t("print.mode")}>
+          {MODES.map(([k, icon]) => (
+            <Tile key={k} icon={icon} label={t(`print.modes.${k}`)} on={mode === k} onClick={() => setMode(k)} />
+          ))}
+        </Group>
+        <Group label={t("print.display")}>
+          <Tile icon={full ? <Minimize2Icon /> : <Maximize2Icon />} label={t("print.fullScreen")} on={full} onClick={() => setFull(!full)} />
+          <Tile icon={<PanelLeftIcon />} label={t("print.thumbnails")} on={thumbs} onClick={() => setThumbs(!thumbs)} />
+        </Group>
+        <Group label={t("print.pages")}>
+          <span className="rounded border px-2 py-0.5 text-sm tabular-nums">{current + 1}</span>
+          <span className="text-sm text-muted-foreground tabular-nums">/ {pages.length}</span>
+          <span className="flex flex-col">
+            <Button size="icon-sm" variant="ghost" className="size-6" onClick={() => setPage(Math.max(0, current - 1))} disabled={current === 0} aria-label={t("print.prevPage")}>
+              <ChevronUpIcon />
+            </Button>
+            <Button size="icon-sm" variant="ghost" className="size-6" onClick={() => setPage(Math.min(pages.length - 1, current + 1))} disabled={current >= pages.length - 1} aria-label={t("print.nextPage")}>
+              <ChevronDownIcon />
+            </Button>
+          </span>
+        </Group>
+      </>
+    ),
+    print: (
+      <>
+        <Group label={t("print.print")}>
+          <Tile icon={<PrinterIcon />} label={t("print.launch")} tone="go" disabled={!labels.length} testId="print-launch" onClick={() => onDone(t("print.sent", { printer: printerName(printerInfo.id) }))} />
+        </Group>
+        <Group label={t("print.printer")}>
+          <div className="flex flex-col gap-1">
+            <select value={printer} onChange={(e) => setPrinter(e.target.value)} aria-label={t("print.printer")} className="h-7 rounded-md border bg-card px-2 text-xs">
+              {DEMO_PRINTERS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {printerName(p.id)} — {statusName(p.status)}
+                </option>
+              ))}
+            </select>
+            <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onDone(t("print.properties"))}>
+              <Settings2Icon />
+              {t("print.propertiesButton")}
+            </Button>
+          </div>
+        </Group>
+        <Group label={t("print.settings")}>
+          <div className="flex flex-col gap-0.5 text-xs">
+            {(["color", "bw"] as const).map((c) => (
+              <label key={c} className="flex items-center gap-1.5">
+                <input type="radio" name="sc-print-color" checked={color === c} onChange={() => setColor(c)} />
+                {t(`print.${c}`)}
+              </label>
+            ))}
+            <label className="flex items-center gap-1.5">
+              <input type="checkbox" checked={duplex} onChange={(e) => setDuplex(e.target.checked)} />
+              {t("print.duplex")}
+            </label>
+          </div>
+        </Group>
+        <Group label={t("print.format")}>
+          {(["a4", "roll"] as const).map((f) => (
+            <Tile
+              key={f}
+              icon={<FileTextIcon />}
+              label={t(`print.${f}`)}
+              on={format === f}
+              testId={`format-${f}`}
+              onClick={() => {
+                setFormat(f);
+                setPage(0);
+              }}
+            />
+          ))}
+        </Group>
+        {format === "a4" && (
+          <Group label={t("startCell")}>
+            <div className="flex flex-col gap-1 text-xs">
+              <select
+                value={startCell}
+                aria-label={t("startCell")}
+                onChange={(e) => {
+                  onStartCell(Number(e.target.value));
+                  setPage(0);
+                }}
+                className="h-7 rounded-md border bg-card px-2"
+                data-testid="start-cell"
+              >
+                {Array.from({ length: LABEL_FORMATS.a4.perPage }, (_, i) => (
+                  <option key={i} value={i}>
+                    {t("print.cell", { n: i + 1 })}
+                  </option>
+                ))}
+              </select>
+              <span className="text-muted-foreground">{t("startCellHint", { n: startCell })}</span>
+            </div>
+          </Group>
+        )}
+        <Group label={t("print.range")}>
+          <div className="flex flex-col gap-0.5 text-xs">
+            {(["all", "current", "custom"] as const).map((r) => (
+              <label key={r} className="flex items-center gap-1.5">
+                <input type="radio" name="sc-print-range" checked={range === r} onChange={() => setRange(r)} />
+                {t(`print.ranges.${r}`)}
+                {r === "custom" && <input disabled={range !== "custom"} placeholder="1-10, 25" aria-label={t("print.ranges.custom")} className="h-6 w-24 rounded border bg-card px-1.5" />}
+              </label>
+            ))}
+          </div>
+          <div className="ml-2 flex flex-col gap-1 text-xs">
+            <label className="flex items-center gap-1.5">
+              {t("print.copies")}
+              <Input type="number" min={1} max={99} className="h-7 w-16" value={copies} onChange={(e) => setCopies(Math.max(1, Math.min(99, Number(e.target.value) || 1)))} />
+            </label>
+            <label className="flex items-center gap-1.5 text-muted-foreground">
+              <input type="checkbox" disabled={copies < 2} />
+              {t("print.collate")}
+            </label>
+          </div>
+        </Group>
+      </>
+    ),
+    export: (
+      <>
+        <Group label={t("print.export")}>
+          {EXPORTS.map(([x, icon]) => (
+            <Tile key={x} icon={icon} label={t(`print.exports.${x}`)} disabled={!labels.length} onClick={() => onDone(t("print.exported", { format: t(`print.exports.${x}`) }))} />
+          ))}
+        </Group>
+        <Group label={t("print.send")}>
+          <div className="flex flex-col gap-1">
+            <Button size="sm" variant="outline" className="h-7 justify-start text-xs" onClick={() => onDone(t("print.mailed"))}>
+              <MailIcon />
+              {t("print.mailInline")}
+            </Button>
+            <Button size="sm" variant="outline" className="h-7 justify-start text-xs" onClick={() => onDone(t("print.mailed"))}>
+              <PaperclipIcon />
+              {t("print.mailPdf")}
+            </Button>
+          </div>
+        </Group>
+        <Group label={t("print.fileName")}>
+          <span className="px-1 font-mono text-xs text-muted-foreground">{t("print.fileValue", { date: today.split("-").reverse().join("") })}</span>
+        </Group>
+      </>
+    ),
+    search: (
+      <Group label={t("print.searchLabel")}>
+        <Input value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("print.searchHint")} className="h-8 w-72" aria-label={t("print.searchLabel")} />
+      </Group>
+    ),
+    annotate: (
+      <>
+        <Group label={t("print.annotation")}>
+          {TOOLS.map(([k, icon]) => (
+            <Tile key={k} icon={icon} label={t(`print.tools.${k}`)} on={tool === k} onClick={() => setTool(tool === k ? "" : k)} />
+          ))}
+        </Group>
+        <Group label={t("print.goodToKnow")}>
+          <span className="max-w-72 text-xs whitespace-normal text-muted-foreground">{t("print.annotationInfo")}</span>
+        </Group>
+      </>
+    ),
+  };
+  const shown = zoom === "two" && format === "a4" ? [current, current + 1].filter((i) => i < pages.length) : [current];
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[92vh] flex-col gap-3 sm:max-w-5xl" data-testid="print-window">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <PrinterIcon className="size-5" />
-            {t("print.title")}
-          </DialogTitle>
-          <DialogDescription>{t("print.description")}</DialogDescription>
-        </DialogHeader>
-        <Tabs value={tab} onValueChange={setTab} className="shrink-0 gap-3">
-          <TabsList>
-            <TabsTrigger value="preview">{t("print.preview")}</TabsTrigger>
-            <TabsTrigger value="print">{t("print.print")}</TabsTrigger>
-            <TabsTrigger value="export">{t("print.export")}</TabsTrigger>
-          </TabsList>
-          <TabsContent value="preview" className="flex flex-wrap items-center gap-2">
-            <Select value={zoom} onValueChange={(v) => setZoom(v as typeof zoom)}>
-              <SelectTrigger size="sm" aria-label={t("print.zoom")}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="100">100 %</SelectItem>
-                <SelectItem value="width">{t("print.fitWidth")}</SelectItem>
-                <SelectItem value="page">{t("print.fitPage")}</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button size="icon-sm" variant="outline" onClick={() => setPage(Math.max(0, current - 1))} disabled={current === 0} aria-label={t("print.prevPage")}>
-              <ChevronLeftIcon />
-            </Button>
-            <span className="text-sm tabular-nums">{t("print.pageOf", { page: current + 1, pages: pages.length })}</span>
-            <Button size="icon-sm" variant="outline" onClick={() => setPage(Math.min(pages.length - 1, current + 1))} disabled={current >= pages.length - 1} aria-label={t("print.nextPage")}>
-              <ChevronRightIcon />
-            </Button>
-          </TabsContent>
-          <TabsContent value="print" className="flex flex-wrap items-end gap-3">
-            <Button onClick={() => onDone(t("print.sent", { printer: printerName(printerInfo.id) }))} disabled={!labels.length}>
-              <PrinterIcon />
-              {t("print.launch")}
-            </Button>
-            <label className="flex flex-col gap-1 text-xs font-medium">
-              {t("print.printer")}
-              <Select value={printer} onValueChange={setPrinter}>
-                <SelectTrigger size="sm" className="min-w-56">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {DEMO_PRINTERS.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {printerName(p.id)} · {t(`print.status.${p.status}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </label>
-            <span className={`rounded-full px-2 py-1 text-xs ${printerInfo.status === "ready" ? "bg-green-l text-green-strong" : "bg-amber-l text-amber"}`}>{t(`print.status.${printerInfo.status}`)}</span>
-            <label className="flex flex-col gap-1 text-xs font-medium">
-              {t("print.format")}
-              <Select value={format} onValueChange={(v) => { setFormat(v as LabelFormat); setPage(0); }}>
-                <SelectTrigger size="sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="a4">{t("print.a4")}</SelectItem>
-                  <SelectItem value="roll">{t("print.roll")}</SelectItem>
-                </SelectContent>
-              </Select>
-            </label>
-            {format === "a4" && (
-              <label className="flex flex-col gap-1 text-xs font-medium">
-                {t("startCell")}
-                <span className="flex items-center gap-2">
-                  <Select value={String(startCell)} onValueChange={(v) => { onStartCell(Number(v)); setPage(0); }}>
-                    <SelectTrigger size="sm" className="w-20" aria-label={t("startCell")}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Array.from({ length: LABEL_FORMATS.a4.perPage }, (_, i) => (
-                        <SelectItem key={i} value={String(i)}>
-                          {i + 1}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <span className="font-normal text-muted-foreground">{t("startCellHint", { n: startCell })}</span>
-                </span>
-              </label>
-            )}
-            <label className="flex flex-col gap-1 text-xs font-medium">
-              {t("print.copies")}
-              <Input type="number" min={1} max={20} className="h-8 w-20" value={copies} onChange={(e) => setCopies(Math.max(1, Number(e.target.value) || 1))} />
-            </label>
-          </TabsContent>
-          <TabsContent value="export" className="flex flex-wrap gap-2">
-            {EXPORTS.map((x) => (
-              <Button key={x} size="sm" variant="outline" disabled={!labels.length} onClick={() => onDone(t("print.exported", { format: t(`print.exports.${x}`) }))}>
-                <DownloadIcon />
-                {t(`print.exports.${x}`)}
-              </Button>
-            ))}
-          </TabsContent>
-        </Tabs>
-        <div className="grid min-h-0 flex-1 gap-3 overflow-hidden sm:grid-cols-[7rem_1fr]">
-          <ol className="hidden flex-col gap-2 overflow-auto sm:flex" aria-label={t("print.pages")}>
-            {pages.map((cells, i) => (
-              <li key={i}>
-                <button type="button" onClick={() => setPage(i)} aria-current={i === current ? "page" : undefined} className="w-full rounded-md border p-1 text-xs aria-[current=page]:ring-2 aria-[current=page]:ring-primary">
-                  {sheet(cells, true)}
-                  <span className="mt-1 block">{i + 1}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-          <div className="min-h-[300px] overflow-auto rounded-lg bg-muted p-3" data-testid="print-sheet">
-            {sheet(pages[current] ?? [])}
+      <DialogContent
+        showCloseButton={false}
+        className={`flex flex-col gap-0 overflow-hidden p-0 ${full ? "h-dvh max-h-dvh w-screen max-w-none rounded-none sm:max-w-none" : "max-h-[94dvh] sm:max-w-6xl"}`}
+        data-testid="print-window"
+      >
+        <div className="flex items-center gap-2 border-b px-3 py-2">
+          <FileTextIcon className="size-4 text-muted-foreground" />
+          <DialogTitle className="mr-auto text-sm font-semibold">{t("print.title")}</DialogTitle>
+          <DialogDescription className="sr-only">{t("print.description")}</DialogDescription>
+          <span className="text-xs text-muted-foreground tabular-nums" data-testid="print-zoom">
+            {zoomLabel}
+          </span>
+          <Button size="icon-sm" variant="ghost" aria-label={t("print.close")} onClick={() => onOpenChange(false)}>
+            <XIcon />
+          </Button>
+        </div>
+        <div role="tablist" aria-label={t("print.title")} className="flex gap-1 overflow-x-auto border-b px-2">
+          {TABS.map(([k, icon]) => (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              aria-selected={tab === k}
+              onClick={() => setTab(k)}
+              data-print-tab={k}
+              className="flex shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 py-2 text-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-selected:border-blue aria-selected:font-semibold aria-selected:text-blue [&_svg]:size-4"
+            >
+              {icon}
+              {t(`print.tabs.${k}`)}
+            </button>
+          ))}
+        </div>
+        <div className="flex shrink-0 overflow-x-auto border-b bg-card py-2" data-testid="print-ribbon">
+          {ribbon[tab]}
+        </div>
+        <div className="flex min-h-0 flex-1 overflow-hidden bg-muted">
+          {thumbs && (
+            <ol className="hidden w-20 shrink-0 flex-col gap-2 overflow-auto border-r bg-card p-2 sm:flex" aria-label={t("print.pages")}>
+              {pages.map((_, i) => (
+                <li key={i}>
+                  <button
+                    type="button"
+                    onClick={() => setPage(i)}
+                    aria-current={i === current ? "page" : undefined}
+                    aria-label={t("print.pageN", { n: i + 1 })}
+                    className="flex aspect-[21/29.7] w-full items-end justify-center rounded border bg-card pb-1 text-xs font-bold aria-[current=page]:ring-2 aria-[current=page]:ring-blue"
+                  >
+                    {i + 1}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
+          <div className="min-h-[320px] flex-1 overflow-auto p-4" data-testid="print-sheet">
+            <div className={zoom === "two" ? "flex flex-wrap items-start justify-center gap-4" : ""}>{shown.map((i) => sheet(pages[i] ?? [], i))}</div>
           </div>
         </div>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 border-t pt-2 text-xs text-muted-foreground" data-testid="print-status">
-          <span>{t("print.count", { n: labels.length * copies })}</span>
-          {format === "a4" && <span>{t("print.start", { n: startCell + 1 })}</span>}
-          <span>{t("print.products", { n: lines.length })}</span>
-          <span>{t("print.pagesCount", { n: pages.length })}</span>
-          <span>{printerName(printerInfo.id)}</span>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-3 py-2 text-xs text-muted-foreground" data-testid="print-status">
+          <span>
+            {t("print.statusLine", { labels: labels.length * copies, products: lines.length, pages: pages.length, format: format === "a4" ? "A4" : t("print.rollShort") })}
+            {format === "a4" && startCell > 0 ? ` · ${t("print.start", { n: startCell + 1 })}` : ""}
+          </span>
+          <span className="ml-auto">
+            {t("print.printer")} : <b className="text-foreground">{printerName(printerInfo.id)}</b> ({statusName(printerInfo.status)})
+          </span>
+          {color === "bw" || duplex ? <span>{[color === "bw" ? t("print.bw") : "", duplex ? t("print.duplex") : ""].filter(Boolean).join(" · ")}</span> : null}
         </div>
       </DialogContent>
     </Dialog>
   );
 }
-
-

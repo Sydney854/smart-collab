@@ -34,7 +34,7 @@ import { type ReactNode, useRef, useState } from "react";
 import { useCan } from "@/lib/permissions";
 import { EmailSettings } from "./EmailSettings";
 import { LoginPageSettings } from "./LoginPageSettings";
-import { CatalogPresentationSettings } from "./products/CatalogPresentationSettings";
+import { ProductDisplaySettings } from "./products/ProductDisplaySettings";
 import { Choice } from "./settings/Choice";
 import { type Section, visibleSections } from "./settings/sections";
 import { Setting } from "./settings/Setting";
@@ -305,7 +305,7 @@ export function PersonalizationScreen() {
     ),
     catalog: (
       <Setting id="set-catalog" testId="setting-catalog" title={tp("catalogTitle")} hint={tp("catalogHint")} scope="company">
-        <CatalogPresentationSettings />
+        <ProductDisplaySettings />
       </Setting>
     ),
   };

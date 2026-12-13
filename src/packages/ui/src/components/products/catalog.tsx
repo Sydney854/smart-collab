@@ -1,169 +1,100 @@
 "use client";
 
-import { type ColumnDef, flexRender, getCoreRowModel, getPaginationRowModel, useReactTable } from "@tanstack/react-table";
-import { ArrowUpDownIcon, EllipsisVerticalIcon, LayoutGridIcon, PackageIcon, SearchIcon, TableIcon, XIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { type ColumnDef, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import {
-  type CatalogFilters,
+  ArrowDownIcon,
+  ArrowLeftRightIcon,
+  ArrowUpDownIcon,
+  ArrowUpIcon,
+  CheckIcon,
+  DiffIcon,
+  EllipsisVerticalIcon,
+  EyeIcon,
+  FileTextIcon,
+  LayoutGridIcon,
+  PencilIcon,
+  SearchIcon,
+  ShoppingCartIcon,
+  TableIcon,
+  TagIcon,
+  Trash2Icon,
+  XIcon,
+} from "lucide-react";
+import { useTranslations } from "next-intl";
+import { type ReactNode, useMemo, useState } from "react";
+import {
+  type AdvancedSearch,
+  type ColumnSort,
+  type DeliveryNote,
+  EMPTY_SEARCH,
   type Product,
   type ProductSort,
-  ROTATIONS,
+  SEARCH_SCOPES,
   SORTS,
-  type SavedView,
-  availableViews,
+  type SearchScope,
+  type SortColumn,
+  availableSearchTypes,
   marginOf,
+  matchesSearch,
+  scopeHasValues,
+  scopeOptions,
   siteStock,
   stockStatus,
-  unique,
 } from "../../lib/products";
 import { StatusBadge } from "../StatusBadge";
 import { Button } from "../ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
+import { Checkbox } from "../ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { Input } from "../ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import { AbcPill, ProductThumb, RotationPill, money, units } from "./parts";
-
-const ALL = "__all";
+import { AbcPill, Pill, ProductThumb, RotationPill, money, units } from "./parts";
 
 /**
- * Filtres du catalogue (communs aux 2 présentations) : vues enregistrées avec compteurs,
- * recherche, famille, sous-famille (une fois la famille choisie), rotation, bon de livraison.
+ * Barre du catalogue (8e tour) : une seule carte avec la recherche, « Recherche avancée » (pastille quand
+ * une recherche est active), « Trier » (nouveautés / plus anciens), le nombre de produits et Tableau / Mosaïque.
  */
-export function CatalogFilterBar({
-  products,
-  filters,
-  onChange,
+export function CatalogBar({
+  query,
+  onQuery,
+  active,
+  onAdvanced,
+  sort,
+  onSort,
   count,
-  deliveryNotes,
+  mode,
+  onMode,
 }: {
-  products: Product[];
-  filters: CatalogFilters;
-  onChange: (f: CatalogFilters) => void;
+  query: string;
+  onQuery: (q: string) => void;
+  active: boolean;
+  onAdvanced: () => void;
+  sort: ProductSort;
+  onSort: (s: ProductSort) => void;
   count: number;
-  deliveryNotes: { ref: string; date: string; ids: number[] }[];
+  mode: "table" | "mosaic";
+  onMode: (m: "table" | "mosaic") => void;
 }) {
   const t = useTranslations("ui.products");
-  const views = useMemo(() => availableViews(products), [products]);
-  const families = useMemo(() => unique(products.map((p) => p.family)), [products]);
-  const subFamilies = useMemo(() => unique(products.filter((p) => p.family === filters.family).map((p) => p.subFamily)), [products, filters.family]);
-  const set = (patch: Partial<CatalogFilters>) => onChange({ ...filters, ...patch });
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <Select value={filters.view} onValueChange={(v) => set({ view: v as SavedView })}>
-          <SelectTrigger size="sm" aria-label={t("filters.view")} className="min-w-44">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {views.map(({ view, count: n }) => (
-              <SelectItem key={view} value={view}>
-                {t(`views.${view}`)} ({n})
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <div className="relative min-w-0 flex-1 basis-56 sm:max-w-72">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input type="search" value={filters.query} onChange={(e) => set({ query: e.target.value })} placeholder={t("filters.search")} aria-label={t("filters.search")} className="h-8 pl-8" />
-        </div>
-        <Select value={filters.family || ALL} onValueChange={(v) => set({ family: v === ALL ? "" : v, subFamily: "" })}>
-          <SelectTrigger size="sm" aria-label={t("filters.family")} className="min-w-40">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>{t("filters.allFamilies")}</SelectItem>
-            {families.map((f) => (
-              <SelectItem key={f} value={f}>
-                {f}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {filters.family && (
-          <Select value={filters.subFamily || ALL} onValueChange={(v) => set({ subFamily: v === ALL ? "" : v })}>
-            <SelectTrigger size="sm" aria-label={t("filters.subFamily")} className="min-w-40">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>{t("filters.allSubFamilies")}</SelectItem>
-              {subFamilies.map((f) => (
-                <SelectItem key={f} value={f}>
-                  {f}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-        <Select value={filters.rotation || ALL} onValueChange={(v) => set({ rotation: v === ALL ? "" : (v as CatalogFilters["rotation"]) })}>
-          <SelectTrigger size="sm" aria-label={t("filters.rotation")} className="min-w-40">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>
-              {t("filters.allRotations")} ({products.length})
-            </SelectItem>
-            {ROTATIONS.map((r) => (
-              <SelectItem key={r} value={r}>
-                {t(`rotation.${r}`)} ({products.filter((p) => p.rotation === r).length})
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <span className="text-sm text-muted-foreground" data-testid="catalog-count">
-          {t("references", { count })}
-        </span>
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-2.5 shadow-card" data-testid="catalog-bar">
+      <div className="relative min-w-0 flex-1 basis-56 sm:max-w-80">
+        <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder={t("filters.search")} aria-label={t("filters.search")} className="h-8 pl-8" />
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Select value={filters.deliveryNote || ALL} onValueChange={(v) => set({ deliveryNote: v === ALL ? "" : v })}>
-          <SelectTrigger size="sm" aria-label={t("filters.deliveryNote")} className="min-w-52">
-            <PackageIcon className="size-4 text-muted-foreground" />
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>{t("filters.deliveryNote")}</SelectItem>
-            {deliveryNotes.map((n) => (
-              <SelectItem key={n.ref} value={n.ref}>
-                {n.ref} · {n.date.split("-").reverse().join("/")} ({n.ids.length})
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-    </div>
-  );
-}
-
-/** Bandeau du filtre venu de la vue d'ensemble */
-export function DrillBanner({ label, count, onClear }: { label: string; count: number; onClear: () => void }) {
-  const t = useTranslations("ui.products");
-  return (
-    <div role="status" data-testid="drill-banner" className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-sm">
-      <span>
-        {t("drill.banner")} — <b>{label}</b> · {t("drill.count", { count })}
-      </span>
-      <span className="flex-1" />
-      <Button size="sm" variant="outline" onClick={onClear}>
-        <XIcon />
-        {t("drill.clear")}
+      <Button size="sm" variant="outline" onClick={onAdvanced} data-testid="advanced-search-open">
+        <SearchIcon />
+        {t("search.open")}
+        {active && <span className="ml-0.5 rounded-full bg-green-strong px-1.5 text-[11px] leading-4 font-bold text-on-strong">1</span>}
       </Button>
-    </div>
-  );
-}
-
-/** Tri et bascule Tableau / Mosaïque (2ᵉ ligne de la présentation A) */
-export function CatalogToolbar({ sort, onSort, mode, onMode }: { sort: ProductSort; onSort: (s: ProductSort) => void; mode?: "table" | "mosaic"; onMode?: (m: "table" | "mosaic") => void }) {
-  const t = useTranslations("ui.products");
-  return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button size="sm" variant="outline">
+          <Button size="sm" variant="outline" data-testid="sort-button">
             <ArrowUpDownIcon />
-            {t("sort.label")} : {t(`sort.${sort}`)}
+            {t("sort.label")}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
@@ -177,19 +108,309 @@ export function CatalogToolbar({ sort, onSort, mode, onMode }: { sort: ProductSo
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>
-      {mode && onMode && (
-        <ToggleGroup type="single" variant="outline" size="sm" value={mode} onValueChange={(v) => v && onMode(v as "table" | "mosaic")} aria-label={t("display")}>
-          <ToggleGroupItem value="table" aria-label={t("table")}>
-            <TableIcon />
-            <span className="hidden sm:inline">{t("table")}</span>
-          </ToggleGroupItem>
-          <ToggleGroupItem value="mosaic" aria-label={t("mosaic")}>
-            <LayoutGridIcon />
-            <span className="hidden sm:inline">{t("mosaic")}</span>
-          </ToggleGroupItem>
-        </ToggleGroup>
-      )}
+      <span className="flex-1" />
+      <span className="text-sm text-muted-foreground" data-testid="catalog-count">
+        {t("references", { count })}
+      </span>
+      <ToggleGroup type="single" variant="outline" size="sm" value={mode} onValueChange={(v) => v && onMode(v as "table" | "mosaic")} aria-label={t("display")}>
+        <ToggleGroupItem value="table" aria-label={t("table")}>
+          <TableIcon />
+          <span className="hidden sm:inline">{t("table")}</span>
+        </ToggleGroupItem>
+        <ToggleGroupItem value="mosaic" aria-label={t("mosaic")}>
+          <LayoutGridIcon />
+          <span className="hidden sm:inline">{t("mosaic")}</span>
+        </ToggleGroupItem>
+      </ToggleGroup>
     </div>
+  );
+}
+
+/** Libellé lisible d'une recherche avancée (pastille « recherche active ») */
+export function useSearchLabel() {
+  const t = useTranslations("ui.products");
+  return (s: AdvancedSearch, sites: string[]) => {
+    const parts: string[] = [];
+    if (s.type !== "all") parts.push(t(`search.types.${s.type}`));
+    if (s.scope !== "all") {
+      const values = s.values.map((v) => scopeValueLabel(t, s.scope, v, sites));
+      parts.push(values.length ? `${t(`search.scopes.${s.scope}`)} : ${values.join(", ")}` : t(`search.scopes.${s.scope}`));
+    }
+    return parts.join(" · ");
+  };
+}
+type T = ReturnType<typeof useTranslations>;
+function scopeValueLabel(t: T, scope: SearchScope, value: string, sites: string[]) {
+  if (scope === "abc") return t("classLabel", { abc: value });
+  if (scope === "rotation") return t(`rotation.${value}`);
+  if (scope === "genre") return t(`genre.${value}`);
+  if (scope === "site") return sites[Number(value)] ?? value;
+  return value;
+}
+
+/** Pastille de la recherche active : ✕ pour revenir à la liste complète, « Modifier » pour rouvrir la fenêtre */
+export function SearchChip({ label, count, onClear, onEdit }: { label: string; count: number; onClear: () => void; onEdit: () => void }) {
+  const t = useTranslations("ui.products");
+  return (
+    <div role="status" data-testid="search-chip" className="flex flex-wrap items-center gap-2 text-sm">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-green/40 bg-green-l py-0.5 pr-1 pl-3 text-green-strong">
+        <SearchIcon className="size-3.5" />
+        <b>{label}</b> · {t("drill.count", { count })}
+        <Button size="icon-sm" variant="ghost" className="size-6 rounded-full" aria-label={t("search.clear")} onClick={onClear}>
+          <XIcon />
+        </Button>
+      </span>
+      <button type="button" className="text-blue hover:underline" onClick={onEdit}>
+        {t("search.edit")}
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Recherche avancée (8e tour) : fenêtre centrée. À gauche, le type de recherche (un seul, numéroté, avec
+ * le nombre de produits) ; à droite, le champ d'application et ses valeurs à cocher. Rien ne change tant
+ * qu'on n'a pas cliqué « Exécuter ».
+ */
+export function AdvancedSearchDialog({
+  open,
+  onOpenChange,
+  products,
+  notes,
+  sites,
+  value,
+  onApply,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  products: Product[];
+  notes: DeliveryNote[];
+  sites: string[];
+  value: AdvancedSearch;
+  onApply: (s: AdvancedSearch) => void;
+}) {
+  const t = useTranslations("ui.products");
+  const [draft, setDraft] = useState(value);
+  const [opened, setOpened] = useState(open);
+  // Chaque ouverture repart de la recherche en cours
+  if (open !== opened) {
+    setOpened(open);
+    if (open) setDraft(value);
+  }
+  const types = useMemo(() => availableSearchTypes(products, notes), [products, notes]);
+  const scopes = SEARCH_SCOPES.filter((s) => (s !== "site" || sites.length > 1) && (s !== "deliveryNote" || notes.length > 0) && (s !== "genre" || products.some((p) => p.genre !== "none")));
+  const options = useMemo(() => scopeOptions(products, draft, notes), [products, draft, notes]);
+  const count = useMemo(() => products.filter((p) => matchesSearch(p, draft, notes)).length, [products, draft, notes]);
+  const run = () => {
+    onApply(draft);
+    onOpenChange(false);
+  };
+  const toggle = (v: string, on: boolean) => setDraft({ ...draft, values: on ? [...draft.values, v] : draft.values.filter((x) => x !== v) });
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent showCloseButton={false} className="flex max-h-[min(40rem,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl" data-testid="advanced-search">
+        <div className="flex items-center gap-2 bg-green-strong px-4 py-2.5 text-on-strong">
+          <SearchIcon className="size-4" />
+          <DialogTitle className="mr-auto text-base font-semibold">{t("search.title")}</DialogTitle>
+          <Button size="sm" className="h-7 rounded-full bg-card text-green-strong hover:bg-card/90" onClick={run}>
+            <CheckIcon />
+            {t("search.run")}
+          </Button>
+          <Button size="icon-sm" variant="ghost" className="text-on-strong hover:bg-on-strong/15 hover:text-on-strong" aria-label={t("search.close")} onClick={() => onOpenChange(false)}>
+            <XIcon />
+          </Button>
+        </div>
+        <DialogDescription className="sr-only">{t("search.hint")}</DialogDescription>
+        <div className="grid min-h-0 flex-1 overflow-y-auto sm:grid-cols-[1fr_1fr]">
+          <section className="border-b p-3 sm:border-r sm:border-b-0">
+            <h3 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("search.typeTitle")}</h3>
+            <div role="radiogroup" aria-label={t("search.typeTitle")} className="flex flex-col gap-0.5" data-testid="search-types">
+              {types.map(({ type, count: n }, i) => (
+                <button
+                  key={type}
+                  type="button"
+                  role="radio"
+                  aria-checked={draft.type === type}
+                  data-type={type}
+                  onClick={() => setDraft({ ...draft, type })}
+                  className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-checked:bg-selection aria-checked:text-selection-foreground"
+                >
+                  <span className="w-5 text-right text-xs tabular-nums opacity-70">{i + 1}.</span>
+                  <span className="flex-1">{t(`search.types.${type}`)}</span>
+                  <span className="text-xs tabular-nums opacity-80">{n}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+          <section className="flex flex-col gap-2 p-3">
+            <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("search.scopeTitle")}</h3>
+            <Select value={draft.scope} onValueChange={(v) => setDraft({ ...draft, scope: v as SearchScope, values: [] })}>
+              <SelectTrigger size="sm" aria-label={t("search.scopeTitle")} className="w-full" data-testid="search-scope">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {scopes.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {t(`search.scopes.${s}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {scopeHasValues(draft.scope) ? (
+              <ul className="flex flex-col gap-0.5" data-testid="search-values">
+                {options.map((o) => {
+                  const id = `sv-${draft.scope}-${o.value}`;
+                  return (
+                    <li key={o.value} className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-muted">
+                      <Checkbox id={id} checked={draft.values.includes(o.value)} onCheckedChange={(c) => toggle(o.value, c === true)} />
+                      <label htmlFor={id} className="flex-1 cursor-pointer text-sm">
+                        {scopeValueLabel(t, draft.scope, o.value, sites)}
+                      </label>
+                      <span className="text-xs text-muted-foreground tabular-nums">{o.count}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">{t("search.nothingToTick")}</p>
+            )}
+          </section>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 border-t px-4 py-2.5">
+          <span className="mr-auto text-sm text-muted-foreground" data-testid="search-count">
+            {t("search.matching", { count })}
+          </span>
+          <Button variant="ghost" size="sm" onClick={() => setDraft(EMPTY_SEARCH)}>
+            {t("search.reset")}
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+            {t("search.cancel")}
+          </Button>
+          <Button size="sm" onClick={run} data-testid="search-run">
+            <CheckIcon />
+            {t("search.run")}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Stock par site avec barres et seuil (fiche visuelle et aperçu) */
+export function SiteStockBars({ product: p, sites }: { product: Product; sites: string[] }) {
+  const t = useTranslations("ui.products");
+  const max = Math.max(1, ...p.stock);
+  return (
+    <div>
+      <ul className="flex flex-col gap-2">
+        {sites.map((s, i) => (
+          <li key={s} className="grid grid-cols-[5rem_1fr_3rem] items-center gap-3 text-sm">
+            <b className="truncate">{s}</b>
+            <span className="h-2.5 overflow-hidden rounded-full bg-muted">
+              <span className={`block h-full rounded-full ${p.stock[i] <= 0 ? "bg-red" : p.stock[i] <= p.threshold ? "bg-amber" : "bg-green"}`} style={{ width: `${(Math.max(0, p.stock[i]) / max) * 100}%` }} />
+            </span>
+            <b className="text-right tabular-nums">{p.stock[i]}</b>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-xs text-muted-foreground">{t("thresholdInfo", { n: p.threshold })}</p>
+    </div>
+  );
+}
+
+export type QuickAction = "adjust" | "transfer" | "order" | "label";
+const QUICK_ICONS: Record<QuickAction, ReactNode> = { adjust: <DiffIcon />, transfer: <ArrowLeftRightIcon />, order: <ShoppingCartIcon />, label: <TagIcon /> };
+/** Les 4 boutons rapides de la fiche visuelle */
+export function QuickActions({ onAction, compact }: { onAction: (a: QuickAction) => void; compact?: boolean }) {
+  const t = useTranslations("ui.products");
+  return (
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {(Object.keys(QUICK_ICONS) as QuickAction[]).map((k) => (
+        <Button key={k} variant="outline" className={`${compact ? "h-14" : "h-16"} flex-col gap-1 [&_svg]:size-5`} onClick={() => onAction(k)}>
+          {QUICK_ICONS[k]}
+          {t(`quick.${k}`)}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+/** En-tête de la fiche visuelle : photo, nom, code · catégorie, prix, pastilles */
+export function ProductIdentity({ product: p, photo = "aspect-[4/3]" }: { product: Product; photo?: string }) {
+  const t = useTranslations("ui.products");
+  return (
+    <>
+      <div className={photo}>
+        <ProductThumb product={p} size="fill" className="rounded-lg [&_svg]:size-16" />
+      </div>
+      <div className="flex min-w-0 flex-col gap-1">
+        <h2 className="text-2xl font-semibold">{p.name}</h2>
+        <p className="text-sm text-muted-foreground">
+          {p.code} · {p.family}
+        </p>
+        <p className="mt-1 text-2xl font-bold tabular-nums">{money(p.sale)}</p>
+        <div className="flex flex-wrap gap-1">
+          <AbcPill abc={p.abc} long />
+          <RotationPill rotation={p.rotation} />
+          {p.consignment && <Pill className="bg-blue-l text-blue">{t("supply.consignment")}</Pill>}
+          {p.promo > 0 && <Pill className="bg-amber-l text-amber">{t("promoPill", { price: money(p.promo) })}</Pill>}
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** Aperçu du produit (menu Action → Aperçu) : synthèse de la fiche visuelle dans une fenêtre centrée */
+export function ProductPreviewDialog({
+  product,
+  sites,
+  onOpenChange,
+  onEdit,
+  onOpenSheet,
+  onQuick,
+}: {
+  product: Product | null;
+  sites: string[];
+  onOpenChange: (o: boolean) => void;
+  onEdit: (p: Product) => void;
+  onOpenSheet: (p: Product) => void;
+  onQuick: (p: Product, a: QuickAction) => void;
+}) {
+  const t = useTranslations("ui.products");
+  const tabs = useTranslations("ui.products.tabs");
+  return (
+    <Dialog open={product !== null} onOpenChange={onOpenChange}>
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl" data-testid="product-preview">
+        <div className="border-b px-4 py-3 pr-12">
+          <DialogTitle className="text-base font-semibold">{t("preview.title")}</DialogTitle>
+          <DialogDescription className="sr-only">{t("preview.hint")}</DialogDescription>
+        </div>
+        {product && (
+          <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4">
+            <div className="grid gap-4 sm:grid-cols-[150px_1fr]">
+              <ProductIdentity product={product} photo="aspect-square w-[150px]" />
+            </div>
+            <QuickActions compact onAction={(a) => onQuick(product, a)} />
+            <div className="rounded-xl border p-3">
+              <h3 className="mb-3 text-sm font-semibold">{tabs("stock")}</h3>
+              <SiteStockBars product={product} sites={sites} />
+            </div>
+          </div>
+        )}
+        {product && (
+          <div className="flex flex-wrap justify-end gap-2 border-t px-4 py-2.5">
+            <Button variant="outline" size="sm" onClick={() => onEdit(product)}>
+              <PencilIcon />
+              {t("edit")}
+            </Button>
+            <Button size="sm" onClick={() => onOpenSheet(product)}>
+              <FileTextIcon />
+              {t("preview.openSheet", { n: 7 })}
+            </Button>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -291,15 +512,62 @@ export function ProductMosaic({ products, site, sites, onOpen }: { products: Pro
   );
 }
 
-/** Tableau des produits (présentation A) : 10 par page, clic sur une ligne = fiche */
-export function ProductTable({ products, site, sites, onOpen }: { products: Product[]; site: number; sites: string[]; onOpen: (p: Product) => void }) {
+/** En-tête de colonne triable : flèches ↕ (sans tri), ▲ (croissant), ▼ (décroissant) */
+function SortHeader({ column, label, right, sort, onSort }: { column: SortColumn; label: string; right?: boolean; sort: ColumnSort; onSort: (c: SortColumn) => void }) {
   const t = useTranslations("ui.products");
-  const columns = useMemo<ColumnDef<Product>[]>(
-    () => [
-      { id: "code", header: t("columns.code"), cell: ({ row }) => <span className="text-muted-foreground tabular-nums">{row.original.code}</span> },
+  const dir = sort?.column === column ? sort.dir : null;
+  const Icon = dir === "asc" ? ArrowUpIcon : dir === "desc" ? ArrowDownIcon : ArrowUpDownIcon;
+  return (
+    <button
+      type="button"
+      onClick={() => onSort(column)}
+      data-sort={column}
+      data-dir={dir ?? "none"}
+      aria-label={t("sortBy", { column: label })}
+      className={`inline-flex items-center gap-1 rounded-sm font-medium outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring ${right ? "ml-auto" : ""} ${dir ? "text-foreground" : ""}`}
+    >
+      {label}
+      <Icon className={`size-3.5 ${dir ? "" : "opacity-40"}`} />
+    </button>
+  );
+}
+
+/**
+ * Tableau des produits : en-têtes triables (croissant, décroissant, sans tri), liste continue sans pages
+ * (en-tête fixe), menu Action ⋮ : Aperçu, Modifier, Supprimer. Clic sur une ligne = fiche.
+ */
+export function ProductTable({
+  products,
+  site,
+  sites,
+  onOpen,
+  onPreview,
+  onEdit,
+  onDelete,
+  columnSort,
+  onColumnSort,
+}: {
+  products: Product[];
+  site: number;
+  sites: string[];
+  onOpen: (p: Product) => void;
+  onPreview: (p: Product) => void;
+  onEdit: (p: Product) => void;
+  onDelete: (p: Product) => void;
+  columnSort: ColumnSort;
+  onColumnSort: (c: SortColumn) => void;
+}) {
+  const t = useTranslations("ui.products");
+  const columns = useMemo<ColumnDef<Product>[]>(() => {
+    const sortable = (column: SortColumn, label: string, right = false) =>
+      function Header() {
+        return <SortHeader column={column} label={label} right={right} sort={columnSort} onSort={onColumnSort} />;
+      };
+    return [
+      { id: "code", header: sortable("code", t("columns.code")), cell: ({ row }) => <span className="text-muted-foreground tabular-nums">{row.original.code}</span> },
       {
         id: "product",
-        header: t("columns.product"),
+        header: sortable("name", t("columns.product")),
         cell: ({ row }) => (
           <WithBubble product={row.original} sites={sites}>
             <span className="flex items-center gap-2.5">
@@ -309,44 +577,56 @@ export function ProductTable({ products, site, sites, onOpen }: { products: Prod
           </WithBubble>
         ),
       },
-      { id: "category", header: t("columns.category"), cell: ({ row }) => row.original.family },
-      { id: "qty", header: t("columns.qty"), cell: ({ row }) => <span className="block text-right tabular-nums">{units(siteStock(row.original, site))}</span> },
-      { id: "status", header: t("columns.status"), cell: ({ row }) => <StatusBadge status={stockStatus(row.original, site)} /> },
-      { id: "sale", header: t("columns.sale"), cell: ({ row }) => <span className="block text-right tabular-nums">{money(row.original.sale)}</span> },
-      { id: "purchase", header: t("columns.purchase"), cell: ({ row }) => <span className="block text-right tabular-nums">{money(row.original.purchase)}</span> },
+      { id: "category", header: sortable("family", t("columns.category")), cell: ({ row }) => row.original.family },
+      { id: "qty", header: sortable("qty", t("columns.qty"), true), cell: ({ row }) => <span className="block text-right tabular-nums">{units(siteStock(row.original, site))}</span> },
+      { id: "status", header: sortable("status", t("columns.status")), cell: ({ row }) => <StatusBadge status={stockStatus(row.original, site)} /> },
+      { id: "sale", header: sortable("sale", t("columns.sale"), true), cell: ({ row }) => <span className="block text-right tabular-nums">{money(row.original.sale)}</span> },
+      { id: "purchase", header: () => <span className="block text-right">{t("columns.purchase")}</span>, cell: ({ row }) => <span className="block text-right tabular-nums">{money(row.original.purchase)}</span> },
       {
         id: "action",
-        header: () => <span className="sr-only">{t("columns.action")}</span>,
+        header: () => t("columns.action"),
         cell: ({ row }) => (
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={t("columns.actionFor", { name: row.original.name })}
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpen(row.original);
-            }}
-          >
-            <EllipsisVerticalIcon />
-          </Button>
+          <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="icon-sm" variant="ghost" aria-label={t("columns.actionFor", { name: row.original.name })}>
+                  <EllipsisVerticalIcon />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-40">
+                <DropdownMenuItem onSelect={() => onPreview(row.original)}>
+                  <EyeIcon />
+                  {t("actions.preview")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onEdit(row.original)}>
+                  <PencilIcon />
+                  {t("actions.edit")}
+                </DropdownMenuItem>
+                <DropdownMenuItem variant="destructive" onSelect={() => onDelete(row.original)}>
+                  <Trash2Icon />
+                  {t("actions.delete")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </span>
         ),
       },
-    ],
-    [t, site, sites, onOpen],
-  );
+    ];
+  }, [t, site, sites, onPreview, onEdit, onDelete, columnSort, onColumnSort]);
   // eslint-disable-next-line react-hooks/incompatible-library
-  const table = useReactTable({ data: products, columns, getCoreRowModel: getCoreRowModel(), getPaginationRowModel: getPaginationRowModel(), initialState: { pagination: { pageSize: 10 } }, autoResetPageIndex: true });
+  const table = useReactTable({ data: products, columns, getCoreRowModel: getCoreRowModel() });
   if (!products.length) return <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{t("empty")}</p>;
-  const { pageIndex } = table.getState().pagination;
   return (
     <div className="overflow-hidden rounded-xl border bg-card shadow-card">
-      <div className="overflow-x-auto">
+      <div className="max-h-[70dvh] overflow-auto" data-testid="product-table-scroll">
         <Table aria-label={t("table")}>
-          <TableHeader>
+          <TableHeader className="sticky top-0 z-10 bg-card shadow-[0_1px_0_var(--color-border)]">
             {table.getHeaderGroups().map((g) => (
               <TableRow key={g.id}>
                 {g.headers.map((h) => (
-                  <TableHead key={h.id}>{flexRender(h.column.columnDef.header, h.getContext())}</TableHead>
+                  <TableHead key={h.id} className={h.column.id === "qty" || h.column.id === "sale" ? "text-right [&>button]:ml-auto [&>button]:flex" : ""}>
+                    {flexRender(h.column.columnDef.header, h.getContext())}
+                  </TableHead>
                 ))}
               </TableRow>
             ))}
@@ -361,19 +641,10 @@ export function ProductTable({ products, site, sites, onOpen }: { products: Prod
             ))}
           </TableBody>
         </Table>
-      </div>
-      <div className="flex items-center justify-between gap-2 border-t px-3 py-2 text-sm text-muted-foreground">
-        <span>{t("pager", { page: pageIndex + 1, pages: table.getPageCount(), count: products.length })}</span>
-        <span className="flex gap-1">
-          <Button size="sm" variant="outline" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
-            {t("previous")}
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
-            {t("next")}
-          </Button>
-        </span>
+        <p className="border-t px-3 py-2 text-center text-xs text-muted-foreground" data-testid="table-end">
+          {t("listEnd", { count: products.length })}
+        </p>
       </div>
     </div>
   );
 }
-

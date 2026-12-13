@@ -1,15 +1,12 @@
 "use client";
 
-import { CalendarDaysIcon, FootprintsIcon, GemIcon, LampIcon, MapPinIcon, NotebookPenIcon, ShirtIcon, ShoppingBagIcon, SparklesIcon } from "lucide-react";
+import { format } from "date-fns";
+import { FootprintsIcon, GemIcon, LampIcon, MapPinIcon, NotebookPenIcon, ShirtIcon, ShoppingBagIcon, SparklesIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { formatMoney } from "../../format";
 import type { AbcClass, Product, Rotation } from "../../lib/products";
-import { useDateLocale, useFormatDate } from "../../lib/dates";
-import { DateButton } from "../PeriodBar";
-import { Button } from "../ui/button";
-import { Calendar } from "../ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { DateInput, DateRangePicker, type RangeValue, presetRange } from "../DateRangePicker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
 /** Devise affichée dans la démonstration (maquette validée : FCFA) */
@@ -82,30 +79,15 @@ export function SiteSelect({ sites, value, onChange, label }: { sites: string[];
   );
 }
 
-const fromIso = (iso: string) => new Date(`${iso}T12:00:00`);
-const toIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
-export const PERIOD_SHORTCUTS = ["today", "week", "month", "year"] as const;
-export type PeriodShortcut = (typeof PERIOD_SHORTCUTS)[number];
-export type ProductPeriod = { year: number; shortcut: PeriodShortcut | "custom"; from: string; to: string };
-
-/** Dates d'un raccourci, par rapport à « aujourd'hui » (date de la démonstration) */
-export function shortcutRange(shortcut: PeriodShortcut, today: string, year: number): { from: string; to: string } {
-  const d = new Date(`${today}T12:00:00`);
-  const iso = (x: Date) => x.toISOString().slice(0, 10);
-  if (shortcut === "year") return { from: `${year}-01-01`, to: year === d.getFullYear() ? today : `${year}-12-31` };
-  if (shortcut === "month") return { from: today.slice(0, 8) + "01", to: today };
-  if (shortcut === "week") {
-    const monday = new Date(d);
-    monday.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-    return { from: iso(monday), to: today };
-  }
-  return { from: today, to: today };
-}
+/** Période des produits : la même que le calendrier global (raccourci, puis Du / Au) */
+export type ProductPeriod = RangeValue;
+/** Bornes de la période au format AAAA-MM-JJ (pour comparer aux dates des mouvements) */
+export const periodIso = (p: ProductPeriod) => ({ from: format(p.from, "yyyy-MM-dd"), to: format(p.to, "yyyy-MM-dd") });
+export const defaultPeriod = (): ProductPeriod => ({ preset: "thisYear", ...presetRange("thisYear") });
 
 /**
- * Barre de période et de site (Vue d'ensemble ; version compacte sans raccourci pour l'Historique de la fiche).
- * Période à gauche, site à droite (seulement en multi-sites).
+ * Barre de période et de site (Vue d'ensemble, Historique de la fiche), modèle Smart Collab (8e tour) :
+ * Raccourci, puis Du / Au avec le calendrier Smart Collab ; le site à droite (seulement en multi-sites).
  */
 export function PeriodSiteBar({
   period,
@@ -114,8 +96,6 @@ export function PeriodSiteBar({
   site,
   onSite,
   compact,
-  today,
-  years,
 }: {
   period: ProductPeriod;
   onPeriod: (p: ProductPeriod) => void;
@@ -123,53 +103,11 @@ export function PeriodSiteBar({
   site: number;
   onSite: (site: number) => void;
   compact?: boolean;
-  today: string;
-  years: number[];
 }) {
   const t = useTranslations("ui.products");
   return (
-    <div role="group" aria-label={t("periodBar")} className={`flex flex-wrap items-center gap-2 rounded-xl border bg-card ${compact ? "p-2" : "p-3 shadow-card"}`}>
-      <span className="flex items-center gap-1.5 text-sm font-semibold">
-        <CalendarDaysIcon className="size-4 text-muted-foreground" />
-        {t("period")}
-      </span>
-      <Select
-        value={String(period.year)}
-        onValueChange={(v) => {
-          const year = Number(v);
-          onPeriod({ year, shortcut: "year", ...shortcutRange("year", today, year) });
-        }}
-      >
-        <SelectTrigger size="sm" aria-label={t("year")} className="w-24">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {years.map((y) => (
-            <SelectItem key={y} value={String(y)}>
-              {y}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      {!compact && (
-        <Select value={period.shortcut} onValueChange={(v) => v !== "custom" && onPeriod({ ...period, shortcut: v as PeriodShortcut, ...shortcutRange(v as PeriodShortcut, today, period.year) })}>
-          <SelectTrigger size="sm" aria-label={t("shortcut")} className="w-40">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {PERIOD_SHORTCUTS.map((s) => (
-              <SelectItem key={s} value={s}>
-                {t(`shortcuts.${s}`)}
-              </SelectItem>
-            ))}
-            <SelectItem value="custom" disabled>
-              {t("shortcuts.custom")}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      )}
-      <DateButton label={t("from")} value={fromIso(period.from)} disabled={(d) => d > fromIso(period.to)} onSelect={(d) => onPeriod({ ...period, shortcut: "custom", from: toIso(d) })} />
-      <DateButton label={t("to")} value={fromIso(period.to)} disabled={(d) => d < fromIso(period.from)} onSelect={(d) => onPeriod({ ...period, shortcut: "custom", to: toIso(d) })} />
+    <div role="group" aria-label={t("periodBar")} className={`flex flex-wrap items-end gap-3 rounded-xl border bg-card ${compact ? "p-2" : "p-3 shadow-card"}`}>
+      <DateRangePicker value={period} onChange={onPeriod} />
       <span className="hidden flex-1 sm:block" />
       <SiteSelect sites={sites} value={site} onChange={onSite} label />
     </div>
@@ -177,70 +115,9 @@ export function PeriodSiteBar({
 }
 
 /**
- * Champ de date des formulaires (péremption, date d'étiquetage, promotion) : bouton date Smart Collab,
- * jj/mm/aaaa en français (décision du 12/12/2026, A2). Valeur au format AAAA-MM-JJ, vide si aucune date.
+ * Champ de date des formulaires (péremption, date d'étiquetage, promotion) : calendrier Smart Collab,
+ * jj/mm/aaaa. Valeur au format AAAA-MM-JJ, vide si aucune date. `future` : dates à venir permises.
  */
-export function DateField({
-  value,
-  onChange,
-  label,
-  disabled,
-  min,
-  max,
-  className = "",
-}: {
-  value: string;
-  onChange: (iso: string) => void;
-  label: string;
-  disabled?: boolean;
-  min?: string;
-  max?: string;
-  className?: string;
-}) {
-  const t = useTranslations("ui.products");
-  const tp = useTranslations("ui.period");
-  const locale = useDateLocale();
-  const formatDate = useFormatDate();
-  const [open, setOpen] = useState(false);
-  const date = value ? fromIso(value) : undefined;
-  const text = date ? formatDate(date, "dd/MM/yyyy") : t("datePlaceholder");
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button type="button" variant="outline" disabled={disabled} aria-label={tp("dateLabel", { label, date: text })} className={`h-9 justify-start font-normal tabular-nums ${className}`}>
-          <CalendarDaysIcon />
-          <span className={date ? "" : "text-muted-foreground"}>{text}</span>
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
-        <Calendar
-          mode="single"
-          locale={locale}
-          selected={date}
-          defaultMonth={date}
-          disabled={(d) => Boolean((min && toIso(d) < min) || (max && toIso(d) > max))}
-          onSelect={(d) => {
-            onChange(d ? toIso(d) : "");
-            setOpen(false);
-          }}
-        />
-        {value && (
-          <div className="border-t p-1">
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className="w-full"
-              onClick={() => {
-                onChange("");
-                setOpen(false);
-              }}
-            >
-              {t("clearDate")}
-            </Button>
-          </div>
-        )}
-      </PopoverContent>
-    </Popover>
-  );
+export function DateField(props: { value: string; onChange: (iso: string) => void; label: string; disabled?: boolean; min?: string; max?: string; future?: boolean; className?: string; testId?: string }) {
+  return <DateInput {...props} />;
 }

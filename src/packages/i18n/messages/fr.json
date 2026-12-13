@@ -349,7 +349,9 @@
       "q2": "2e trimestre",
       "q3": "3e trimestre",
       "q4": "4e trimestre",
-      "lastYear": "Année dernière"
+      "lastYear": "Année dernière",
+      "placeholder": "jj/mm/aaaa",
+      "clear": "Effacer la date"
     },
     "keys": {
       "helpTitle": "Raccourcis des fenêtres",
@@ -437,25 +439,7 @@
         "cell": "Classe {abc}, rotation {rotation} : {count} produit(s)"
       },
       "filters": {
-        "view": "Vue enregistrée",
-        "search": "Rechercher un code ou une désignation…",
-        "family": "Famille",
-        "allFamilies": "Toutes les familles",
-        "subFamily": "Sous-famille",
-        "allSubFamilies": "Toutes les sous-familles",
-        "rotation": "Rotation",
-        "allRotations": "Toutes rotations",
-        "deliveryNote": "Filtrer par bon de livraison"
-      },
-      "views": {
-        "all": "Tous les produits",
-        "A": "Classe A",
-        "B": "Classe B",
-        "C": "Classe C",
-        "dormant": "Produits dormants",
-        "consignment": "Dépôt-vente",
-        "outOfStock": "En rupture",
-        "negativeMargin": "Marge négative"
+        "search": "Rechercher un code ou une désignation…"
       },
       "references": "{count, plural, one {# référence} other {# références}}",
       "drill": {
@@ -465,14 +449,9 @@
       },
       "sort": {
         "label": "Trier",
-        "name": "Désignation",
-        "code": "Code",
-        "stockDesc": "Stock décroissant",
-        "priceDesc": "Prix décroissant",
-        "priceAsc": "Prix croissant",
-        "revenueDesc": "Chiffre d'affaires"
+        "newest": "Nouveautés",
+        "oldest": "Plus anciens"
       },
-      "display": "Affichage",
       "table": "Tableau",
       "mosaic": "Mosaïque",
       "bubble": {
@@ -500,9 +479,6 @@
         "action": "Action",
         "actionFor": "Ouvrir la fiche de {name}"
       },
-      "pager": "Page {page} sur {pages} · {count} produits",
-      "previous": "Précédent",
-      "next": "Suivant",
       "history": {
         "natures": "Nature des mouvements",
         "nature": {
@@ -568,10 +544,10 @@
       "create": {
         "title": "Nouveau produit",
         "steps": {
-          "scan": "Scanner ou photographier",
           "info": "Informations",
           "prices": "Prix et marge",
-          "stock": "Stock et déclinaisons"
+          "stock": "Stock et déclinaisons",
+          "photo": "Photographier"
         },
         "errors": {
           "name": "Saisissez la désignation.",
@@ -596,34 +572,86 @@
           "purchase": "Prix d'achat HT",
           "sale": "Prix de vente TTC",
           "promo": "Prix promotionnel",
-          "promoFrom": "Promotion du",
-          "promoTo": "au",
+          "promoFrom": "Du",
+          "promoTo": "Au",
           "threshold": "Seuil d'alerte",
           "received": "Quantité reçue",
-          "variants": "Déclinaisons"
+          "variants": "Déclinaisons",
+          "description": "Description",
+          "status": "Statut"
         },
         "units": {
           "piece": "Pièce",
           "pair": "Paire",
           "lot": "Lot",
           "kg": "Kilogramme",
-          "liter": "Litre"
+          "liter": "Litre",
+          "meter": "Mètre"
         },
         "cancel": "Annuler",
         "back": "Retour",
         "continue": "Continuer",
         "createAndPrint": "Créer et imprimer les étiquettes",
         "create": "Créer le produit",
-        "scanHint": "Scannez le code-barres du produit ou prenez-le en photo : les champs connus se remplissent tout seuls.",
-        "openCamera": "Ouvrir la caméra",
-        "manual": "Saisir à la main",
         "exempt": "Exonéré",
         "marginHt": "Marge HT",
         "rate": "Taux",
         "coefficient": "Coefficient",
-        "calculated": "Le taux de marge et le coefficient sont calculés, ils ne se saisissent pas.",
         "openingHint": "Crée le mouvement d'ouverture du stock.",
-        "created": "« {name} » créé (démonstration, rien n'est enregistré)."
+        "created": "Produit {code} créé · code-barres {barcode} attribué (démonstration).",
+        "wizardHint": "En 4 étapes · fonctionne aussi au téléphone",
+        "shortHint": "Un seul écran court ; le reste est replié",
+        "pageHint": "Toute la fiche sur une page",
+        "inFcfa": "en F",
+        "coefAdjusted": "ajusté",
+        "coefAuto": "auto",
+        "coefHint": "Calculé : prix TTC ÷ prix d'achat. Modifiez-le : le prix de vente suit.",
+        "marginHint": "Calculée : prix HT − prix d'achat",
+        "rateHint": "Calculé : marge HT ÷ prix d'achat",
+        "promoHint": "en F, facultatif",
+        "promoPeriod": "Période de promotion",
+        "promoPeriodHint": "Le prix promotionnel s'applique seulement entre ces deux dates.",
+        "referenceHint": "Proposée automatiquement",
+        "barcodeAuto": "Attribué à l'enregistrement",
+        "barcodeHint": "Un par déclinaison, imprimable aussitôt",
+        "optional": "Facultatif",
+        "thresholdHint": "Alerte quand le stock d'un site passe dessous",
+        "unitHint": "Les déclinaisons prennent cette unité, sauf si vous la changez sur la ligne.",
+        "variantName": "Attribut",
+        "variantNameHint": "ex. Taille, Couleur",
+        "variantValue": "Valeur",
+        "variantValueHint": "ex. M, Bleu",
+        "variantUnit": "Unité",
+        "sameAsProduct": "comme le produit",
+        "removeVariant": "Retirer la déclinaison {n}",
+        "addVariant": "Ajouter une déclinaison",
+        "variantsHint": "Chaque déclinaison recevra son code-barres et son stock à l'enregistrement.",
+        "photoTitle": "Photographier le produit",
+        "photoHint": "Ou choisissez une image ; la photo s'affichera sur la fiche et dans le catalogue.",
+        "withoutPhoto": "Continuer sans photo",
+        "barcodeInfo": "Le code-barres n'est pas saisi : il est attribué automatiquement à l'enregistrement du produit (un par déclinaison).",
+        "promoTitle": "Promotion",
+        "choosePhoto": "Choisir une image",
+        "photoAlt": "Photo choisie",
+        "dropPhoto": "Cliquer ou glisser une image",
+        "createShort": "Créer",
+        "ctrlEnter": "Ctrl Entrée",
+        "moreOptions": "Plus d'options (code-barres, seuil, unité, déclinaisons, promotion)",
+        "shortInfo": "Tout ce qui n'est pas obligatoire est replié ; on complète la fiche plus tard.",
+        "livePreview": "Aperçu en direct",
+        "livePreviewHint": "Comme il apparaîtra en caisse et sur l'étiquette",
+        "previewName": "Désignation du produit",
+        "duplicate": "Doublon possible",
+        "sameSupplier": "même fournisseur",
+        "asVariant": "Ajoutée comme déclinaison de {code} (démonstration).",
+        "createVariant": "Créer une déclinaison",
+        "newCrumb": "Nouveau",
+        "save": "Enregistrer le produit",
+        "basics": "Informations de base",
+        "openingInfo": "Le stock de départ entre par un mouvement d'ouverture, pas ici.",
+        "photo": "Photo du produit",
+        "statusActive": "Actif",
+        "statusDraft": "Brouillon"
       },
       "labels": {
         "title": "Impression de codes-barres",
@@ -645,13 +673,12 @@
         "deleteHint": "Cliquez une ligne (Ctrl + clic pour plusieurs) puis Suppr, ou clic droit → Supprimer.",
         "options": {
           "name": "Nom du produit",
-          "price": "Prix",
-          "priceKind": "Prix affiché",
-          "shop": "Prix de vente boutique",
+          "shop": "Prix boutique",
           "promo": "Prix promotionnel",
           "noPromo": "pas de promo",
           "date": "Date d'étiquetage",
-          "company": "Nom de l'entreprise"
+          "company": "Nom de l'entreprise",
+          "priceRule": "Une seule des deux cases ; aucune cochée = pas de prix sur l'étiquette."
         },
         "margins": {
           "top": "Haute",
@@ -661,8 +688,7 @@
         "startCell": "1ʳᵉ étiquette · Marquage",
         "startCellHint": "{n, plural, =0 {Planche neuve} one {# case déjà utilisée} other {# cases déjà utilisées}}",
         "print": {
-          "title": "Aperçu · Planche d'étiquettes",
-          "description": "L'aperçu n'apparaît qu'ici.",
+          "title": "Prévisualisation · Planche d'étiquettes",
           "preview": "Aperçu",
           "print": "Imprimer",
           "export": "Exporter",
@@ -671,7 +697,6 @@
           "fitPage": "Page entière",
           "prevPage": "Page précédente",
           "nextPage": "Page suivante",
-          "pageOf": "Page {page} / {pages}",
           "sent": "Envoyé à {printer} (démonstration).",
           "launch": "Lancer l'impression",
           "printer": "Imprimante",
@@ -680,8 +705,8 @@
             "paper": "Papier bientôt vide"
           },
           "format": "Format",
-          "a4": "A4 · 40 étiquettes",
-          "roll": "Rouleau 50 × 30",
+          "a4": "A4 · 40",
+          "roll": "Rouleau 50×30",
           "copies": "Copies",
           "exported": "Export {format} prêt (démonstration).",
           "exports": {
@@ -693,19 +718,74 @@
             "xml": "XML"
           },
           "pages": "Pages",
-          "count": "{n, plural, one {# étiquette} other {# étiquettes}}",
-          "start": "Départ case {n}",
-          "products": "{n, plural, one {# produit} other {# produits}}",
-          "pagesCount": "{n, plural, one {# page} other {# pages}}",
+          "start": "départ case {n}",
           "printers": {
             "counter": "Étiqueteuse caisse 1",
             "office": "Laser bureau",
             "storeroom": "Étiqueteuse réserve",
             "pdf": "Imprimante PDF"
-          }
+          },
+          "close": "Fermer",
+          "tabs": {
+            "preview": "Aperçu",
+            "print": "Imprimer",
+            "export": "Exporter",
+            "search": "Rechercher",
+            "annotate": "Annoter"
+          },
+          "twoPages": "Deux pages",
+          "mode": "Mode",
+          "modes": {
+            "move": "Déplacement",
+            "select": "Sélection",
+            "target": "Mire",
+            "annotate": "Annotation",
+            "lasso": "Zoom lasso",
+            "zoomIn": "Agrandir",
+            "zoomOut": "Réduire"
+          },
+          "display": "Affichage",
+          "fullScreen": "Plein écran",
+          "thumbnails": "Volet miniatures",
+          "properties": "Propriétés de l'imprimante (démonstration).",
+          "propertiesButton": "Propriétés de l'imprimante",
+          "settings": "Paramètres",
+          "color": "Couleur",
+          "bw": "Noir et blanc",
+          "duplex": "Recto-verso",
+          "rollShort": "rouleau",
+          "cell": "Case {n}",
+          "range": "Pages à imprimer",
+          "ranges": {
+            "all": "Toutes les pages",
+            "current": "Page courante",
+            "custom": "Pages"
+          },
+          "collate": "Assemblées",
+          "send": "Envoyer",
+          "mailInline": "E-mail avec contenu intégré",
+          "mailPdf": "E-mail avec PDF attaché",
+          "mailed": "E-mail préparé (démonstration).",
+          "fileName": "Nom du fichier",
+          "fileValue": "Planche_d_etiquettes_{date}",
+          "searchLabel": "Rechercher",
+          "searchHint": "Rechercher dans le document…",
+          "annotation": "Annotation",
+          "tools": {
+            "highlight": "Surligner",
+            "comment": "Commentaire",
+            "text": "Texte libre",
+            "erase": "Effacer"
+          },
+          "goodToKnow": "À savoir",
+          "annotationInfo": "Les annotations sont conservées avec le document et apparaissent à l'impression comme à l'export PDF.",
+          "pageN": "Page {n}",
+          "statusLine": "{labels, plural, one {# étiquette} other {# étiquettes}} · {products, plural, one {# produit} other {# produits}} · {pages, plural, one {# feuille} other {# feuilles}} {format}",
+          "description": "Démonstration : rien n'est réellement imprimé ni envoyé."
         },
         "mm": "mm",
-        "marginsTitle": "Marges de la planche"
+        "marginsTitle": "Marges de la planche",
+        "expiryShort": "Pér."
       },
       "overview": {
         "title": "Vue d'ensemble",
@@ -776,10 +856,8 @@
         "labels": "Étiquettes"
       },
       "catalogTitleA": "Produits",
-      "catalogTitleD": "Catalogue",
       "scan": "Scanner",
       "scanDemo": "Le scanner s'ouvrira au branchement (démonstration).",
-      "newShort": "Produit",
       "newProduct": "Nouveau produit",
       "breadcrumb": "Fil d'Ariane",
       "back": "Retour",
@@ -797,25 +875,110 @@
       },
       "thresholdInfo": "Seuil d'alerte : {n} par site.",
       "allInfo": "Toutes les informations ({n} rubriques)",
-      "presentation": {
-        "label": "Présentation du catalogue",
-        "demoLabel": "Présentation",
-        "demoHint": "Démonstration : le même réglage que Paramètres → Personnalisation.",
-        "dreamserp": {
-          "name": "A · DreamsERP",
-          "hint": "Tableau ou mosaïque, fiche en page"
-        },
-        "terrain": {
-          "name": "D · Visuel et terrain",
-          "hint": "Mosaïque, fiche à boutons rapides"
-        },
-        "rule": "La présentation ne change que l'affichage : données, calculs, droits et filtres restent les mêmes. Vue d'ensemble, Création et Étiquettes sont identiques dans les deux.",
-        "storage": "Pour l'instant, le choix est gardé dans ce navigateur ; il passera dans les réglages de l'entreprise.",
-        "reset": "Revenir à la présentation par défaut de Smart Collab"
-      },
       "datePlaceholder": "jj/mm/aaaa",
       "clearDate": "Effacer la date",
-      "connectedDemo": "Démonstration : données fictives, rien n'est enregistré. Les vrais produits de votre entreprise s'afficheront ici une fois le branchement aux données terminé."
+      "connectedDemo": "Démonstration : données fictives, rien n'est enregistré. Les vrais produits de votre entreprise s'afficheront ici une fois le branchement aux données terminé.",
+      "search": {
+        "open": "Recherche avancée",
+        "title": "Recherche avancée",
+        "run": "Exécuter",
+        "close": "Fermer",
+        "hint": "Choisissez un type de recherche, puis le champ d'application et ses valeurs.",
+        "typeTitle": "Type de recherche (nos filtres)",
+        "scopeTitle": "Champ d'application des critères",
+        "nothingToTick": "Rien à cocher pour ce champ : la condition s'applique telle quelle.",
+        "matching": "{count, plural, =0 {Aucun produit ne correspond} one {# produit correspond} other {# produits correspondent}}",
+        "reset": "Tout effacer",
+        "cancel": "Annuler",
+        "clear": "Retirer la recherche",
+        "edit": "Modifier",
+        "types": {
+          "all": "Liste des produits (tous)",
+          "negativeMargin": "Marge négative",
+          "dormant": "Dormants",
+          "restock": "À réapprovisionner (stock ≤ seuil)",
+          "A": "Classe A",
+          "B": "Classe B",
+          "C": "Classe C",
+          "singleSite": "Vendus sur un seul site",
+          "consignment": "Dépôt-vente",
+          "promo": "En promotion",
+          "deliveryNote": "Bon de livraison reçu"
+        },
+        "scopes": {
+          "all": "Tous les produits",
+          "family": "Une catégorie",
+          "subFamily": "Une sous-catégorie",
+          "supplier": "Un fournisseur",
+          "abc": "Une classe (A/B/C)",
+          "rotation": "Une rotation",
+          "genre": "Un genre",
+          "site": "Un site (en stock)",
+          "deliveryNote": "Un bon de livraison",
+          "outOfStock": "Produits en rupture",
+          "lowStock": "Produits sous le seuil"
+        }
+      },
+      "sortBy": "Trier par {column}",
+      "actions": {
+        "preview": "Aperçu",
+        "edit": "Modifier",
+        "delete": "Supprimer"
+      },
+      "listEnd": "{count, plural, one {# produit} other {# produits}} · liste continue, sans pages",
+      "promoPill": "Promo {price}",
+      "preview": {
+        "title": "Aperçu du produit",
+        "hint": "Synthèse de la fiche : photo, prix, boutons rapides et stock par site.",
+        "openSheet": "Ouvrir la fiche ({n} rubriques)"
+      },
+      "editing": "Modification de la fiche",
+      "cancelEdit": "Annuler",
+      "saveEdit": "Enregistrer",
+      "saved": "« {name} » enregistré (démonstration, rien n'est enregistré en base).",
+      "archived": "« {name} » archivé · motif : {reason} (démonstration).",
+      "deleted": "« {name} » supprimé (démonstration).",
+      "remove": {
+        "archiveTitle": "Archiver « {name} » ?",
+        "deleteTitle": "Supprimer « {name} » ?",
+        "archiveText": "Ce produit a des mouvements de stock : il n'est pas supprimé mais archivé (il disparaît des listes, son historique reste). Indiquez le motif.",
+        "deleteText": "Ce produit n'a aucun mouvement : il sera supprimé.",
+        "archive": "Archiver",
+        "delete": "Supprimer"
+      },
+      "displaySettings": {
+        "sheetLabel": "Fiche produit",
+        "creationLabel": "Création d'un produit",
+        "option": "Option {n} · {name}",
+        "sheet": {
+          "page": {
+            "name": "Page DreamsERP",
+            "hint": "Photo à gauche, 7 onglets"
+          },
+          "visual": {
+            "name": "Fiche visuelle",
+            "hint": "Grande photo, boutons rapides, stock par site"
+          }
+        },
+        "creation": {
+          "wizard": {
+            "name": "Assistant",
+            "hint": "4 étapes, aussi au téléphone"
+          },
+          "short": {
+            "name": "Écran court",
+            "hint": "L'essentiel, aperçu en direct"
+          },
+          "page": {
+            "name": "Page complète",
+            "hint": "Toute la fiche sur une page"
+          }
+        },
+        "rule": "Mêmes cases à remplir dans les 3 façons de créer ; le code-barres est attribué à l'enregistrement. Seul l'affichage change.",
+        "storage": "Pour l'instant, le choix est gardé dans ce navigateur ; il sera enregistré pour toute l'entreprise au branchement des données.",
+        "reset": "Revenir aux réglages par défaut"
+      },
+      "display": "Affichage"
     }
   },
   "dashboard": {
@@ -1090,7 +1253,7 @@
         "wizard": "Assistant",
         "email": "E-mails",
         "loginPage": "Page de connexion",
-        "catalog": "Présentation du catalogue"
+        "catalog": "Produits et stocks"
       },
       "hints": {
         "icons": "Les tuiles des modules : mosaïque du menu, App Store et assistant.",
@@ -1113,8 +1276,8 @@
       "deviceOnly": "Enregistré sur cet appareil pour l'instant : le réglage pour toute l'entreprise viendra avec les autres réglages de l'entreprise.",
       "loginPanel": "Panneau de gauche",
       "loginPanelHint": "Affiché sur cet appareil et sur ceux où une personne de l'entreprise s'est déjà connectée.",
-      "catalogTitle": "Présentation de Produits et stocks",
-      "catalogHint": "Deux présentations au choix ; seul l'affichage change."
+      "catalogTitle": "Produits et stocks",
+      "catalogHint": "Fiche produit et façon de créer un produit ; seul l'affichage change."
     },
     "text": {
       "locale": "fr-FR",

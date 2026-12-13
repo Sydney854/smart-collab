@@ -1,8 +1,8 @@
 import { type Page, expect, test } from "@playwright/test";
 
 /**
- * Produits et stocks en démonstration (maquette validée le 12/12/2026, fiches 05_UI_UX/maquettes/produits.*.md) :
- * 2 présentations au choix de l'entreprise, 3 écrans universels. Données fictives, rien n'est enregistré.
+ * Produits et stocks en démonstration (maquette du 8e tour validée, fiches 05_UI_UX/maquettes/produits.*.md) :
+ * présentation DreamsERP, fiche produit et création au choix de l'administrateur. Données fictives, rien n'est enregistré.
  */
 
 const URL = "http://localhost:3100";
@@ -19,67 +19,117 @@ async function openStock(page: Page) {
 const screen = (page: Page) => page.getByTestId("products-screen");
 const tab = (page: Page, name: string) => screen(page).getByRole("tab", { name, exact: true });
 
-test("présentation A par défaut : tableau ou mosaïque, fiche en page avec historique filtrable", async ({ page }) => {
+test("catalogue : une seule barre, en-têtes triables, liste continue, menu Action (Aperçu, Modifier, Supprimer)", async ({ page }) => {
   await openStock(page);
-  await expect(screen(page)).toHaveAttribute("data-presentation", "dreamserp");
-  // Vue d'ensemble : ni Imprimer, ni Exporter, ni Ajouter
+  // Réglages par défaut : fiche visuelle (option 2), création en page complète (option 3)
+  await expect(screen(page)).toHaveAttribute("data-sheet", "visual");
+  await expect(screen(page)).toHaveAttribute("data-creation", "page");
+  // Vue d'ensemble : ni Imprimer, ni Exporter, ni Ajouter ; période au modèle Smart Collab
   await expect(page.getByTestId("products-overview")).toBeVisible();
   await expect(screen(page).getByRole("button", { name: /^(Imprimer|Exporter|Ajouter)/ })).toHaveCount(0);
+  await expect(page.getByTestId("range-shortcut")).toBeVisible();
 
   await tab(page, "Produits").click();
   await expect(screen(page).getByRole("heading", { name: "Produits" })).toBeVisible();
-  await expect(screen(page).locator("tr[data-product]")).toHaveCount(10);
-  await screen(page).getByRole("radio", { name: "Mosaïque" }).click();
-  await expect(screen(page).locator("button[data-product]")).toHaveCount(26);
-  await screen(page).getByRole("radio", { name: "Tableau" }).click();
+  await expect(screen(page).getByRole("button", { name: "Scanner" })).toBeVisible();
+  // Liste continue : les 26 produits, sans pages
+  await expect(screen(page).locator("tr[data-product]")).toHaveCount(26);
+  await expect(page.getByTestId("table-end")).toContainText("26 produits");
+  await expect(screen(page).getByRole("button", { name: /Suivant|Précédent/ })).toHaveCount(0);
+  // Nouveautés d'abord, puis Plus anciens
+  await expect(screen(page).locator("tr[data-product]").first()).toHaveAttribute("data-product", "PRD-0426");
+  await page.getByTestId("sort-button").click();
+  await page.getByRole("menuitemradio", { name: "Plus anciens" }).click();
+  await expect(screen(page).locator("tr[data-product]").first()).toHaveAttribute("data-product", "PRD-0401");
+  // En-tête : croissant, décroissant, puis sans tri
+  const sale = screen(page).locator("[data-sort=sale]");
+  await sale.click();
+  await expect(sale).toHaveAttribute("data-dir", "asc");
+  await sale.click();
+  await expect(sale).toHaveAttribute("data-dir", "desc");
+  await sale.click();
+  await expect(sale).toHaveAttribute("data-dir", "none");
 
-  await screen(page).locator("tr[data-product]").first().click();
-  await expect(page.getByTestId("product-sheet-a")).toBeVisible();
-  await expect(page.getByTestId("product-sheet-a").getByRole("tab")).toHaveCount(7);
-  await page.getByTestId("product-sheet-a").getByRole("tab", { name: "Historique" }).click();
-  const history = page.getByTestId("product-history");
-  await history.getByRole("button", { name: "Ventes (2)" }).click();
-  await expect(history.locator("tbody tr")).toHaveCount(2);
-  await history.getByRole("button", { name: "Corrections (1)" }).click();
-  await expect(history.locator("tbody tr")).toHaveCount(1);
+  // Menu Action → Aperçu : synthèse de la fiche visuelle dans une fenêtre centrée
+  const first = screen(page).locator("tr[data-product]").first();
+  await first.getByRole("button", { name: /Ouvrir la fiche de/ }).click();
+  await expect(page.getByRole("menuitem")).toHaveText(["Aperçu", "Modifier", "Supprimer"]);
+  await page.getByRole("menuitem", { name: "Aperçu" }).click();
+  const preview = page.getByTestId("product-preview");
+  for (const name of ["Ajuster", "Transférer", "Commander", "Étiquette"]) await expect(preview.getByRole("button", { name })).toBeVisible();
+  await preview.getByRole("button", { name: /Ouvrir la fiche/ }).click();
+  const sheet = page.getByTestId("product-sheet-visual");
+  await expect(sheet.locator("details[data-section]")).toHaveCount(7);
+  // Modifier : bandeau, puis Enregistrer
+  await sheet.getByRole("button", { name: "Modifier", exact: true }).click();
+  const banner = page.getByTestId("edit-banner");
+  await banner.getByLabel("Désignation").fill("Robe en lin bleue");
+  await banner.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(banner).toHaveCount(0);
+  await expect(sheet.getByRole("heading", { name: "Robe en lin bleue" })).toBeVisible();
+  // Étiquette : ouvre les étiquettes avec le produit dans la file
+  await sheet.getByRole("button", { name: "Étiquette" }).click();
+  await expect(page.getByTestId("label-queue").locator("[data-label-line]")).toHaveCount(1);
+
+  // Supprimer : un produit avec mouvements est archivé, motif obligatoire
+  await tab(page, "Produits").click();
+  await screen(page).locator("tr[data-product]").first().getByRole("button", { name: /Ouvrir la fiche de/ }).click();
+  await page.getByRole("menuitem", { name: "Supprimer" }).click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText("archivé");
+  await expect(dialog.getByRole("button", { name: "Archiver" })).toBeDisabled();
+  await dialog.getByRole("textbox").fill("Plus vendu en boutique");
+  await dialog.getByRole("button", { name: "Archiver" }).click();
+  await expect(screen(page).locator("tr[data-product]")).toHaveCount(25);
 });
 
-test("vue d'ensemble : une case du croisement ouvre le catalogue filtré, puis Retirer le filtre", async ({ page }) => {
+test("recherche avancée : type + champ d'application, pastille active, et clic de la vue d'ensemble", async ({ page }) => {
   await openStock(page);
   await page.getByRole("gridcell", { name: /Classe A, rotation Rapide/ }).click();
   await expect(page.getByTestId("matrix-drill").locator("li")).toHaveCount(10);
   await page.getByRole("button", { name: "Ouvrir dans le catalogue" }).click();
-  const banner = page.getByTestId("drill-banner");
-  await expect(banner).toContainText("Classe A · Rapide");
+  const chip = page.getByTestId("search-chip");
+  await expect(chip).toContainText("Classe A · Une rotation : Rapide");
   await expect(page.getByTestId("catalog-count")).toHaveText("10 références");
-  await banner.getByRole("button", { name: "Retirer le filtre" }).click();
-  await expect(banner).toHaveCount(0);
+  await chip.getByRole("button", { name: "Retirer la recherche" }).click();
+  await expect(chip).toHaveCount(0);
   await expect(page.getByTestId("catalog-count")).toHaveText("26 références");
+
+  await page.getByTestId("advanced-search-open").click();
+  const dlg = page.getByTestId("advanced-search");
+  await expect(dlg.getByRole("radio", { name: /Liste des produits/ })).toHaveAttribute("aria-checked", "true");
+  await dlg.getByRole("radio", { name: /Dépôt-vente/ }).click();
+  await page.getByTestId("search-scope").click();
+  await page.getByRole("option", { name: "Une catégorie" }).click();
+  await dlg.getByTestId("search-values").getByRole("checkbox").first().click();
+  const n = (await page.getByTestId("search-count").textContent())?.match(/\d+/)?.[0] ?? "0";
+  // Champ sans valeur à cocher
+  await page.getByTestId("search-scope").click();
+  await page.getByRole("option", { name: "Produits en rupture" }).click();
+  await expect(dlg).toContainText("Rien à cocher");
+  await page.getByTestId("search-scope").click();
+  await page.getByRole("option", { name: "Une catégorie" }).click();
+  await dlg.getByTestId("search-values").getByRole("checkbox").first().click();
+  await expect(page.getByTestId("search-count")).toContainText(n);
+  await page.getByTestId("search-run").click();
+  await expect(dlg).toHaveCount(0);
+  await expect(page.getByTestId("catalog-count")).toHaveText(new RegExp(`^${n} référence`));
+  // « Modifier » rouvre la fenêtre sur la recherche en cours
+  await page.getByTestId("search-chip").getByRole("button", { name: "Modifier" }).click();
+  await expect(page.getByTestId("advanced-search").getByRole("radio", { name: /Dépôt-vente/ })).toHaveAttribute("aria-checked", "true");
 });
 
-test("présentation D : mosaïque seule, fiche à boutons rapides ; le choix reste après rechargement et se réinitialise", async ({ page }) => {
+test("période : raccourci, puis Du / Au au calendrier Smart Collab", async ({ page }) => {
   await openStock(page);
-  await page.getByTestId("presentation-picker").getByRole("radio", { name: /D ·/ }).click();
-  await page.reload();
-  await expect(screen(page)).toHaveAttribute("data-presentation", "terrain");
-  await tab(page, "Produits").click();
-  await expect(screen(page).getByRole("heading", { name: "Catalogue" })).toBeVisible();
-  await expect(screen(page).getByRole("button", { name: "Scanner" })).toBeVisible();
-  await expect(screen(page).getByRole("radio", { name: "Tableau" })).toHaveCount(0);
-  await screen(page).locator("button[data-product]").first().click();
-  const sheet = page.getByTestId("product-sheet-d");
-  for (const name of ["Ajuster", "Transférer", "Commander", "Étiquette"]) await expect(sheet.getByRole("button", { name })).toBeVisible();
-  await expect(sheet.locator("details[data-section]")).toHaveCount(7);
-  // Étiquette : ouvre les étiquettes avec le produit dans la file
-  await sheet.getByRole("button", { name: "Étiquette" }).click();
-  await expect(page.getByTestId("label-queue").locator("[data-label-line]")).toHaveCount(1);
-  // Une valeur inconnue est ignorée : retour à la présentation par défaut
-  await page.evaluate(() => localStorage.setItem("sc-catalog-presentation:demo", "E"));
-  await page.reload();
-  await expect(screen(page)).toHaveAttribute("data-presentation", "dreamserp");
+  await page.getByTestId("range-shortcut").selectOption("q2");
+  await expect(page.getByTestId("range-from")).toHaveText("01/04/2026");
+  await expect(page.getByTestId("range-to")).toHaveText("30/06/2026");
+  await page.getByTestId("range-from").click();
+  await page.getByTestId("range-from-month-title").click();
+  await expect(page.getByTestId("range-from-months").getByRole("button")).toHaveCount(12);
 });
 
-test("étiquettes : saisie au clavier, suppression par Suppr, fenêtre d'impression à 3 onglets", async ({ page, isMobile }) => {
+test("étiquettes : saisie au clavier, prix boutique / promo exclusifs, N° de lot, fenêtre d'impression du prototype", async ({ page, isMobile }) => {
   await openStock(page);
   await tab(page, "Étiquettes").click();
   const entry = page.getByTestId("label-entry");
@@ -114,58 +164,138 @@ test("étiquettes : saisie au clavier, suppression par Suppr, fenêtre d'impress
   }
   await expect(queue.locator("[data-label-line]")).toHaveCount(0);
 
-  // Dates au bouton date Smart Collab, en jj/mm/aaaa (décision A2 du 12/12/2026) ; plus de champ de date du navigateur
+  // Dates au calendrier Smart Collab, jj/mm/aaaa ; péremption : dates à venir permises
   await expect(screen(page).locator('input[type="date"]')).toHaveCount(0);
-  await expect(screen(page).getByRole("button", { name: "Date d'étiquetage : 12/12/2026" })).toBeVisible();
+  await expect(page.getByTestId("label-date")).toHaveText("12/12/2026");
   await product.fill("Robe");
   await product.press("Enter");
   await page.keyboard.type("2");
-  await entry.getByRole("button", { name: "Péremption : jj/mm/aaaa" }).click();
-  await page.getByRole("button", { name: /20 décembre 2026/ }).click();
-  await expect(entry.getByRole("button", { name: /^Péremption : 20\/12\/2026$/ })).toBeVisible();
+  await page.getByTestId("label-lot").fill("L-22");
+  await page.getByTestId("label-expiry").click();
+  await page.getByTestId("label-expiry-calendar").getByRole("button", { name: /Aujourd'hui/ }).click();
+  await expect(page.getByTestId("label-expiry")).not.toHaveText("jj/mm/aaaa");
   await entry.getByLabel("Quantité").press("Enter");
-  await expect(queue.locator("[data-label-line]").first()).toContainText("20/12/2026");
-  // « 1re étiquette » n'est plus sur l'écran : dans la fenêtre d'impression, format A4 seulement (décision A3)
-  await expect(screen(page).getByRole("combobox", { name: /1ʳᵉ étiquette/ })).toHaveCount(0);
+  await expect(queue.locator("[data-label-line]").first()).toContainText("L-22");
+
+  // Prix boutique et prix promotionnel : jamais les deux ; aucun = pas de prix
+  const shop = page.getByTestId("opt-shop");
+  const promo = page.getByTestId("opt-promo");
+  await expect(shop).toBeChecked();
+  await promo.click();
+  await expect(promo).toBeChecked();
+  await expect(shop).not.toBeChecked();
+  await promo.click();
+  await expect(shop).not.toBeChecked();
+  await shop.click();
+  // N° de lot décoché : ni saisie, ni colonne, ni lot sur l'étiquette
+  await page.getByTestId("opt-lot").click();
+  await expect(page.getByTestId("label-lot")).toHaveCount(0);
+  await expect(queue).not.toContainText("L-22");
+
   await screen(page).getByRole("button", { name: /^Imprimer \(/ }).click();
   const win = page.getByTestId("print-window");
+  await expect(win.getByRole("heading", { name: "Prévisualisation · Planche d'étiquettes" })).toBeVisible();
   await expect(win.locator("[data-label-tag]")).toHaveCount(2);
-  await expect(win.getByRole("tab")).toHaveText(["Aperçu", "Imprimer", "Exporter"]);
-  await expect(win.getByRole("combobox", { name: /1ʳᵉ étiquette/ })).toBeVisible();
-  await win.getByRole("tab", { name: "Imprimer" }).click();
-  await win.getByRole("button", { name: "Lancer l'impression" }).click();
+  await expect(win).not.toContainText("L-22");
+  await expect(win.locator("[data-label-price]").first()).toContainText(/ F$/);
+  await expect(win.getByRole("tab")).toHaveText(["Aperçu", "Imprimer", "Exporter", "Rechercher", "Annoter"]);
+  await expect(page.getByTestId("start-cell")).toBeVisible();
+  await page.getByTestId("print-launch").click();
   await expect(page.getByText(/Envoyé à .* \(démonstration\)/)).toBeVisible();
+  await page.getByTestId("format-roll").click();
+  await expect(page.getByTestId("start-cell")).toHaveCount(0);
   await win.getByRole("tab", { name: "Exporter" }).click();
-  for (const name of ["Duplicata", "Word", "Excel", "PDF", "HTML", "XML"]) await expect(win.getByRole("button", { name })).toBeVisible();
+  for (const name of ["Duplicata", "Word", "Excel", "PDF", "HTML", "XML"]) await expect(win.getByRole("button", { name, exact: true })).toBeVisible();
+  await expect(page.getByTestId("print-status")).toContainText("2 étiquettes · 1 produit");
 });
 
-test("création : 4 étapes cliquables, champs obligatoires, marge calculée", async ({ page }) => {
+test("création, page complète par défaut : coefficient calculé ou ajusté, marge, déclinaisons modifiables, code-barres attribué", async ({ page }) => {
   await openStock(page);
   await tab(page, "Produits").click();
   await screen(page).getByRole("button", { name: "Nouveau produit" }).click();
-  await screen(page).getByRole("button", { name: "Saisir à la main" }).click();
-  await screen(page).getByRole("button", { name: "Continuer" }).click();
-  await expect(screen(page).getByText("Choisissez un fournisseur.")).toBeVisible();
-  await screen(page).getByRole("button", { name: /Prix et marge/ }).click();
-  await screen(page).locator("input[name=purchase]").fill("4000");
-  await screen(page).locator("input[name=sale]").fill("11800");
-  await expect(page.getByTestId("margin-box")).toContainText("Taux 150 %");
-  await screen(page).getByRole("button", { name: /Stock et déclinaisons/ }).click();
-  await expect(screen(page).getByRole("button", { name: "Créer et imprimer les étiquettes" })).toBeVisible();
-  // Créer sans les champs obligatoires : retour à l'étape Informations
-  await screen(page).getByRole("button", { name: "Créer le produit" }).click();
-  await expect(screen(page).getByText("Saisissez la désignation.")).toBeVisible();
+  const form = page.getByTestId("create-page");
+  await expect(form.getByLabel("Code-barres")).toBeDisabled();
+  await form.getByRole("button", { name: "Enregistrer le produit" }).click();
+  await expect(form.getByText("Saisissez la désignation.")).toBeVisible();
+
+  await form.locator("input[name=name]").fill("Robe longue en lin");
+  await form.locator("[data-field=category]").click();
+  await page.getByRole("option", { name: "Prêt-à-porter" }).click();
+  await form.locator("[data-field=subCategory]").click();
+  await page.getByRole("option").first().click();
+  await form.locator("[data-field=supplier]").click();
+  await page.getByRole("option").first().click();
+  // Prix : coefficient automatique, puis ajusté (le prix de vente suit)
+  await form.locator("input[name=purchase]").fill("4000");
+  await form.locator("input[name=sale]").fill("11800");
+  await expect(page.getByTestId("coef-tag")).toHaveText("auto");
+  await expect(form.locator("[data-field=coefficient]")).toHaveValue("2.95");
+  await expect(page.getByTestId("rate-box")).toHaveText("150 %");
+  await form.locator("[data-field=coefficient]").fill("3");
+  await expect(page.getByTestId("coef-tag")).toHaveText("ajusté");
+  await expect(form.locator("input[name=sale]")).toHaveValue("12000");
+  // Promotion : dates à venir permises
+  await page.getByTestId("promo-to").click();
+  await expect(page.getByTestId("promo-to-calendar").getByRole("combobox", { name: "Année" }).locator("option")).toContainText([String(new Date().getFullYear() + 1)]);
+  await page.keyboard.press("Escape");
+  // Unité et déclinaisons synchronisées : une ligne modifiable, l'unité suit celle du produit
+  await page.getByTestId("add-variant").click();
+  await form.getByLabel("Attribut 1").fill("Taille");
+  await form.getByLabel("Valeur 1").fill("M");
+  await form.locator("[data-field=unit]").click();
+  await page.getByRole("option", { name: "Paire" }).click();
+  await expect(form.getByLabel("Unité 1")).toContainText("Paire");
+  await form.getByRole("button", { name: "Enregistrer le produit" }).click();
+  await expect(page.getByText(/code-barres 2000\d{9} attribué/)).toBeVisible();
+  await expect(page.getByTestId("product-sheet-visual")).toBeVisible();
 });
 
-test("Personnalisation : choix de la présentation et retour au défaut", async ({ page }) => {
+test("Personnalisation (administrateur) : fiche produit et création, puis retour aux réglages par défaut", async ({ page }) => {
   await page.goto("/?ecran=personalization");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
   await page.getByTestId("personalization-nav").locator("[data-section=catalog]").click();
   const setting = page.getByTestId("setting-catalog");
-  await setting.locator("[data-presentation=terrain]").click();
-  await expect(setting.locator("[data-presentation=terrain]")).toHaveAttribute("aria-checked", "true");
-  await setting.getByRole("button", { name: "Revenir à la présentation par défaut de Smart Collab" }).click();
-  await expect(setting.locator("[data-presentation=dreamserp]")).toHaveAttribute("aria-checked", "true");
+  await expect(setting.locator("[data-sheet=visual]")).toHaveAttribute("aria-checked", "true");
+  await expect(setting.locator("[data-creation=page]")).toHaveAttribute("aria-checked", "true");
+  await setting.locator("[data-sheet=page]").click();
+  await setting.locator("[data-creation=short]").click();
+  await openStock(page);
+  await expect(screen(page)).toHaveAttribute("data-sheet", "page");
+  await tab(page, "Produits").click();
+  await screen(page).locator("tr[data-product]").first().click();
+  await expect(page.getByTestId("product-sheet-page").getByRole("tab")).toHaveCount(7);
+  await tab(page, "Produits").click();
+  await screen(page).getByRole("button", { name: "Nouveau produit" }).click();
+  await expect(page.getByTestId("create-short")).toBeVisible();
+  await expect(page.getByTestId("live-preview")).toBeVisible();
+  await page.getByTestId("more-options").click();
+  await expect(page.getByTestId("unit-variants")).toBeVisible();
+  // Une valeur inconnue est ignorée : retour au réglage par défaut
+  await page.evaluate(() => localStorage.setItem("sc-product-create:demo", "E"));
+  await page.reload();
+  await expect(screen(page)).toHaveAttribute("data-creation", "page");
+  await page.goto("/?ecran=personalization");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByTestId("personalization-nav").locator("[data-section=catalog]").click();
+  await page.getByTestId("setting-catalog").getByRole("button", { name: "Revenir aux réglages par défaut" }).click();
+  await expect(page.getByTestId("setting-catalog").locator("[data-sheet=visual]")).toHaveAttribute("aria-checked", "true");
+});
+
+test("assistant (option 1) : 4 étapes cliquables, sans saisie du code-barres", async ({ page }) => {
+  await page.goto("/?ecran=stock");
+  await page.evaluate(() => localStorage.setItem("sc-product-create:demo", "wizard"));
+  await openStock(page);
+  await tab(page, "Produits").click();
+  await screen(page).getByRole("button", { name: "Nouveau produit" }).click();
+  const w = page.getByTestId("create-wizard");
+  await expect(w.getByRole("listitem")).toHaveText(["1Photographier", "2Informations", "3Prix et marge", "4Stock et déclinaisons"]);
+  await w.getByRole("button", { name: /Continuer sans photo/ }).click();
+  await w.getByRole("button", { name: "Continuer" }).click();
+  await expect(w.getByText("Choisissez un fournisseur.")).toBeVisible();
+  await w.getByRole("button", { name: /Stock et déclinaisons/ }).click();
+  await expect(w.getByRole("button", { name: "Créer et imprimer les étiquettes" })).toBeVisible();
+  await w.getByRole("button", { name: "Créer le produit" }).click();
+  await expect(w.getByText("Saisissez la désignation.")).toBeVisible();
 });
 
 test("anglais, thème sombre : aucun débordement, aucun texte français, aucune erreur dans la console (contrôle qualité du 12/12/2026)", async ({ page, context }) => {
@@ -185,9 +315,12 @@ test("anglais, thème sombre : aucun débordement, aucun texte français, aucune
   await check();
   await tab(page, "Products").click();
   await check();
-  await page.locator("[data-product]").first().click();
+  await page.locator("tr[data-product], button[data-product]").first().click();
   await check();
   await tab(page, "Labels").click();
+  await check();
+  await tab(page, "Products").click();
+  await screen(page).getByRole("button", { name: "New product" }).click();
   await check();
   expect(errors).toEqual([]);
 });

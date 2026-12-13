@@ -1,5 +1,5 @@
 /**
- * Produits et stocks — logique partagée par les 2 présentations (A · DreamsERP et D · Visuel et terrain)
+ * Produits et stocks — logique partagée par les écrans (présentation DreamsERP, fiche en page ou visuelle)
  * et données FICTIVES de démonstration (maquette validée le 12/12/2026, 05_UI_UX/maquettes/produits.*.md).
  *
  * Règle : la présentation ne change que l'affichage. Filtres, calculs et indicateurs sont écrits ici une
@@ -8,21 +8,27 @@
  */
 
 /* ------------------------------------------------------------------ */
-/* Présentation choisie par l'entreprise                               */
+/* Réglages d'affichage choisis par l'administrateur (décision 8e tour) */
 /* ------------------------------------------------------------------ */
 
-export const CATALOG_PRESENTATIONS = ["dreamserp", "terrain"] as const;
-export type CatalogPresentation = (typeof CATALOG_PRESENTATIONS)[number];
-/** Présentation par défaut de Smart Collab : A · DreamsERP */
-export const DEFAULT_CATALOG_PRESENTATION: CatalogPresentation = "dreamserp";
-export const CATALOG_PRESENTATION_KEY = "sc-catalog-presentation";
+/** Fiche produit : option 1 page DreamsERP (7 rubriques), option 2 fiche visuelle (par défaut) */
+export const PRODUCT_SHEETS = ["page", "visual"] as const;
+export type ProductSheetKind = (typeof PRODUCT_SHEETS)[number];
+export const DEFAULT_PRODUCT_SHEET: ProductSheetKind = "visual";
+export const PRODUCT_SHEET_KEY = "sc-product-sheet";
 
-/** Liste fermée : toute autre valeur est ignorée et remplacée par la présentation par défaut. */
-export function parseCatalogPresentation(value: unknown): CatalogPresentation {
-  return typeof value === "string" && (CATALOG_PRESENTATIONS as readonly string[]).includes(value)
-    ? (value as CatalogPresentation)
-    : DEFAULT_CATALOG_PRESENTATION;
+/** Création : option 1 assistant en 4 étapes, option 2 écran court, option 3 page complète (par défaut) */
+export const PRODUCT_CREATIONS = ["wizard", "short", "page"] as const;
+export type ProductCreationKind = (typeof PRODUCT_CREATIONS)[number];
+export const DEFAULT_PRODUCT_CREATION: ProductCreationKind = "page";
+export const PRODUCT_CREATION_KEY = "sc-product-create";
+
+/** Liste fermée : toute autre valeur est ignorée et remplacée par la valeur par défaut. */
+export function parseChoice<T extends string>(list: readonly T[], fallback: T, value: unknown): T {
+  return typeof value === "string" && (list as readonly string[]).includes(value) ? (value as T) : fallback;
 }
+export const parseProductSheet = (v: unknown) => parseChoice(PRODUCT_SHEETS, DEFAULT_PRODUCT_SHEET, v);
+export const parseProductCreation = (v: unknown) => parseChoice(PRODUCT_CREATIONS, DEFAULT_PRODUCT_CREATION, v);
 
 /* ------------------------------------------------------------------ */
 /* Types                                                               */
@@ -197,6 +203,13 @@ export function demoProducts(): Product[] {
   return list;
 }
 
+/** Code-barres EAN-13 attribué à l'enregistrement (démonstration : préfixe interne 2, puis l'identifiant) */
+export function demoBarcode(id: number): string {
+  const body = `2000${String(id).padStart(8, "0")}`;
+  const total = body.split("").reduce((a, d, i) => a + Number(d) * (i % 2 ? 3 : 1), 0);
+  return body + String((10 - (total % 10)) % 10);
+}
+
 /** Mouvements fictifs d'un produit (onglet Historique) */
 export function demoMovements(p: Product): Movement[] {
   return [
@@ -209,7 +222,7 @@ export function demoMovements(p: Product): Movement[] {
 }
 
 /** Bons de livraison fictifs (filtre « par bon de livraison ») */
-export function demoDeliveryNotes(products: Product[]): { ref: string; date: string; ids: number[] }[] {
+export function demoDeliveryNotes(products: Product[]): DeliveryNote[] {
   return [
     { ref: "BL-1144", date: "2026-11-28", ids: products.filter((_, i) => i % 3 === 0).map((p) => p.id) },
     { ref: "BL-1139", date: "2026-11-12", ids: products.filter((_, i) => i % 4 === 1).map((p) => p.id) },
@@ -218,29 +231,103 @@ export function demoDeliveryNotes(products: Product[]): { ref: string; date: str
 }
 
 /* ------------------------------------------------------------------ */
-/* Vues enregistrées et filtres (communs A et D)                        */
+/* Recherche avancée (8e tour) : type de recherche + champ d'application */
 /* ------------------------------------------------------------------ */
 
-export const SAVED_VIEWS = ["all", "A", "B", "C", "dormant", "consignment", "outOfStock", "negativeMargin"] as const;
-export type SavedView = (typeof SAVED_VIEWS)[number];
+/**
+ * Types de recherche (« nos filtres »), un seul à la fois. La liste est paramétrable selon les données :
+ * un type sans aucun produit n'est pas proposé (sauf « Liste des produits »).
+ */
+export const SEARCH_TYPES = ["all", "negativeMargin", "dormant", "restock", "A", "B", "C", "singleSite", "consignment", "promo", "deliveryNote"] as const;
+export type SearchType = (typeof SEARCH_TYPES)[number];
 
-const VIEW_TEST: Record<SavedView, (p: Product) => boolean> = {
-  all: () => true,
-  A: (p) => p.abc === "A",
-  B: (p) => p.abc === "B",
-  C: (p) => p.abc === "C",
-  dormant: (p) => p.rotation === "slow",
-  consignment: (p) => p.consignment,
-  outOfStock: (p) => totalStock(p) <= 0,
-  negativeMargin: (p) => priceExclVat(p.sale) < p.purchase,
-};
+/** Champ d'application des critères ; ceux qui ont des valeurs les montrent en cases à cocher */
+export const SEARCH_SCOPES = ["all", "family", "subFamily", "supplier", "abc", "rotation", "genre", "site", "deliveryNote", "outOfStock", "lowStock"] as const;
+export type SearchScope = (typeof SEARCH_SCOPES)[number];
+export type AdvancedSearch = { type: SearchType; scope: SearchScope; values: string[] };
+export const EMPTY_SEARCH: AdvancedSearch = { type: "all", scope: "all", values: [] };
 
-/** Vues proposées selon les données de l'entreprise : une vue sans aucun produit n'est pas montrée (sauf « Tous »). */
-export function availableViews(products: Product[]): { view: SavedView; count: number }[] {
-  return SAVED_VIEWS.map((view) => ({ view, count: products.filter(VIEW_TEST[view]).length })).filter((v) => v.view === "all" || v.count > 0);
+export type DeliveryNote = { ref: string; date: string; ids: number[] };
+
+function typeTest(type: SearchType, notes: DeliveryNote[]): (p: Product) => boolean {
+  switch (type) {
+    case "all":
+      return () => true;
+    case "negativeMargin":
+      return (p) => priceExclVat(p.sale) < p.purchase;
+    case "dormant":
+      return (p) => p.rotation === "slow";
+    case "restock":
+      return (p) => totalStock(p) <= p.threshold;
+    case "A":
+    case "B":
+    case "C":
+      return (p) => p.abc === type;
+    case "singleSite":
+      return (p) => p.sold.filter((n) => n > 0).length === 1;
+    case "consignment":
+      return (p) => p.consignment;
+    case "promo":
+      return (p) => p.promo > 0;
+    case "deliveryNote":
+      return (p) => notes.some((n) => n.ids.includes(p.id));
+  }
 }
 
-/** Filtre venu de la vue d'ensemble (bandeau « Retirer le filtre ») */
+/** Types proposés selon les données de l'entreprise, avec leur nombre de produits */
+export function availableSearchTypes(products: Product[], notes: DeliveryNote[] = []): { type: SearchType; count: number }[] {
+  return SEARCH_TYPES.map((type) => ({ type, count: products.filter(typeTest(type, notes)).length })).filter((v) => v.type === "all" || v.count > 0);
+}
+
+/** Valeur d'un produit pour un champ d'application à cases à cocher (plusieurs valeurs possibles : sites, bons) */
+function scopeValues(p: Product, scope: SearchScope, notes: DeliveryNote[]): string[] {
+  switch (scope) {
+    case "family":
+      return [p.family];
+    case "subFamily":
+      return [p.subFamily];
+    case "supplier":
+      return [p.supplier];
+    case "abc":
+      return [p.abc];
+    case "rotation":
+      return [p.rotation];
+    case "genre":
+      return [p.genre];
+    case "site":
+      return p.stock.flatMap((n, i) => (n > 0 ? [String(i)] : []));
+    case "deliveryNote":
+      return notes.filter((n) => n.ids.includes(p.id)).map((n) => n.ref);
+    default:
+      return [];
+  }
+}
+/** Champs d'application sans case à cocher (une condition fixe) */
+export const scopeHasValues = (scope: SearchScope) => !["all", "outOfStock", "lowStock"].includes(scope);
+
+/** Valeurs à cocher d'un champ d'application, avec leur nombre de produits (selon le type choisi) */
+export function scopeOptions(products: Product[], search: AdvancedSearch, notes: DeliveryNote[] = []): { value: string; count: number }[] {
+  if (!scopeHasValues(search.scope)) return [];
+  const list = products.filter(typeTest(search.type, notes));
+  const order: Record<string, readonly string[]> = { abc: ABC_CLASSES, rotation: ROTATIONS, genre: GENRES };
+  const values = search.scope === "deliveryNote" ? notes.map((n) => n.ref) : unique(products.flatMap((p) => scopeValues(p, search.scope, notes)));
+  const sorted = order[search.scope] ? order[search.scope].filter((v) => values.includes(v)) : search.scope === "site" ? values.sort() : values;
+  return sorted.map((value) => ({ value, count: list.filter((p) => scopeValues(p, search.scope, notes).includes(value)).length }));
+}
+
+export function matchesSearch(p: Product, s: AdvancedSearch, notes: DeliveryNote[] = []): boolean {
+  if (!typeTest(s.type, notes)(p)) return false;
+  if (s.scope === "outOfStock") return totalStock(p) <= 0;
+  if (s.scope === "lowStock") return stockStatus(p) === "lowStock";
+  if (!scopeHasValues(s.scope) || !s.values.length) return true;
+  const own = scopeValues(p, s.scope, notes);
+  return s.values.some((v) => own.includes(v));
+}
+
+/** La recherche n'est pas celle par défaut (pastille « recherche active ») */
+export const isSearchActive = (s: AdvancedSearch) => s.type !== "all" || s.scope !== "all";
+
+/** Filtre venu de la vue d'ensemble, ramené à une recherche avancée */
 export type DrillFilter = {
   family?: string;
   supplier?: string;
@@ -249,62 +336,54 @@ export type DrillFilter = {
   genre?: Genre;
   site?: number;
   status?: "outOfStock" | "lowStock" | "dormant";
-  ids?: number[];
 };
-
-export type CatalogFilters = {
-  view: SavedView;
-  query: string;
-  family: string;
-  subFamily: string;
-  rotation: Rotation | "";
-  deliveryNote: string;
-  drill: DrillFilter | null;
-};
-export const EMPTY_FILTERS: CatalogFilters = { view: "all", query: "", family: "", subFamily: "", rotation: "", deliveryNote: "", drill: null };
-
-export function matchesDrill(p: Product, d: DrillFilter): boolean {
-  if (d.family && p.family !== d.family) return false;
-  if (d.supplier && p.supplier !== d.supplier) return false;
-  if (d.abc && p.abc !== d.abc) return false;
-  if (d.rotation && p.rotation !== d.rotation) return false;
-  if (d.genre && p.genre !== d.genre) return false;
-  if (d.site !== undefined && d.site >= 0 && (p.stock[d.site] ?? 0) <= 0) return false;
-  if (d.status === "outOfStock" && totalStock(p) > 0) return false;
-  if (d.status === "lowStock" && stockStatus(p) !== "lowStock") return false;
-  if (d.status === "dormant" && p.rotation !== "slow") return false;
-  if (d.ids && !d.ids.includes(p.id)) return false;
-  return true;
+export function drillToSearch(d: DrillFilter): AdvancedSearch {
+  const type: SearchType = d.abc ?? (d.status === "dormant" ? "dormant" : "all");
+  if (d.status === "outOfStock" || d.status === "lowStock") return { type, scope: d.status, values: [] };
+  if (d.rotation) return { type, scope: "rotation", values: [d.rotation] };
+  if (d.family) return { type, scope: "family", values: [d.family] };
+  if (d.supplier) return { type, scope: "supplier", values: [d.supplier] };
+  if (d.genre) return { type, scope: "genre", values: [d.genre] };
+  if (d.site !== undefined && d.site >= 0) return { type, scope: "site", values: [String(d.site)] };
+  return { type, scope: "all", values: [] };
 }
 
-export function filterProducts(products: Product[], f: CatalogFilters, notes: { ref: string; ids: number[] }[] = []): Product[] {
+export type CatalogFilters = { query: string; search: AdvancedSearch };
+export const EMPTY_FILTERS: CatalogFilters = { query: "", search: EMPTY_SEARCH };
+
+export function filterProducts(products: Product[], f: CatalogFilters, notes: DeliveryNote[] = []): Product[] {
   const q = f.query.trim().toLowerCase();
-  const note = f.deliveryNote ? notes.find((n) => n.ref === f.deliveryNote) : undefined;
-  return products.filter(
-    (p) =>
-      VIEW_TEST[f.view](p) &&
-      (!f.family || p.family === f.family) &&
-      (!f.subFamily || p.subFamily === f.subFamily) &&
-      (!f.rotation || p.rotation === f.rotation) &&
-      (!q || `${p.code} ${p.name} ${p.barcode}`.toLowerCase().includes(q)) &&
-      (!note || note.ids.includes(p.id)) &&
-      (!f.drill || matchesDrill(p, f.drill)),
-  );
+  return products.filter((p) => (!q || `${p.code} ${p.name} ${p.barcode}`.toLowerCase().includes(q)) && matchesSearch(p, f.search, notes));
 }
 
-export const SORTS = ["name", "code", "stockDesc", "priceDesc", "priceAsc", "revenueDesc"] as const;
+/** Tri du bouton « Trier » (nouveautés d'abord par défaut) */
+export const SORTS = ["newest", "oldest"] as const;
 export type ProductSort = (typeof SORTS)[number];
-export function sortProducts(list: Product[], sort: ProductSort, site = -1): Product[] {
+/** Tri par en-tête de colonne : un clic = croissant, deux = décroissant, trois = sans tri */
+export const SORT_COLUMNS = ["code", "name", "family", "qty", "status", "sale"] as const;
+export type SortColumn = (typeof SORT_COLUMNS)[number];
+export type ColumnSort = { column: SortColumn; dir: "asc" | "desc" } | null;
+export function nextColumnSort(current: ColumnSort, column: SortColumn): ColumnSort {
+  if (!current || current.column !== column) return { column, dir: "asc" };
+  return current.dir === "asc" ? { column, dir: "desc" } : null;
+}
+const STATUS_ORDER = { outOfStock: 0, lowStock: 1, inStock: 2 } as Record<string, number>;
+export function sortProducts(list: Product[], sort: ProductSort, site = -1, column: ColumnSort = null): Product[] {
   const copy = [...list];
-  const by: Record<ProductSort, (a: Product, b: Product) => number> = {
-    name: (a, b) => a.name.localeCompare(b.name, "fr"),
-    code: (a, b) => a.code.localeCompare(b.code),
-    stockDesc: (a, b) => siteStock(b, site) - siteStock(a, site),
-    priceDesc: (a, b) => b.sale - a.sale,
-    priceAsc: (a, b) => a.sale - b.sale,
-    revenueDesc: (a, b) => b.revenue - a.revenue,
-  };
-  return copy.sort(by[sort]);
+  if (column) {
+    const by: Record<SortColumn, (a: Product, b: Product) => number> = {
+      code: (a, b) => a.code.localeCompare(b.code),
+      name: (a, b) => a.name.localeCompare(b.name, "fr"),
+      family: (a, b) => a.family.localeCompare(b.family, "fr"),
+      qty: (a, b) => siteStock(a, site) - siteStock(b, site),
+      status: (a, b) => (STATUS_ORDER[stockStatus(a, site)] ?? 9) - (STATUS_ORDER[stockStatus(b, site)] ?? 9),
+      sale: (a, b) => a.sale - b.sale,
+    };
+    const sign = column.dir === "asc" ? 1 : -1;
+    return copy.sort((a, b) => sign * by[column.column](a, b) || a.id - b.id);
+  }
+  // L'identifiant suit l'ordre de création : plus grand = plus récent
+  return copy.sort((a, b) => (sort === "newest" ? b.id - a.id : a.id - b.id));
 }
 
 export const unique = <T,>(list: T[]) => [...new Set(list)];
@@ -394,7 +473,7 @@ export function labelPrice(line: LabelLine, promo: number, kind: "shop" | "promo
   if (kind === "promo" && promo > 0) return { price: promo, struck: line.price };
   return { price: line.price, struck: 0 };
 }
-export const LABEL_FORMATS = { a4: { perPage: 40, columns: 4 }, roll: { perPage: 1, columns: 1 } } as const;
+export const LABEL_FORMATS = { a4: { perPage: 40, columns: 5 }, roll: { perPage: 1, columns: 1 } } as const;
 export type LabelFormat = keyof typeof LABEL_FORMATS;
 
 /** Planches : cases déjà utilisées (marquage) en blanc, puis les étiquettes, découpées en pages */

@@ -30,6 +30,7 @@ export type RangeValue = { preset: RangePreset | "custom"; from: Date; to: Date 
 
 const QUARTERS = { q1: 0, q2: 3, q3: 6, q4: 9 } as const;
 const YEARS_BACK = 9;
+const YEARS_AHEAD = 5;
 
 /** Dates d'un raccourci, calculées par rapport à aujourd'hui (jamais au-delà d'aujourd'hui). */
 export function presetRange(preset: RangePreset, today: Date = new Date()): { from: Date; to: Date } {
@@ -88,35 +89,73 @@ const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
  * En tête (demande du 30/11/2026) : l'année au-dessus du mois (liste déroulante des années) ;
  * un clic sur le nom du mois affiche les 12 mois de l'année.
  */
-function DayField({ label, value, onPick, min, testId }: { label: string; value: Date; onPick: (d: Date) => void; min?: Date; testId: string }) {
+function DayField({
+  label,
+  value,
+  onPick,
+  min,
+  max,
+  testId,
+  future,
+  onClear,
+  hideLabel,
+  disabled,
+  className = "",
+}: {
+  label: string;
+  value?: Date;
+  onPick: (d: Date) => void;
+  min?: Date;
+  max?: Date;
+  testId: string;
+  /** Dates à venir permises (promotion, péremption) : liens « Aujourd'hui » et « Effacer la date » en bas */
+  future?: boolean;
+  onClear?: () => void;
+  hideLabel?: boolean;
+  disabled?: boolean;
+  className?: string;
+}) {
   const t = useTranslations("ui.range");
   const locale = useDateLocale();
   const formatDate = useFormatDate();
   const { weekStart } = useAppearance();
   const [open, setOpen] = useState(false);
-  const [month, setMonth] = useState(startOfMonth(value));
-  const [showMonths, setShowMonths] = useState(false);
   const today = new Date();
-  const lastMonth = startOfMonth(today);
+  const [month, setMonth] = useState(startOfMonth(value ?? today));
+  const [showMonths, setShowMonths] = useState(false);
+  const lastMonth = future ? new Date(today.getFullYear() + YEARS_AHEAD, 11, 1) : startOfMonth(today);
   const firstYear = today.getFullYear() - YEARS_BACK;
+  const years = Array.from({ length: YEARS_BACK + 1 + (future ? YEARS_AHEAD : 0) }, (_, i) => today.getFullYear() + (future ? YEARS_AHEAD : 0) - i);
+  const text = value ? formatDate(value, "dd/MM/yyyy") : t("placeholder");
+  const pick = (d: Date) => {
+    onPick(d);
+    setOpen(false);
+  };
   const goTo = (d: Date) => setMonth(d > lastMonth ? lastMonth : d < new Date(firstYear, 0, 1) ? new Date(firstYear, 0, 1) : d);
 
   return (
-    <div className="flex flex-col gap-0.5 text-[11px] font-semibold text-muted-foreground">
-      <span aria-hidden>{label}</span>
+    <div className={`flex flex-col gap-0.5 text-[11px] font-semibold text-muted-foreground ${className}`}>
+      {!hideLabel && <span aria-hidden>{label}</span>}
       <Popover
         open={open}
         onOpenChange={(o) => {
           setOpen(o);
           if (o) {
-            setMonth(startOfMonth(value));
+            setMonth(startOfMonth(value ?? today));
             setShowMonths(false);
           }
         }}
       >
         <PopoverTrigger asChild>
-          <Button variant="outline" size="sm" className="h-7 min-w-28 justify-between gap-1.5 bg-card px-2 text-xs font-medium text-foreground tabular-nums data-[state=open]:border-selection [&_svg]:size-3.5" aria-label={t("dateLabel", { label, date: formatDate(value, "dd/MM/yyyy") })} data-testid={testId}>
-            {formatDate(value, "dd/MM/yyyy")}
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            className={`${hideLabel ? "h-9 w-full text-sm" : "h-7 min-w-28 text-xs"} justify-between gap-1.5 bg-card px-2 font-medium tabular-nums data-[state=open]:border-selection [&_svg]:size-3.5 ${value ? "text-foreground" : "text-muted-foreground"}`}
+            aria-label={t("dateLabel", { label, date: text })}
+            data-testid={testId}
+          >
+            {text}
             <CalendarIcon aria-hidden />
           </Button>
         </PopoverTrigger>
@@ -130,7 +169,7 @@ function DayField({ label, value, onPick, min, testId }: { label: string; value:
                 onChange={(e) => goTo(new Date(Number(e.target.value), month.getMonth(), 1))}
                 className="cursor-pointer appearance-none rounded-md bg-transparent py-0.5 pr-6 pl-2 text-xs font-semibold text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {Array.from({ length: YEARS_BACK + 1 }, (_, i) => today.getFullYear() - i).map((y) => (
+                {years.map((y) => (
                   <option key={y} value={y}>
                     {y}
                   </option>
@@ -192,21 +231,81 @@ function DayField({ label, value, onPick, min, testId }: { label: string; value:
               month={month}
               onMonthChange={goTo}
               hideNavigation
-              disabled={(d) => d > endOfDay(today) || (min ? d < startOfDay(min) : false)}
+              disabled={(d) => (!future && d > endOfDay(today)) || (min ? d < startOfDay(min) : false) || (max ? d > endOfDay(max) : false)}
               showOutsideDays={false}
               classNames={{ month_caption: "hidden" }}
               formatters={{ formatWeekdayName: (d) => formatDate(d, "EEEEE").toUpperCase() }}
-              onSelect={(d) => {
-                if (!d) return;
-                onPick(d);
-                setOpen(false);
-              }}
+              onSelect={(d) => d && pick(d)}
               className="p-2 pt-0.5 text-xs [--cell-size:--spacing(7)]"
             />
+          )}
+          {future && (
+            <div className="flex justify-between gap-3 border-t px-3 py-1.5 text-xs">
+              <button type="button" className="font-semibold text-blue hover:underline" onClick={() => pick(startOfDay(today))}>
+                {t("today")}
+              </button>
+              {onClear && value && (
+                <button
+                  type="button"
+                  className="text-muted-foreground hover:text-foreground hover:underline"
+                  onClick={() => {
+                    onClear();
+                    setOpen(false);
+                  }}
+                >
+                  {t("clear")}
+                </button>
+              )}
+            </div>
           )}
         </PopoverContent>
       </Popover>
     </div>
+  );
+}
+
+/**
+ * Champ de date des formulaires (promotion, péremption, date d'étiquetage) : le même calendrier Smart Collab
+ * que la barre de période (année, 12 mois, jours), valeur au format AAAA-MM-JJ, vide si aucune date.
+ * `future` permet les dates à venir et ajoute « Aujourd'hui » / « Effacer la date ».
+ */
+export function DateInput({
+  value,
+  onChange,
+  label,
+  min,
+  max,
+  future,
+  disabled,
+  testId,
+  className,
+}: {
+  value: string;
+  onChange: (iso: string) => void;
+  label: string;
+  min?: string;
+  max?: string;
+  future?: boolean;
+  disabled?: boolean;
+  testId?: string;
+  className?: string;
+}) {
+  const at = (iso?: string) => (iso ? new Date(`${iso}T12:00:00`) : undefined);
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return (
+    <DayField
+      hideLabel
+      label={label}
+      value={at(value)}
+      min={at(min)}
+      max={at(max)}
+      future={future}
+      disabled={disabled}
+      className={className}
+      testId={testId ?? "date-input"}
+      onPick={(d) => onChange(iso(d))}
+      onClear={() => onChange("")}
+    />
   );
 }
 

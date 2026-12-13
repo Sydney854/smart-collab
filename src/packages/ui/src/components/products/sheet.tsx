@@ -7,7 +7,7 @@ import { MOVEMENT_NATURES, type Movement, type MovementNature, type Product, DEF
 import { Button } from "../ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
-import { PeriodSiteBar, type ProductPeriod, money } from "./parts";
+import { PeriodSiteBar, type ProductPeriod, defaultPeriod, money, periodIso } from "./parts";
 
 export const SHEET_TABS = ["identity", "prices", "variants", "stock", "supplier", "history", "documents"] as const;
 export type SheetTab = (typeof SHEET_TABS)[number];
@@ -24,17 +24,17 @@ const Fields = ({ children }: { children: ReactNode }) => <div className="grid g
 const dmy = (iso: string) => iso.split("-").reverse().join("/");
 
 /** Historique filtrable : période (sans raccourci), site, nature avec compteurs */
-export function ProductHistory({ movements, sites, today }: { movements: Movement[]; sites: string[]; today: string }) {
+export function ProductHistory({ movements, sites }: { movements: Movement[]; sites: string[]; today?: string }) {
   const t = useTranslations("ui.products");
-  const year = Number(today.slice(0, 4));
-  const [period, setPeriod] = useState<ProductPeriod>({ year, shortcut: "year", from: `${year}-01-01`, to: today });
+  const [period, setPeriod] = useState<ProductPeriod>(defaultPeriod);
+  const { from, to } = periodIso(period);
   const [site, setSite] = useState(-1);
   const [nature, setNature] = useState<MovementNature | "all">("all");
-  const inScope = useMemo(() => movements.filter((m) => m.date >= period.from && m.date <= period.to && (site < 0 || m.site === site)), [movements, period, site]);
+  const inScope = useMemo(() => movements.filter((m) => m.date >= from && m.date <= to && (site < 0 || m.site === site)), [movements, from, to, site]);
   const rows = inScope.filter((m) => nature === "all" || m.nature === nature);
   return (
     <div className="flex flex-col gap-3" data-testid="product-history">
-      <PeriodSiteBar compact period={period} onPeriod={setPeriod} sites={sites} site={site} onSite={setSite} today={today} years={[year, year - 1]} />
+      <PeriodSiteBar compact period={period} onPeriod={setPeriod} sites={sites} site={site} onSite={setSite} />
       <div role="group" aria-label={t("history.natures")} className="flex flex-wrap gap-1.5">
         {(["all", ...MOVEMENT_NATURES] as const).map((k) => {
           const n = k === "all" ? inScope.length : inScope.filter((m) => m.nature === k).length;

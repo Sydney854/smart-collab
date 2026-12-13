@@ -1,6 +1,6 @@
 # produits.print-window — Fenêtre d'impression des étiquettes
 
-**Statut : validée le 12/12/2026** (maquette cliquable, version 5)
+**Statut : validée le 12/12/2026** (maquette cliquable, version 5) · **mise à jour du 8ᵉ tour validée le 13/12/2026** ([maquette du 8ᵉ tour](https://claude.ai/artifact/W6odzEAsLdkdF36wHW3GNp), version 5)
 
 | | |
 |---|---|
@@ -39,3 +39,7 @@ En démonstration, l'impression et les exports affichent un message de confirmat
 - Français et anglais ; thème clair et sombre ; largeur à partir de 390 px.
 - Droits vérifiés côté serveur au branchement (lot 2) : `inventory.product.view`, `.create`, `.update`, `.archive` ; prix d'achat et marges masqués sans le droit.
 - Lucide pour les icônes d'interface ; les tuiles de modules gardent les icônes validées (`05_UI_UX/references/icones-modules-valides.json`).
+
+## Mise à jour du 8ᵉ tour (validée le 13/12/2026)
+
+Modèle du prototype : titre « Prévisualisation · Planche d'étiquettes » avec le zoom ; onglets Aperçu / Imprimer / Exporter / Rechercher / Annoter, ruban de groupes légendés (Zoom, Mode, Affichage, Pages ; Imprimer, Imprimante, Paramètres, Format, 1ʳᵉ étiquette en A4, Pages à imprimer et Copies ; Exporter, Envoyer, Nom du fichier ; Rechercher ; Annotation, À savoir) ; miniatures numérotées ; planche A4 de 40 étiquettes (5 × 8) sur fond gris ; étiquette : entreprise, désignation, code-barres, date à gauche et prix « 20 500 F » à droite ; barre d'état « étiquettes · produits · feuilles ».

@@ -1,14 +1,15 @@
 "use client";
 
-import { useToast } from "@smart-collab/ui";
-import { AbcPill, Pill, ProductThumb, RotationPill, money } from "@smart-collab/ui/components/products/parts";
+import { ProductIdentity, type QuickAction, QuickActions, SiteStockBars } from "@smart-collab/ui/components/products/catalog";
+import { AbcPill, ProductThumb, RotationPill, money } from "@smart-collab/ui/components/products/parts";
 import { SHEET_TABS, SheetSection, ProductTabs, type SheetTab } from "@smart-collab/ui/components/products/sheet";
 import { StatusBadge } from "@smart-collab/ui";
 import { Button } from "@smart-collab/ui/components/ui/button";
 import { type Product, demoMovements, stockStatus, totalStock } from "@smart-collab/ui/lib/products";
-import { ArchiveIcon, ArrowLeftRightIcon, ChevronLeftIcon, ChevronRightIcon, PencilIcon, DiffIcon, ShoppingCartIcon, TagIcon } from "lucide-react";
+import { Input } from "@smart-collab/ui/components/ui/input";
+import { ArchiveIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, PencilIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 
 function Crumb({ name, onBack }: { name: string; onBack: () => void }) {
   const t = useTranslations("ui.products");
@@ -23,35 +24,95 @@ function Crumb({ name, onBack }: { name: string; onBack: () => void }) {
   );
 }
 
-/** Fiche produit, présentation A · DreamsERP : page à part, photos à gauche, 7 onglets à droite */
-export function ProductSheetA({ product: p, sites, today, onBack }: { product: Product; sites: string[]; today: string; onBack: () => void }) {
+export type ProductPatch = Pick<Product, "name" | "purchase" | "sale" | "promo" | "threshold">;
+
+/** Bandeau du mode Modifier (menu Action → Modifier, ou bouton Modifier de la fiche) */
+function EditBanner({ product: p, onCancel, onSave }: { product: Product; onCancel: () => void; onSave: (patch: ProductPatch) => void }) {
   const t = useTranslations("ui.products");
-  const toast = useToast();
-  const [tab, setTab] = useState<SheetTab>("identity");
-  const movements = useMemo(() => demoMovements(p), [p]);
+  const [d, setD] = useState<ProductPatch>({ name: p.name, purchase: p.purchase, sale: p.sale, promo: p.promo, threshold: p.threshold });
+  const num = (k: keyof ProductPatch, label: string) => (
+    <label className="flex flex-col gap-1 text-xs font-medium">
+      {label}
+      <Input type="number" min={0} value={d[k]} onChange={(e) => setD({ ...d, [k]: Number(e.target.value) || 0 })} className="h-8" />
+    </label>
+  );
   return (
-    <div className="flex flex-col gap-3" data-testid="product-sheet-a">
-      <Crumb name={p.name} onBack={onBack} />
+    <div className="flex flex-col gap-3 rounded-xl border border-blue/40 bg-blue-l p-3" data-testid="edit-banner">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="mr-auto min-w-0">
-          <h2 className="truncate text-xl font-semibold">{p.name}</h2>
-          <p className="text-sm text-muted-foreground">
-            {p.code} · {p.family} / {p.subFamily}
-          </p>
-        </div>
-        <Button variant="outline" onClick={onBack}>
-          <ChevronLeftIcon />
-          {t("back")}
+        <PencilIcon className="size-4 text-blue" />
+        <b className="mr-auto text-sm text-blue">{t("editing")}</b>
+        <Button size="sm" variant="outline" onClick={onCancel}>
+          <XIcon />
+          {t("cancelEdit")}
         </Button>
-        <Button variant="outline" onClick={() => toast.info(t("demoOnly"))}>
-          <ArchiveIcon />
-          {t("archive")}
+        <Button size="sm" onClick={() => onSave({ ...d, name: d.name.trim() || p.name })}>
+          <CheckIcon />
+          {t("saveEdit")}
         </Button>
-        <Button onClick={() => toast.info(t("demoOnly"))}>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
+        <label className="flex flex-col gap-1 text-xs font-medium">
+          {t("fields.name")}
+          <Input value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} className="h-8" />
+        </label>
+        {num("purchase", t("purchasePrice"))}
+        {num("sale", t("salePrice"))}
+        {num("promo", t("fields.promo"))}
+        {num("threshold", t("create.fields.threshold"))}
+      </div>
+    </div>
+  );
+}
+
+type SheetProps = {
+  product: Product;
+  sites: string[];
+  today: string;
+  onBack: () => void;
+  editing: boolean;
+  onEdit: (on: boolean) => void;
+  onSave: (patch: ProductPatch) => void;
+  onArchive: () => void;
+};
+
+function SheetHead({ onBack, onEdit, onArchive, editing, children }: { onBack: () => void; onEdit: (on: boolean) => void; onArchive: () => void; editing: boolean; children?: ReactNode }) {
+  const t = useTranslations("ui.products");
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="mr-auto min-w-0">{children}</div>
+      <Button variant="outline" onClick={onBack}>
+        <ChevronLeftIcon />
+        {t("back")}
+      </Button>
+      <Button variant="outline" onClick={onArchive}>
+        <ArchiveIcon />
+        {t("archive")}
+      </Button>
+      {!editing && (
+        <Button onClick={() => onEdit(true)}>
           <PencilIcon />
           {t("edit")}
         </Button>
-      </div>
+      )}
+    </div>
+  );
+}
+
+/** Fiche produit option 1 · page DreamsERP : photos à gauche, 7 onglets à droite */
+export function ProductSheetPage({ product: p, sites, today, onBack, editing, onEdit, onSave, onArchive }: SheetProps) {
+  const t = useTranslations("ui.products");
+  const [tab, setTab] = useState<SheetTab>("identity");
+  const movements = useMemo(() => demoMovements(p), [p]);
+  return (
+    <div className="flex flex-col gap-3" data-testid="product-sheet-page">
+      <Crumb name={p.name} onBack={onBack} />
+      <SheetHead onBack={onBack} onEdit={onEdit} onArchive={onArchive} editing={editing}>
+        <h2 className="truncate text-xl font-semibold">{p.name}</h2>
+        <p className="text-sm text-muted-foreground">
+          {p.code} · {p.family} / {p.subFamily}
+        </p>
+      </SheetHead>
+      {editing && <EditBanner product={p} onCancel={() => onEdit(false)} onSave={onSave} />}
       <div className="grid gap-4 lg:grid-cols-[18rem_1fr]">
         <div className="flex flex-col gap-3 rounded-xl border bg-card p-3 shadow-card">
           <div className="aspect-square overflow-hidden rounded-lg">
@@ -88,81 +149,43 @@ export function ProductSheetA({ product: p, sites, today, onBack }: { product: P
   );
 }
 
-/** Fiche produit, présentation D · Visuel et terrain : grande photo, boutons rapides, stock par site, 7 rubriques repliées */
-export function ProductSheetD({ product: p, sites, today, onBack, onLabels }: { product: Product; sites: string[]; today: string; onBack: () => void; onLabels: () => void }) {
-  const t = useTranslations("ui.products");
+/** Fiche produit option 2 · fiche visuelle (par défaut) : grande photo, boutons rapides, stock par site, 7 rubriques */
+export function ProductSheetVisual({ product: p, sites, today, onBack, onQuick, editing, onEdit, onSave, onArchive }: SheetProps & { onQuick: (a: QuickAction) => void }) {
   const tabs = useTranslations("ui.products.tabs");
-  const toast = useToast();
+  const t = useTranslations("ui.products");
   const movements = useMemo(() => demoMovements(p), [p]);
-  const max = Math.max(1, ...p.stock);
-  const quick = [
-    { key: "adjust", icon: <DiffIcon />, onClick: () => toast.info(t("demoOnly")) },
-    { key: "transfer", icon: <ArrowLeftRightIcon />, onClick: () => toast.info(t("demoOnly")) },
-    { key: "order", icon: <ShoppingCartIcon />, onClick: () => toast.info(t("demoOnly")) },
-    { key: "label", icon: <TagIcon />, onClick: onLabels },
-  ] as const;
   return (
-    <div className="flex flex-col gap-3" data-testid="product-sheet-d">
+    <div className="flex flex-col gap-3" data-testid="product-sheet-visual">
       <Crumb name={p.name} onBack={onBack} />
+      <SheetHead onBack={onBack} onEdit={onEdit} onArchive={onArchive} editing={editing} />
+      {editing && <EditBanner product={p} onCancel={() => onEdit(false)} onSave={onSave} />}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_1fr]">
-        <div className="overflow-hidden rounded-xl border bg-card shadow-card">
-          <div className="aspect-[4/3]">
-            <ProductThumb product={p} size="fill" className="[&_svg]:size-16" />
-          </div>
-          <div className="flex flex-col gap-1 p-4">
-            <h2 className="text-2xl font-semibold">{p.name}</h2>
-            <p className="text-sm text-muted-foreground">
-              {p.code} · {p.family}
-            </p>
-            <p className="mt-1 text-2xl font-bold tabular-nums">{money(p.sale)}</p>
-            <div className="flex flex-wrap gap-1">
-              <AbcPill abc={p.abc} long />
-              <RotationPill rotation={p.rotation} />
-              {p.consignment && <Pill className="bg-blue-l text-blue">{t("supply.consignment")}</Pill>}
-            </div>
-          </div>
+        <div className="flex flex-col gap-3 self-start rounded-xl border bg-card p-3 shadow-card">
+          <ProductIdentity product={p} />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {quick.map((q) => (
-              <Button key={q.key} variant="outline" className="h-16 flex-col gap-1 [&_svg]:size-5" onClick={q.onClick}>
-                {q.icon}
-                {t(`quick.${q.key}`)}
-              </Button>
-            ))}
-          </div>
+          <QuickActions onAction={onQuick} />
           <div className="rounded-xl border bg-card p-4 shadow-card">
             <h3 className="mb-3 text-sm font-semibold">{tabs("stock")}</h3>
-            <ul className="flex flex-col gap-2">
-              {sites.map((s, i) => (
-                <li key={s} className="grid grid-cols-[5rem_1fr_3rem] items-center gap-3 text-sm">
-                  <b>{s}</b>
-                  <span className="h-2.5 overflow-hidden rounded-full bg-muted">
-                    <span className={`block h-full rounded-full ${p.stock[i] <= 0 ? "bg-red" : p.stock[i] <= p.threshold ? "bg-amber" : "bg-green"}`} style={{ width: `${(Math.max(0, p.stock[i]) / max) * 100}%` }} />
-                  </span>
-                  <b className="text-right tabular-nums">{p.stock[i]}</b>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-xs text-muted-foreground">{t("thresholdInfo", { n: p.threshold })}</p>
+            <SiteStockBars product={p} sites={sites} />
           </div>
+          <details className="group rounded-xl border bg-card shadow-card" data-testid="all-sections">
+            <summary className="cursor-pointer list-none px-4 py-3 font-semibold">
+              <span className="inline-block transition-transform group-open:rotate-90">›</span> {t("allInfo", { n: SHEET_TABS.length })}
+            </summary>
+            <div className="flex flex-col gap-2 px-4 pb-4">
+              {SHEET_TABS.map((k) => (
+                <details key={k} className="rounded-lg border" data-section={k}>
+                  <summary className="cursor-pointer px-3 py-2 text-sm font-medium">{tabs(k)}</summary>
+                  <div className="border-t p-3">
+                    <SheetSection tab={k} product={p} sites={sites} movements={movements} today={today} />
+                  </div>
+                </details>
+              ))}
+            </div>
+          </details>
         </div>
       </div>
-      <details className="group rounded-xl border bg-card shadow-card" data-testid="all-sections">
-        <summary className="cursor-pointer list-none px-4 py-3 font-semibold">
-          <span className="inline-block transition-transform group-open:rotate-90">›</span> {t("allInfo", { n: SHEET_TABS.length })}
-        </summary>
-        <div className="flex flex-col gap-2 px-4 pb-4">
-          {SHEET_TABS.map((k) => (
-            <details key={k} className="rounded-lg border" data-section={k}>
-              <summary className="cursor-pointer px-3 py-2 text-sm font-medium">{tabs(k)}</summary>
-              <div className="border-t p-3">
-                <SheetSection tab={k} product={p} sites={sites} movements={movements} today={today} />
-              </div>
-            </details>
-          ))}
-        </div>
-      </details>
     </div>
   );
 }
