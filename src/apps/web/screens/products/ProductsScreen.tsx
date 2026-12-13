@@ -260,7 +260,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
                 setColumnSort(null);
               }}
               count={list.length}
-              columnSorted={columnSort !== null}
+              columnSorted={columnSort?.column ?? null}
               mode={mode}
               onMode={setMode}
             />

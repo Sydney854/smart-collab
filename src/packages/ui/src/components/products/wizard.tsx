@@ -297,7 +297,8 @@ function useFields(form: Form, products: Product[], variantBarcode: (i: number) 
 
   const name = label(t("fields.name"), true, <><Input {...register("name")} aria-invalid={Boolean(formState.errors.name)} />{err("name")}</>, undefined, true);
   const reference = label(t("fields.reference"), false, <Input {...register("reference")} />, t("referenceHint"));
-  const barcode = label(t("fields.barcode"), false, <Input readOnly disabled placeholder={t("barcodeAuto")} aria-label={t("fields.barcode")} />, t("barcodeHint"));
+  // Code-barres du produit seulement sans déclinaison : sinon chaque ligne de déclinaison porte le sien (13/12/2026)
+  const barcode = (v.variants?.length ?? 0) > 0 ? null : label(t("fields.barcode"), false, <Input readOnly disabled placeholder={t("barcodeAuto")} aria-label={t("fields.barcode")} />, t("barcodeHint"));
   const category = label(t("fields.category"), true, <>{select("category", families.map((f) => [f, f]))}{err("category")}</>);
   const subCategory = label(t("fields.subCategory"), false, select("subCategory", subFamilies.map((f) => [f, f]), v.category ? undefined : t("chooseCategoryFirst")));
   const genre = label(t("fields.genre"), false, select("genre", GENRES.map((g) => [g, p(`genre.${g}`)])));

@@ -1,6 +1,6 @@
 "use client";
 
-import { FileTextIcon } from "lucide-react";
+import { FileTextIcon, PencilIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState } from "react";
 import { MOVEMENT_NATURES, type Movement, type MovementNature, type Product, DEFAULT_VAT, marginOf, variantBarcode } from "../../lib/products";
@@ -32,7 +32,10 @@ export type SheetDraft = { draft: ProductPatch; onDraft: (d: ProductPatch) => vo
 function EditField({ label, value, changed, onChange, numeric }: { label: string; value: string | number; changed: boolean; onChange: (v: string) => void; numeric?: boolean }) {
   return (
     <label className={`flex flex-col gap-0.5 rounded-lg border px-3 py-2 focus-within:ring-2 focus-within:ring-ring ${changed ? "border-amber bg-amber-l/40" : "bg-card"}`} data-changed={changed || undefined}>
-      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="flex items-center gap-1 text-xs text-muted-foreground">
+        {label}
+        <PencilIcon aria-hidden className="size-3 opacity-60" data-editable />
+      </span>
       <input
         value={value}
         inputMode={numeric ? "numeric" : undefined}
@@ -210,7 +213,13 @@ export function SheetSection({ tab, product: p, sites, movements, today, edit }:
           </Table>
         </div>
       ) : (
-        <p className="py-6 text-center text-sm text-muted-foreground">{t("noVariants")}</p>
+        <div className="flex flex-col items-center gap-2 py-6 text-sm text-muted-foreground">
+          {t("noVariants")}
+          {/* Sans déclinaison, le produit garde un seul code-barres, montré ici */}
+          <span>
+            {t("productBarcode")} <b className="font-mono text-foreground tabular-nums" data-testid="product-barcode">{p.barcode}</b>
+          </span>
+        </div>
       );
     case "stock":
       return (

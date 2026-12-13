@@ -58,6 +58,9 @@ import { AbcPill, Pill, ProductThumb, RotationPill, money, units } from "./parts
  * Barre du catalogue (8e tour) : une seule carte avec la recherche, « Recherche avancée » (pastille quand
  * une recherche est active), « Trier » (nouveautés / plus anciens), le nombre de produits et Tableau / Mosaïque.
  */
+/** Libellé d'en-tête de chaque colonne triable */
+const COLUMN_LABEL: Record<SortColumn, string> = { code: "code", name: "product", family: "category", qty: "qty", status: "status", sale: "sale" };
+
 export function CatalogBar({
   query,
   onQuery,
@@ -66,7 +69,7 @@ export function CatalogBar({
   sort,
   onSort,
   count,
-  columnSorted = false,
+  columnSorted = null,
   mode,
   onMode,
 }: {
@@ -77,8 +80,8 @@ export function CatalogBar({
   sort: ProductSort;
   onSort: (s: ProductSort) => void;
   count: number;
-  /** Tri par un en-tête de colonne en cours : le bouton l'indique (maquette) */
-  columnSorted?: boolean;
+  /** Tri par un en-tête de colonne en cours : le bouton affiche le nom de la colonne */
+  columnSorted?: SortColumn | null;
   mode: "table" | "mosaic";
   onMode: (m: "table" | "mosaic") => void;
 }) {
@@ -98,7 +101,7 @@ export function CatalogBar({
         <DropdownMenuTrigger asChild>
           <Button size="sm" variant="outline" data-testid="sort-button">
             <ArrowUpDownIcon />
-            {t("sort.current", { sort: columnSorted ? t("sort.column") : t(`sort.${sort}`) })}
+            {t("sort.current", { sort: columnSorted ? t(`columns.${COLUMN_LABEL[columnSorted]}`) : t(`sort.${sort}`) })}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">

@@ -452,8 +452,7 @@
         "label": "Trier",
         "newest": "Nouveautés",
         "oldest": "Plus anciens",
-        "current": "Trier : {sort}",
-        "column": "colonne"
+        "current": "Trier : {sort}"
       },
       "table": "Tableau",
       "mosaic": "Mosaïque",
@@ -1034,7 +1033,13 @@
       },
       "display": "Affichage",
       "newShort": "Nouveau",
-      "adjustInvalid": "La désignation, le prix d'achat et le prix de vente sont obligatoires ; le prix promotionnel doit rester sous le prix de vente."
+      "adjustInvalid": "La désignation, le prix d'achat et le prix de vente sont obligatoires ; le prix promotionnel doit rester sous le prix de vente.",
+      "productBarcode": "Code-barres du produit :",
+      "leave": {
+        "title": "Quitter sans valider ?",
+        "description": "Des informations modifiées n'ont pas été validées par « Ajuster ». Elles seront perdues.",
+        "confirm": "Quitter sans valider"
+      }
     }
   },
   "dashboard": {

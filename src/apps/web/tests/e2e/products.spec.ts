@@ -94,9 +94,15 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   await panel.getByLabel("Prix d'achat HT").fill("");
   await adjust.click();
   await expect(page.getByText("La désignation, le prix d'achat et le prix de vente sont obligatoires", { exact: false })).toBeVisible();
+  // Cases modifiables repérées par un crayon
+  await expect(panel.locator("[data-editable]")).toHaveCount(3);
   await sheet.getByTestId("all-sections").locator("[role=tab][data-section=identity]").click();
-  // Étiquette : ouvre les étiquettes avec le produit dans la file
+  // Quitter avec un changement non validé : confirmation demandée
   await sheet.getByRole("button", { name: "Étiquette" }).click();
+  const leave = page.getByRole("alertdialog");
+  await expect(leave).toContainText("Quitter sans valider ?");
+  await leave.getByRole("button", { name: "Quitter sans valider" }).click();
+  // Étiquette : ouvre les étiquettes avec le produit dans la file
   await expect(page.getByTestId("label-queue").locator("[data-label-line]")).toHaveCount(1);
 
   // Supprimer : un produit avec mouvements est archivé, motif obligatoire

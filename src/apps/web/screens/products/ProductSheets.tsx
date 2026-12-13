@@ -3,7 +3,7 @@
 import { ProductIdentity, type QuickAction, QuickActions, SiteStockBars } from "@smart-collab/ui/components/products/catalog";
 import { AbcPill, ProductThumb, RotationPill, money } from "@smart-collab/ui/components/products/parts";
 import { SHEET_TABS, type ProductPatch, ProductTabs, type SheetTab, patchChanged, patchOf } from "@smart-collab/ui/components/products/sheet";
-import { StatusBadge, useToast } from "@smart-collab/ui";
+import { ConfirmDialog, StatusBadge, useToast } from "@smart-collab/ui";
 import { Button } from "@smart-collab/ui/components/ui/button";
 import { type Product, demoMovements, stockStatus, totalStock } from "@smart-collab/ui/lib/products";
 import { ArchiveIcon, ChevronLeftIcon, ChevronRightIcon, DiffIcon, PlusIcon } from "lucide-react";
@@ -62,7 +62,26 @@ function useSheetDraft(p: Product, onSave: (patch: ProductPatch) => void) {
     onSave({ ...draft, name, family: draft.family.trim() || p.family, subFamily: draft.subFamily.trim() });
     return true;
   };
-  return { edit: { draft, onDraft: setDraft }, pending, adjust };
+  // Quitter la fiche (Retour, Nouveau) avec un changement non validé : confirmation d'abord
+  const [leaving, setLeaving] = useState<null | (() => void)>(null);
+  const guard = (go: () => void) => () => (pending ? setLeaving(() => go) : go());
+  const leaveDialog = (
+    <ConfirmDialog
+      open={leaving !== null}
+      onOpenChange={(o) => !o && setLeaving(null)}
+      title={t("leave.title")}
+      description={t("leave.description")}
+      confirmLabel={t("leave.confirm")}
+      danger
+      onConfirm={() => {
+        const go = leaving;
+        setLeaving(null);
+        setDraft(patchOf(p));
+        go?.();
+      }}
+    />
+  );
+  return { edit: { draft, onDraft: setDraft }, pending, adjust, guard, leaveDialog };
 }
 
 function SheetHead({ onBack, onNew, onArchive, children, extra }: { onBack: () => void; onNew: () => void; onArchive: () => void; children?: ReactNode; extra?: ReactNode }) {
@@ -92,7 +111,7 @@ export function ProductSheetPage({ product: p, sites, today, onBack, onNew, onSa
   const t = useTranslations("ui.products");
   const [tab, setTab] = useState<SheetTab>("identity");
   const movements = useMemo(() => demoMovements(p), [p]);
-  const { edit, pending, adjust } = useSheetDraft(p, onSave);
+  const { edit, pending, adjust, guard, leaveDialog } = useSheetDraft(p, onSave);
   // Option 1 sans boutons rapides : « Ajuster » dans l'en-tête, actif dès qu'une information a changé
   const adjustButton = (
     <Button variant="outline" disabled={!pending} onClick={adjust} data-testid="sheet-adjust" className={pending ? "border-selection text-selection" : ""}>
@@ -102,8 +121,9 @@ export function ProductSheetPage({ product: p, sites, today, onBack, onNew, onSa
   );
   return (
     <div className="flex flex-col gap-3" data-testid="product-sheet-page">
-      <Crumb name={p.name} onBack={onBack} />
-      <SheetHead onBack={onBack} onNew={onNew} onArchive={onArchive} extra={adjustButton}>
+      <Crumb name={p.name} onBack={guard(onBack)} />
+      {leaveDialog}
+      <SheetHead onBack={guard(onBack)} onNew={guard(onNew)} onArchive={onArchive} extra={adjustButton}>
         <h2 className="truncate text-xl font-semibold">{p.name}</h2>
         <p className="text-sm text-muted-foreground">
           {p.code} · {p.family} / {p.subFamily}
@@ -152,18 +172,19 @@ export function ProductSheetVisual({ product: p, sites, today, onBack, onQuick, 
   const movements = useMemo(() => demoMovements(p), [p]);
   const [tab, setTab] = useState<SheetTab>("identity");
   const [infoOpen, setInfoOpen] = useState(editing);
-  const { edit, pending, adjust } = useSheetDraft(p, onSave);
+  const { edit, pending, adjust, guard, leaveDialog } = useSheetDraft(p, onSave);
   return (
     <div className="flex flex-col gap-3" data-testid="product-sheet-visual">
-      <Crumb name={p.name} onBack={onBack} />
-      <SheetHead onBack={onBack} onNew={onNew} onArchive={onArchive} />
+      <Crumb name={p.name} onBack={guard(onBack)} />
+      {leaveDialog}
+      <SheetHead onBack={guard(onBack)} onNew={guard(onNew)} onArchive={onArchive} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_1fr]">
         <div className="flex flex-col gap-3 self-start overflow-hidden rounded-xl border bg-card shadow-card">
           <ProductIdentity product={p} bleed />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           {/* « Ajuster » valide d'abord les informations modifiées dans la fiche ; sans changement, il ajuste le stock */}
-          <QuickActions pending={pending} onAction={(a) => (a === "adjust" && adjust()) || onQuick(a)} />
+          <QuickActions pending={pending} onAction={(a) => (a === "adjust" && adjust()) || (a === "label" ? guard(() => onQuick(a))() : onQuick(a))} />
           <div className="rounded-xl border bg-card p-4 shadow-card">
             <h3 className="mb-3 text-sm font-semibold">{tabs("stock")}</h3>
             <SiteStockBars product={p} sites={sites} />

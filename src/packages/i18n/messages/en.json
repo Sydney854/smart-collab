@@ -452,8 +452,7 @@
         "label": "Sort",
         "newest": "Newest",
         "oldest": "Oldest",
-        "current": "Sort: {sort}",
-        "column": "column"
+        "current": "Sort: {sort}"
       },
       "table": "Table",
       "mosaic": "Mosaic",
@@ -1034,7 +1033,13 @@
       },
       "display": "Display",
       "newShort": "New",
-      "adjustInvalid": "Name, purchase price and selling price are required; the promotional price must stay below the selling price."
+      "adjustInvalid": "Name, purchase price and selling price are required; the promotional price must stay below the selling price.",
+      "productBarcode": "Product barcode:",
+      "leave": {
+        "title": "Leave without applying?",
+        "description": "Some changed details have not been applied with “Adjust”. They will be lost.",
+        "confirm": "Leave without applying"
+      }
     }
   },
   "dashboard": {
