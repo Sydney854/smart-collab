@@ -166,7 +166,7 @@ begin
           insert into public.product_variants (tenant_id, product_id, sku, attributes, barcode, cost_price, sale_price, min_stock, max_stock)
           values (t, pid, 'P' || lpad(seq::text, 5, '0') || case when nvar > 1 then '-' || j else '' end, attrs,
                   pg_temp.ean13('20' || case when cfg.multi then '1' else '2' end || lpad(seq::text, 6, '0') || lpad(j::text, 3, '0')),
-                  cost, price, 1 + floor(random() * 3), 12 + floor(random() * 20))
+                  cost, price, case when random() < 0.85 then 1 else 2 end, 15 + floor(random() * 20))
           returning id into vid;
           -- Stock d'ouverture (01/12/2026) : l'entrepôt porte le gros du stock, chaque boutique quelques pièces ;
           -- beaucoup d'articles dormants, quelques ruptures et quelques surstocks (pour les alertes)
