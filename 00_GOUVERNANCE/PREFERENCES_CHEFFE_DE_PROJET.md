@@ -118,3 +118,4 @@ Dernière mise à jour : 26/11/2026.
 - « Retour » ramène toujours à l'écran d'où l'on vient, pas à un écran fixe (13/12/2026).
 - Un bouton qui ne fait pas encore vraiment son travail est grisé (avec « Bientôt disponible »), jamais remplacé par un message de démonstration (13/12/2026).
 - La quantité d'une déclinaison ne se saisit qu'à la réception, par le bon de livraison, jamais à la création ni dans la fiche du produit (13/12/2026).
+- Une fois un écran validé, ne pas reproposer d'ajustements sur cet écran : ne soumettre que les questions indispensables à l'étape suivante (13/12/2026).
