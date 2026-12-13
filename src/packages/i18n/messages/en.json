@@ -794,7 +794,8 @@
           "hint": "Click the first free cell: the cells before it are marked as used and stay blank.",
           "used": "Cell {n}, already used",
           "first": "1st",
-          "reset": "New sheet"
+          "reset": "New sheet",
+          "legend": "Already used"
         }
       },
       "overview": {

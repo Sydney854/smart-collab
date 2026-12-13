@@ -794,7 +794,8 @@
           "hint": "Cliquez la première case libre : les cases d'avant sont marquées déjà utilisées et restent vides.",
           "used": "Case {n}, déjà utilisée",
           "first": "1ʳᵉ",
-          "reset": "Planche neuve"
+          "reset": "Planche neuve",
+          "legend": "Déjà utilisée"
         }
       },
       "overview": {

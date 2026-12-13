@@ -772,7 +772,7 @@ export function StartCellPicker({ value, onChange }: { value: number; onChange: 
           <div className="mt-2 flex items-center justify-between text-xs">
             <span className="flex items-center gap-1.5 text-muted-foreground">
               <span aria-hidden className="size-2.5 rounded-[2px] bg-muted-foreground/25" />
-              {t("startCellHint", { n: value })}
+              {t("marking.legend")}
             </span>
             <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={value === 0} onClick={() => onChange(0)}>
               {t("marking.reset")}

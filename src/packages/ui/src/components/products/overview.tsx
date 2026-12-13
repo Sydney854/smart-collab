@@ -94,10 +94,12 @@ export function ProductsOverview({ products, sites, onDrill, onOpen }: { product
       <b className={`text-3xl leading-none font-bold tabular-nums ${tone}`}>{n}</b>
       <strong className="mt-1 text-base">{title}</strong>
       <span className="text-sm text-muted-foreground">{hint}</span>
-      <Button size="sm" variant="outline" className="mt-2" onClick={() => drill && onDrill(drill)} disabled={!drill} title={drill ? undefined : t("later")}>
-        {cta}
-        <ChevronRightIcon />
-      </Button>
+      {drill && (
+        <Button size="sm" variant="outline" className="mt-2" onClick={() => onDrill(drill)}>
+          {cta}
+          <ChevronRightIcon />
+        </Button>
+      )}
     </div>
   );
 
@@ -187,7 +189,7 @@ export function ProductsOverview({ products, sites, onDrill, onOpen }: { product
           <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
             <span className="rounded-full bg-red-l px-2 py-0.5 text-red-strong">{o("health.outOfStock", { n: health.outOfStock })}</span>
             <span className="rounded-full bg-amber-l px-2 py-0.5 text-amber">{o("health.low", { n: health.low })}</span>
-            <span className="rounded-full bg-amber-l px-2 py-0.5 text-amber">{o("health.dormant", { n: health.dormant })}</span>
+            <span className="rounded-full bg-blue-l px-2 py-0.5 text-blue">{o("health.dormant", { n: health.dormant })}</span>
           </div>
         </div>
       </div>
@@ -195,7 +197,7 @@ export function ProductsOverview({ products, sites, onDrill, onOpen }: { product
         {action(health.outOfStock, "text-red-strong", o("health.cards.outOfStock"), o("health.cards.outOfStockHint"), o("health.cards.order"), { filter: { status: "outOfStock" }, label: o("health.cards.outOfStock") })}
         {action(health.low, "text-amber", o("health.cards.low"), o("health.cards.lowHint"), o("health.cards.prepare"), { filter: { status: "lowStock" }, label: o("health.cards.low") })}
         {action(health.dormant, "text-blue", o("health.cards.dormant"), o("health.cards.dormantHint", { value: money(dormantValue) }), o("health.cards.promo"), { filter: { status: "dormant" }, label: o("health.cards.dormant") })}
-        {action(health.lateCounts, "text-teal", o("health.cards.counts"), o("health.cards.countsHint"), o("health.cards.inventory"), null)}
+        {action(health.lateCounts, "text-selection", o("health.cards.counts"), o("health.cards.countsHint"), o("health.cards.inventory"), null)}
       </div>
 
       <Card className="shadow-card" data-testid="best-sellers">

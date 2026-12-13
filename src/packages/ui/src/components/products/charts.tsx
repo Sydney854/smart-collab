@@ -12,8 +12,8 @@ import type { ColorToken } from "../../tokens";
 const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 /** Couleurs des parts, dans l'ordre (jetons) */
-export const SERIES_TOKENS: ColorToken[] = ["teal", "blue", "accent", "purple", "green", "red", "amber"];
-const BAR_CLASSES = ["bg-teal", "bg-blue", "bg-primary", "bg-purple", "bg-green", "bg-red", "bg-amber"];
+export const SERIES_TOKENS: ColorToken[] = ["teal", "blue", "amber", "purple", "green", "red", "accent"];
+const BAR_CLASSES = ["bg-teal", "bg-blue", "bg-amber", "bg-purple", "bg-green", "bg-red", "bg-primary"];
 
 export type ChartRow = { key: string; label: string; value: number };
 
