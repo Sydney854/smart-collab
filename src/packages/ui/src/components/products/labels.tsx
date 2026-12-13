@@ -41,6 +41,7 @@ import { Checkbox } from "../ui/checkbox";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "../ui/context-menu";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { formatMoney } from "../../format";
 import { useIsoDate } from "../../lib/dates";
 import { DateField, money } from "./parts";
@@ -568,25 +569,13 @@ export function LabelPrintWindow({
         </Group>
         {format === "a4" && (
           <Group label={t("startCell")}>
-            <div className="flex flex-col gap-1 text-xs">
-              <select
-                value={startCell}
-                aria-label={t("startCell")}
-                onChange={(e) => {
-                  onStartCell(Number(e.target.value));
-                  setPage(0);
-                }}
-                className="h-7 rounded-md border bg-card px-2"
-                data-testid="start-cell"
-              >
-                {Array.from({ length: LABEL_FORMATS.a4.perPage }, (_, i) => (
-                  <option key={i} value={i}>
-                    {t("print.cell", { n: i + 1 })}
-                  </option>
-                ))}
-              </select>
-              <span className="text-muted-foreground">{t("startCellHint", { n: startCell })}</span>
-            </div>
+            <StartCellPicker
+              value={startCell}
+              onChange={(n) => {
+                onStartCell(n);
+                setPage(0);
+              }}
+            />
           </Group>
         )}
         <Group label={t("print.range")}>
@@ -726,5 +715,72 @@ export function LabelPrintWindow({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * Entrée de marquage de la planche A4 (demande du 13/12/2026) : un plan de la planche (5 × 8) où l'on clique
+ * la première case libre ; les cases d'avant sont marquées « déjà utilisées » et restent vides à l'impression.
+ */
+export function StartCellPicker({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  const t = useTranslations("ui.products.labels");
+  const { columns, perPage } = LABEL_FORMATS.a4;
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex flex-col gap-1 text-xs">
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <button type="button" className="flex h-8 items-center gap-2 rounded-md border bg-card px-2 hover:bg-muted" data-testid="start-cell" aria-label={t("marking.open", { n: value + 1 })}>
+            <span aria-hidden className="grid grid-cols-5 gap-px">
+              {Array.from({ length: 10 }, (_, i) => (
+                <span key={i} className={`size-1.5 rounded-[1px] ${i < Math.min(value, 10) ? "bg-muted-foreground/40" : i === value ? "bg-selection" : "border border-border"}`} />
+              ))}
+            </span>
+            <span className="font-medium">{t("print.cell", { n: value + 1 })}</span>
+            <ChevronDownIcon className="size-3.5 opacity-60" />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent className="w-72" align="start" data-testid="start-cell-picker">
+          <p className="text-sm font-semibold">{t("marking.title")}</p>
+          <p className="mb-2 text-xs text-muted-foreground">{t("marking.hint")}</p>
+          <div role="grid" aria-label={t("marking.title")} className="grid gap-1 rounded-md border bg-muted/40 p-2" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+            {Array.from({ length: perPage }, (_, i) => {
+              const used = i < value;
+              const first = i === value;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  role="gridcell"
+                  aria-selected={first}
+                  aria-label={used ? t("marking.used", { n: i + 1 }) : t("print.cell", { n: i + 1 })}
+                  data-cell={i + 1}
+                  data-used={used || undefined}
+                  onClick={() => {
+                    onChange(i);
+                    setOpen(false);
+                  }}
+                  className={`flex h-6 items-center justify-center rounded-[3px] text-[10px] tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+                    first ? "bg-selection font-bold text-selection-foreground" : used ? "bg-muted-foreground/25 text-muted-foreground line-through" : "border bg-card hover:border-primary"
+                  }`}
+                >
+                  {first ? t("marking.first") : i + 1}
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-2 flex items-center justify-between text-xs">
+            <span className="flex items-center gap-1.5 text-muted-foreground">
+              <span aria-hidden className="size-2.5 rounded-[2px] bg-muted-foreground/25" />
+              {t("startCellHint", { n: value })}
+            </span>
+            <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={value === 0} onClick={() => onChange(0)}>
+              {t("marking.reset")}
+            </Button>
+          </div>
+        </PopoverContent>
+      </Popover>
+      <span className="text-muted-foreground">{t("startCellHint", { n: value })}</span>
+    </div>
   );
 }

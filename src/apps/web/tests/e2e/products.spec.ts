@@ -26,6 +26,10 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   await expect(screen(page)).toHaveAttribute("data-creation", "page");
   // Vue d'ensemble : ni Imprimer, ni Exporter, ni Ajouter ; période au modèle Smart Collab
   await expect(page.getByTestId("products-overview")).toBeVisible();
+  await expect(page.getByTestId("overview-kpis").locator("[data-kpi]")).toHaveCount(6);
+  await expect(page.getByTestId("health-score")).toContainText("points à regarder");
+  await expect(page.locator("[data-health-action]")).toHaveCount(4);
+  await expect(page.getByTestId("best-sellers").locator("[data-best]")).toHaveCount(4);
   await expect(screen(page).getByRole("button", { name: /^(Imprimer|Exporter|Ajouter)/ })).toHaveCount(0);
   await expect(page.getByTestId("range-shortcut")).toBeVisible();
 
@@ -86,7 +90,7 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
 test("recherche avancée : type + champ d'application, pastille active, et clic de la vue d'ensemble", async ({ page }) => {
   await openStock(page);
   await page.getByRole("gridcell", { name: /Classe A, rotation Rapide/ }).click();
-  await expect(page.getByTestId("matrix-drill").locator("li")).toHaveCount(10);
+  await expect(page.getByTestId("matrix-drill").locator("[data-matrix-row]")).toHaveCount(10);
   await page.getByRole("button", { name: "Ouvrir dans le catalogue" }).click();
   const chip = page.getByTestId("search-chip");
   await expect(chip).toContainText("Classe A · Une rotation : Rapide");
@@ -199,7 +203,16 @@ test("étiquettes : saisie au clavier, prix boutique / promo exclusifs, N° de l
   await expect(win).not.toContainText("L-22");
   await expect(win.locator("[data-label-price]").first()).toContainText(/\sF$/);
   await expect(win.getByRole("tab")).toHaveText(["Aperçu", "Imprimer", "Exporter", "Rechercher", "Annoter"]);
-  await expect(page.getByTestId("start-cell")).toBeVisible();
+  // Marquage : plan de la planche, on clique la 1re case libre ; les cases d'avant sont marquées déjà utilisées
+  await page.getByTestId("start-cell").click();
+  const picker = page.getByTestId("start-cell-picker");
+  await picker.locator("[data-cell='8']").click();
+  await expect(page.getByTestId("print-status")).toContainText("départ case 8");
+  await page.getByTestId("start-cell").click();
+  await expect(picker.locator("[data-used]")).toHaveCount(7);
+  await picker.getByRole("button", { name: "Planche neuve" }).click();
+  await expect(page.getByTestId("print-status")).not.toContainText("départ case");
+  await page.keyboard.press("Escape");
   await page.getByTestId("print-launch").click();
   await expect(page.getByText(/Envoyé à .* \(démonstration\)/)).toBeVisible();
   await page.getByTestId("format-roll").click();

@@ -20,7 +20,7 @@ export type ChartRow = { key: string; label: string; value: number };
 /**
  * Anneau cliquable (ApexCharts) : chaque part et chaque étiquette sous l'anneau ouvre le catalogue filtré.
  */
-export function RingChart({ rows, total, unit, onSelect, ariaLabel }: { rows: ChartRow[]; total: string; unit: string; onSelect: (key: string) => void; ariaLabel: string }) {
+export function RingChart({ rows, total, unit, onSelect, ariaLabel, legend, chips = true }: { rows: ChartRow[]; total: string; unit: string; onSelect: (key: string) => void; ariaLabel: string; legend?: boolean; chips?: boolean }) {
   const { colors, mode } = useScTheme();
   const options = useMemo<ApexOptions>(
     () => ({
@@ -55,19 +55,40 @@ export function RingChart({ rows, total, unit, onSelect, ariaLabel }: { rows: Ch
     }),
     [rows, colors, mode, unit, total, onSelect],
   );
+  const sumAll = rows.reduce((a, r) => a + Math.max(0, r.value), 0) || 1;
+  const ring = (
+    <div className={`w-full cursor-pointer ${legend ? "max-w-[180px] shrink-0" : "max-w-[240px]"}`} role="img" aria-label={ariaLabel}>
+      <Chart key={mode} type="donut" height={legend ? 180 : 220} options={options} series={rows.map((r) => Math.max(0, r.value))} />
+    </div>
+  );
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="w-full max-w-[240px] cursor-pointer" role="img" aria-label={ariaLabel}>
-        <Chart key={mode} type="donut" height={220} options={options} series={rows.map((r) => Math.max(0, r.value))} />
-      </div>
-      <div className="flex flex-wrap justify-center gap-2">
+    <div className={`flex flex-col gap-3 ${legend ? "" : "items-center"}`}>
+      {legend ? (
+        <div className="flex flex-wrap items-center gap-4">
+          {ring}
+          <ul className="flex min-w-[10rem] flex-1 flex-col gap-2 text-sm" data-chart-legend>
+            {rows.map((r, i) => (
+              <li key={r.key}>
+                <button type="button" onClick={() => onSelect(r.key)} className="flex w-full items-center gap-2 rounded-md px-1 py-0.5 text-left hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                  <span aria-hidden className={`size-2.5 rounded-sm ${BAR_CLASSES[i % BAR_CLASSES.length]}`} />
+                  <span className="min-w-0 flex-1 truncate">{r.label}</span>
+                  <b className="tabular-nums">{Math.round((Math.max(0, r.value) / sumAll) * 100)} %</b>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        ring
+      )}
+      {chips && <div className={`flex flex-wrap gap-2 ${legend ? "" : "justify-center"}`}>
         {rows.map((r, i) => (
           <button key={r.key} type="button" onClick={() => onSelect(r.key)} className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" data-chart-chip={r.key}>
             <span aria-hidden className={`size-2 rounded-full ${BAR_CLASSES[i % BAR_CLASSES.length]}`} />
             {r.label} ›
           </button>
         ))}
-      </div>
+      </div>}
     </div>
   );
 }
@@ -98,13 +119,7 @@ export function HBarChart({ rows, format, onSelect }: { rows: ChartRow[]; format
   );
 }
 
-const CELL_TONE: Record<AbcClass, Record<Rotation, string>> = {
-  A: { fast: "bg-green-l text-green-strong", medium: "bg-green-l/60 text-green-strong", slow: "bg-amber-l text-amber" },
-  B: { fast: "bg-blue-l text-blue", medium: "bg-muted text-ink-2", slow: "bg-amber-l/70 text-amber" },
-  C: { fast: "bg-muted text-ink-2", medium: "bg-amber-l/60 text-amber", slow: "bg-red-l text-red-strong" },
-};
-
-/** Croisement rotation × classe ABC : une case cliquée montre ses produits */
+/** Croisement rotation × classe ABC (maquette du 8e tour) : intensité de la couleur de sélection selon le nombre ; encadré rouge pour A × Faible */
 export function AbcMatrix({
   matrix,
   selected,
@@ -115,38 +130,52 @@ export function AbcMatrix({
   onSelect: (cell: [AbcClass, Rotation]) => void;
 }) {
   const t = useTranslations("ui.products");
+  const total = ABC_CLASSES.reduce((a, c) => a + ROTATIONS.reduce((b, r) => b + matrix[c][r].length, 0), 0);
   return (
-    <div role="grid" aria-label={t("matrix.title")} className="grid grid-cols-[auto_repeat(3,1fr)] gap-1.5 text-sm">
-      <span />
-      {ROTATIONS.map((r) => (
-        <span key={r} role="columnheader" className="text-center text-xs font-medium text-muted-foreground">
-          {t(`rotation.${r}`)}
-        </span>
-      ))}
-      {ABC_CLASSES.map((a) => (
-        <div key={a} role="row" className="contents">
-          <span role="rowheader" className="flex items-center pr-1 text-xs font-semibold">
-            {t("classLabel", { abc: a })}
-          </span>
-          {ROTATIONS.map((r) => {
-            const n = matrix[a][r].length;
-            const on = selected?.[0] === a && selected?.[1] === r;
-            return (
-              <button
-                key={r}
-                type="button"
-                role="gridcell"
-                aria-selected={on}
-                aria-label={t("matrix.cell", { abc: a, rotation: t(`rotation.${r}`), count: n })}
-                onClick={() => onSelect([a, r])}
-                className={`h-12 rounded-lg text-lg font-bold tabular-nums transition-shadow focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${CELL_TONE[a][r]} ${on ? "ring-2 ring-primary" : "hover:ring-1 hover:ring-primary/50"}`}
-              >
-                {n}
-              </button>
-            );
-          })}
-        </div>
-      ))}
+    <div className="overflow-x-auto">
+      <table role="grid" aria-label={t("matrix.title")} className="w-full border-separate border-spacing-0.5 text-sm">
+        <thead>
+          <tr>
+            <th className="w-28" />
+            {ROTATIONS.map((r) => (
+              <th key={r} role="columnheader" className="py-2 text-center text-xs font-semibold text-muted-foreground">
+                {t(`rotation.${r}`)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {ABC_CLASSES.map((a) => (
+            <tr key={a} role="row">
+              <th role="rowheader" className="px-2 text-left text-xs font-semibold">
+                {t("classLabel", { abc: a })}
+              </th>
+              {ROTATIONS.map((r) => {
+                const n = matrix[a][r].length;
+                const on = selected?.[0] === a && selected?.[1] === r;
+                const alert = a === "A" && r === "slow";
+                const pct = on ? 100 : Math.min(60, Math.round((n / Math.max(1, total / 4)) * 60));
+                return (
+                  <td key={r} role="none" className="p-0">
+                    <button
+                      type="button"
+                      role="gridcell"
+                      aria-selected={on}
+                      aria-label={t("matrix.cell", { abc: a, rotation: t(`rotation.${r}`), count: n })}
+                      data-alert={alert || undefined}
+                      onClick={() => onSelect([a, r])}
+                      style={{ background: `color-mix(in srgb, var(--color-selection) ${pct}%, var(--color-muted))` }}
+                      className={`h-9 w-full rounded-sm text-sm font-bold tabular-nums transition-shadow focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${on ? "text-selection-foreground" : ""} ${alert ? "text-red-strong ring-1 ring-red ring-inset" : ""} ${!on && !alert ? "hover:ring-1 hover:ring-primary/50 hover:ring-inset" : ""}`}
+                    >
+                      {n}
+                    </button>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

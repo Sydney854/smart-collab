@@ -434,9 +434,10 @@
       "openFiltered": "Ouvrir le catalogue filtré",
       "matrix": {
         "title": "Croisement rotation × classe ABC",
-        "description": "Cliquez une case pour voir ses produits.",
-        "pick": "Choisissez une case pour voir la liste de ses produits.",
-        "cell": "Classe {abc}, rotation {rotation} : {count} produit(s)"
+        "description": "Cliquez une case pour voir les produits concernés, puis les ouvrir dans le catalogue. Encadré rouge : très vendus mais lents à s'écouler.",
+        "cell": "Classe {abc}, rotation {rotation} : {count} produit(s)",
+        "selection": "Classe {abc} · rotation {rotation} : {count} produit(s)",
+        "empty": "Aucun produit dans cette case."
       },
       "filters": {
         "search": "Rechercher un code ou une désignation…"
@@ -786,7 +787,15 @@
         },
         "mm": "mm",
         "marginsTitle": "Marges de la planche",
-        "expiryShort": "Pér."
+        "expiryShort": "Pér.",
+        "marking": {
+          "open": "Choisir la 1ʳᵉ étiquette (case {n})",
+          "title": "Marquage de la planche",
+          "hint": "Cliquez la première case libre : les cases d'avant sont marquées déjà utilisées et restent vides.",
+          "used": "Case {n}, déjà utilisée",
+          "first": "1ʳᵉ",
+          "reset": "Planche neuve"
+        }
       },
       "overview": {
         "title": "Vue d'ensemble",
@@ -808,7 +817,7 @@
         "health": {
           "title": "Santé du stock",
           "description": "Score sur 100 et actions à mener.",
-          "outOfStock": "{n} en rupture",
+          "outOfStock": "{n, plural, one {# rupture} other {# ruptures}}",
           "low": "{n} sous le seuil",
           "dormant": "{n} dormants",
           "cards": {
@@ -819,26 +828,35 @@
             "dormant": "Dormants",
             "promo": "Créer une promotion",
             "counts": "Comptages en retard",
-            "inventory": "Lancer l'inventaire"
-          }
+            "inventory": "Lancer l'inventaire",
+            "outOfStockHint": "à commander en priorité",
+            "lowHint": "commande suggérée prête",
+            "dormantHint": "{value} immobilisés",
+            "countsHint": "classe A, Site B"
+          },
+          "of100": "sur 100",
+          "summary": "{good, select, yes {Bonne santé} other {À surveiller}}, {n, plural, =0 {rien à regarder} one {# point à regarder} other {# points à regarder}}",
+          "explain": "Le score combine ruptures, stock sous le seuil, stock dormant et produits sans prix d'achat."
         },
         "best": {
           "title": "Les plus vendus",
           "week": "Cette semaine",
           "month": "Ce mois",
-          "units": "{n} vendus"
+          "units": "{n} vendus",
+          "unitsWeek": "{n} vendus cette semaine · {stock} en stock",
+          "unitsMonth": "{n} vendus ce mois · {stock} en stock"
         },
         "analyses": "Analyses",
         "distribution": {
           "title": "Répartition du stock",
-          "description": "Valeur du stock au prix d'achat : {value}",
+          "description": "Valeur du stock au prix d'achat ({value}) · « Genre » si les produits en ont un, sinon la catégorie ou le site · {bar, select, yes {cliquez une barre} other {cliquez une étiquette}}",
           "axis": "Répartir par"
         },
         "rotation": {
           "title": "Rotation du stock",
-          "description": "Rapide ≥ 60 % vendu, Moyenne de 30 à 60 %, Faible < 30 % (seuils réglables).",
-          "slowest": "Rotation la plus faible",
-          "seeAll": "Voir les {n} produits à rotation faible"
+          "description": "Part vendue de ce qui a été reçu : Rapide ≥ 60 %, Moyenne 30 à 60 %, Faible < 30 % (seuils réglables)",
+          "seeAll": "Voir les {n} produits à rotation faible",
+          "line": "{rate} % vendu · {stock} en stock"
         },
         "products": "produits",
         "revenue": "CA",
@@ -847,9 +865,15 @@
         "profit": {
           "byFamily": "Rentabilité par catégorie",
           "bySupplier": "Rentabilité par fournisseur",
-          "hint": "Cliquez une ligne pour ouvrir le catalogue filtré."
+          "hintFamily": "Marge rapportée au CA hors taxes · cliquer une ligne : catalogue filtré",
+          "hintSupplier": "Cliquer une ligne : catalogue filtré sur ce fournisseur"
         },
-        "openInCatalog": "Ouvrir dans le catalogue"
+        "openInCatalog": "Ouvrir dans le catalogue",
+        "analysesHint": "chaque élément ouvre le catalogue filtré ou le détail",
+        "productsCol": "Produits",
+        "product": "Produit",
+        "soldPct": "% vendu",
+        "stock": "Stock"
       },
       "nav": {
         "overview": "Vue d'ensemble",

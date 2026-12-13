@@ -1,8 +1,8 @@
 "use client";
 
-import { AlertTriangleIcon, ArrowDownIcon, BadgeCheckIcon, BoxIcon, ClipboardListIcon, CoinsIcon, PackageXIcon, PercentIcon, ShoppingCartIcon, TagIcon, TrophyIcon, TrendingUpIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpDownIcon, ChevronRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   type AbcClass,
   type DistributionAxis,
@@ -18,23 +18,26 @@ import {
   rotationSplit,
   stockDistribution,
   stockHealth,
+  totalStock,
 } from "../../lib/products";
-import { KpiCard } from "../KpiCard";
 import { Button } from "../ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 import { AbcMatrix, HBarChart, RingChart } from "./charts";
-import { AbcPill, ProductThumb, RotationPill, money, units } from "./parts";
+import { ProductThumb, RotationPill, money, units } from "./parts";
 
 /** Demande d'ouverture du catalogue filtré (libellé affiché dans le bandeau « Retirer le filtre ») */
 export type DrillRequest = { filter: DrillFilter; label: string };
 
-const compact = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).replace(".", ",")} M` : n >= 1000 ? `${Math.round(n / 1000)} k` : String(Math.round(n)));
+/** Montant court de la maquette : « 10,1 M » au-delà du million, sinon le nombre entier groupé */
+const compact = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).replace(".", ",")} M` : units(Math.round(n)));
+
+type RentSort = { key: "name" | "revenue"; dir: "asc" | "desc" };
 
 /**
- * Vue d'ensemble (écran universel, identique dans A et D) : 6 chiffres clés, santé du stock, analyses.
- * Tout est cliquable et ouvre le catalogue filtré.
+ * Vue d'ensemble (maquette du 8e tour validée le 13/12/2026) : 6 chiffres clés sur une ligne, santé du stock
+ * (score, 4 actions), les plus vendus, puis les analyses. Tout est cliquable et ouvre le catalogue filtré ou la fiche.
  */
 export function ProductsOverview({ products, sites, onDrill, onOpen }: { products: Product[]; sites: string[]; onDrill: (d: DrillRequest) => void; onOpen: (p: Product) => void }) {
   const t = useTranslations("ui.products");
@@ -44,13 +47,16 @@ export function ProductsOverview({ products, sites, onDrill, onOpen }: { product
   const [best, setBest] = useState<"week" | "month">("week");
   const [axis, setAxis] = useState<DistributionAxis>(() => (hasGenres(products) ? "genre" : "family"));
   const [cell, setCell] = useState<[AbcClass, Rotation] | null>(null);
+  const [rentSort, setRentSort] = useState<Record<"family" | "supplier", RentSort>>({ family: { key: "revenue", dir: "desc" }, supplier: { key: "revenue", dir: "desc" } });
   const matrix = useMemo(() => abcRotationMatrix(products), [products]);
   const dist = useMemo(() => stockDistribution(products, axis), [products, axis]);
   const totalValue = dist.reduce((a, b) => a + b.value, 0);
   const rot = useMemo(() => rotationSplit(products), [products]);
   const slow = useMemo(() => products.filter((p) => p.rotation === "slow").sort((a, b) => a.rotationRate - b.rotationRate), [products]);
+  const dormantValue = useMemo(() => slow.reduce((a, p) => a + Math.max(0, totalStock(p)) * p.purchase, 0), [slow]);
   const byFamily = useMemo(() => profitability(products, "family"), [products]);
   const bySupplier = useMemo(() => profitability(products, "supplier"), [products]);
+  const points = [health.outOfStock, health.low, health.dormant].filter(Boolean).length;
 
   const distLabel = (key: string) => (axis === "genre" ? t(`genre.${key as Genre}`) : key);
   const onDist = useCallback(
@@ -63,126 +69,170 @@ export function ProductsOverview({ products, sites, onDrill, onOpen }: { product
   );
   const onRot = useCallback((key: string) => onDrill({ filter: { rotation: key as Rotation }, label: `${t("filters.rotation")} : ${t(`rotation.${key as Rotation}`)}` }), [onDrill, t]);
 
-  const kpi = (label: string, value: string, hint: string, icon: ReactNode, tone: "gold" | "green" | "blue" | "amber" | "purple" | "teal", drill?: DrillRequest) => (
-    <KpiCard label={label} value={value} hint={hint} icon={icon} tone={tone} onClick={drill ? () => onDrill(drill) : undefined} />
-  );
-
-  const action = (icon: ReactNode, tone: string, title: string, n: number, cta: string, drill: DrillRequest | null) => (
-    <div className="flex flex-col gap-2 rounded-xl border bg-card p-3">
-      <div className="flex items-center gap-2">
-        <span className={`flex size-8 items-center justify-center rounded-lg [&_svg]:size-4 ${tone}`}>{icon}</span>
-        <span className="text-sm font-medium">{title}</span>
-        <b className="ml-auto text-lg tabular-nums">{n}</b>
+  const kpi = (label: string, value: string, hint: string, good?: boolean, drill?: DrillRequest) => {
+    const inner = (
+      <>
+        <span className="text-sm text-muted-foreground">{label}</span>
+        <b className="truncate text-2xl leading-tight font-bold tabular-nums">{value}</b>
+        <span className={`text-xs font-medium ${good ? "text-green-strong" : "text-muted-foreground"}`}>{hint}</span>
+      </>
+    );
+    const cls = "flex min-w-0 flex-col gap-1 rounded-xl border bg-card p-3.5 text-left shadow-card";
+    return drill ? (
+      <button type="button" onClick={() => onDrill(drill)} className={`${cls} hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`} data-kpi={label}>
+        {inner}
+      </button>
+    ) : (
+      <div className={cls} data-kpi={label}>
+        {inner}
       </div>
-      <Button size="sm" variant="outline" onClick={() => drill && onDrill(drill)} disabled={!drill} title={drill ? undefined : t("later")}>
+    );
+  };
+
+  const action = (n: number, tone: string, title: string, hint: string, cta: string, drill: DrillRequest | null) => (
+    <div className="flex flex-col items-start gap-1 rounded-xl border bg-card p-4 shadow-card" data-health-action={title}>
+      <b className={`text-3xl leading-none font-bold tabular-nums ${tone}`}>{n}</b>
+      <strong className="mt-1 text-base">{title}</strong>
+      <span className="text-sm text-muted-foreground">{hint}</span>
+      <Button size="sm" variant="outline" className="mt-2" onClick={() => drill && onDrill(drill)} disabled={!drill} title={drill ? undefined : t("later")}>
         {cta}
+        <ChevronRightIcon />
       </Button>
     </div>
   );
 
-  const rentTable = (rows: ReturnType<typeof profitability>, key: "family" | "supplier") => (
-    <div className="overflow-x-auto">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{key === "family" ? t("fields.category") : t("fields.supplier")}</TableHead>
-            <TableHead className="text-right">{o("revenue")}</TableHead>
-            <TableHead className="text-right">{o("marginHt")}</TableHead>
-            <TableHead className="text-right">{o("rate")}</TableHead>
-            <TableHead className="text-right">{o("products")}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((r) => (
-            <TableRow
-              key={r.name}
-              className="cursor-pointer"
-              tabIndex={0}
-              onClick={() => onDrill({ filter: { [key]: r.name }, label: `${key === "family" ? t("fields.category") : t("fields.supplier")} : ${r.name}` })}
-              onKeyDown={(e) => e.key === "Enter" && onDrill({ filter: { [key]: r.name }, label: `${key === "family" ? t("fields.category") : t("fields.supplier")} : ${r.name}` })}
-            >
-              <TableCell className="font-medium">{key === "supplier" ? t("fictitious", { name: r.name }) : r.name}</TableCell>
-              <TableCell className="text-right tabular-nums">{compact(r.revenue)}</TableCell>
-              <TableCell className="text-right tabular-nums">{compact(r.margin)}</TableCell>
-              <TableCell className={`text-right tabular-nums ${r.rate < 0 ? "text-red-strong" : ""}`}>{r.rate} %</TableCell>
-              <TableCell className="text-right tabular-nums">{r.count}</TableCell>
+  const rentTable = (all: ReturnType<typeof profitability>, key: "family" | "supplier") => {
+    const sort = rentSort[key];
+    const rows = [...all].sort((a, b) => {
+      const d = sort.key === "name" ? a.name.localeCompare(b.name) : a.revenue - b.revenue;
+      return sort.dir === "asc" ? d : -d;
+    });
+    const header = (k: RentSort["key"], label: string, right?: boolean) => {
+      const on = sort.key === k;
+      return (
+        <TableHead className={right ? "text-right" : ""} aria-sort={on ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
+          <button
+            type="button"
+            className={`inline-flex items-center gap-1 font-semibold hover:text-foreground ${right ? "flex-row-reverse" : ""}`}
+            onClick={() => setRentSort((s) => ({ ...s, [key]: { key: k, dir: on && sort.dir === "desc" ? "asc" : on ? "desc" : k === "name" ? "asc" : "desc" } }))}
+            data-rent-sort={k}
+          >
+            {label}
+            {on ? <ArrowDownIcon className={`size-3.5 ${sort.dir === "asc" ? "rotate-180" : ""}`} /> : <ArrowUpDownIcon className="size-3.5 opacity-50" />}
+          </button>
+        </TableHead>
+      );
+    };
+    const label = key === "family" ? t("fields.category") : t("fields.supplier");
+    return (
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              {header("name", label)}
+              {header("revenue", o("revenue"), true)}
+              <TableHead className="text-right">{o("marginHt")}</TableHead>
+              <TableHead className="text-right">{o("rate")}</TableHead>
+              <TableHead className="text-right">{o("productsCol")}</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  );
+          </TableHeader>
+          <TableBody>
+            {rows.map((r) => {
+              const go = () => onDrill({ filter: { [key]: r.name }, label: `${label} : ${r.name}` });
+              return (
+                <TableRow key={r.name} className="cursor-pointer" tabIndex={0} onClick={go} onKeyDown={(e) => e.key === "Enter" && go()} data-rent-row={r.name}>
+                  <TableCell className="font-semibold">{key === "supplier" ? t("fictitious", { name: r.name }) : r.name}</TableCell>
+                  <TableCell className="text-right tabular-nums">{compact(r.revenue)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{compact(r.margin)}</TableCell>
+                  <TableCell className={`text-right tabular-nums ${r.rate >= 50 ? "text-green-strong" : r.rate < 25 ? "text-red-strong" : ""}`}>{r.rate} %</TableCell>
+                  <TableCell className="text-right tabular-nums">{r.count}</TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
+    );
+  };
 
   const cellProducts = cell ? matrix[cell[0]][cell[1]] : [];
+  const section = (title: string, hint?: string) => (
+    <h3 className="mt-2 flex flex-wrap items-baseline gap-x-2 text-lg font-semibold">
+      {title}
+      {hint && <span className="text-sm font-normal text-muted-foreground">{hint}</span>}
+    </h3>
+  );
   return (
     <div className="flex flex-col gap-4" data-testid="products-overview">
-      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-        {kpi(o("kpi.revenue"), money(kpis.revenue), o("kpi.revenueHint"), <CoinsIcon />, "green")}
-        {kpi(o("kpi.margin"), money(kpis.margin), o("kpi.marginHint", { rate: kpis.marginRate }), <PercentIcon />, "teal")}
-        {kpi(o("kpi.sold"), units(kpis.soldProducts), o("kpi.soldHint", { total: kpis.total }), <ShoppingCartIcon />, "blue")}
-        {kpi(o("kpi.classified"), `${kpis.classifiedRate} %`, o("kpi.classifiedHint"), <BadgeCheckIcon />, "purple")}
-        {kpi(o("kpi.classA"), units(kpis.classA), o("kpi.classAHint"), <TrophyIcon />, "gold", { filter: { abc: "A" }, label: t("classLabel", { abc: "A" }) })}
-        {kpi(o("kpi.units"), units(kpis.units), o("kpi.unitsHint"), <BoxIcon />, "amber")}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-3" data-testid="overview-kpis">
+        {kpi(o("kpi.revenue"), `${compact(kpis.revenue)} FCFA`, o("kpi.revenueHint"))}
+        {kpi(o("kpi.margin"), `${compact(kpis.margin)} FCFA`, o("kpi.marginHint", { rate: kpis.marginRate }), true)}
+        {kpi(o("kpi.sold"), units(kpis.soldProducts), o("kpi.soldHint", { total: kpis.total }))}
+        {kpi(o("kpi.classified"), `${kpis.classifiedRate} %`, o("kpi.classifiedHint"))}
+        {kpi(o("kpi.classA"), units(kpis.classA), o("kpi.classAHint"), false, { filter: { abc: "A" }, label: t("classLabel", { abc: "A" }) })}
+        {kpi(o("kpi.units"), units(kpis.units), o("kpi.unitsHint"))}
       </div>
 
-      <Card className="shadow-card">
+      {section(o("health.title"))}
+      <div className="flex flex-wrap items-center gap-6 rounded-xl border bg-card p-5 shadow-card" data-testid="health-score">
+        <div className="relative flex size-32 shrink-0 items-center justify-center rounded-full" style={{ background: `conic-gradient(var(--color-green) ${health.score * 3.6}deg, var(--color-muted) 0)` }}>
+          <span className="flex size-24 flex-col items-center justify-center rounded-full bg-card">
+            <b className="text-3xl leading-none tabular-nums">{health.score}</b>
+            <span className="text-sm text-muted-foreground">{o("health.of100")}</span>
+          </span>
+        </div>
+        <div className="flex min-w-[14rem] flex-1 flex-col gap-2">
+          <h4 className="text-lg font-semibold">{o("health.summary", { good: health.score >= 75 ? "yes" : "no", n: points })}</h4>
+          <p className="text-sm text-muted-foreground">{o("health.explain")}</p>
+          <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
+            <span className="rounded-full bg-red-l px-2 py-0.5 text-red-strong">{o("health.outOfStock", { n: health.outOfStock })}</span>
+            <span className="rounded-full bg-amber-l px-2 py-0.5 text-amber">{o("health.low", { n: health.low })}</span>
+            <span className="rounded-full bg-amber-l px-2 py-0.5 text-amber">{o("health.dormant", { n: health.dormant })}</span>
+          </div>
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {action(health.outOfStock, "text-red-strong", o("health.cards.outOfStock"), o("health.cards.outOfStockHint"), o("health.cards.order"), { filter: { status: "outOfStock" }, label: o("health.cards.outOfStock") })}
+        {action(health.low, "text-amber", o("health.cards.low"), o("health.cards.lowHint"), o("health.cards.prepare"), { filter: { status: "lowStock" }, label: o("health.cards.low") })}
+        {action(health.dormant, "text-blue", o("health.cards.dormant"), o("health.cards.dormantHint", { value: money(dormantValue) }), o("health.cards.promo"), { filter: { status: "dormant" }, label: o("health.cards.dormant") })}
+        {action(health.lateCounts, "text-teal", o("health.cards.counts"), o("health.cards.countsHint"), o("health.cards.inventory"), null)}
+      </div>
+
+      <Card className="shadow-card" data-testid="best-sellers">
         <CardHeader>
-          <CardTitle>{o("health.title")}</CardTitle>
-          <CardDescription>{o("health.description")}</CardDescription>
+          <CardTitle>{o("best.title")}</CardTitle>
+          <CardAction>
+            <ToggleGroup type="single" size="sm" variant="outline" value={best} onValueChange={(v) => v && setBest(v as "week" | "month")}>
+              <ToggleGroupItem value="week">{o("best.week")}</ToggleGroupItem>
+              <ToggleGroupItem value="month">{o("best.month")}</ToggleGroupItem>
+            </ToggleGroup>
+          </CardAction>
         </CardHeader>
-        <CardContent className="grid gap-4 xl:grid-cols-[14rem_1fr_1.2fr]">
-          <div className="flex flex-col items-center justify-center gap-2 rounded-xl bg-muted/40 p-4" data-testid="health-score">
-            <div className="relative flex size-28 items-center justify-center rounded-full" style={{ background: `conic-gradient(var(--color-green) ${health.score * 3.6}deg, var(--color-muted) 0)` }}>
-              <span className="flex size-22 flex-col items-center justify-center rounded-full bg-card">
-                <b className="text-3xl tabular-nums">{health.score}</b>
-                <span className="text-xs text-muted-foreground">/ 100</span>
-              </span>
-            </div>
-            <div className="flex flex-wrap justify-center gap-1 text-[11px]">
-              <span className="rounded-full bg-red-l px-2 py-0.5 text-red-strong">{o("health.outOfStock", { n: health.outOfStock })}</span>
-              <span className="rounded-full bg-amber-l px-2 py-0.5 text-amber">{o("health.low", { n: health.low })}</span>
-              <span className="rounded-full bg-muted px-2 py-0.5">{o("health.dormant", { n: health.dormant })}</span>
-            </div>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {action(<PackageXIcon />, "bg-red-l text-red-strong", o("health.cards.outOfStock"), health.outOfStock, o("health.cards.order"), { filter: { status: "outOfStock" }, label: o("health.cards.outOfStock") })}
-            {action(<AlertTriangleIcon />, "bg-amber-l text-amber", o("health.cards.low"), health.low, o("health.cards.prepare"), { filter: { status: "lowStock" }, label: o("health.cards.low") })}
-            {action(<ArrowDownIcon />, "bg-muted text-ink-2", o("health.cards.dormant"), health.dormant, o("health.cards.promo"), { filter: { status: "dormant" }, label: o("health.cards.dormant") })}
-            {action(<ClipboardListIcon />, "bg-blue-l text-blue", o("health.cards.counts"), health.lateCounts, o("health.cards.inventory"), null)}
-          </div>
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <TrendingUpIcon className="size-4 text-muted-foreground" />
-              <span className="text-sm font-semibold">{o("best.title")}</span>
-              <ToggleGroup type="single" size="sm" variant="outline" className="ml-auto" value={best} onValueChange={(v) => v && setBest(v as "week" | "month")}>
-                <ToggleGroupItem value="week">{o("best.week")}</ToggleGroupItem>
-                <ToggleGroupItem value="month">{o("best.month")}</ToggleGroupItem>
-              </ToggleGroup>
-            </div>
-            <ul className="grid gap-2 sm:grid-cols-2">
-              {bestSellers(products, best).map(({ product: p, units: n }) => (
-                <li key={p.id}>
-                  <button type="button" onClick={() => onOpen(p)} className="flex w-full items-center gap-2 rounded-lg border p-2 text-left hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-                    <ProductThumb product={p} size="sm" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{p.name}</span>
-                      <span className="text-xs text-muted-foreground">{o("best.units", { n })}</span>
-                    </span>
-                    <AbcPill abc={p.abc} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <CardContent>
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {bestSellers(products, best).map(({ product: p, units: n }) => (
+              <li key={p.id}>
+                <button type="button" onClick={() => onOpen(p)} className="flex w-full flex-col overflow-hidden rounded-xl border text-left hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" data-best={p.code}>
+                  <span className="h-32 w-full">
+                    <ProductThumb product={p} size="fill" />
+                  </span>
+                  <span className="flex flex-col gap-0.5 p-3">
+                    <span className="truncate text-sm font-semibold">{p.name}</span>
+                    <span className="text-xs text-muted-foreground">{o(best === "week" ? "best.unitsWeek" : "best.unitsMonth", { n, stock: totalStock(p) })}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </CardContent>
       </Card>
 
-      <h3 className="mt-2 text-base font-semibold">{o("analyses")}</h3>
+      {section(o("analyses"), o("analysesHint"))}
       <div className="grid gap-4 xl:grid-cols-2">
         <Card className="shadow-card">
           <CardHeader>
             <CardTitle>{o("distribution.title")}</CardTitle>
-            <CardDescription>{o("distribution.description", { value: money(totalValue) })}</CardDescription>
+            <CardDescription>{o("distribution.description", { value: money(totalValue), bar: axis === "family" ? "yes" : "no" })}</CardDescription>
             <CardAction>
               <ToggleGroup type="single" size="sm" variant="outline" value={axis} onValueChange={(v) => v && setAxis(v as DistributionAxis)} aria-label={o("distribution.axis")}>
                 <ToggleGroupItem value="genre">{t("fields.genre")}</ToggleGroupItem>
@@ -193,9 +243,9 @@ export function ProductsOverview({ products, sites, onDrill, onOpen }: { product
           </CardHeader>
           <CardContent>
             {axis === "family" ? (
-              <HBarChart rows={dist.map((d) => ({ key: d.key, label: d.key, value: d.value }))} format={compact} onSelect={onDist} />
+              <HBarChart rows={[...dist].sort((a, b) => b.value - a.value).map((d) => ({ key: d.key, label: d.key, value: d.value }))} format={compact} onSelect={onDist} />
             ) : (
-              <RingChart rows={dist.map((d) => ({ key: d.key, label: distLabel(d.key), value: d.value }))} total={compact(totalValue)} unit="FCFA" onSelect={onDist} ariaLabel={o("distribution.title")} />
+              <RingChart legend rows={dist.map((d) => ({ key: d.key, label: distLabel(d.key), value: d.value }))} total={compact(totalValue)} unit="FCFA" onSelect={onDist} ariaLabel={o("distribution.title")} />
             )}
           </CardContent>
         </Card>
@@ -205,19 +255,22 @@ export function ProductsOverview({ products, sites, onDrill, onOpen }: { product
             <CardTitle>{o("rotation.title")}</CardTitle>
             <CardDescription>{o("rotation.description")}</CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
-            <RingChart rows={rot.map((r) => ({ key: r.rotation, label: t(`rotation.${r.rotation}`), value: r.count }))} total={String(products.length)} unit={o("products")} onSelect={onRot} ariaLabel={o("rotation.title")} />
-            <div className="flex flex-col gap-2">
-              <span className="text-sm font-medium">{o("rotation.slowest")}</span>
+          <CardContent className="flex flex-col gap-3">
+            <RingChart legend chips={false} rows={rot.map((r) => ({ key: r.rotation, label: t(`rotation.${r.rotation}`), value: r.count }))} total={String(products.length)} unit={o("products")} onSelect={onRot} ariaLabel={o("rotation.title")} />
+            <div className="flex flex-col gap-1 border-t border-dashed pt-3" data-testid="slow-list">
               {slow.slice(0, 3).map((p) => (
-                <button key={p.id} type="button" onClick={() => onOpen(p)} className="flex items-center gap-2 rounded-lg border p-2 text-left text-sm hover:bg-muted">
+                <button key={p.id} type="button" onClick={() => onOpen(p)} className="flex items-center gap-3 rounded-lg p-2 text-left text-sm hover:bg-muted">
                   <ProductThumb product={p} size="sm" />
-                  <span className="min-w-0 flex-1 truncate">{p.name}</span>
-                  <span className="text-xs text-red-strong tabular-nums">{p.rotationRate} %</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">{p.name}</span>
+                    <span className="text-xs text-muted-foreground">{o("rotation.line", { rate: p.rotationRate, stock: totalStock(p) })}</span>
+                  </span>
+                  <RotationPill rotation={p.rotation} />
                 </button>
               ))}
-              <Button size="sm" variant="link" className="justify-start px-0" onClick={() => onRot("slow")}>
+              <Button size="sm" variant="outline" className="mt-1 self-start" onClick={() => onRot("slow")}>
                 {o("rotation.seeAll", { n: slow.length })}
+                <ChevronRightIcon />
               </Button>
             </div>
           </CardContent>
@@ -226,14 +279,14 @@ export function ProductsOverview({ products, sites, onDrill, onOpen }: { product
         <Card className="shadow-card">
           <CardHeader>
             <CardTitle>{o("profit.byFamily")}</CardTitle>
-            <CardDescription>{o("profit.hint")}</CardDescription>
+            <CardDescription>{o("profit.hintFamily")}</CardDescription>
           </CardHeader>
           <CardContent>{rentTable(byFamily, "family")}</CardContent>
         </Card>
         <Card className="shadow-card">
           <CardHeader>
             <CardTitle>{o("profit.bySupplier")}</CardTitle>
-            <CardDescription>{o("profit.hint")}</CardDescription>
+            <CardDescription>{o("profit.hintSupplier")}</CardDescription>
           </CardHeader>
           <CardContent>{rentTable(bySupplier, "supplier")}</CardContent>
         </Card>
@@ -243,42 +296,56 @@ export function ProductsOverview({ products, sites, onDrill, onOpen }: { product
             <CardTitle>{t("matrix.title")}</CardTitle>
             <CardDescription>{t("matrix.description")}</CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4 lg:grid-cols-[minmax(0,26rem)_1fr]">
+          <CardContent className="flex flex-col gap-4">
             <AbcMatrix matrix={matrix} selected={cell} onSelect={setCell} />
-            <div className="flex flex-col gap-2" data-testid="matrix-drill">
-              {cell ? (
-                <>
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <AbcPill abc={cell[0]} long />
-                    <RotationPill rotation={cell[1]} />
-                    <span className="text-muted-foreground">{t("references", { count: cellProducts.length })}</span>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="ml-auto"
-                      onClick={() => onDrill({ filter: { abc: cell[0], rotation: cell[1] }, label: `${t("classLabel", { abc: cell[0] })} · ${t(`rotation.${cell[1]}`)}` })}
-                    >
-                      <TagIcon />
-                      {o("openInCatalog")}
-                    </Button>
+            {cell && (
+              <div className="flex flex-col gap-2 border-t border-dashed pt-3" data-testid="matrix-drill">
+                <div className="flex flex-wrap items-center gap-2">
+                  <b className="text-sm">{t("matrix.selection", { abc: cell[0], rotation: t(`rotation.${cell[1]}`).toLowerCase(), count: cellProducts.length })}</b>
+                  <Button
+                    size="sm"
+                    className="ml-auto rounded-full"
+                    onClick={() => onDrill({ filter: { abc: cell[0], rotation: cell[1] }, label: `${t("classLabel", { abc: cell[0] })} · ${t(`rotation.${cell[1]}`)}` })}
+                  >
+                    {o("openInCatalog")}
+                    <ChevronRightIcon />
+                  </Button>
+                </div>
+                {cellProducts.length ? (
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>{o("product")}</TableHead>
+                          <TableHead>{t("fields.category")}</TableHead>
+                          <TableHead className="text-right">{o("revenue")}</TableHead>
+                          <TableHead className="text-right">{o("soldPct")}</TableHead>
+                          <TableHead className="text-right">{o("stock")}</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {cellProducts.map((p) => (
+                          <TableRow key={p.id} className="cursor-pointer" tabIndex={0} onClick={() => onOpen(p)} onKeyDown={(e) => e.key === "Enter" && onOpen(p)} data-matrix-row={p.code}>
+                            <TableCell>
+                              <span className="flex items-center gap-3">
+                                <ProductThumb product={p} size="sm" />
+                                <span className="truncate">{p.name}</span>
+                              </span>
+                            </TableCell>
+                            <TableCell>{p.family}</TableCell>
+                            <TableCell className="text-right tabular-nums">{compact(p.revenue)}</TableCell>
+                            <TableCell className="text-right tabular-nums">{p.rotationRate} %</TableCell>
+                            <TableCell className="text-right tabular-nums">{totalStock(p)}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
                   </div>
-                  <ul className="flex max-h-56 flex-col gap-1 overflow-auto">
-                    {cellProducts.map((p) => (
-                      <li key={p.id}>
-                        <button type="button" onClick={() => onOpen(p)} className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm hover:bg-muted">
-                          <span className="text-muted-foreground tabular-nums">{p.code}</span>
-                          <span className="min-w-0 flex-1 truncate">{p.name}</span>
-                          <span className="tabular-nums">{money(p.revenue)}</span>
-                        </button>
-                      </li>
-                    ))}
-                    {!cellProducts.length && <li className="text-sm text-muted-foreground">{t("empty")}</li>}
-                  </ul>
-                </>
-              ) : (
-                <p className="text-sm text-muted-foreground">{t("matrix.pick")}</p>
-              )}
-            </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">{t("matrix.empty")}</p>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
