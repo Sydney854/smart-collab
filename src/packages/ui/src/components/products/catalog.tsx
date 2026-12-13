@@ -40,6 +40,7 @@ import {
   scopeOptions,
   siteStock,
   stockStatus,
+  totalStock,
 } from "../../lib/products";
 import { StatusBadge } from "../StatusBadge";
 import { Button } from "../ui/button";
@@ -65,6 +66,7 @@ export function CatalogBar({
   sort,
   onSort,
   count,
+  columnSorted = false,
   mode,
   onMode,
 }: {
@@ -75,12 +77,14 @@ export function CatalogBar({
   sort: ProductSort;
   onSort: (s: ProductSort) => void;
   count: number;
+  /** Tri par un en-tête de colonne en cours : le bouton l'indique (maquette) */
+  columnSorted?: boolean;
   mode: "table" | "mosaic";
   onMode: (m: "table" | "mosaic") => void;
 }) {
   const t = useTranslations("ui.products");
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-2.5 shadow-card" data-testid="catalog-bar">
+    <div className="flex flex-wrap items-center gap-2" data-testid="catalog-bar">
       <div className="relative min-w-0 flex-1 basis-56 sm:max-w-80">
         <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder={t("filters.search")} aria-label={t("filters.search")} className="h-8 pl-8" />
@@ -94,7 +98,7 @@ export function CatalogBar({
         <DropdownMenuTrigger asChild>
           <Button size="sm" variant="outline" data-testid="sort-button">
             <ArrowUpDownIcon />
-            {t("sort.label")}
+            {t("sort.current", { sort: columnSorted ? t("sort.column") : t(`sort.${sort}`) })}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
@@ -209,14 +213,11 @@ export function AdvancedSearchDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent showCloseButton={false} className="flex max-h-[min(40rem,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl" data-testid="advanced-search">
-        <div className="flex items-center gap-2 bg-green-strong px-4 py-2.5 text-on-strong">
+        {/* Bandeau à la couleur de sélection choisie dans Personnalisation ; un seul « Exécuter », en bas (13/12/2026) */}
+        <div className="flex items-center gap-2 bg-selection px-4 py-2.5 text-selection-foreground" data-testid="advanced-search-head">
           <SearchIcon className="size-4" />
           <DialogTitle className="mr-auto text-base font-semibold">{t("search.title")}</DialogTitle>
-          <Button size="sm" className="h-7 rounded-full bg-card text-green-strong hover:bg-card/90" onClick={run}>
-            <CheckIcon />
-            {t("search.run")}
-          </Button>
-          <Button size="icon-sm" variant="ghost" className="text-on-strong hover:bg-on-strong/15 hover:text-on-strong" aria-label={t("search.close")} onClick={() => onOpenChange(false)}>
+          <Button size="icon-sm" variant="ghost" className="text-selection-foreground hover:bg-selection-foreground/15 hover:text-selection-foreground" aria-label={t("search.close")} onClick={() => onOpenChange(false)}>
             <XIcon />
           </Button>
         </div>
@@ -286,7 +287,7 @@ export function AdvancedSearchDialog({
           <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
             {t("search.cancel")}
           </Button>
-          <Button size="sm" onClick={run} data-testid="search-run">
+          <Button size="sm" onClick={run} data-testid="search-run" className="bg-selection text-selection-foreground hover:bg-selection/90">
             <CheckIcon />
             {t("search.run")}
           </Button>
@@ -321,12 +322,20 @@ export function SiteStockBars({ product: p, sites }: { product: Product; sites: 
 export type QuickAction = "adjust" | "transfer" | "order" | "label";
 const QUICK_ICONS: Record<QuickAction, ReactNode> = { adjust: <DiffIcon />, transfer: <ArrowLeftRightIcon />, order: <ShoppingCartIcon />, label: <TagIcon /> };
 /** Les 4 boutons rapides de la fiche visuelle */
-export function QuickActions({ onAction, compact }: { onAction: (a: QuickAction) => void; compact?: boolean }) {
+/** pending : « Ajuster » mis en avant quand des informations modifiées dans la fiche attendent d'être validées */
+export function QuickActions({ onAction, compact, pending }: { onAction: (a: QuickAction) => void; compact?: boolean; pending?: boolean }) {
   const t = useTranslations("ui.products");
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {(Object.keys(QUICK_ICONS) as QuickAction[]).map((k) => (
-        <Button key={k} variant="outline" className={`${compact ? "h-14" : "h-16"} flex-col gap-1 [&_svg]:size-5`} onClick={() => onAction(k)}>
+        <Button
+          key={k}
+          variant="outline"
+          className={`${compact ? "h-14" : "h-16"} flex-col gap-1 [&_svg]:size-5 ${pending && k === "adjust" ? "border-selection bg-selection/10 text-selection ring-2 ring-selection/40" : ""}`}
+          data-pending={(pending && k === "adjust") || undefined}
+          data-quick={k}
+          onClick={() => onAction(k)}
+        >
           {QUICK_ICONS[k]}
           {t(`quick.${k}`)}
         </Button>
@@ -390,6 +399,12 @@ export function ProductPreviewDialog({
           <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4">
             <div className="grid gap-4 sm:grid-cols-[150px_1fr]">
               <ProductIdentity product={product} photo="aspect-square w-[150px]" />
+            </div>
+            {/* Statut et stock total (maquette « Détails du produit ») */}
+            <div className="flex flex-wrap items-center gap-3 text-sm" data-testid="preview-status">
+              <StatusBadge status={stockStatus(product)} />
+              <span className="text-muted-foreground">{t("totalStock")}</span>
+              <b className="tabular-nums">{t("unitsLong", { n: totalStock(product) })}</b>
             </div>
             <QuickActions compact onAction={(a) => onQuick(product, a)} />
             <div className="rounded-xl border p-3">
@@ -618,7 +633,7 @@ export function ProductTable({
   const table = useReactTable({ data: products, columns, getCoreRowModel: getCoreRowModel() });
   if (!products.length) return <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{t("empty")}</p>;
   return (
-    <div className="overflow-hidden rounded-xl border bg-card shadow-card">
+    <div className="overflow-hidden rounded-lg border bg-card">
       <div className="max-h-[70dvh] overflow-auto" data-testid="product-table-scroll">
         <Table aria-label={t("table")}>
           <TableHeader className="sticky top-0 z-10 bg-card shadow-[0_1px_0_var(--color-border)]">

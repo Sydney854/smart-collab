@@ -6,6 +6,7 @@ import {
   availableSearchTypes,
   classifyAbc,
   demoBarcode,
+  variantBarcode,
   demoDeliveryNotes,
   demoProducts,
   expandLabels,
@@ -184,14 +185,26 @@ describe("étiquettes", () => {
 });
 
 describe("variantLabel (déclinaison saisie librement)", () => {
-  const name = (u: string) => ({ piece: "Pièce", pair: "Paire" })[u] ?? u;
-  it("affiche « Attribut : Valeur », sans unité quand elle suit celle du produit", () => {
-    expect(variantLabel({ name: "Couleur", value: "Bleu", unit: "piece", ownUnit: false }, "piece", name)).toBe("Couleur : Bleu");
+  const name = (u: string) => ({ piece: "Pièce", pair: "Paire", liter: "Litre" })[u] ?? u;
+  it("affiche « Attribut : Valeur » quand aucune quantité n'est saisie", () => {
+    expect(variantLabel({ name: "Couleur", value: "Bleu", qty: "" }, "piece", name)).toBe("Couleur : Bleu");
   });
-  it("ajoute l'unité propre à la ligne entre parenthèses", () => {
-    expect(variantLabel({ name: "Taille", value: "42", unit: "pair", ownUnit: true }, "piece", name)).toBe("Taille : 42 (Paire)");
+  it("ajoute la quantité dans l'unité du produit", () => {
+    expect(variantLabel({ name: "Parfum", value: "Mangue", qty: "1,5" }, "liter", name)).toBe("Parfum : Mangue · 1,5 litre");
   });
   it("sans attribut, garde la valeur seule", () => {
-    expect(variantLabel({ name: " ", value: "Lot de 3", unit: "piece", ownUnit: false }, "piece", name)).toBe("Lot de 3");
+    expect(variantLabel({ name: " ", value: "Lot de 3", qty: " " }, "piece", name)).toBe("Lot de 3");
+  });
+});
+
+describe("variantBarcode (un code-barres par déclinaison)", () => {
+  it("donne un EAN-13 valide et différent pour chaque ligne", () => {
+    const codes = [0, 1, 2].map((i) => variantBarcode(427, i));
+    expect(new Set(codes).size).toBe(3);
+    for (const c of codes) {
+      expect(c).toMatch(/^21\d{11}$/);
+      const sum = c.slice(0, 12).split("").reduce((a, d, k) => a + Number(d) * (k % 2 ? 3 : 1), 0);
+      expect(Number(c[12])).toBe((10 - (sum % 10)) % 10);
+    }
   });
 });

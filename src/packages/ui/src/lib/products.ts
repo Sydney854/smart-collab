@@ -204,10 +204,13 @@ export function demoProducts(): Product[] {
 }
 
 /** Code-barres EAN-13 attribué à l'enregistrement (démonstration : préfixe interne 2, puis l'identifiant) */
+const ean13 = (body: string) => body + String((10 - (body.split("").reduce((a, d, i) => a + Number(d) * (i % 2 ? 3 : 1), 0) % 10)) % 10);
 export function demoBarcode(id: number): string {
-  const body = `2000${String(id).padStart(8, "0")}`;
-  const total = body.split("").reduce((a, d, i) => a + Number(d) * (i % 2 ? 3 : 1), 0);
-  return body + String((10 - (total % 10)) % 10);
+  return ean13(`2000${String(id).padStart(8, "0")}`);
+}
+/** Code-barres d'une déclinaison (EAN-13 interne, préfixe 21) : un par ligne, attribué à l'enregistrement */
+export function variantBarcode(id: number, index: number): string {
+  return ean13(`21${String(id).padStart(6, "0")}${String(index + 1).padStart(4, "0")}`);
 }
 
 /** Mouvements fictifs d'un produit (onglet Historique) */

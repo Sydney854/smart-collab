@@ -44,8 +44,11 @@ export function StepWizard({ steps, current, onStep, children, footer }: { steps
 
 export const PRODUCT_UNITS = ["piece", "pair", "lot", "meter", "kg", "liter"] as const;
 
-/** Déclinaison saisie librement : attribut (Taille, Couleur…), valeur et unité (celle du produit tant qu'on ne la change pas) */
-const variantSchema = z.object({ name: z.string(), value: z.string(), unit: z.string(), ownUnit: z.boolean() });
+/**
+ * Déclinaison saisie librement : attribut (Taille, Couleur…), valeur et quantité exprimée dans l'unité du produit
+ * (ex. 1,5 pour un litre). Ce n'est pas du stock : le stock de départ entre par un mouvement d'ouverture.
+ */
+const variantSchema = z.object({ name: z.string(), value: z.string(), qty: z.string() });
 export type VariantRow = z.output<typeof variantSchema>;
 
 const schema = z.object({
@@ -58,7 +61,8 @@ const schema = z.object({
   supply: z.enum(["firm", "consignment"]),
   description: z.string(),
   unit: z.string().min(1),
-  purchase: z.coerce.number<string | number>().min(0),
+  // Prix d'achat obligatoire (décision du 13/12/2026)
+  purchase: z.coerce.number<string | number>().positive(),
   coefficient: z.string(),
   coefAdjusted: z.boolean(),
   sale: z.coerce.number<string | number>().positive(),
@@ -76,10 +80,11 @@ export type NewProduct = z.output<typeof schema>;
 type FormIn = z.input<typeof schema>;
 type Form = UseFormReturn<FormIn, unknown, NewProduct>;
 
-/** Texte d'une déclinaison pour la fiche : « Taille : M », avec l'unité si elle diffère de celle du produit */
+/** Texte d'une déclinaison pour la fiche : « Taille : M », suivi de la quantité dans l'unité du produit si elle est saisie */
 export function variantLabel(v: VariantRow, productUnit: string, unitName: (u: string) => string): string {
   const base = v.name.trim() ? `${v.name.trim()} : ${v.value.trim()}` : v.value.trim();
-  return v.unit !== productUnit ? `${base} (${unitName(v.unit)})` : base;
+  const qty = v.qty.trim();
+  return qty ? `${base} · ${qty} ${unitName(productUnit).toLowerCase()}` : base;
 }
 
 const round100 = (x: number) => Math.round(x / 100) * 100;
@@ -90,6 +95,8 @@ type Props = {
   products: Product[];
   sites: string[];
   nextReference: string;
+  /** Codes-barres prévus pour les déclinaisons (un par ligne), attribués à l'enregistrement */
+  variantBarcode: (i: number) => string;
   company: string;
   today: string;
   onCreate: (p: NewProduct, print: boolean) => void;
@@ -139,7 +146,7 @@ export function ProductCreate(props: Props) {
 /* Cases communes                                                      */
 /* ------------------------------------------------------------------ */
 
-function useFields(form: Form, products: Product[]) {
+function useFields(form: Form, products: Product[], variantBarcode: (i: number) => string) {
   const t = useTranslations("ui.products.create");
   const p = useTranslations("ui.products");
   const { register, setValue, control, formState } = form;
@@ -171,8 +178,6 @@ function useFields(form: Form, products: Product[]) {
         setValue(name, x as never, { shouldValidate: true, shouldTouch: true });
         // La sous-catégorie dépend de la catégorie
         if (name === "category") setValue("subCategory", "");
-        // Les déclinaisons sans unité propre suivent l'unité du produit
-        if (name === "unit") setValue("variants", (v.variants ?? []).map((r) => (r.ownUnit ? r : { ...r, unit: x })) as VariantRow[]);
       }}
     >
       <SelectTrigger className="w-full" aria-invalid={Boolean(formState.errors[name])} aria-label={t(`fields.${name}`)} data-field={name}>
@@ -195,7 +200,8 @@ function useFields(form: Form, products: Product[]) {
     <div className="grid gap-3 sm:grid-cols-3" data-testid="price-fields">
       {label(
         t("fields.purchase"),
-        false,
+        true,
+        <>
         <Input
           type="number"
           min={0}
@@ -207,7 +213,10 @@ function useFields(form: Form, products: Product[]) {
               if (v.coefAdjusted && pa > 0 && k > 0) setValue("sale", round100(pa * k), { shouldValidate: true });
             },
           })}
-        />,
+          aria-invalid={Boolean(formState.errors.purchase)}
+        />
+        {err("purchase")}
+        </>,
         t("inFcfa"),
       )}
       <label className="flex flex-col gap-1 text-sm">
@@ -296,22 +305,24 @@ function useFields(form: Form, products: Product[]) {
   const supply = label(t("fields.supply"), false, select("supply", [["firm", p("supply.firm")], ["consignment", p("supply.consignment")]]));
   const description = label(t("fields.description"), false, <Textarea rows={2} placeholder={t("optional")} {...register("description")} />, undefined, true);
   const threshold = label(t("fields.threshold"), false, <Input type="number" min={0} {...register("threshold")} />, t("thresholdHint"));
-  const unitAndVariants = <UnitVariants form={form} unitName={unitName} select={select} />;
+  const unitAndVariants = <UnitVariants form={form} unitName={unitName} select={select} variantBarcode={variantBarcode} />;
   return { t, v, sale, prices, promo, name, reference, barcode, category, subCategory, genre, supplier, supply, description, threshold, unitAndVariants, select, label, register, unitName };
 }
 
 /**
- * Unité et déclinaisons dans le même bloc (demande du 8e tour) : « Ajouter une déclinaison » ajoute une ligne
- * modifiable (attribut, valeur, unité). L'unité de la ligne suit celle du produit tant qu'on ne la change pas.
+ * Unité et déclinaisons dans le même bloc (demande du 8e tour, revue le 13/12/2026) : « Ajouter une déclinaison »
+ * ajoute une ligne modifiable (attribut, valeur, quantité dans l'unité du produit) avec son code-barres sur la même ligne.
+ * Les exemples affichés dans les cases suivent l'unité choisie.
  */
-function UnitVariants({ form, unitName, select }: { form: Form; unitName: (u: string) => string; select: (name: "unit", options: [string, string][]) => ReactNode }) {
+function UnitVariants({ form, unitName, select, variantBarcode }: { form: Form; unitName: (u: string) => string; select: (name: "unit", options: [string, string][]) => ReactNode; variantBarcode: (i: number) => string }) {
   const t = useTranslations("ui.products.create");
-  const id = useId();
   const { setValue, control } = form;
   const unit = useWatch({ control, name: "unit" });
   const rows = (useWatch({ control, name: "variants" }) ?? []) as VariantRow[];
   const set = (next: VariantRow[]) => setValue("variants", next, { shouldTouch: true });
   const patch = (i: number, p: Partial<VariantRow>) => set(rows.map((r, j) => (j === i ? { ...r, ...p } : r)));
+  const known = (PRODUCT_UNITS as readonly string[]).includes(unit);
+  const hint = (k: "name" | "value" | "qty") => t(`variantHints.${known ? unit : "piece"}.${k}`);
   return (
     <div className="flex flex-col gap-2 rounded-lg border p-3 sm:col-span-2" data-testid="unit-variants">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -328,30 +339,28 @@ function UnitVariants({ form, unitName, select }: { form: Form; unitName: (u: st
       {rows.length > 0 && (
         <ul className="flex flex-col gap-2" aria-label={t("fields.variants")}>
           {rows.map((r, i) => (
-            <li key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 sm:grid-cols-[1fr_1fr_13rem_auto]" data-variant={i}>
+            <li key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 sm:grid-cols-[1fr_1fr_8rem_11rem_auto]" data-variant={i}>
               <label className="flex flex-col gap-0.5 text-xs text-muted-foreground">
                 {t("variantName")}
-                <Input value={r.name} placeholder={t("variantNameHint")} onChange={(e) => patch(i, { name: e.target.value })} aria-label={`${t("variantName")} ${i + 1}`} />
+                <Input value={r.name} placeholder={hint("name")} onChange={(e) => patch(i, { name: e.target.value })} aria-label={`${t("variantName")} ${i + 1}`} />
               </label>
               <label className="flex flex-col gap-0.5 text-xs text-muted-foreground">
                 {t("variantValue")}
-                <Input value={r.value} placeholder={t("variantValueHint")} onChange={(e) => patch(i, { value: e.target.value })} aria-label={`${t("variantValue")} ${i + 1}`} />
+                <Input value={r.value} placeholder={hint("value")} onChange={(e) => patch(i, { value: e.target.value })} aria-label={`${t("variantValue")} ${i + 1}`} />
               </label>
-              <label className="col-span-2 flex flex-col gap-0.5 text-xs text-muted-foreground sm:col-span-1" htmlFor={`${id}-u${i}`}>
-                {t("variantUnit")}
-                <Select value={r.unit} onValueChange={(u) => patch(i, { unit: u, ownUnit: u !== unit })}>
-                  <SelectTrigger id={`${id}-u${i}`} className="w-full" aria-label={`${t("variantUnit")} ${i + 1}`}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PRODUCT_UNITS.map((u) => (
-                      <SelectItem key={u} value={u}>
-                        {unitName(u)}
-                        {u === unit ? ` · ${t("sameAsProduct")}` : ""}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <label className="flex flex-col gap-0.5 text-xs text-muted-foreground">
+                {t("variantQty", { unit: unitName(unit).toLowerCase() })}
+                <Input
+                  inputMode="decimal"
+                  value={r.qty}
+                  placeholder={hint("qty")}
+                  onChange={(e) => patch(i, { qty: e.target.value.replace(/[^0-9.,]/g, "") })}
+                  aria-label={`${t("variantQtyShort")} ${i + 1}`}
+                />
+              </label>
+              <label className="flex flex-col gap-0.5 text-xs text-muted-foreground">
+                {t("fields.barcode")}
+                <Input readOnly tabIndex={-1} value={variantBarcode(i)} className="bg-muted font-mono tabular-nums" aria-label={`${t("fields.barcode")} ${i + 1}`} data-testid="variant-barcode" />
               </label>
               <Button type="button" size="icon" variant="ghost" className="row-start-1 self-end sm:row-start-auto" aria-label={t("removeVariant", { n: i + 1 })} onClick={() => set(rows.filter((_, j) => j !== i))}>
                 <Trash2Icon />
@@ -361,7 +370,7 @@ function UnitVariants({ form, unitName, select }: { form: Form; unitName: (u: st
         </ul>
       )}
       <div>
-        <Button type="button" size="sm" variant="outline" data-testid="add-variant" onClick={() => set([...rows, { name: rows.at(-1)?.name ?? "", value: "", unit, ownUnit: false }])}>
+        <Button type="button" size="sm" variant="outline" data-testid="add-variant" onClick={() => set([...rows, { name: rows.at(-1)?.name ?? "", value: "", qty: "" }])}>
           <PlusIcon />
           {t("addVariant")}
         </Button>
@@ -401,8 +410,8 @@ const Card = ({ title, children, testId }: { title?: string; children: ReactNode
 /* Option 1 : assistant en 4 étapes                                    */
 /* ------------------------------------------------------------------ */
 
-function WizardLayout({ form, products, sites, onCreate, onCancel }: Props & { form: Form }) {
-  const f = useFields(form, products);
+function WizardLayout({ form, products, variantBarcode, sites, onCreate, onCancel }: Props & { form: Form }) {
+  const f = useFields(form, products, variantBarcode);
   const { t } = f;
   const [step, setStep] = useState(0);
   const submit = useSubmit(form, onCreate, (fields) => {
@@ -560,8 +569,8 @@ function PhotoPicker({ drop }: { drop?: boolean }) {
 /* Option 2 : écran court avec aperçu en direct                        */
 /* ------------------------------------------------------------------ */
 
-function ShortLayout({ form, products, nextReference, company, today, onCreate, onCancel }: Props & { form: Form }) {
-  const f = useFields(form, products);
+function ShortLayout({ form, products, variantBarcode, nextReference, company, today, onCreate, onCancel }: Props & { form: Form }) {
+  const f = useFields(form, products, variantBarcode);
   const { t, v } = f;
   const toast = useToast();
   const [more, setMore] = useState(false);
@@ -674,8 +683,8 @@ function ShortLayout({ form, products, nextReference, company, today, onCreate, 
 /* Option 3 : page complète (par défaut)                               */
 /* ------------------------------------------------------------------ */
 
-function PageLayout({ form, products, onCreate, onCancel }: Props & { form: Form }) {
-  const f = useFields(form, products);
+function PageLayout({ form, products, variantBarcode, onCreate, onCancel }: Props & { form: Form }) {
+  const f = useFields(form, products, variantBarcode);
   const { t } = f;
   const p = useTranslations("ui.products");
   const submit = useSubmit(form, onCreate);

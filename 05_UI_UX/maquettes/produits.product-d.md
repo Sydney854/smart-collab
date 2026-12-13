@@ -20,7 +20,7 @@ Données de la maquette et de la démonstration : fictives (boutique de démonst
 1. Fil d'Ariane ; grande photo, nom, code, catégorie, prix de vente, classe et rotation.
 2. **Boutons rapides** : Ajuster, Transférer, Commander, Étiquette (ouvre les étiquettes).
 3. Stock par site en barres (vert, orange sous le seuil, rouge en rupture) et seuil d'alerte.
-4. « Toutes les informations » : un bloc replié ; ouvert, les **7 rubriques en onglets sur une seule ligne** (mêmes contenus que les onglets de A, même historique filtrable ; décision du 13/12/2026). Photo bord à bord en haut de la carte d'identité ; note du seuil d'alerte dans un encadré gris.
+4. « Toutes les informations » : un bloc replié ; ouvert, les **7 rubriques en onglets sur une seule ligne** (mêmes contenus que les onglets de A, même historique filtrable ; décision du 13/12/2026). Photo bord à bord en haut de la carte d'identité ; note du seuil d'alerte dans un encadré gris. Les informations (désignation, catégorie, sous-catégorie, prix, seuil) se modifient directement dans les onglets ; « Ajuster » valide la modification. En-tête : Retour, Archiver, **Nouveau** (plus de bouton Modifier ni de bandeau de modification ; décision du 13/12/2026). Code-barres : un par déclinaison, dans l'onglet Déclinaisons.
 
 ## États
 

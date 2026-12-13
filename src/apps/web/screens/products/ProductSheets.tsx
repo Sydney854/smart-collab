@@ -2,12 +2,11 @@
 
 import { ProductIdentity, type QuickAction, QuickActions, SiteStockBars } from "@smart-collab/ui/components/products/catalog";
 import { AbcPill, ProductThumb, RotationPill, money } from "@smart-collab/ui/components/products/parts";
-import { SHEET_TABS, ProductTabs, type SheetTab } from "@smart-collab/ui/components/products/sheet";
-import { StatusBadge } from "@smart-collab/ui";
+import { SHEET_TABS, type ProductPatch, ProductTabs, type SheetTab, patchChanged, patchOf } from "@smart-collab/ui/components/products/sheet";
+import { StatusBadge, useToast } from "@smart-collab/ui";
 import { Button } from "@smart-collab/ui/components/ui/button";
 import { type Product, demoMovements, stockStatus, totalStock } from "@smart-collab/ui/lib/products";
-import { Input } from "@smart-collab/ui/components/ui/input";
-import { ArchiveIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, PencilIcon, XIcon } from "lucide-react";
+import { ArchiveIcon, ChevronLeftIcon, ChevronRightIcon, DiffIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState } from "react";
 
@@ -24,58 +23,49 @@ function Crumb({ name, onBack }: { name: string; onBack: () => void }) {
   );
 }
 
-export type ProductPatch = Pick<Product, "name" | "purchase" | "sale" | "promo" | "threshold">;
-
-/** Bandeau du mode Modifier (menu Action → Modifier, ou bouton Modifier de la fiche) */
-function EditBanner({ product: p, onCancel, onSave }: { product: Product; onCancel: () => void; onSave: (patch: ProductPatch) => void }) {
-  const t = useTranslations("ui.products");
-  const [d, setD] = useState<ProductPatch>({ name: p.name, purchase: p.purchase, sale: p.sale, promo: p.promo, threshold: p.threshold });
-  const num = (k: keyof ProductPatch, label: string) => (
-    <label className="flex flex-col gap-1 text-xs font-medium">
-      {label}
-      <Input type="number" min={0} value={d[k]} onChange={(e) => setD({ ...d, [k]: Number(e.target.value) || 0 })} className="h-8" />
-    </label>
-  );
-  return (
-    <div className="flex flex-col gap-3 rounded-xl border border-blue/40 bg-blue-l p-3" data-testid="edit-banner">
-      <div className="flex flex-wrap items-center gap-2">
-        <PencilIcon className="size-4 text-blue" />
-        <b className="mr-auto text-sm text-blue">{t("editing")}</b>
-        <Button size="sm" variant="outline" onClick={onCancel}>
-          <XIcon />
-          {t("cancelEdit")}
-        </Button>
-        <Button size="sm" onClick={() => onSave({ ...d, name: d.name.trim() || p.name })}>
-          <CheckIcon />
-          {t("saveEdit")}
-        </Button>
-      </div>
-      <div className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
-        <label className="flex flex-col gap-1 text-xs font-medium">
-          {t("fields.name")}
-          <Input value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} className="h-8" />
-        </label>
-        {num("purchase", t("purchasePrice"))}
-        {num("sale", t("salePrice"))}
-        {num("promo", t("fields.promo"))}
-        {num("threshold", t("create.fields.threshold"))}
-      </div>
-    </div>
-  );
-}
+export type { ProductPatch } from "@smart-collab/ui/components/products/sheet";
 
 type SheetProps = {
   product: Product;
   sites: string[];
   today: string;
   onBack: () => void;
+  /** Ouverte par « Modifier » (menu Action) : « Toutes les informations » déjà dépliée */
   editing: boolean;
-  onEdit: (on: boolean) => void;
+  onNew: () => void;
   onSave: (patch: ProductPatch) => void;
   onArchive: () => void;
 };
 
-function SheetHead({ onBack, onEdit, onArchive, editing, children }: { onBack: () => void; onEdit: (on: boolean) => void; onArchive: () => void; editing: boolean; children?: ReactNode }) {
+/**
+ * Brouillon des informations modifiées dans la fiche (décision du 13/12/2026) : on change une case,
+ * puis « Ajuster » valide. Un autre produit repart des valeurs enregistrées.
+ */
+function useSheetDraft(p: Product, onSave: (patch: ProductPatch) => void) {
+  const t = useTranslations("ui.products");
+  const toast = useToast();
+  const [draft, setDraft] = useState<ProductPatch>(() => patchOf(p));
+  const [forId, setForId] = useState(p.id);
+  if (forId !== p.id) {
+    setForId(p.id);
+    setDraft(patchOf(p));
+  }
+  const pending = patchChanged(p, draft);
+  /** Valide les changements ; renvoie false s'il n'y avait rien à valider */
+  const adjust = () => {
+    if (!pending) return false;
+    const name = draft.name.trim();
+    if (!name || draft.purchase <= 0 || draft.sale <= 0) {
+      toast.error(t("adjustInvalid"));
+      return true;
+    }
+    onSave({ ...draft, name, family: draft.family.trim() || p.family, subFamily: draft.subFamily.trim() });
+    return true;
+  };
+  return { edit: { draft, onDraft: setDraft }, pending, adjust };
+}
+
+function SheetHead({ onBack, onNew, onArchive, children, extra }: { onBack: () => void; onNew: () => void; onArchive: () => void; children?: ReactNode; extra?: ReactNode }) {
   const t = useTranslations("ui.products");
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -88,31 +78,37 @@ function SheetHead({ onBack, onEdit, onArchive, editing, children }: { onBack: (
         <ArchiveIcon />
         {t("archive")}
       </Button>
-      {!editing && (
-        <Button onClick={() => onEdit(true)}>
-          <PencilIcon />
-          {t("edit")}
-        </Button>
-      )}
+      {extra}
+      <Button onClick={onNew} data-testid="sheet-new">
+        <PlusIcon />
+        {t("newShort")}
+      </Button>
     </div>
   );
 }
 
 /** Fiche produit option 1 · page DreamsERP : photos à gauche, 7 onglets à droite */
-export function ProductSheetPage({ product: p, sites, today, onBack, editing, onEdit, onSave, onArchive }: SheetProps) {
+export function ProductSheetPage({ product: p, sites, today, onBack, onNew, onSave, onArchive }: SheetProps) {
   const t = useTranslations("ui.products");
   const [tab, setTab] = useState<SheetTab>("identity");
   const movements = useMemo(() => demoMovements(p), [p]);
+  const { edit, pending, adjust } = useSheetDraft(p, onSave);
+  // Option 1 sans boutons rapides : « Ajuster » dans l'en-tête, actif dès qu'une information a changé
+  const adjustButton = (
+    <Button variant="outline" disabled={!pending} onClick={adjust} data-testid="sheet-adjust" className={pending ? "border-selection text-selection" : ""}>
+      <DiffIcon />
+      {t("quick.adjust")}
+    </Button>
+  );
   return (
     <div className="flex flex-col gap-3" data-testid="product-sheet-page">
       <Crumb name={p.name} onBack={onBack} />
-      <SheetHead onBack={onBack} onEdit={onEdit} onArchive={onArchive} editing={editing}>
+      <SheetHead onBack={onBack} onNew={onNew} onArchive={onArchive} extra={adjustButton}>
         <h2 className="truncate text-xl font-semibold">{p.name}</h2>
         <p className="text-sm text-muted-foreground">
           {p.code} · {p.family} / {p.subFamily}
         </p>
       </SheetHead>
-      {editing && <EditBanner product={p} onCancel={() => onEdit(false)} onSave={onSave} />}
       <div className="grid gap-4 lg:grid-cols-[18rem_1fr]">
         <div className="flex flex-col gap-3 rounded-xl border bg-card p-3 shadow-card">
           <div className="aspect-square overflow-hidden rounded-lg">
@@ -142,7 +138,7 @@ export function ProductSheetPage({ product: p, sites, today, onBack, editing, on
           </dl>
         </div>
         <div className="min-w-0 rounded-xl border bg-card p-3 shadow-card">
-          <ProductTabs product={p} sites={sites} movements={movements} today={today} tab={tab} onTab={setTab} />
+          <ProductTabs product={p} sites={sites} movements={movements} today={today} tab={tab} onTab={setTab} edit={edit} />
         </div>
       </div>
     </div>
@@ -150,32 +146,34 @@ export function ProductSheetPage({ product: p, sites, today, onBack, editing, on
 }
 
 /** Fiche produit option 2 · fiche visuelle (par défaut) : grande photo, boutons rapides, stock par site, 7 rubriques */
-export function ProductSheetVisual({ product: p, sites, today, onBack, onQuick, editing, onEdit, onSave, onArchive }: SheetProps & { onQuick: (a: QuickAction) => void }) {
+export function ProductSheetVisual({ product: p, sites, today, onBack, onQuick, editing, onNew, onSave, onArchive }: SheetProps & { onQuick: (a: QuickAction) => void }) {
   const tabs = useTranslations("ui.products.tabs");
   const t = useTranslations("ui.products");
   const movements = useMemo(() => demoMovements(p), [p]);
   const [tab, setTab] = useState<SheetTab>("identity");
+  const [infoOpen, setInfoOpen] = useState(editing);
+  const { edit, pending, adjust } = useSheetDraft(p, onSave);
   return (
     <div className="flex flex-col gap-3" data-testid="product-sheet-visual">
       <Crumb name={p.name} onBack={onBack} />
-      <SheetHead onBack={onBack} onEdit={onEdit} onArchive={onArchive} editing={editing} />
-      {editing && <EditBanner product={p} onCancel={() => onEdit(false)} onSave={onSave} />}
+      <SheetHead onBack={onBack} onNew={onNew} onArchive={onArchive} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_1fr]">
         <div className="flex flex-col gap-3 self-start overflow-hidden rounded-xl border bg-card shadow-card">
           <ProductIdentity product={p} bleed />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
-          <QuickActions onAction={onQuick} />
+          {/* « Ajuster » valide d'abord les informations modifiées dans la fiche ; sans changement, il ajuste le stock */}
+          <QuickActions pending={pending} onAction={(a) => (a === "adjust" && adjust()) || onQuick(a)} />
           <div className="rounded-xl border bg-card p-4 shadow-card">
             <h3 className="mb-3 text-sm font-semibold">{tabs("stock")}</h3>
             <SiteStockBars product={p} sites={sites} />
           </div>
-          <details className="group rounded-xl border bg-card shadow-card" data-testid="all-sections">
+          <details className="group rounded-xl border bg-card shadow-card" data-testid="all-sections" open={infoOpen} onToggle={(e) => setInfoOpen(e.currentTarget.open)}>
             <summary className="cursor-pointer list-none px-4 py-3 font-semibold">
               <ChevronRightIcon aria-hidden className="inline size-4 transition-transform group-open:rotate-90" /> {t("allInfo", { n: SHEET_TABS.length })}
             </summary>
             <div className="px-4 pb-4">
-              <ProductTabs product={p} sites={sites} movements={movements} today={today} tab={tab} onTab={setTab} />
+              <ProductTabs product={p} sites={sites} movements={movements} today={today} tab={tab} onTab={setTab} edit={edit} />
             </div>
           </details>
         </div>

@@ -111,3 +111,6 @@ Dernière mise à jour : 26/11/2026.
 - Un écran dont les couleurs, la vivacité ou le gras s'écartent de la maquette validée (11/12/2026, journal d'audit) : comparer aussi les couleurs exactes et l'épaisseur des textes à la maquette, pas seulement la disposition.
 - Les actions secondaires sur un élément (ex. « définir comme choix par défaut ») passent par un **clic droit** (appui long sur téléphone), pas par un bouton de plus sur l'élément (07/12/2026).
 - Plusieurs rubriques d'une même fiche : des **onglets sur une seule ligne**, comme la maquette, plutôt que des accordéons empilés (13/12/2026).
+- Un style validé sur un écran (onglet actif, bandeau, couleur de sélection) s'applique à tous les écrans ; aucune couleur d'accent figée en dur quand la couleur de sélection est réglable (13/12/2026).
+- Un seul bouton pour une même action dans une fenêtre (ex. « Exécuter » seulement en bas) (13/12/2026).
+- Modifier une fiche : saisir directement dans les cases, puis valider par un bouton d'action existant, plutôt qu'un mode ou un bandeau de modification à part (13/12/2026).

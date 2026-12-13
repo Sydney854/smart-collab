@@ -216,7 +216,7 @@ export function LabelEntryLine({ products, onAdd, showLot = true }: { products: 
  * File d'impression : sélection d'une ligne au clic (Ctrl + clic pour plusieurs), suppression par la touche
  * Suppr ou par le clic droit → Supprimer. Pas de bouton corbeille.
  */
-export function LabelQueue({ lines, onRemove, priceOf, showLot = true }: { lines: LabelLine[]; onRemove: (uids: number[]) => void; priceOf: (l: LabelLine) => number; showLot?: boolean }) {
+export function LabelQueue({ lines, onRemove, priceOf, showLot = true }: { lines: LabelLine[]; onRemove: (uids: number[]) => void; priceOf: (l: LabelLine) => number | null; showLot?: boolean }) {
   const dmy = useIsoDate();
   const t = useTranslations("ui.products.labels");
   const cols = showLot ? "grid-cols-[1fr_6rem_7rem_4rem_6rem_7rem]" : "grid-cols-[1fr_6rem_7rem_4rem_7rem]";
@@ -266,7 +266,7 @@ export function LabelQueue({ lines, onRemove, priceOf, showLot = true }: { lines
               >
                 <span className="truncate">{l.name}</span>
                 <span className="tabular-nums">{l.code}</span>
-                <span className="text-right tabular-nums">{money(priceOf(l))}</span>
+                <span className="text-right tabular-nums" data-queue-price>{(() => { const v = priceOf(l); return v === null ? "—" : money(v); })()}</span>
                 <span className="text-right tabular-nums">{l.qty}</span>
                 {showLot && <span>{l.lot || "—"}</span>}
                 <span className="tabular-nums">{l.expiry ? dmy(l.expiry) : "—"}</span>
@@ -434,12 +434,13 @@ function Group({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 /** Bouton du ruban : icône au-dessus du texte */
-function Tile({ icon, label, on, onClick, tone, disabled, testId }: { icon: ReactNode; label: string; on?: boolean; onClick?: () => void; tone?: "go"; disabled?: boolean; testId?: string }) {
+function Tile({ icon, label, on, onClick, tone, disabled, testId, title }: { icon: ReactNode; label: string; on?: boolean; onClick?: () => void; tone?: "go"; disabled?: boolean; testId?: string; title?: string }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
+      title={title}
       aria-pressed={on}
       data-testid={testId}
       className={`flex min-w-14 flex-col items-center gap-0.5 rounded-md px-2 py-1 text-[11px] leading-tight outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 [&_svg]:size-5 ${
@@ -485,15 +486,12 @@ export function LabelPrintWindow({
   const t = useTranslations("ui.products.labels");
   const [tab, setTab] = useState<PrintTab>("print");
   const [zoom, setZoom] = useState<Zoom>("width");
-  const [mode, setMode] = useState("move");
-  const [tool, setTool] = useState("");
   const [full, setFull] = useState(false);
   const [thumbs, setThumbs] = useState(true);
   const [format, setFormat] = useState<LabelFormat>("a4");
   const [printer, setPrinter] = useState<string>(DEMO_PRINTERS[0].id);
   const [color, setColor] = useState<"color" | "bw">("color");
   const [duplex, setDuplex] = useState(false);
-  const [range, setRange] = useState<"all" | "current" | "custom">("all");
   const [copies, setCopies] = useState(1);
   const [page, setPage] = useState(0);
   const [find, setFind] = useState("");
@@ -540,7 +538,7 @@ export function LabelPrintWindow({
         </Group>
         <Group label={t("print.mode")}>
           {MODES.map(([k, icon]) => (
-            <Tile key={k} icon={icon} label={t(`print.modes.${k}`)} on={mode === k} onClick={() => setMode(k)} />
+            <Tile key={k} icon={icon} label={t(`print.modes.${k}`)} on={k === "move"} disabled title={t("print.soon")} />
           ))}
         </Group>
         <Group label={t("print.display")}>
@@ -624,10 +622,10 @@ export function LabelPrintWindow({
         <Group label={t("print.range")}>
           <div className="flex flex-col gap-0.5 text-xs">
             {(["all", "current", "custom"] as const).map((r) => (
-              <label key={r} className="flex items-center gap-1.5">
-                <input type="radio" name="sc-print-range" checked={range === r} onChange={() => setRange(r)} />
+              <label key={r} className={`flex items-center gap-1.5 ${r === "all" ? "" : "text-muted-foreground opacity-60"}`} title={r === "all" ? undefined : t("print.soon")}>
+                <input type="radio" name="sc-print-range" checked={r === "all"} disabled={r !== "all"} readOnly />
                 {t(`print.ranges.${r}`)}
-                {r === "custom" && <input disabled={range !== "custom"} placeholder={t("print.rangesExample")} aria-label={t("print.ranges.custom")} className="h-6 w-24 rounded border bg-card px-1.5" />}
+                {r === "custom" && <input disabled placeholder={t("print.rangesExample")} aria-label={t("print.ranges.custom")} className="h-6 w-24 rounded border bg-card px-1.5" />}
               </label>
             ))}
           </div>
@@ -636,8 +634,8 @@ export function LabelPrintWindow({
               {t("print.copies")}
               <Input type="number" min={1} max={99} className="h-7 w-16" value={copies} onChange={(e) => setCopies(Math.max(1, Math.min(99, Number(e.target.value) || 1)))} />
             </label>
-            <label className="flex items-center gap-1.5 text-muted-foreground">
-              <input type="checkbox" disabled={copies < 2} />
+            <label className="flex items-center gap-1.5 text-muted-foreground opacity-60" title={t("print.soon")}>
+              <input type="checkbox" disabled />
               {t("print.collate")}
             </label>
           </div>
@@ -677,7 +675,7 @@ export function LabelPrintWindow({
       <>
         <Group label={t("print.annotation")}>
           {TOOLS.map(([k, icon]) => (
-            <Tile key={k} icon={icon} label={t(`print.tools.${k}`)} on={tool === k} onClick={() => setTool(tool === k ? "" : k)} />
+            <Tile key={k} icon={icon} label={t(`print.tools.${k}`)} disabled title={t("print.soon")} />
           ))}
         </Group>
         <Group label={t("print.goodToKnow")}>

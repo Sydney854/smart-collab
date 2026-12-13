@@ -442,7 +442,7 @@
       "filters": {
         "search": "Search a code or a name…"
       },
-      "references": "{count, plural, one {# item} other {# items}}",
+      "references": "{count, plural, one {# product} other {# products}}",
       "drill": {
         "banner": "Catalogue filtered from the overview",
         "count": "{count, plural, one {# product} other {# products}}",
@@ -451,7 +451,9 @@
       "sort": {
         "label": "Sort",
         "newest": "Newest",
-        "oldest": "Oldest"
+        "oldest": "Oldest",
+        "current": "Sort: {sort}",
+        "column": "column"
       },
       "table": "Table",
       "mosaic": "Mosaic",
@@ -551,7 +553,8 @@
           "name": "Enter the name.",
           "category": "Choose a category.",
           "supplier": "Choose a supplier.",
-          "sale": "Enter the sale price."
+          "sale": "Enter the sale price.",
+          "purchase": "Enter the purchase price."
         },
         "choose": "Choose…",
         "chooseCategoryFirst": "Choose the category first",
@@ -614,16 +617,12 @@
         "barcodeHint": "One per variant, printable right away",
         "optional": "Optional",
         "thresholdHint": "Alert when a site's stock falls below it",
-        "unitHint": "Variants take this unit unless you change it on the row.",
+        "unitHint": "The product's selling unit: variant examples and quantities follow it.",
         "variantName": "Attribute",
-        "variantNameHint": "e.g. Size, Colour",
         "variantValue": "Value",
-        "variantValueHint": "e.g. M, Blue",
-        "variantUnit": "Unit",
-        "sameAsProduct": "same as product",
         "removeVariant": "Remove variant {n}",
         "addVariant": "Add a variant",
-        "variantsHint": "Each variant will get its own barcode and stock on save.",
+        "variantsHint": "Each variant has its own barcode, on its line, assigned when saved. Opening stock comes in through an opening movement.",
         "photoTitle": "Take a photo of the product",
         "photoHint": "Or choose an image; the photo will show on the sheet and in the catalogue.",
         "withoutPhoto": "Continue without a photo",
@@ -649,7 +648,41 @@
         "openingInfo": "Opening stock comes in through an opening movement, not here.",
         "photo": "Product photo",
         "statusActive": "Active",
-        "statusDraft": "Draft"
+        "statusDraft": "Draft",
+        "variantHints": {
+          "piece": {
+            "name": "e.g. Size, Colour",
+            "value": "e.g. M, Blue",
+            "qty": "e.g. 1"
+          },
+          "pair": {
+            "name": "e.g. Shoe size, Colour",
+            "value": "e.g. 38, Black",
+            "qty": "e.g. 1"
+          },
+          "lot": {
+            "name": "e.g. Content, Format",
+            "value": "e.g. Assorted, Mixed",
+            "qty": "e.g. 3"
+          },
+          "meter": {
+            "name": "e.g. Width, Colour",
+            "value": "e.g. 140 cm, Ecru",
+            "qty": "e.g. 2.5"
+          },
+          "kg": {
+            "name": "e.g. Packaging, Variety",
+            "value": "e.g. Bag, Organic",
+            "qty": "e.g. 5"
+          },
+          "liter": {
+            "name": "e.g. Volume, Flavour",
+            "value": "e.g. Bottle, Mango",
+            "qty": "e.g. 1.5"
+          }
+        },
+        "variantQty": "Quantity ({unit})",
+        "variantQtyShort": "Quantity"
       },
       "labels": {
         "title": "Barcode printing",
@@ -780,7 +813,8 @@
           "annotationInfo": "Annotations are kept with the document and appear when printing and in the PDF export.",
           "pageN": "Page {n}",
           "statusLine": "{labels, plural, one {# label} other {# labels}} · {products, plural, one {# product} other {# products}} · {pages, plural, one {# sheet} other {# sheets}} {format}",
-          "description": "Demo: nothing is actually printed or sent."
+          "description": "Demo: nothing is actually printed or sent.",
+          "soon": "Coming soon"
         },
         "mm": "mm",
         "expiryShort": "Exp.",
@@ -955,9 +989,6 @@
         "hint": "Summary of the sheet: photo, price, quick buttons and stock per site.",
         "openSheet": "Open the sheet ({n} sections)"
       },
-      "editing": "Editing the sheet",
-      "cancelEdit": "Cancel",
-      "saveEdit": "Save",
       "saved": "“{name}” saved (demo, nothing is stored).",
       "archived": "“{name}” archived · reason: {reason} (demo).",
       "deleted": "“{name}” deleted (demo).",
@@ -1001,7 +1032,9 @@
         "storage": "For now the choice is kept in this browser; it will be saved for the whole company once data is connected.",
         "reset": "Back to default settings"
       },
-      "display": "Display"
+      "display": "Display",
+      "newShort": "New",
+      "adjustInvalid": "Name, purchase price and selling price are required."
     }
   },
   "dashboard": {

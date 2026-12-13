@@ -22,6 +22,7 @@ import {
   type SortColumn,
   classifyAbc,
   demoBarcode,
+  variantBarcode,
   demoDeliveryNotes,
   demoProducts,
   drillToSearch,
@@ -217,7 +218,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
     today: DEMO_TODAY,
     onBack: () => setView("catalog"),
     editing,
-    onEdit: setEditing,
+    onNew: () => setView("create"),
     onSave: save,
     onArchive: () => setRemoving(product),
   };
@@ -246,28 +247,31 @@ function ProductsDemo({ connected }: { connected: boolean }) {
       {view === "catalog" && (
         <>
           {catalogHead}
-          <CatalogBar
-            query={filters.query}
-            onQuery={(query) => setFilters({ ...filters, query })}
-            active={isSearchActive(filters.search)}
-            onAdvanced={() => setSearchOpen(true)}
-            sort={sort}
-            onSort={(s) => {
-              setSort(s);
-              setColumnSort(null);
-            }}
-            count={list.length}
-            mode={mode}
-            onMode={setMode}
-          />
-          {isSearchActive(filters.search) && (
-            <SearchChip label={searchLabel(filters.search, DEMO_SITES)} count={list.length} onClear={() => setFilters({ ...filters, search: EMPTY_SEARCH })} onEdit={() => setSearchOpen(true)} />
-          )}
-          {mode === "table" ? (
-            <ProductTable products={list} site={site} sites={DEMO_SITES} onOpen={open} onPreview={setPreview} onEdit={edit} onDelete={setRemoving} columnSort={columnSort} onColumnSort={sortColumn} />
-          ) : (
-            <ProductMosaic products={list} site={site} sites={DEMO_SITES} onOpen={open} />
-          )}
+          {/* Barre d'outils et tableau dans une même carte (maquette) ; la mosaïque reste en dessous */}
+          <div className="flex flex-col gap-2.5 rounded-xl border bg-card p-2.5 shadow-card" data-testid="catalog-card">
+            <CatalogBar
+              query={filters.query}
+              onQuery={(query) => setFilters({ ...filters, query })}
+              active={isSearchActive(filters.search)}
+              onAdvanced={() => setSearchOpen(true)}
+              sort={sort}
+              onSort={(s) => {
+                setSort(s);
+                setColumnSort(null);
+              }}
+              count={list.length}
+              columnSorted={columnSort !== null}
+              mode={mode}
+              onMode={setMode}
+            />
+            {isSearchActive(filters.search) && (
+              <SearchChip label={searchLabel(filters.search, DEMO_SITES)} count={list.length} onClear={() => setFilters({ ...filters, search: EMPTY_SEARCH })} onEdit={() => setSearchOpen(true)} />
+            )}
+            {mode === "table" && (
+              <ProductTable products={list} site={site} sites={DEMO_SITES} onOpen={open} onPreview={setPreview} onEdit={edit} onDelete={setRemoving} columnSort={columnSort} onColumnSort={sortColumn} />
+            )}
+          </div>
+          {mode === "mosaic" && <ProductMosaic products={list} site={site} sites={DEMO_SITES} onOpen={open} />}
           <AdvancedSearchDialog open={searchOpen} onOpenChange={setSearchOpen} products={scoped} notes={notes} sites={DEMO_SITES} value={filters.search} onApply={(search) => setFilters({ ...filters, search })} />
         </>
       )}
@@ -284,6 +288,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
           company={DEMO_COMPANY}
           today={DEMO_TODAY}
           nextReference={`PRD-0${Math.max(...catalogue.map((p) => p.id)) + 1}`}
+          variantBarcode={(i) => variantBarcode(Math.max(...catalogue.map((p) => p.id)) + 1, i)}
           onCreate={create}
           onCancel={() => setView("catalog")}
         />
@@ -324,7 +329,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
               <LabelQueue
                 lines={lines}
                 showLot={options.showLot}
-                priceOf={(l) => labelPrice(l, catalogue.find((p) => p.id === l.productId)?.promo ?? 0, options.price === "promo" ? "promo" : "shop").price}
+                priceOf={(l) => options.price === "none" ? null : labelPrice(l, catalogue.find((p) => p.id === l.productId)?.promo ?? 0, options.price === "promo" ? "promo" : "shop").price}
                 onRemove={(uids) => setLines((xs) => xs.filter((l) => !uids.includes(l.uid)))}
               />
             </div>

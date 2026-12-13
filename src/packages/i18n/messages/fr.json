@@ -442,7 +442,7 @@
       "filters": {
         "search": "Rechercher un code ou une désignation…"
       },
-      "references": "{count, plural, one {# référence} other {# références}}",
+      "references": "{count, plural, one {# produit} other {# produits}}",
       "drill": {
         "banner": "Catalogue filtré depuis la vue d'ensemble",
         "count": "{count, plural, one {# produit} other {# produits}}",
@@ -451,7 +451,9 @@
       "sort": {
         "label": "Trier",
         "newest": "Nouveautés",
-        "oldest": "Plus anciens"
+        "oldest": "Plus anciens",
+        "current": "Trier : {sort}",
+        "column": "colonne"
       },
       "table": "Tableau",
       "mosaic": "Mosaïque",
@@ -551,7 +553,8 @@
           "name": "Saisissez la désignation.",
           "category": "Choisissez une catégorie.",
           "supplier": "Choisissez un fournisseur.",
-          "sale": "Saisissez le prix de vente."
+          "sale": "Saisissez le prix de vente.",
+          "purchase": "Saisissez le prix d'achat."
         },
         "choose": "Choisir…",
         "chooseCategoryFirst": "Choisissez d'abord la catégorie",
@@ -614,16 +617,12 @@
         "barcodeHint": "Un par déclinaison, imprimable aussitôt",
         "optional": "Facultatif",
         "thresholdHint": "Alerte quand le stock d'un site passe dessous",
-        "unitHint": "Les déclinaisons prennent cette unité, sauf si vous la changez sur la ligne.",
+        "unitHint": "Unité de vente du produit : les exemples et la quantité des déclinaisons la suivent.",
         "variantName": "Attribut",
-        "variantNameHint": "ex. Taille, Couleur",
         "variantValue": "Valeur",
-        "variantValueHint": "ex. M, Bleu",
-        "variantUnit": "Unité",
-        "sameAsProduct": "comme le produit",
         "removeVariant": "Retirer la déclinaison {n}",
         "addVariant": "Ajouter une déclinaison",
-        "variantsHint": "Chaque déclinaison recevra son code-barres et son stock à l'enregistrement.",
+        "variantsHint": "Chaque déclinaison a son code-barres, sur sa ligne, attribué à l'enregistrement. Le stock de départ entre par un mouvement d'ouverture.",
         "photoTitle": "Photographier le produit",
         "photoHint": "Ou choisissez une image ; la photo s'affichera sur la fiche et dans le catalogue.",
         "withoutPhoto": "Continuer sans photo",
@@ -649,7 +648,41 @@
         "openingInfo": "Le stock de départ entre par un mouvement d'ouverture, pas ici.",
         "photo": "Photo du produit",
         "statusActive": "Actif",
-        "statusDraft": "Brouillon"
+        "statusDraft": "Brouillon",
+        "variantHints": {
+          "piece": {
+            "name": "ex. Taille, Couleur",
+            "value": "ex. M, Bleu",
+            "qty": "ex. 1"
+          },
+          "pair": {
+            "name": "ex. Pointure, Couleur",
+            "value": "ex. 38, Noir",
+            "qty": "ex. 1"
+          },
+          "lot": {
+            "name": "ex. Composition, Format",
+            "value": "ex. Assortiment, Mixte",
+            "qty": "ex. 3"
+          },
+          "meter": {
+            "name": "ex. Largeur, Coloris",
+            "value": "ex. 140 cm, Écru",
+            "qty": "ex. 2,5"
+          },
+          "kg": {
+            "name": "ex. Conditionnement, Variété",
+            "value": "ex. Sac, Bio",
+            "qty": "ex. 5"
+          },
+          "liter": {
+            "name": "ex. Contenance, Parfum",
+            "value": "ex. Bouteille, Mangue",
+            "qty": "ex. 1,5"
+          }
+        },
+        "variantQty": "Quantité ({unit})",
+        "variantQtyShort": "Quantité"
       },
       "labels": {
         "title": "Impression de codes-barres",
@@ -780,7 +813,8 @@
           "annotationInfo": "Les annotations sont conservées avec le document et apparaissent à l'impression comme à l'export PDF.",
           "pageN": "Page {n}",
           "statusLine": "{labels, plural, one {# étiquette} other {# étiquettes}} · {products, plural, one {# produit} other {# produits}} · {pages, plural, one {# feuille} other {# feuilles}} {format}",
-          "description": "Démonstration : rien n'est réellement imprimé ni envoyé."
+          "description": "Démonstration : rien n'est réellement imprimé ni envoyé.",
+          "soon": "Bientôt disponible"
         },
         "mm": "mm",
         "expiryShort": "Pér.",
@@ -955,9 +989,6 @@
         "hint": "Synthèse de la fiche : photo, prix, boutons rapides et stock par site.",
         "openSheet": "Ouvrir la fiche ({n} rubriques)"
       },
-      "editing": "Modification de la fiche",
-      "cancelEdit": "Annuler",
-      "saveEdit": "Enregistrer",
       "saved": "« {name} » enregistré (démonstration, rien n'est enregistré en base).",
       "archived": "« {name} » archivé · motif : {reason} (démonstration).",
       "deleted": "« {name} » supprimé (démonstration).",
@@ -1001,7 +1032,9 @@
         "storage": "Pour l'instant, le choix est gardé dans ce navigateur ; il sera enregistré pour toute l'entreprise au branchement des données.",
         "reset": "Revenir aux réglages par défaut"
       },
-      "display": "Affichage"
+      "display": "Affichage",
+      "newShort": "Nouveau",
+      "adjustInvalid": "La désignation, le prix d'achat et le prix de vente sont obligatoires."
     }
   },
   "dashboard": {

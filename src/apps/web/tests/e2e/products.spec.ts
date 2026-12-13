@@ -43,7 +43,9 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   // Nouveautés d'abord, puis Plus anciens
   await expect(screen(page).locator("tr[data-product]").first()).toHaveAttribute("data-product", "PRD-0426");
   await page.getByTestId("sort-button").click();
+  await expect(page.getByTestId("sort-button")).toHaveText("Trier : Nouveautés");
   await page.getByRole("menuitemradio", { name: "Plus anciens" }).click();
+  await expect(page.getByTestId("sort-button")).toHaveText("Trier : Plus anciens");
   await expect(screen(page).locator("tr[data-product]").first()).toHaveAttribute("data-product", "PRD-0401");
   // En-tête : croissant, décroissant, puis sans tri
   const sale = screen(page).locator("[data-sort=sale]");
@@ -60,6 +62,7 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   await expect(page.getByRole("menuitem")).toHaveText(["Aperçu", "Modifier", "Supprimer"]);
   await page.getByRole("menuitem", { name: "Aperçu" }).click();
   const preview = page.getByTestId("product-preview");
+  await expect(preview.getByTestId("preview-status")).toContainText(/Stock total\s*\d+ unités?/);
   for (const name of ["Ajuster", "Transférer", "Commander", "Étiquette"]) await expect(preview.getByRole("button", { name })).toBeVisible();
   await preview.getByRole("button", { name: /Ouvrir la fiche/ }).click();
   const sheet = page.getByTestId("product-sheet-visual");
@@ -71,13 +74,27 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   expect(new Set(tops).size).toBe(1);
   await expect(sheet.getByTestId("identity-photo")).toBeVisible();
   await expect(sheet.getByTestId("threshold-info")).toBeVisible();
-  // Modifier : bandeau, puis Enregistrer
-  await sheet.getByRole("button", { name: "Modifier", exact: true }).click();
-  const banner = page.getByTestId("edit-banner");
-  await banner.getByLabel("Désignation").fill("Robe en lin bleue");
-  await banner.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(banner).toHaveCount(0);
+  // Plus de bouton Modifier ni de bandeau : « Nouveau » à la place, le code-barres n'est plus dans Identité
+  await expect(sheet.getByRole("button", { name: "Modifier", exact: true })).toHaveCount(0);
+  await expect(sheet.getByTestId("sheet-new")).toHaveText("Nouveau");
+  await expect(page.getByTestId("edit-banner")).toHaveCount(0);
+  const panel = sheet.getByTestId("all-sections").getByRole("tabpanel");
+  await expect(panel).not.toContainText("Code-barres");
+  // On modifie la désignation dans l'onglet Identité, puis « Ajuster » valide la modification
+  const adjust = sheet.locator("[data-quick=adjust]");
+  await expect(adjust).not.toHaveAttribute("data-pending");
+  await panel.getByLabel("Désignation").fill("Robe en lin bleue");
+  await expect(adjust).toHaveAttribute("data-pending", "true");
+  await expect(sheet.getByRole("heading", { name: "Robe en lin bleue" })).toHaveCount(0);
+  await adjust.click();
   await expect(sheet.getByRole("heading", { name: "Robe en lin bleue" })).toBeVisible();
+  await expect(adjust).not.toHaveAttribute("data-pending");
+  // Prix d'achat vidé : « Ajuster » refuse, rien n'est enregistré
+  await sheet.getByTestId("all-sections").locator("[role=tab][data-section=prices]").click();
+  await panel.getByLabel("Prix d'achat HT").fill("");
+  await adjust.click();
+  await expect(page.getByText("La désignation, le prix d'achat et le prix de vente sont obligatoires.")).toBeVisible();
+  await sheet.getByTestId("all-sections").locator("[role=tab][data-section=identity]").click();
   // Étiquette : ouvre les étiquettes avec le produit dans la file
   await sheet.getByRole("button", { name: "Étiquette" }).click();
   await expect(page.getByTestId("label-queue").locator("[data-label-line]")).toHaveCount(1);
@@ -101,10 +118,10 @@ test("recherche avancée : type + champ d'application, pastille active, et clic 
   await page.getByRole("button", { name: "Ouvrir dans le catalogue" }).click();
   const chip = page.getByTestId("search-chip");
   await expect(chip).toContainText("Classe A · Une rotation : Rapide");
-  await expect(page.getByTestId("catalog-count")).toHaveText("10 références");
+  await expect(page.getByTestId("catalog-count")).toHaveText("10 produits");
   await chip.getByRole("button", { name: "Retirer la recherche" }).click();
   await expect(chip).toHaveCount(0);
-  await expect(page.getByTestId("catalog-count")).toHaveText("26 références");
+  await expect(page.getByTestId("catalog-count")).toHaveText("26 produits");
 
   await page.getByTestId("advanced-search-open").click();
   const dlg = page.getByTestId("advanced-search");
@@ -122,9 +139,14 @@ test("recherche avancée : type + champ d'application, pastille active, et clic 
   await page.getByRole("option", { name: "Une catégorie" }).click();
   await dlg.getByTestId("search-values").getByRole("checkbox").first().click();
   await expect(page.getByTestId("search-count")).toContainText(n);
+  // Un seul « Exécuter » (en bas) ; bandeau à la couleur de sélection
+  await expect(page.getByTestId("advanced-search").getByRole("button", { name: "Exécuter" })).toHaveCount(1);
+  const headBg = await page.getByTestId("advanced-search-head").evaluate((el) => getComputedStyle(el).backgroundColor);
+  const selBg = await page.evaluate(() => { const d = document.createElement("div"); d.style.background = "var(--color-selection)"; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; });
+  expect(headBg).toBe(selBg);
   await page.getByTestId("search-run").click();
   await expect(dlg).toHaveCount(0);
-  await expect(page.getByTestId("catalog-count")).toHaveText(new RegExp(`^${n} référence`));
+  await expect(page.getByTestId("catalog-count")).toHaveText(new RegExp(`^${n} produit`));
   // « Modifier » rouvre la fenêtre sur la recherche en cours
   await page.getByTestId("search-chip").getByRole("button", { name: "Modifier" }).click();
   await expect(page.getByTestId("advanced-search").getByRole("radio", { name: /Dépôt-vente/ })).toHaveAttribute("aria-checked", "true");
@@ -207,7 +229,10 @@ test("étiquettes : saisie au clavier, prix boutique / promo exclusifs, N° de l
   await expect(shop).not.toBeChecked();
   await promo.click();
   await expect(shop).not.toBeChecked();
+  // Aucun prix coché : « — » dans la file (maquette)
+  await expect(queue.locator("[data-queue-price]").first()).toHaveText("—");
   await shop.click();
+  await expect(queue.locator("[data-queue-price]").first()).toContainText(/\sFCFA$/);
   // N° de lot décoché : ni saisie, ni colonne, ni lot sur l'étiquette
   await page.getByTestId("opt-lot").click();
   await expect(page.getByTestId("label-lot")).toHaveCount(0);
@@ -220,6 +245,10 @@ test("étiquettes : saisie au clavier, prix boutique / promo exclusifs, N° de l
   await expect(win).not.toContainText("L-22");
   await expect(win.locator("[data-label-price]").first()).toContainText(/\sF$/);
   await expect(win.getByRole("tab")).toHaveText(["Aperçu", "Imprimer", "Exporter", "Rechercher", "Annoter"]);
+  // Outils pas encore prêts : visibles mais grisés (décision du 13/12/2026)
+  await win.getByRole("tab", { name: "Aperçu" }).click();
+  await expect(win.getByRole("button", { name: "Zoom lasso" })).toBeDisabled();
+  await win.getByRole("tab", { name: "Imprimer" }).click();
   // Marquage : plan de la planche, on clique la 1re case libre ; les cases d'avant sont marquées déjà utilisées
   await page.getByTestId("start-cell").click();
   const picker = page.getByTestId("start-cell-picker");
@@ -247,6 +276,8 @@ test("création, page complète par défaut : coefficient calculé ou ajusté, m
   await expect(form.getByLabel("Code-barres")).toBeDisabled();
   await form.getByRole("button", { name: "Enregistrer le produit" }).click();
   await expect(form.getByText("Saisissez la désignation.")).toBeVisible();
+  // Prix d'achat obligatoire (13/12/2026)
+  await expect(form.getByText("Saisissez le prix d'achat.")).toBeVisible();
 
   await form.locator("input[name=name]").fill("Robe longue en lin");
   await form.locator("[data-field=category]").click();
@@ -270,12 +301,23 @@ test("création, page complète par défaut : coefficient calculé ou ajusté, m
   await expect(page.getByTestId("promo-to-calendar").getByRole("combobox", { name: "Année" }).locator("option")).toContainText([String(new Date().getFullYear() + 1)]);
   await page.keyboard.press("Escape");
   // Unité et déclinaisons synchronisées : une ligne modifiable, l'unité suit celle du produit
+  // Déclinaisons : quantité dans l'unité du produit (plus d'unité par ligne), exemples selon l'unité, code-barres sur la ligne
   await page.getByTestId("add-variant").click();
-  await form.getByLabel("Attribut 1").fill("Couleur");
-  await form.getByLabel("Valeur 1").fill("Bleu");
+  await expect(form.getByLabel("Attribut 1")).toHaveAttribute("placeholder", "ex. Taille, Couleur");
   await form.locator("[data-field=unit]").click();
   await page.getByRole("option", { name: "Paire" }).click();
-  await expect(form.getByLabel("Unité 1")).toContainText("Paire");
+  await expect(form.getByLabel("Attribut 1")).toHaveAttribute("placeholder", "ex. Pointure, Couleur");
+  await expect(form.getByText("Quantité (paire)")).toBeVisible();
+  await expect(form.getByLabel("Unité 1")).toHaveCount(0);
+  await form.getByLabel("Attribut 1").fill("Couleur");
+  await form.getByLabel("Valeur 1").fill("Bleu");
+  await page.getByTestId("add-variant").click();
+  await form.getByLabel("Valeur 2").fill("Noir");
+  const codes = form.getByTestId("variant-barcode");
+  await expect(codes).toHaveCount(2);
+  await expect(codes.first()).toHaveValue(/^21\d{11}$/);
+  expect(await codes.nth(0).inputValue()).not.toBe(await codes.nth(1).inputValue());
+  const firstCode = await codes.first().inputValue();
   await form.getByRole("button", { name: "Enregistrer le produit" }).click();
   await expect(page.getByText(/code-barres 2000\d{9} attribué/)).toBeVisible();
   await expect(page.getByTestId("product-sheet-visual")).toBeVisible();
@@ -285,6 +327,8 @@ test("création, page complète par défaut : coefficient calculé ou ajusté, m
   const panel = page.getByTestId("all-sections").getByRole("tabpanel");
   await expect(panel).toContainText("Couleur : Bleu");
   await expect(panel).not.toContainText("Taille Couleur");
+  // Le code-barres prévu sur la ligne est celui attribué à l'enregistrement
+  await expect(panel.getByTestId("variant-barcode").first()).toHaveText(firstCode);
 });
 
 test("fiche visuelle : un site en rupture s'affiche en rouge", async ({ page }) => {
