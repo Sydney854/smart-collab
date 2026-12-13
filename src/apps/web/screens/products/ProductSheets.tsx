@@ -64,7 +64,10 @@ function useSheetDraft(p: Product, onSave: (patch: ProductPatch) => void, suppli
       toast.error(t("adjustInvalid"));
       return true;
     }
-    onSave({ ...draft, name, code, family: draft.family.trim(), subFamily: draft.subFamily.trim(), supplier: draft.supplier.trim() || p.supplier });
+    const saved = { ...draft, name, code, family: draft.family.trim(), subFamily: draft.subFamily.trim(), supplier: draft.supplier.trim() || p.supplier };
+    onSave(saved);
+    // Le brouillon reprend les valeurs nettoyées (espaces retirés) : plus rien n'est « en attente » après Ajuster
+    setDraft(saved);
     return true;
   };
   // Quitter la fiche (Retour, Nouveau) avec un changement non validé : confirmation d'abord

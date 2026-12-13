@@ -94,11 +94,19 @@ export function ProductsOverview({ products, sites, onDrill, onOpen }: { product
       <b className={`text-3xl leading-none font-bold tabular-nums ${tone}`}>{n}</b>
       <strong className="mt-1 text-base">{title}</strong>
       <span className="text-sm text-muted-foreground">{hint}</span>
-      {drill && (
+      {drill ? (
         <Button size="sm" variant="outline" className="mt-2" onClick={() => onDrill(drill)}>
           {cta}
           <ChevronRightIcon />
         </Button>
+      ) : (
+        // Action pas encore prête (inventaire) : visible mais grisée (retour du 13/12/2026)
+        <span className="mt-2" title={o("health.cards.soon")}>
+          <Button size="sm" variant="outline" disabled data-testid="health-cta-soon">
+            {cta}
+            <ChevronRightIcon />
+          </Button>
+        </span>
       )}
     </div>
   );

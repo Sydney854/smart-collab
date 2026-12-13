@@ -29,14 +29,28 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   await expect(page.getByTestId("overview-kpis").locator("[data-kpi]")).toHaveCount(6);
   await expect(page.getByTestId("health-score")).toContainText("points à regarder");
   await expect(page.locator("[data-health-action]")).toHaveCount(4);
+  // « Lancer l'inventaire » visible mais grisé (retour du 13/12)
+  await expect(page.getByTestId("health-cta-soon")).toBeDisabled();
   await expect(page.getByTestId("best-sellers").locator("[data-best]")).toHaveCount(4);
   await expect(screen(page).getByRole("button", { name: /^(Imprimer|Exporter|Ajouter)/ })).toHaveCount(0);
   await expect(page.getByTestId("range-shortcut")).toBeVisible();
 
   await tab(page, "Produits").click();
   await expect(screen(page).getByRole("heading", { name: "Produits" })).toBeVisible();
-  // Scanner grisé tant qu'il n'ouvre pas réellement la caméra (C5, D1)
-  await expect(screen(page).getByRole("button", { name: "Scanner" })).toBeDisabled();
+  // Scanner : ouvre la caméra (ici sans caméra) ; le code tapé ouvre la fiche, un code inconnu est signalé (retour du 13/12)
+  await screen(page).getByRole("button", { name: "Scanner" }).click();
+  const scanner = page.getByTestId("scanner");
+  await expect(scanner).toBeVisible();
+  await expect(scanner).not.toHaveAttribute("data-camera", "starting");
+  await page.getByTestId("scanner-input").fill("0000000000000");
+  await page.getByTestId("scanner-search").click();
+  await expect(page.getByTestId("scanner-missing")).toHaveText("Aucun produit pour le code 0000000000000");
+  const firstCode = (await screen(page).locator("tr[data-product]").first().getAttribute("data-product")) ?? "";
+  await page.getByTestId("scanner-input").fill(firstCode);
+  await page.getByTestId("scanner-search").click();
+  await expect(scanner).toBeHidden();
+  await expect(page.getByTestId("product-sheet-visual")).toBeVisible();
+  await tab(page, "Produits").click();
   // Liste continue : les 26 produits, sans pages
   await expect(screen(page).locator("tr[data-product]")).toHaveCount(26);
   await expect(page.getByTestId("table-end")).toContainText("26 produits");
@@ -90,7 +104,8 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   await expect(adjust).not.toHaveAttribute("data-pending");
   // « Ajuster » grisé tant que rien n'est modifié (D1)
   await expect(adjust).toBeDisabled();
-  await panel.getByLabel("Désignation").fill("Robe en lin bleue");
+  // Espace en fin de saisie : retiré à l'enregistrement, et « Ajuster » ne laisse plus rien en attente (retour du 13/12)
+  await panel.getByLabel("Désignation").fill("Robe en lin bleue ");
   await expect(adjust).toHaveAttribute("data-pending", "true");
   await expect(sheet.getByRole("heading", { name: "Robe en lin bleue" })).toHaveCount(0);
   await adjust.click();
@@ -154,8 +169,17 @@ test("recherche avancée : type + champ d'application, pastille active, et clic 
   await dlg.getByRole("radio", { name: /Dépôt-vente/ }).click();
   await page.getByTestId("search-scope").click();
   await page.getByRole("option", { name: "Une catégorie" }).click();
-  await dlg.getByTestId("search-values").getByRole("checkbox").first().click();
+  await dlg.getByTestId("search-values").getByRole("checkbox").nth(1).click(); // nth(0) = « Tout cocher »
   const n = (await page.getByTestId("search-count").textContent())?.match(/\d+/)?.[0] ?? "0";
+  // « Tout cocher » avant les choix (retour du 13/12)
+  await page.getByTestId("search-scope").click();
+  await page.getByRole("option", { name: "Une catégorie" }).click();
+  await page.getByTestId("search-values-all").click();
+  const boxes = dlg.getByTestId("search-values").getByRole("checkbox");
+  await expect(boxes.nth(1)).toBeChecked();
+  await expect(boxes.last()).toBeChecked();
+  await page.getByTestId("search-values-all").click();
+  await expect(boxes.nth(1)).not.toBeChecked();
   // « Un site » et « Un bon de livraison » ne sont plus proposés (C2)
   await page.getByTestId("search-scope").click();
   await expect(page.getByRole("option", { name: /Un site|Un bon de livraison/ })).toHaveCount(0);
@@ -166,7 +190,7 @@ test("recherche avancée : type + champ d'application, pastille active, et clic 
   await expect(dlg).toContainText("Rien à cocher");
   await page.getByTestId("search-scope").click();
   await page.getByRole("option", { name: "Une catégorie" }).click();
-  await dlg.getByTestId("search-values").getByRole("checkbox").first().click();
+  await dlg.getByTestId("search-values").getByRole("checkbox").nth(1).click(); // nth(0) = « Tout cocher »
   await expect(page.getByTestId("search-count")).toContainText(n);
   // Un seul « Exécuter » (en bas) ; bandeau à la couleur de sélection
   await expect(page.getByTestId("advanced-search").getByRole("button", { name: "Exécuter" })).toHaveCount(1);
@@ -336,7 +360,8 @@ test("création, page complète par défaut : coefficient calculé ou ajusté, m
   await form.locator("[data-field=unit]").click();
   await page.getByRole("option", { name: "Paire" }).click();
   await expect(form.getByLabel("Attribut 1")).toHaveAttribute("placeholder", "ex. Pointure, Couleur");
-  await expect(form.getByText("Quantité (paire)")).toBeVisible();
+  // Plus de quantité par déclinaison à la création : elle entre par le bon de livraison (retour du 13/12)
+  await expect(form.getByText("Quantité (paire)")).toHaveCount(0);
   await expect(form.getByLabel("Unité 1")).toHaveCount(0);
   await form.getByLabel("Attribut 1").fill("Couleur");
   await form.getByLabel("Valeur 1").fill("Bleu");
@@ -444,13 +469,15 @@ test("fiche : « Retour » revient à l'écran précédent, toutes les rubriques
   // Déclinaisons : ajout d'une ligne avec son code-barres
   await all.locator("[role=tab][data-section=variants]").click();
   const before = await panel.getByTestId("variant-barcode").count();
-  // L'attribut et la valeur sont obligatoires ; la quantité est dans l'unité du produit
+  // L'attribut et la valeur sont obligatoires
   await panel.locator("[data-variant-input=value]").fill("Vert");
   await expect(panel.getByTestId("variant-add-button")).toBeDisabled();
-  await expect(panel.getByText("Quantité (pièce)").first()).toBeVisible();
+  // Pas de quantité à saisir pour une déclinaison : elle entre par le bon de livraison (retour du 13/12)
+  await expect(panel.locator("[data-variant-input=qty]")).toHaveCount(0);
   await panel.locator("[data-variant-input=name]").fill("Couleur");
   await panel.getByTestId("variant-add-button").click();
   await expect(panel.getByTestId("variant-barcode")).toHaveCount(before + 1);
+  await expect(panel.getByText("En stock (pièce)").first()).toBeVisible();
   await expect(panel.locator("tr[data-new]")).toContainText("Couleur : Vert");
   // Documents : dépôt d'une facture (PDF) ; un format refusé est signalé
   await all.locator("[role=tab][data-section=documents]").click();

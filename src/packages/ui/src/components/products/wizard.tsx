@@ -306,7 +306,7 @@ function useFields(form: Form, products: Product[], variantBarcode: (i: number) 
   const supply = label(t("fields.supply"), false, select("supply", [["firm", p("supply.firm")], ["consignment", p("supply.consignment")]]));
   const description = label(t("fields.description"), false, <Textarea rows={2} placeholder={t("optional")} {...register("description")} />, undefined, true);
   const threshold = label(t("fields.threshold"), false, <Input type="number" min={0} {...register("threshold")} />, t("thresholdHint"));
-  const unitAndVariants = <UnitVariants form={form} unitName={unitName} select={select} variantBarcode={variantBarcode} />;
+  const unitAndVariants = <UnitVariants form={form} select={select} variantBarcode={variantBarcode} />;
   return { t, v, sale, prices, promo, name, reference, barcode, category, subCategory, genre, supplier, supply, description, threshold, unitAndVariants, select, label, register, unitName };
 }
 
@@ -315,7 +315,7 @@ function useFields(form: Form, products: Product[], variantBarcode: (i: number) 
  * ajoute une ligne modifiable (attribut, valeur, quantité dans l'unité du produit) avec son code-barres sur la même ligne.
  * Les exemples affichés dans les cases suivent l'unité choisie.
  */
-function UnitVariants({ form, unitName, select, variantBarcode }: { form: Form; unitName: (u: string) => string; select: (name: "unit", options: [string, string][]) => ReactNode; variantBarcode: (i: number) => string }) {
+function UnitVariants({ form, select, variantBarcode }: { form: Form; select: (name: "unit", options: [string, string][]) => ReactNode; variantBarcode: (i: number) => string }) {
   const t = useTranslations("ui.products.create");
   const { setValue, control } = form;
   const unit = useWatch({ control, name: "unit" });
@@ -340,7 +340,7 @@ function UnitVariants({ form, unitName, select, variantBarcode }: { form: Form; 
       {rows.length > 0 && (
         <ul className="flex flex-col gap-2" aria-label={t("fields.variants")}>
           {rows.map((r, i) => (
-            <li key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 sm:grid-cols-[1fr_1fr_8rem_11rem_auto]" data-variant={i}>
+            <li key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 sm:grid-cols-[1fr_1fr_11rem_auto]" data-variant={i}>
               <label className="flex flex-col gap-0.5 text-xs text-muted-foreground">
                 {t("variantName")}
                 <Input value={r.name} placeholder={hint("name")} onChange={(e) => patch(i, { name: e.target.value })} aria-label={`${t("variantName")} ${i + 1}`} />
@@ -349,17 +349,7 @@ function UnitVariants({ form, unitName, select, variantBarcode }: { form: Form; 
                 {t("variantValue")}
                 <Input value={r.value} placeholder={hint("value")} onChange={(e) => patch(i, { value: e.target.value })} aria-label={`${t("variantValue")} ${i + 1}`} />
               </label>
-              <label className="flex flex-col gap-0.5 text-xs text-muted-foreground">
-                {t("variantQty", { unit: unitName(unit).toLowerCase() })}
-                <Input
-                  inputMode="decimal"
-                  value={r.qty}
-                  placeholder={hint("qty")}
-                  onChange={(e) => patch(i, { qty: e.target.value.replace(/[^0-9.,]/g, "") })}
-                  aria-label={`${t("variantQtyShort")} ${i + 1}`}
-                  aria-invalid={!/^$|^\d+([.,]\d+)?$/.test(r.qty.trim())}
-                />
-              </label>
+              {/* Pas de quantité ici : elle entre par le bon de livraison (retour du 13/12/2026) */}
               <label className="flex flex-col gap-0.5 text-xs text-muted-foreground">
                 {t("fields.barcode")}
                 <Input readOnly tabIndex={-1} value={variantBarcode(i)} className="bg-muted font-mono tabular-nums" aria-label={`${t("fields.barcode")} ${i + 1}`} data-testid="variant-barcode" />

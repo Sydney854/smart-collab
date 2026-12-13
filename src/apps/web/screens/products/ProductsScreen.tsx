@@ -1,6 +1,7 @@
 "use client";
 
 import { ConfirmDialog, StorageScopeContext, useBackStep, useToast } from "@smart-collab/ui";
+import { ScannerDialog } from "@smart-collab/ui/components/products/scanner";
 import { AdvancedSearchDialog, CatalogBar, ProductMosaic, ProductPreviewDialog, ProductTable, type QuickAction, SearchChip, useSearchLabel } from "@smart-collab/ui/components/products/catalog";
 import { LabelEntryLine, LabelLayoutBar, type LabelMargins, type LabelOptions, LabelOptionsPanel, LabelPrintWindow, LabelQueue } from "@smart-collab/ui/components/products/labels";
 import { ProductsOverview, type DrillRequest } from "@smart-collab/ui/components/products/overview";
@@ -8,6 +9,9 @@ import { PeriodSiteBar, type ProductPeriod, SiteSelect, defaultPeriod } from "@s
 import { type NewProduct, ProductCreate, variantLabel } from "@smart-collab/ui/components/products/wizard";
 import { Button } from "@smart-collab/ui/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@smart-collab/ui/components/ui/tabs";
+
+/** Onglets du haut (Vue d'ensemble, Produits, Étiquettes) : présentation d'origine, trait foncé, texte normal (retour du 13/12/2026, en attente du choix parmi 4 styles) */
+const TOP_TAB = "flex-none after:bg-foreground! data-active:font-medium!";
 import { useProductCreation, useProductSheet } from "@smart-collab/ui/hooks/use-product-display";
 import {
   type CatalogFilters,
@@ -100,6 +104,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
   const [startCell, setStartCell] = useState(0);
   const [margins, setMargins] = useState<LabelMargins>({ top: 10, left: 5 });
   const [printOpen, setPrintOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
 
   const scoped = useMemo(() => scopeToSite(catalogue, site), [catalogue, site]);
   // Même ensemble que la vue d'ensemble : un site choisi s'applique au stock, à la rotation et au classement ABC
@@ -136,6 +141,15 @@ function ProductsDemo({ connected }: { connected: boolean }) {
     setUid((n) => n + add.length);
     setPreview(null);
     setView("labels");
+  }
+  // Scanner : code lu par la caméra (ou tapé) → fiche du produit ou de la déclinaison correspondante
+  function scanned(code: string) {
+    const hit = catalogue.find((p) => p.code === code || (p.barcode || demoBarcode(p.id)) === code || p.variants.some((_, i) => variantBarcode(p.id, i) === code));
+    // Code inconnu : signalé dans la fenêtre du Scanner (renvoie false)
+    if (!hit) return false;
+    setScanOpen(false);
+    open(hit);
+    return true;
   }
   function quick(p: Product, a: QuickAction) {
     // Seule « Étiquette » est active ici ; « Ajuster » est géré par la fiche, les autres sont grisés (D1)
@@ -209,11 +223,11 @@ function ProductsDemo({ connected }: { connected: boolean }) {
     <Tabs value={view === "product" ? "catalog" : view === "create" ? "catalog" : view} onValueChange={(v) => v !== "catalog" && setView(v as View)}>
       <div className="overflow-x-auto">
         <TabsList variant="line" className="w-max">
-          <TabsTrigger value="overview" className="flex-none">{t("nav.overview")}</TabsTrigger>
-          <TabsTrigger value="catalog" className="flex-none" onClick={() => setView("catalog")}>
+          <TabsTrigger value="overview" className={TOP_TAB}>{t("nav.overview")}</TabsTrigger>
+          <TabsTrigger value="catalog" className={TOP_TAB} onClick={() => setView("catalog")}>
             {t("nav.catalog")}
           </TabsTrigger>
-          <TabsTrigger value="labels" className="flex-none">{t("nav.labels")}</TabsTrigger>
+          <TabsTrigger value="labels" className={TOP_TAB}>{t("nav.labels")}</TabsTrigger>
         </TabsList>
       </div>
     </Tabs>
@@ -226,12 +240,10 @@ function ProductsDemo({ connected }: { connected: boolean }) {
         <h2 className="text-xl font-semibold">{t("catalogTitleA")}</h2>
         <p className="text-sm text-muted-foreground">{t("references", { count: list.length })}</p>
       </div>
-      <span title={t("scanSoon")}>
-        <Button variant="outline" disabled data-testid="scan-button">
-          <ScanBarcodeIcon />
-          {t("scan")}
-        </Button>
-      </span>
+      <Button variant="outline" onClick={() => setScanOpen(true)} data-testid="scan-button">
+        <ScanBarcodeIcon />
+        {t("scan")}
+      </Button>
       <Button onClick={() => setView("create")}>
         <PlusIcon />
         {t("newProduct")}
@@ -244,6 +256,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
   // puis revient à l'écran précédent ; quand il n'y a plus rien en arrière, la fenêtre se réduit
   useBackStep(() => {
     if (printOpen) setPrintOpen(false);
+    else if (scanOpen) setScanOpen(false);
     else if (searchOpen) setSearchOpen(false);
     else if (preview) setPreview(null);
     else if (removing) setRemoving(null);
@@ -334,6 +347,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
             {/* Tuiles de la Mosaïque à l'intérieur de la carte, comme le tableau (A5 du 13/12/2026) */}
             {mode === "mosaic" && <ProductMosaic products={list} site={site} sites={DEMO_SITES} onOpen={open} />}
           </div>
+          <ScannerDialog open={scanOpen} onOpenChange={setScanOpen} onCode={scanned} />
           <AdvancedSearchDialog open={searchOpen} onOpenChange={setSearchOpen} products={scoped} notes={notes} sites={DEMO_SITES} value={filters.search} onApply={(search) => setFilters({ ...filters, search })} />
         </>
       )}

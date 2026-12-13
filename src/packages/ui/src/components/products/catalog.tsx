@@ -216,9 +216,10 @@ export function AdvancedSearchDialog({
   const toggle = (v: string, on: boolean) => setDraft({ ...draft, values: on ? [...draft.values, v] : draft.values.filter((x) => x !== v) });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="flex max-h-[min(40rem,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl" data-testid="advanced-search">
-        {/* Bandeau à la couleur de sélection choisie dans Personnalisation ; un seul « Exécuter », en bas (13/12/2026) */}
-        <div className="flex items-center gap-2 bg-selection px-4 py-2.5 text-selection-foreground" data-testid="advanced-search-head">
+      <DialogContent showCloseButton={false} className="flex max-h-[min(40rem,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden bg-transparent p-0 sm:max-w-3xl" data-testid="advanced-search">
+        {/* Bandeau à la couleur de sélection choisie dans Personnalisation ; un seul « Exécuter », en bas (13/12/2026).
+            Fenêtre sans fond propre : bandeau arrondi en haut, corps et pied blancs arrondis en bas : plus de liseré blanc au-dessus du bandeau (retour du 13/12) */}
+        <div className="flex items-center gap-2 rounded-t-xl bg-selection px-4 py-2.5 text-selection-foreground" data-testid="advanced-search-head">
           <SearchIcon className="size-4" />
           <DialogTitle className="mr-auto text-base font-semibold">{t("search.title")}</DialogTitle>
           <Button size="icon-sm" variant="ghost" className="text-selection-foreground hover:bg-selection-foreground/15 hover:text-selection-foreground" aria-label={t("search.close")} onClick={() => onOpenChange(false)}>
@@ -226,7 +227,7 @@ export function AdvancedSearchDialog({
           </Button>
         </div>
         <DialogDescription className="sr-only">{t("search.hint")}</DialogDescription>
-        <div className="grid min-h-0 flex-1 overflow-y-auto sm:grid-cols-[1fr_1fr]">
+        <div className="grid min-h-0 flex-1 overflow-y-auto bg-popover sm:grid-cols-[1fr_1fr]">
           <section className="border-b p-3 sm:border-r sm:border-b-0">
             <h3 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("search.typeTitle")}</h3>
             <div role="radiogroup" aria-label={t("search.typeTitle")} className="flex flex-col gap-0.5" data-testid="search-types">
@@ -263,6 +264,21 @@ export function AdvancedSearchDialog({
             </Select>
             {scopeHasValues(draft.scope) ? (
               <ul className="flex flex-col gap-0.5" data-testid="search-values">
+                {/* « Tout cocher » avant les choix (retour du 13/12/2026) */}
+                {options.length > 1 && (
+                  <li className="flex items-center gap-2 rounded-md border-b px-2 py-1 pb-1.5 hover:bg-muted">
+                    <Checkbox
+                      id={`sv-${draft.scope}-all`}
+                      data-testid="search-values-all"
+                      checked={draft.values.length === options.length ? true : draft.values.length ? "indeterminate" : false}
+                      onCheckedChange={(c) => setDraft({ ...draft, values: c === true ? options.map((o) => o.value) : [] })}
+                    />
+                    <label htmlFor={`sv-${draft.scope}-all`} className="flex-1 cursor-pointer text-sm font-medium">
+                      {t("search.tickAll")}
+                    </label>
+                    <span className="text-xs text-muted-foreground tabular-nums">{options.length}</span>
+                  </li>
+                )}
                 {options.map((o) => {
                   const id = `sv-${draft.scope}-${o.value}`;
                   return (
@@ -281,7 +297,7 @@ export function AdvancedSearchDialog({
             )}
           </section>
         </div>
-        <div className="flex flex-wrap items-center gap-2 border-t px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-2 rounded-b-xl border-t bg-popover px-4 py-2.5">
           <span className="mr-auto text-sm text-muted-foreground" data-testid="search-count">
             {t("search.matching", { count })}
           </span>

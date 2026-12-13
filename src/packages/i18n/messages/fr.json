@@ -623,7 +623,7 @@
         "variantValue": "Valeur",
         "removeVariant": "Retirer la déclinaison {n}",
         "addVariant": "Ajouter une déclinaison",
-        "variantsHint": "Chaque déclinaison a son code-barres, sur sa ligne, attribué à l'enregistrement. Le stock de départ entre par un mouvement d'ouverture.",
+        "variantsHint": "Chaque déclinaison a son code-barres, sur sa ligne, attribué à l'enregistrement. Les quantités entrent par le bon de livraison.",
         "photoTitle": "Photographier le produit",
         "photoHint": "Ou choisissez une image ; la photo s'affichera sur la fiche et dans le catalogue.",
         "withoutPhoto": "Continuer sans photo",
@@ -865,7 +865,8 @@
             "outOfStockHint": "à commander en priorité",
             "lowHint": "commande suggérée prête",
             "dormantHint": "{value} immobilisés",
-            "countsHint": "classe A, Site B"
+            "countsHint": "classe A, Site B",
+            "soon": "Bientôt disponible"
           },
           "of100": "sur 100",
           "summary": "{good, select, yes {Bonne santé} other {À surveiller}}, {n, plural, =0 {rien à regarder} one {# point à regarder} other {# points à regarder}}",
@@ -973,7 +974,8 @@
           "deliveryNote": "Un bon de livraison",
           "outOfStock": "Produits en rupture",
           "lowStock": "Produits sous le seuil"
-        }
+        },
+        "tickAll": "Tout cocher"
       },
       "sortBy": "Trier par {column}",
       "actions": {
@@ -1058,10 +1060,25 @@
       },
       "quickSoon": "Bientôt disponible",
       "quickAdjustIdle": "Modifiez une information de la fiche pour pouvoir l'ajuster",
-      "scanSoon": "Le scanner sera disponible avec la caméra ou une douchette (bientôt)",
       "periodLimit": "Période possible : du {date} à aujourd'hui (pas de date future)",
       "quickAdjustSheet": "Ouvrez la fiche pour modifier puis ajuster",
-      "lastReceiptValue": "{date} · {ref}"
+      "lastReceiptValue": "{date} · {ref}",
+      "variantStock": "En stock ({unit})",
+      "scanner": {
+        "title": "Scanner un code-barres",
+        "state": {
+          "starting": "Ouverture de la caméra…",
+          "live": "Placez le code-barres dans le cadre : le produit s'ouvre dès qu'il est lu.",
+          "noReader": "Caméra ouverte, mais ce navigateur ne lit pas les codes-barres : tapez le code ci-dessous (Chrome ou Edge savent le lire).",
+          "denied": "La caméra a été refusée : autorisez-la dans le navigateur, ou tapez le code ci-dessous.",
+          "none": "Aucune caméra disponible : tapez le code ci-dessous."
+        },
+        "noCamera": "Caméra indisponible",
+        "typeCode": "Ou tapez le code-barres",
+        "placeholder": "13 chiffres",
+        "search": "Chercher",
+        "notFound": "Aucun produit pour le code {code}"
+      }
     }
   },
   "dashboard": {

@@ -623,7 +623,7 @@
         "variantValue": "Value",
         "removeVariant": "Remove variant {n}",
         "addVariant": "Add a variant",
-        "variantsHint": "Each variant has its own barcode, on its line, assigned when saved. Opening stock comes in through an opening movement.",
+        "variantsHint": "Each variant has its own barcode, on its line, assigned when saved. Quantities come in through the delivery note.",
         "photoTitle": "Take a photo of the product",
         "photoHint": "Or choose an image; the photo will show on the sheet and in the catalogue.",
         "withoutPhoto": "Continue without a photo",
@@ -865,7 +865,8 @@
             "outOfStockHint": "to order first",
             "lowHint": "suggested order ready",
             "dormantHint": "{value} tied up",
-            "countsHint": "class A, Site B"
+            "countsHint": "class A, Site B",
+            "soon": "Coming soon"
           },
           "of100": "out of 100",
           "summary": "{good, select, yes {Healthy} other {Needs attention}}, {n, plural, =0 {nothing to check} one {# point to check} other {# points to check}}",
@@ -973,7 +974,8 @@
           "deliveryNote": "A delivery note",
           "outOfStock": "Out-of-stock products",
           "lowStock": "Products below threshold"
-        }
+        },
+        "tickAll": "Tick all"
       },
       "sortBy": "Sort by {column}",
       "actions": {
@@ -1058,10 +1060,25 @@
       },
       "quickSoon": "Coming soon",
       "quickAdjustIdle": "Change something in the sheet to be able to adjust it",
-      "scanSoon": "The scanner will be available with a camera or a handheld reader (soon)",
       "periodLimit": "Available period: from {date} to today (no future dates)",
       "quickAdjustSheet": "Open the sheet to change and then adjust",
-      "lastReceiptValue": "{date} · {ref}"
+      "lastReceiptValue": "{date} · {ref}",
+      "variantStock": "In stock ({unit})",
+      "scanner": {
+        "title": "Scan a barcode",
+        "state": {
+          "starting": "Opening the camera…",
+          "live": "Place the barcode in the frame: the product opens as soon as it is read.",
+          "noReader": "Camera open, but this browser cannot read barcodes: type the code below (Chrome or Edge can read it).",
+          "denied": "Camera access was refused: allow it in the browser, or type the code below.",
+          "none": "No camera available: type the code below."
+        },
+        "noCamera": "Camera unavailable",
+        "typeCode": "Or type the barcode",
+        "placeholder": "13 digits",
+        "search": "Search",
+        "notFound": "No product for code {code}"
+      }
     }
   },
   "dashboard": {

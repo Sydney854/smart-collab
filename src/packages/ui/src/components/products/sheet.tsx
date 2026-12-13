@@ -127,28 +127,25 @@ const ReadOnly = ({ label, children, note }: { label: string; children: ReactNod
   </div>
 );
 
-/** Ajout d'une déclinaison dans la fiche : attribut, valeur, quantité dans l'unité du produit ; le code-barres suit sur la ligne */
+/** Ajout d'une déclinaison dans la fiche : attribut et valeur ; le code-barres suit sur la ligne. La quantité entre par le bon de livraison (13/12/2026) */
 function AddVariant({ unit, onAdd }: { unit: string; onAdd: (label: string) => void }) {
   const t = useTranslations("ui.products");
   const tc = useTranslations("ui.products.create");
-  const [row, setRow] = useState({ name: "", value: "", qty: "" });
-  const hint = (k: "name" | "value" | "qty") => tc(`variantHints.${unit}.${k}`);
-  const unitName = tc(`units.${unit}`).toLowerCase();
-  const ok = row.name.trim() && row.value.trim() && /^$|^\d+([.,]\d+)?$/.test(row.qty.trim());
+  const [row, setRow] = useState({ name: "", value: "" });
+  const hint = (k: "name" | "value") => tc(`variantHints.${unit}.${k}`);
+  const ok = row.name.trim() && row.value.trim();
   const add = () => {
     if (!ok) return;
-    const base = `${row.name.trim()} : ${row.value.trim()}`;
-    onAdd(row.qty.trim() ? `${base} · ${row.qty.trim()} ${unitName}` : base);
-    setRow({ name: "", value: "", qty: "" });
+    onAdd(`${row.name.trim()} : ${row.value.trim()}`);
+    setRow({ name: "", value: "" });
   };
-  const input = (k: "name" | "value" | "qty", label: string) => (
+  const input = (k: "name" | "value", label: string) => (
     <label className={editFrame(false)}>
       <span className="text-xs text-muted-foreground">{label}</span>
       <input
         value={row[k]}
         placeholder={hint(k)}
         maxLength={40}
-        inputMode={k === "qty" ? "decimal" : undefined}
         onChange={(e) => setRow({ ...row, [k]: e.target.value })}
         onKeyDown={(e) => e.key === "Enter" && add()}
         className="w-full min-w-0 bg-transparent text-sm font-medium outline-none placeholder:font-normal placeholder:text-muted-foreground/70"
@@ -161,7 +158,6 @@ function AddVariant({ unit, onAdd }: { unit: string; onAdd: (label: string) => v
     <div className="flex flex-wrap items-end gap-2 [&>label]:min-w-36 [&>label]:flex-1" data-testid="variant-add">
       {input("name", tc("variantName"))}
       {input("value", tc("variantValue"))}
-      {input("qty", tc("variantQty", { unit: unitName }))}
       <Button type="button" variant="outline" onClick={add} disabled={!ok} data-testid="variant-add-button">
         <PlusIcon />
         {t("variantAdd")}
@@ -417,7 +413,7 @@ export function SheetSection({ tab, product: p, sites, movements, today, edit }:
                   <TableRow>
                     <TableHead>{t("variant")}</TableHead>
                     <TableHead>{t("fields.barcode")}</TableHead>
-                    <TableHead className="text-right">{tc("variantQty", { unit: unitName })}</TableHead>
+                    <TableHead className="text-right">{t("variantStock", { unit: unitName })}</TableHead>
                     {d && <TableHead className="w-10" />}
                   </TableRow>
                 </TableHeader>
