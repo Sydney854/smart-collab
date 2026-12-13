@@ -1060,7 +1060,8 @@
       "quickAdjustIdle": "Modifiez une information de la fiche pour pouvoir l'ajuster",
       "scanSoon": "Le scanner sera disponible avec la caméra ou une douchette (bientôt)",
       "periodLimit": "Période possible : du {date} à aujourd'hui (pas de date future)",
-      "quickAdjustSheet": "Ouvrez la fiche pour modifier puis ajuster"
+      "quickAdjustSheet": "Ouvrez la fiche pour modifier puis ajuster",
+      "lastReceiptValue": "{date} · {ref}"
     }
   },
   "dashboard": {

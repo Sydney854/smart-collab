@@ -1060,7 +1060,8 @@
       "quickAdjustIdle": "Change something in the sheet to be able to adjust it",
       "scanSoon": "The scanner will be available with a camera or a handheld reader (soon)",
       "periodLimit": "Available period: from {date} to today (no future dates)",
-      "quickAdjustSheet": "Open the sheet to change and then adjust"
+      "quickAdjustSheet": "Open the sheet to change and then adjust",
+      "lastReceiptValue": "{date} · {ref}"
     }
   },
   "dashboard": {

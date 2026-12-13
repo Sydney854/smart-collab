@@ -488,12 +488,12 @@ export function SheetSection({ tab, product: p, sites, movements, today, edit }:
           {d ? (
             <>
               <ReadOnly label={t("fields.minQty")} note={roNote}>12</ReadOnly>
-              <ReadOnly label={t("fields.lastReceipt")} note={roNote}>28/11/2026 · BL-1144</ReadOnly>
+              <ReadOnly label={t("fields.lastReceipt")} note={roNote}>{t("lastReceiptValue", { date: dmy("2026-11-28"), ref: "BL-1144" })}</ReadOnly>
             </>
           ) : (
             <>
               <Field label={t("fields.minQty")}>12</Field>
-              <Field label={t("fields.lastReceipt")}>28/11/2026 · BL-1144</Field>
+              <Field label={t("fields.lastReceipt")}>{t("lastReceiptValue", { date: dmy("2026-11-28"), ref: "BL-1144" })}</Field>
             </>
           )}
         </Fields>

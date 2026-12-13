@@ -88,6 +88,8 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   // On modifie la désignation dans l'onglet Identité, puis « Ajuster » valide la modification
   const adjust = sheet.locator("[data-quick=adjust]");
   await expect(adjust).not.toHaveAttribute("data-pending");
+  // « Ajuster » grisé tant que rien n'est modifié (D1)
+  await expect(adjust).toBeDisabled();
   await panel.getByLabel("Désignation").fill("Robe en lin bleue");
   await expect(adjust).toHaveAttribute("data-pending", "true");
   await expect(sheet.getByRole("heading", { name: "Robe en lin bleue" })).toHaveCount(0);
@@ -488,6 +490,10 @@ test("flèche de retour de la fenêtre : onglet précédent, écran précédent,
   // Puis l'écran précédent : le catalogue, puis la vue d'ensemble
   await back.click();
   await expect(screen(page).getByTestId("catalog-card")).toBeVisible();
+  // Mosaïque : les tuiles sont dans la carte du catalogue (A5)
+  await screen(page).getByRole("radio", { name: "Mosaïque" }).click();
+  await expect(screen(page).getByTestId("catalog-card").locator("button[data-product]").first()).toBeVisible();
+  await screen(page).getByRole("radio", { name: "Tableau" }).click();
   await back.click();
   await expect(page.getByTestId("best-sellers")).toBeVisible();
   // Plus rien en arrière : la fenêtre se réduit
