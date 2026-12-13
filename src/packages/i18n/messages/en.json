@@ -520,7 +520,8 @@
         "supplier": "Supplier",
         "leadTime": "Delivery time",
         "minQty": "Minimum quantity",
-        "lastReceipt": "Last receipt"
+        "lastReceipt": "Last receipt",
+        "leadTimeDays": "Lead time (days)"
       },
       "supply": {
         "firm": "Firm purchase",
@@ -1033,12 +1034,26 @@
       },
       "display": "Display",
       "newShort": "New",
-      "adjustInvalid": "Name, purchase price and selling price are required; the promotional price must stay below the selling price.",
+      "adjustInvalid": "Name, reference, category, purchase price and sale price are required; the promotional price must stay below the sale price.",
       "productBarcode": "Product barcode:",
       "leave": {
         "title": "Leave without applying?",
         "description": "Some changed details have not been applied with “Adjust”. They will be lost.",
         "confirm": "Leave without applying"
+      },
+      "readOnly": "read-only",
+      "derivedHint": "Changing the coefficient, margin or rate recalculates the sale price; the purchase price never changes on its own.",
+      "variantAdd": "Add a variant",
+      "variantRemove": "Remove this variant",
+      "documents": {
+        "drop": "Drop a document",
+        "orPick": "or click to choose",
+        "hint": "PDF, JPG or PNG · 10 MB max",
+        "type": "“{name}” refused: PDF, JPG or PNG only.",
+        "size": "“{name}” is too large: 10 MB max.",
+        "added": "Added on {date}",
+        "remove": "Remove {name}",
+        "note": "The document is kept after “Adjust”. In the demo it disappears when the page reloads. The purchase invoice saved with a delivery note will appear here with the Purchasing module."
       }
     }
   },

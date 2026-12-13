@@ -34,7 +34,7 @@ import {
   scopeToSite,
   sortProducts,
 } from "@smart-collab/ui/lib/products";
-import { InfoIcon, PlusIcon, PrinterIcon, RotateCcwIcon, ScanBarcodeIcon } from "lucide-react";
+import { ChevronLeftIcon, InfoIcon, PlusIcon, PrinterIcon, RotateCcwIcon, ScanBarcodeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useContext, useMemo, useState } from "react";
 import { type ProductPatch, ProductSheetPage, ProductSheetVisual } from "./ProductSheets";
@@ -65,7 +65,24 @@ function ProductsDemo({ connected }: { connected: boolean }) {
   const searchLabel = useSearchLabel();
   const [catalogue, setCatalogue] = useState<Product[]>(() => demoProducts());
   const notes = useMemo(() => demoDeliveryNotes(catalogue), [catalogue]);
-  const [view, setView] = useState<View>("overview");
+  const [view, setViewRaw] = useState<View>("overview");
+  const [current, setCurrent] = useState<number | null>(null);
+  /**
+   * Chemin parcouru (décision du 13/12/2026) : chaque passage d'un écran à un autre est mémorisé,
+   * et « Retour » ramène à l'écran précédent, même à travers plusieurs écrans (vue d'ensemble → fiche → étiquettes…).
+   */
+  const [trail, setTrail] = useState<{ view: View; current: number | null }[]>([]);
+  const setView = (next: View) => {
+    if (view !== next) setTrail((xs) => [...xs, { view, current }].slice(-30));
+    setViewRaw(next);
+  };
+  const back = () => {
+    const prev = trail.at(-1);
+    setTrail((xs) => xs.slice(0, -1));
+    setViewRaw(prev?.view ?? "catalog");
+    if (prev?.current != null) setCurrent(prev.current);
+  };
+  const prevPlace = trail.at(-1);
   const [site, setSite] = useState(-1);
   const [period, setPeriod] = useState<ProductPeriod>(defaultPeriod);
   const [filters, setFilters] = useState<CatalogFilters>(EMPTY_FILTERS);
@@ -73,7 +90,6 @@ function ProductsDemo({ connected }: { connected: boolean }) {
   const [sort, setSort] = useState<ProductSort>("newest");
   const [columnSort, setColumnSort] = useState<ColumnSort>(null);
   const [mode, setMode] = useState<"table" | "mosaic">("table");
-  const [current, setCurrent] = useState<number | null>(null);
   const [editing, setEditing] = useState(false);
   const [preview, setPreview] = useState<Product | null>(null);
   const [removing, setRemoving] = useState<Product | null>(null);
@@ -90,22 +106,22 @@ function ProductsDemo({ connected }: { connected: boolean }) {
   const list = useMemo(() => sortProducts(filterProducts(scoped, filters, notes), sort, site, columnSort), [scoped, filters, notes, sort, site, columnSort]);
   const product = catalogue.find((p) => p.id === current) ?? null;
 
-  const open = useCallback((p: Product) => {
+  const open = (p: Product) => {
     setCurrent(p.id);
     setEditing(false);
     setPreview(null);
     setView("product");
-  }, []);
-  const edit = useCallback((p: Product) => {
+  };
+  const edit = (p: Product) => {
     setCurrent(p.id);
     setEditing(true);
     setPreview(null);
     setView("product");
-  }, []);
-  const drill = useCallback((d: DrillRequest) => {
+  };
+  const drill = (d: DrillRequest) => {
     setFilters({ ...EMPTY_FILTERS, search: drillToSearch(d.filter) });
     setView("catalog");
-  }, []);
+  };
   const sortColumn = useCallback((c: SortColumn) => setColumnSort((cur) => nextColumnSort(cur, c)), []);
   const addLine = (l: Omit<LabelLine, "uid">) => {
     setLines((xs) => [...xs, { ...l, uid }]);
@@ -130,7 +146,9 @@ function ProductsDemo({ connected }: { connected: boolean }) {
   const hasMovements = (p: Product) => p.received.some((n) => n > 0) || p.sold.some((n) => n > 0);
   function remove(p: Product, reason?: string) {
     setCatalogue((xs) => xs.filter((x) => x.id !== p.id));
-    if (current === p.id) setView("catalog");
+    // Le produit retiré disparaît aussi du chemin de « Retour »
+    setTrail((xs) => xs.filter((x) => !(x.view === "product" && x.current === p.id)));
+    if (current === p.id) setViewRaw("catalog");
     toast.success(hasMovements(p) ? t("archived", { name: p.name, reason: reason ?? "" }) : t("deleted", { name: p.name }));
   }
   function create(values: NewProduct, print: boolean) {
@@ -175,8 +193,9 @@ function ProductsDemo({ connected }: { connected: boolean }) {
     if (print) {
       setLines((xs) => [...xs, { uid, productId: id, code: p.code, name: p.name, price: p.sale, qty: Math.max(1, values.received), lot: "", expiry: "" }]);
       setUid((n) => n + 1);
-      setView("labels");
-    } else setView("product");
+      setViewRaw("labels");
+    } else setViewRaw("product");
+    // Après la création, « Retour » ramène à l'écran d'avant le formulaire, pas au formulaire
   }
 
   const nav = (
@@ -212,11 +231,28 @@ function ProductsDemo({ connected }: { connected: boolean }) {
     </div>
   );
 
+  /** Nom de l'écran précédent, pour le fil d'Ariane et le bouton Retour */
+  const backLabel = !prevPlace
+    ? t("nav.catalog")
+    : prevPlace.view === "product"
+      ? (catalogue.find((p) => p.id === prevPlace.current)?.name ?? t("nav.catalog"))
+      : prevPlace.view === "create"
+        ? t("newProduct")
+        : t(`nav.${prevPlace.view}`);
+  const backButton = trail.length > 0 && (
+    <Button variant="outline" onClick={back} data-testid="screen-back">
+      <ChevronLeftIcon />
+      {t("back")}
+    </Button>
+  );
+
   const sheetProps = product && {
     product,
     sites: DEMO_SITES,
     today: DEMO_TODAY,
-    onBack: () => setView("catalog"),
+    onBack: back,
+    backLabel,
+    suppliers: [...new Set(catalogue.map((p) => p.supplier))].sort(),
     editing,
     onNew: () => setView("create"),
     onSave: save,
@@ -290,7 +326,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
           nextReference={`PRD-0${Math.max(...catalogue.map((p) => p.id)) + 1}`}
           variantBarcode={(i) => variantBarcode(Math.max(...catalogue.map((p) => p.id)) + 1, i)}
           onCreate={create}
-          onCancel={() => setView("catalog")}
+          onCancel={back}
         />
       )}
 
@@ -312,6 +348,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
       {view === "labels" && (
         <>
           <div className="flex flex-wrap items-center gap-2">
+            {backButton}
             <h2 className="mr-auto text-xl font-semibold">{t("labels.title")}</h2>
             <Button variant="outline" onClick={() => setLines([])} disabled={!lines.length}>
               <RotateCcwIcon />

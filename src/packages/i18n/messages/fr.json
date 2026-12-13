@@ -520,7 +520,8 @@
         "supplier": "Fournisseur",
         "leadTime": "Délai de livraison",
         "minQty": "Quantité minimale",
-        "lastReceipt": "Dernière réception"
+        "lastReceipt": "Dernière réception",
+        "leadTimeDays": "Délai de livraison (jours)"
       },
       "supply": {
         "firm": "Achat ferme",
@@ -1033,12 +1034,26 @@
       },
       "display": "Affichage",
       "newShort": "Nouveau",
-      "adjustInvalid": "La désignation, le prix d'achat et le prix de vente sont obligatoires ; le prix promotionnel doit rester sous le prix de vente.",
+      "adjustInvalid": "La désignation, la référence, la catégorie, le prix d'achat et le prix de vente sont obligatoires ; le prix promotionnel doit rester sous le prix de vente.",
       "productBarcode": "Code-barres du produit :",
       "leave": {
         "title": "Quitter sans valider ?",
         "description": "Des informations modifiées n'ont pas été validées par « Ajuster ». Elles seront perdues.",
         "confirm": "Quitter sans valider"
+      },
+      "readOnly": "non modifiable",
+      "derivedHint": "Changer le coefficient, la marge ou le taux recalcule le prix de vente ; le prix d'achat ne change jamais tout seul.",
+      "variantAdd": "Ajouter une déclinaison",
+      "variantRemove": "Retirer cette déclinaison",
+      "documents": {
+        "drop": "Déposer un document",
+        "orPick": "ou cliquer pour choisir",
+        "hint": "PDF, JPG ou PNG · 10 Mo au plus",
+        "type": "« {name} » refusé : PDF, JPG ou PNG seulement.",
+        "size": "« {name} » est trop lourd : 10 Mo au plus.",
+        "added": "Ajouté le {date}",
+        "remove": "Retirer {name}",
+        "note": "Le document est gardé après « Ajuster ». En démonstration, il disparaît en rechargeant la page. La facture d'achat enregistrée avec un bon de livraison arrivera ici avec le module Achats."
       }
     }
   },

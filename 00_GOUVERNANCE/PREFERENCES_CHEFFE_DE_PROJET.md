@@ -114,3 +114,5 @@ Dernière mise à jour : 26/11/2026.
 - Un style validé sur un écran (onglet actif, bandeau, couleur de sélection) s'applique à tous les écrans ; aucune couleur d'accent figée en dur quand la couleur de sélection est réglable (13/12/2026).
 - Un seul bouton pour une même action dans une fenêtre (ex. « Exécuter » seulement en bas) (13/12/2026).
 - Modifier une fiche : saisir directement dans les cases, puis valider par un bouton d'action existant, plutôt qu'un mode ou un bandeau de modification à part (13/12/2026).
+- Pas d'icône indicatrice superflue (crayon devant les cases) : la sélection de la case suffit à montrer qu'on la modifie (13/12/2026).
+- « Retour » ramène toujours à l'écran d'où l'on vient, pas à un écran fixe (13/12/2026).

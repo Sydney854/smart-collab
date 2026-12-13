@@ -61,6 +61,14 @@ export type Product = {
   threshold: number;
   consignment: boolean;
   variants: string[];
+  /** Unité de vente choisie à la création (pièce par défaut) */
+  unit?: string;
+  /** Taux de TVA du produit (DEFAULT_VAT si absent) */
+  vat?: number;
+  /** Délai de livraison du fournisseur, en jours */
+  leadTime?: number;
+  /** Documents rattachés (factures, photos, fiches techniques) */
+  documents?: ProductDocument[];
   /** Ventes des 7 derniers jours (tous sites) */
   week: number[];
   /** Teinte de la vignette (0 à 6, jetons de couleur) */
@@ -72,6 +80,19 @@ export type Product = {
   rotation: Rotation;
   abc: AbcClass;
 };
+
+export type ProductDocument = { id: string; name: string; kind: "pdf" | "image"; size: number; date: string; url?: string };
+
+/** Documents acceptés dans la fiche : PDF, JPG, PNG ; 10 Mo au plus par fichier */
+export const DOCUMENT_TYPES = ["application/pdf", "image/jpeg", "image/png"] as const;
+export const DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
+export const DEFAULT_LEAD_TIME = 10;
+export function checkDocument(f: { name: string; type: string; size: number }): "type" | "size" | null {
+  const ext = /\.(pdf|jpe?g|png)$/i.test(f.name);
+  if (!(DOCUMENT_TYPES as readonly string[]).includes(f.type) && !ext) return "type";
+  if (f.size > DOCUMENT_MAX_BYTES) return "size";
+  return null;
+}
 
 export type Movement = { date: string; nature: MovementNature; ref: string; qty: number; site: number };
 export const MOVEMENT_NATURES = ["purchase", "sale", "correction", "transfer"] as const;
@@ -107,6 +128,17 @@ export function marginOf(purchase: number, saleTtc: number, vat: number = DEFAUL
     rate: purchase > 0 ? Math.round(((ht - purchase) / purchase) * 100) : 0,
     coefficient: purchase > 0 ? Math.round((saleTtc / purchase) * 100) / 100 : 0,
   };
+}
+
+/** Prix de vente TTC recalculé quand on change le coefficient, la marge unitaire HT ou le taux de marge */
+export function saleFromCoefficient(purchase: number, coefficient: number): number {
+  return Math.round(purchase * coefficient);
+}
+export function saleFromMargin(purchase: number, unitMargin: number, vat: number = DEFAULT_VAT): number {
+  return Math.round((purchase + unitMargin) * (1 + vat / 100));
+}
+export function saleFromRate(purchase: number, rate: number, vat: number = DEFAULT_VAT): number {
+  return Math.round(purchase * (1 + rate / 100) * (1 + vat / 100));
 }
 
 const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);

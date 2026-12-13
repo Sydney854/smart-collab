@@ -38,3 +38,12 @@ Données de la maquette et de la démonstration : fictives (boutique de démonst
 ## Mise à jour du 8ᵉ tour (validée le 13/12/2026)
 
 Devient l'**option 2 de la fiche produit, par défaut** (fiche visuelle), dans la présentation DreamsERP. « Toutes les informations (7 rubriques) » dans la colonne de droite. Sert aussi de modèle à l'Aperçu du catalogue.
+
+## Mise à jour du 13/12/2026 (fiche entièrement modifiable)
+
+- Plus de crayon devant les cases : cliquer la case suffit ; case changée en ambre jusqu'à « Ajuster ».
+- Identité et Prix et marges : tout se modifie (coefficient, marge et taux recalculent le prix de vente).
+- Déclinaisons : ligne « Attribut · Valeur · Quantité (unité) · Ajouter une déclinaison », code-barres créé sur la ligne.
+- Fournisseur : fournisseur et délai modifiables ; quantité minimale et dernière livraison en lecture.
+- Documents : zone de dépôt (PDF, JPG, PNG, 10 Mo au plus).
+- « ‹ Retour » et le fil d'Ariane ramènent à l'écran précédent réellement parcouru.

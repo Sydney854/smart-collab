@@ -10,12 +10,12 @@ import { ArchiveIcon, ChevronLeftIcon, ChevronRightIcon, DiffIcon, PlusIcon } fr
 import { useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState } from "react";
 
-function Crumb({ name, onBack }: { name: string; onBack: () => void }) {
+function Crumb({ name, onBack, from }: { name: string; onBack: () => void; from: string }) {
   const t = useTranslations("ui.products");
   return (
     <nav aria-label={t("breadcrumb")} className="flex items-center gap-1 text-sm text-muted-foreground">
-      <button type="button" onClick={onBack} className="hover:text-foreground hover:underline">
-        {t("nav.catalog")}
+      <button type="button" onClick={onBack} className="hover:text-foreground hover:underline" data-testid="sheet-crumb-back">
+        {from}
       </button>
       <ChevronRightIcon className="size-3.5" />
       <span className="truncate text-foreground">{name}</span>
@@ -30,6 +30,10 @@ type SheetProps = {
   sites: string[];
   today: string;
   onBack: () => void;
+  /** Nom de l'écran précédent (fil d'Ariane) : « Retour » y ramène */
+  backLabel: string;
+  /** Fournisseurs connus, proposés dans l'onglet Fournisseur */
+  suppliers: string[];
   /** Ouverte par « Modifier » (menu Action) : « Toutes les informations » déjà dépliée */
   editing: boolean;
   onNew: () => void;
@@ -41,7 +45,7 @@ type SheetProps = {
  * Brouillon des informations modifiées dans la fiche (décision du 13/12/2026) : on change une case,
  * puis « Ajuster » valide. Un autre produit repart des valeurs enregistrées.
  */
-function useSheetDraft(p: Product, onSave: (patch: ProductPatch) => void) {
+function useSheetDraft(p: Product, onSave: (patch: ProductPatch) => void, suppliers: string[]) {
   const t = useTranslations("ui.products");
   const toast = useToast();
   const [draft, setDraft] = useState<ProductPatch>(() => patchOf(p));
@@ -55,11 +59,12 @@ function useSheetDraft(p: Product, onSave: (patch: ProductPatch) => void) {
   const adjust = () => {
     if (!pending) return false;
     const name = draft.name.trim();
-    if (!name || name.length > 120 || draft.purchase <= 0 || draft.sale <= 0 || draft.promo >= draft.sale) {
+    const code = draft.code.trim();
+    if (!name || name.length > 120 || !code || code.length > 40 || !draft.family.trim() || draft.purchase <= 0 || draft.sale <= 0 || draft.promo >= draft.sale) {
       toast.error(t("adjustInvalid"));
       return true;
     }
-    onSave({ ...draft, name, family: draft.family.trim() || p.family, subFamily: draft.subFamily.trim() });
+    onSave({ ...draft, name, code, family: draft.family.trim(), subFamily: draft.subFamily.trim(), supplier: draft.supplier.trim() || p.supplier });
     return true;
   };
   // Quitter la fiche (Retour, Nouveau) avec un changement non validé : confirmation d'abord
@@ -81,7 +86,7 @@ function useSheetDraft(p: Product, onSave: (patch: ProductPatch) => void) {
       }}
     />
   );
-  return { edit: { draft, onDraft: setDraft }, pending, adjust, guard, leaveDialog };
+  return { edit: { draft, onDraft: setDraft, suppliers }, pending, adjust, guard, leaveDialog };
 }
 
 function SheetHead({ onBack, onNew, onArchive, children, extra }: { onBack: () => void; onNew: () => void; onArchive: () => void; children?: ReactNode; extra?: ReactNode }) {
@@ -107,11 +112,11 @@ function SheetHead({ onBack, onNew, onArchive, children, extra }: { onBack: () =
 }
 
 /** Fiche produit option 1 · page DreamsERP : photos à gauche, 7 onglets à droite */
-export function ProductSheetPage({ product: p, sites, today, onBack, onNew, onSave, onArchive }: SheetProps) {
+export function ProductSheetPage({ product: p, sites, today, onBack, backLabel, suppliers, onNew, onSave, onArchive }: SheetProps) {
   const t = useTranslations("ui.products");
   const [tab, setTab] = useState<SheetTab>("identity");
   const movements = useMemo(() => demoMovements(p), [p]);
-  const { edit, pending, adjust, guard, leaveDialog } = useSheetDraft(p, onSave);
+  const { edit, pending, adjust, guard, leaveDialog } = useSheetDraft(p, onSave, suppliers);
   // Option 1 sans boutons rapides : « Ajuster » dans l'en-tête, actif dès qu'une information a changé
   const adjustButton = (
     <Button variant="outline" disabled={!pending} onClick={adjust} data-testid="sheet-adjust" className={pending ? "border-selection text-selection" : ""}>
@@ -121,7 +126,7 @@ export function ProductSheetPage({ product: p, sites, today, onBack, onNew, onSa
   );
   return (
     <div className="flex flex-col gap-3" data-testid="product-sheet-page">
-      <Crumb name={p.name} onBack={guard(onBack)} />
+      <Crumb name={p.name} onBack={guard(onBack)} from={backLabel} />
       {leaveDialog}
       <SheetHead onBack={guard(onBack)} onNew={guard(onNew)} onArchive={onArchive} extra={adjustButton}>
         <h2 className="truncate text-xl font-semibold">{p.name}</h2>
@@ -166,16 +171,16 @@ export function ProductSheetPage({ product: p, sites, today, onBack, onNew, onSa
 }
 
 /** Fiche produit option 2 · fiche visuelle (par défaut) : grande photo, boutons rapides, stock par site, 7 rubriques */
-export function ProductSheetVisual({ product: p, sites, today, onBack, onQuick, editing, onNew, onSave, onArchive }: SheetProps & { onQuick: (a: QuickAction) => void }) {
+export function ProductSheetVisual({ product: p, sites, today, onBack, backLabel, suppliers, onQuick, editing, onNew, onSave, onArchive }: SheetProps & { onQuick: (a: QuickAction) => void }) {
   const tabs = useTranslations("ui.products.tabs");
   const t = useTranslations("ui.products");
   const movements = useMemo(() => demoMovements(p), [p]);
   const [tab, setTab] = useState<SheetTab>("identity");
   const [infoOpen, setInfoOpen] = useState(editing);
-  const { edit, pending, adjust, guard, leaveDialog } = useSheetDraft(p, onSave);
+  const { edit, pending, adjust, guard, leaveDialog } = useSheetDraft(p, onSave, suppliers);
   return (
     <div className="flex flex-col gap-3" data-testid="product-sheet-visual">
-      <Crumb name={p.name} onBack={guard(onBack)} />
+      <Crumb name={p.name} onBack={guard(onBack)} from={backLabel} />
       {leaveDialog}
       <SheetHead onBack={guard(onBack)} onNew={guard(onNew)} onArchive={onArchive} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_1fr]">

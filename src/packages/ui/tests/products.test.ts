@@ -7,6 +7,10 @@ import {
   classifyAbc,
   demoBarcode,
   variantBarcode,
+  checkDocument,
+  saleFromCoefficient,
+  saleFromMargin,
+  saleFromRate,
   demoDeliveryNotes,
   demoProducts,
   expandLabels,
@@ -206,5 +210,22 @@ describe("variantBarcode (un code-barres par déclinaison)", () => {
       const sum = c.slice(0, 12).split("").reduce((a, d, k) => a + Number(d) * (k % 2 ? 3 : 1), 0);
       expect(Number(c[12])).toBe((10 - (sum % 10)) % 10);
     }
+  });
+});
+
+describe("fiche modifiable : prix recalculé et documents", () => {
+  it("le coefficient, la marge et le taux recalculent le prix de vente, cohérent avec marginOf", () => {
+    expect(saleFromCoefficient(9500, 3)).toBe(28500);
+    const sale = saleFromMargin(10000, 5000, 18);
+    expect(sale).toBe(17700);
+    expect(marginOf(10000, sale, 18).unit).toBe(5000);
+    expect(saleFromRate(10000, 50, 18)).toBe(17700);
+    expect(marginOf(10000, saleFromRate(10000, 50, 18), 18).rate).toBe(50);
+  });
+  it("documents : PDF, JPG, PNG de 10 Mo au plus", () => {
+    expect(checkDocument({ name: "facture.pdf", type: "application/pdf", size: 1000 })).toBeNull();
+    expect(checkDocument({ name: "photo.JPG", type: "", size: 1000 })).toBeNull();
+    expect(checkDocument({ name: "virus.exe", type: "application/octet-stream", size: 10 })).toBe("type");
+    expect(checkDocument({ name: "gros.png", type: "image/png", size: 10 * 1024 * 1024 + 1 })).toBe("size");
   });
 });

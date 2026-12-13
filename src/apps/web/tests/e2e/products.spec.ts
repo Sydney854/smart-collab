@@ -95,9 +95,9 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   await sheet.getByTestId("all-sections").locator("[role=tab][data-section=prices]").click();
   await panel.getByLabel("Prix d'achat HT").fill("");
   await adjust.click();
-  await expect(page.getByText("La désignation, le prix d'achat et le prix de vente sont obligatoires", { exact: false })).toBeVisible();
-  // Cases modifiables repérées par un crayon
-  await expect(panel.locator("[data-editable]")).toHaveCount(3);
+  await expect(page.getByText("La désignation, la référence, la catégorie, le prix d'achat et le prix de vente sont obligatoires", { exact: false })).toBeVisible();
+  // Plus de crayon : il suffit de cliquer une case pour la modifier
+  await expect(panel.locator("[data-editable]")).toHaveCount(0);
   await sheet.getByTestId("all-sections").locator("[role=tab][data-section=identity]").click();
   // Quitter avec un changement non validé : confirmation demandée
   await sheet.getByRole("button", { name: "Étiquette" }).click();
@@ -371,6 +371,68 @@ test("fiche visuelle : un site en rupture s'affiche en rouge", async ({ page }) 
   await all.locator("summary").click();
   await all.locator("[role=tab][data-section=variants]").click();
   await expect(all.getByTestId("product-barcode")).toHaveText(/^\d{11,13}$/);
+});
+
+test("fiche : « Retour » revient à l'écran précédent, toutes les rubriques se modifient, déclinaison et document ajoutés", async ({ page }) => {
+  await openStock(page);
+  // Vue d'ensemble → fiche (tuile « Les plus vendus ») → Étiquette, puis Retour deux fois
+  const best = page.getByTestId("best-sellers").locator("[data-best]").first();
+  const code = await best.getAttribute("data-best");
+  await best.click();
+  const sheet = page.getByTestId("product-sheet-visual");
+  await expect(sheet.getByTestId("sheet-crumb-back")).toHaveText("Vue d'ensemble");
+  const name = (await sheet.getByRole("heading").first().textContent()) ?? "";
+  await sheet.getByRole("button", { name: "Étiquette" }).click();
+  await expect(page.getByTestId("label-queue").locator("[data-label-line]")).toHaveCount(1);
+  await page.getByTestId("screen-back").click();
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole("heading", { name })).toBeVisible();
+  await sheet.getByRole("button", { name: "Retour" }).click();
+  await expect(page.getByTestId("best-sellers")).toBeVisible();
+
+  // Rubriques modifiables, sans crayon
+  await page.getByTestId("best-sellers").locator(`[data-best="${code}"]`).click();
+  const all = sheet.getByTestId("all-sections");
+  await all.locator("summary").click();
+  const panel = all.getByRole("tabpanel");
+  const adjust = sheet.locator("[data-quick=adjust]");
+  await expect(panel.locator("[data-editable]")).toHaveCount(0);
+  await panel.getByLabel("Référence").fill("SC-TEST-1");
+  await panel.getByLabel("Genre").selectOption({ label: "Mixte" });
+  await expect(panel.locator("[data-field=genre]")).toHaveAttribute("data-changed", "true");
+  // Prix et marges : le coefficient recalcule le prix de vente
+  await all.locator("[role=tab][data-section=prices]").click();
+  await panel.getByLabel("Prix d'achat HT").fill("10000");
+  await panel.getByLabel("Coefficient").fill("3");
+  await panel.getByLabel("Coefficient").press("Enter");
+  await expect(panel.getByLabel(/Prix de vente/)).toHaveValue("30000");
+  await expect(panel.getByLabel("TVA")).toBeVisible();
+  // Fournisseur : fournisseur et délai modifiables, quantité minimale et dernière livraison en lecture
+  await all.locator("[role=tab][data-section=supplier]").click();
+  await expect(panel.getByLabel("Fournisseur")).toBeEditable();
+  await panel.getByLabel("Délai de livraison (jours)").fill("7");
+  await expect(panel.locator("[data-readonly]")).toHaveCount(2);
+  // Déclinaisons : ajout d'une ligne avec son code-barres
+  await all.locator("[role=tab][data-section=variants]").click();
+  const before = await panel.getByTestId("variant-barcode").count();
+  await panel.locator("[data-variant-input=name]").fill("Couleur");
+  await panel.locator("[data-variant-input=value]").fill("Vert");
+  await panel.getByTestId("variant-add-button").click();
+  await expect(panel.getByTestId("variant-barcode")).toHaveCount(before + 1);
+  await expect(panel.locator("tr[data-new]")).toContainText("Couleur : Vert");
+  // Documents : dépôt d'une facture (PDF) ; un format refusé est signalé
+  await all.locator("[role=tab][data-section=documents]").click();
+  await panel.getByTestId("document-input").setInputFiles({ name: "facture-achat.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 demo") });
+  await expect(panel.locator("[data-document='facture-achat.pdf']")).toBeVisible();
+  await panel.getByTestId("document-input").setInputFiles({ name: "notes.exe", mimeType: "application/octet-stream", buffer: Buffer.from("x") });
+  await expect(page.getByText("« notes.exe » refusé", { exact: false })).toBeVisible();
+  // Ajuster enregistre tout
+  await adjust.click();
+  await expect(adjust).not.toHaveAttribute("data-pending");
+  await expect(panel.locator("[data-document='facture-achat.pdf']")).toBeVisible();
+  await all.locator("[role=tab][data-section=identity]").click();
+  await expect(panel.getByLabel("Référence")).toHaveValue("SC-TEST-1");
+  await expect(panel.locator("[data-changed]")).toHaveCount(0);
 });
 
 test("Personnalisation (administrateur) : fiche produit et création, puis retour aux réglages par défaut", async ({ page }) => {
