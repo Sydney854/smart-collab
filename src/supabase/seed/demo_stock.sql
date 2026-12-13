@@ -46,7 +46,7 @@ begin
   if not app.setting_true('allow_demo_data') then
     raise exception 'Données de démonstration refusées : réglage allow_demo_data absent (base de production ?)';
   end if;
-  if exists (select 1 from public.users where email !~* '\.test$') then
+  if exists (select 1 from public.users where email !~* '\.test$') or exists (select 1 from auth.users where email !~* '\.test$') then
     raise exception 'Base non vide de comptes réels : données de démonstration refusées';
   end if;
   perform setseed(0.2026);
