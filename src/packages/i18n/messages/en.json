@@ -1034,7 +1034,7 @@
       },
       "display": "Display",
       "newShort": "New",
-      "adjustInvalid": "Name, purchase price and selling price are required."
+      "adjustInvalid": "Name, purchase price and selling price are required; the promotional price must stay below the selling price."
     }
   },
   "dashboard": {

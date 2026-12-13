@@ -48,7 +48,7 @@ export const PRODUCT_UNITS = ["piece", "pair", "lot", "meter", "kg", "liter"] as
  * Déclinaison saisie librement : attribut (Taille, Couleur…), valeur et quantité exprimée dans l'unité du produit
  * (ex. 1,5 pour un litre). Ce n'est pas du stock : le stock de départ entre par un mouvement d'ouverture.
  */
-const variantSchema = z.object({ name: z.string(), value: z.string(), qty: z.string() });
+const variantSchema = z.object({ name: z.string().max(40), value: z.string().max(40), qty: z.string().trim().regex(/^$|^\d+([.,]\d+)?$/) });
 export type VariantRow = z.output<typeof variantSchema>;
 
 const schema = z.object({
@@ -356,6 +356,7 @@ function UnitVariants({ form, unitName, select, variantBarcode }: { form: Form; 
                   placeholder={hint("qty")}
                   onChange={(e) => patch(i, { qty: e.target.value.replace(/[^0-9.,]/g, "") })}
                   aria-label={`${t("variantQtyShort")} ${i + 1}`}
+                  aria-invalid={!/^$|^\d+([.,]\d+)?$/.test(r.qty.trim())}
                 />
               </label>
               <label className="flex flex-col gap-0.5 text-xs text-muted-foreground">

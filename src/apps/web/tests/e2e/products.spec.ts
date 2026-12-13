@@ -93,7 +93,7 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   await sheet.getByTestId("all-sections").locator("[role=tab][data-section=prices]").click();
   await panel.getByLabel("Prix d'achat HT").fill("");
   await adjust.click();
-  await expect(page.getByText("La désignation, le prix d'achat et le prix de vente sont obligatoires.")).toBeVisible();
+  await expect(page.getByText("La désignation, le prix d'achat et le prix de vente sont obligatoires", { exact: false })).toBeVisible();
   await sheet.getByTestId("all-sections").locator("[role=tab][data-section=identity]").click();
   // Étiquette : ouvre les étiquettes avec le produit dans la file
   await sheet.getByRole("button", { name: "Étiquette" }).click();

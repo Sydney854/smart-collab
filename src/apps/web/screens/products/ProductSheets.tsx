@@ -55,7 +55,7 @@ function useSheetDraft(p: Product, onSave: (patch: ProductPatch) => void) {
   const adjust = () => {
     if (!pending) return false;
     const name = draft.name.trim();
-    if (!name || draft.purchase <= 0 || draft.sale <= 0) {
+    if (!name || name.length > 120 || draft.purchase <= 0 || draft.sale <= 0 || draft.promo >= draft.sale) {
       toast.error(t("adjustInvalid"));
       return true;
     }
