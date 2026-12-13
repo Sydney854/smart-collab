@@ -188,7 +188,7 @@ export function demoProducts(): Product[] {
         stock,
         threshold: Math.max(3, sale < 5000 ? 10 : 4),
         consignment,
-        variants: ["Robes", "T-shirts", "Sandales"].includes(subFamily) ? ["S", "M", "L"] : [],
+        variants: ["Robes", "T-shirts", "Sandales"].includes(subFamily) ? ["Taille : S", "Taille : M", "Taille : L"] : [],
         week,
         hue: (id + j) % 7,
         revenue: sum(sold) * sale,

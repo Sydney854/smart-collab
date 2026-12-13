@@ -306,10 +306,10 @@ export function SiteStockBars({ product: p, sites }: { product: Product; sites: 
         {sites.map((s, i) => (
           <li key={s} className="grid grid-cols-[5rem_1fr_3rem] items-center gap-3 text-sm">
             <b className="truncate">{s}</b>
-            <span className="h-2.5 overflow-hidden rounded-full bg-muted">
+            <span className={`h-2.5 overflow-hidden rounded-full ${p.stock[i] <= 0 ? "bg-red-l" : "bg-muted"}`}>
               <span className={`block h-full rounded-full ${p.stock[i] <= 0 ? "bg-red" : p.stock[i] <= p.threshold ? "bg-amber" : "bg-green"}`} style={{ width: `${(Math.max(0, p.stock[i]) / max) * 100}%` }} />
             </span>
-            <b className="text-right tabular-nums">{p.stock[i]}</b>
+            <b className={`text-right tabular-nums ${p.stock[i] <= 0 ? "text-red-strong" : ""}`} data-out={p.stock[i] <= 0 || undefined}>{p.stock[i]}</b>
           </li>
         ))}
       </ul>

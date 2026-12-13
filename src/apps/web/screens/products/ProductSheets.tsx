@@ -171,7 +171,7 @@ export function ProductSheetVisual({ product: p, sites, today, onBack, onQuick, 
           </div>
           <details className="group rounded-xl border bg-card shadow-card" data-testid="all-sections">
             <summary className="cursor-pointer list-none px-4 py-3 font-semibold">
-              <span className="inline-block transition-transform group-open:rotate-90">›</span> {t("allInfo", { n: SHEET_TABS.length })}
+              <ChevronRightIcon aria-hidden className="inline size-4 transition-transform group-open:rotate-90" /> {t("allInfo", { n: SHEET_TABS.length })}
             </summary>
             <div className="flex flex-col gap-2 px-4 pb-4">
               {SHEET_TABS.map((k) => (

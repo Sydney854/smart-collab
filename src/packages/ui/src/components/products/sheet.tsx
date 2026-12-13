@@ -23,7 +23,7 @@ function Field({ label, children, tone = "" }: { label: string; children: ReactN
 const Fields = ({ children }: { children: ReactNode }) => <div className="grid gap-2 sm:grid-cols-2">{children}</div>;
 const dmy = (iso: string) => iso.split("-").reverse().join("/");
 
-/** Historique filtrable : période (sans raccourci), site, nature avec compteurs */
+/** Historique filtrable : période (calendrier avec raccourcis), site, nature avec compteurs */
 export function ProductHistory({ movements, sites }: { movements: Movement[]; sites: string[]; today?: string }) {
   const t = useTranslations("ui.products");
   const [period, setPeriod] = useState<ProductPeriod>(defaultPeriod);
@@ -175,7 +175,7 @@ export function SheetSection({ tab, product: p, sites, movements, today }: { tab
             <TableBody>
               {p.variants.map((v, i) => (
                 <TableRow key={v}>
-                  <TableCell>{t("size", { v })}</TableCell>
+                  <TableCell>{v}</TableCell>
                   <TableCell className="tabular-nums">{`${p.barcode.slice(0, 11)}${i}`}</TableCell>
                   <TableCell className="text-right tabular-nums">{[3, 8, 2][i] ?? 0}</TableCell>
                 </TableRow>

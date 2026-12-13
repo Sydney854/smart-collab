@@ -525,7 +525,6 @@
         "consignment": "Dépôt-vente"
       },
       "variant": "Déclinaison",
-      "size": "Taille {v}",
       "noVariants": "Pas de déclinaison pour ce produit.",
       "fictitious": "{name} (fictif)",
       "days": "{n} jours",
@@ -595,7 +594,7 @@
         "create": "Créer le produit",
         "exempt": "Exonéré",
         "marginHt": "Marge HT",
-        "rate": "Taux",
+        "rate": "Taux de marge",
         "coefficient": "Coefficient",
         "openingHint": "Crée le mouvement d'ouverture du stock.",
         "created": "Produit {code} créé · code-barres {barcode} attribué (démonstration).",

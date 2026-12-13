@@ -525,7 +525,6 @@
         "consignment": "Consignment"
       },
       "variant": "Variant",
-      "size": "Size {v}",
       "noVariants": "No variant for this product.",
       "fictitious": "{name} (fictitious)",
       "days": "{n} days",
@@ -595,7 +594,7 @@
         "create": "Create the product",
         "exempt": "Exempt",
         "marginHt": "Margin excl. VAT",
-        "rate": "Rate",
+        "rate": "Margin rate",
         "coefficient": "Coefficient",
         "openingHint": "Creates the opening stock movement.",
         "created": "Product {code} created · barcode {barcode} assigned (demo).",

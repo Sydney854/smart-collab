@@ -240,14 +240,19 @@ test("création, page complète par défaut : coefficient calculé ou ajusté, m
   await page.keyboard.press("Escape");
   // Unité et déclinaisons synchronisées : une ligne modifiable, l'unité suit celle du produit
   await page.getByTestId("add-variant").click();
-  await form.getByLabel("Attribut 1").fill("Taille");
-  await form.getByLabel("Valeur 1").fill("M");
+  await form.getByLabel("Attribut 1").fill("Couleur");
+  await form.getByLabel("Valeur 1").fill("Bleu");
   await form.locator("[data-field=unit]").click();
   await page.getByRole("option", { name: "Paire" }).click();
   await expect(form.getByLabel("Unité 1")).toContainText("Paire");
   await form.getByRole("button", { name: "Enregistrer le produit" }).click();
   await expect(page.getByText(/code-barres 2000\d{9} attribué/)).toBeVisible();
   await expect(page.getByTestId("product-sheet-visual")).toBeVisible();
+  // La déclinaison s'affiche telle que saisie, sans « Taille » ajouté devant
+  await page.getByTestId("all-sections").locator("summary").first().click();
+  await page.locator("[data-section=variants] summary").click();
+  await expect(page.locator("[data-section=variants]")).toContainText("Couleur : Bleu");
+  await expect(page.locator("[data-section=variants]")).not.toContainText("Taille Couleur");
 });
 
 test("Personnalisation (administrateur) : fiche produit et création, puis retour aux réglages par défaut", async ({ page }) => {
