@@ -46,6 +46,9 @@ begin
   if not app.setting_true('allow_demo_data') then
     raise exception 'Données de démonstration refusées : réglage allow_demo_data absent (base de production ?)';
   end if;
+  if exists (select 1 from public.users where email !~* '\.test$') then
+    raise exception 'Base non vide de comptes réels : données de démonstration refusées';
+  end if;
   perform setseed(0.2026);
 
   for cfg in select * from (values (t_multi, 1200, true), (t_retail, 300, false)) v(tenant, products, multi) loop

@@ -84,6 +84,9 @@ begin
   assert exists (select 1 from public.audit_log where entity = 'product' and entity_id = pr::text and action = 'archive'), 'Archivage non tracé';
   assert (select count(*) from public.audit_log where entity = 'stock_move' and new_value ->> 'variant_id' = v::text) = 7, 'Mouvements non tracés';
   assert exists (select 1 from public.audit_log where entity = 'stock_reservation' and action = 'cancel'), 'Annulation non tracée';
+  assert (select sensitive_values -> 'new' ->> 'cost_price' from public.audit_log where entity = 'product_variant' and entity_id = v::text and action = 'create') = '4000.00',
+         'Valeur sensible non conservée à part';
+  assert (select new_value ->> 'cost_price' from public.audit_log where entity = 'product_variant' and entity_id = v::text) = 'masqué', 'Prix d''achat non masqué dans le journal';
   select count(*) into n from public.audit_log where entity = 'partner' and action = 'create';
   assert n >= 2, 'Création de tiers non tracée';
 end $$;
@@ -97,6 +100,12 @@ do $$ begin
   assert (select count(*) from public.v_stock_alerts) >= 1, 'Alice ne voit pas les alertes';
   assert (select count(*) from public.v_variant_costs) >= 2, 'Alice (administratrice) doit voir les prix d''achat';
   assert not exists (select 1 from public.v_variant_costs where tenant_id <> 'aaaaaaaa-0000-0000-0000-000000000001'), 'Coûts d''une autre entreprise';
+  assert (select count(*) from public.v_stock_move_costs) >= 1, 'Alice (administratrice) doit voir le coût des mouvements';
+  assert not exists (select 1 from public.v_stock_move_costs where tenant_id <> 'aaaaaaaa-0000-0000-0000-000000000001'), 'Coûts de mouvements d''une autre entreprise';
+  -- Journal : le prix d'achat n'y figure qu'en « masqué » ; la valeur est dans une colonne illisible depuis l'écran
+  assert not exists (select 1 from public.audit_log where entity = 'product_variant' and (new_value ->> 'cost_price') is distinct from 'masqué'), 'Prix d''achat en clair dans le journal';
+  begin perform sensitive_values from public.audit_log; assert false, 'Valeurs sensibles du journal lisibles';
+  exception when insufficient_privilege then null; end;
   begin perform cost_price from public.product_variants; assert false, 'Prix d''achat lisible directement';
   exception when insufficient_privilege then null; end;
   begin perform unit_cost from public.stock_moves; assert false, 'Coût des mouvements lisible directement';
@@ -125,6 +134,7 @@ do $$ begin
   assert (select count(*) from public.products) >= 1, 'Le vendeur doit voir les produits';
   assert (select count(*) from public.partners) = 0, 'Le vendeur voit les tiers sans le droit partners.view';
   assert (select count(*) from public.v_variant_costs) = 0, 'Prix d''achat visible malgré le masque';
+  assert (select count(*) from public.v_stock_move_costs) = 0, 'Coût des mouvements visible malgré le masque';
 end $$;
 reset role;
 rollback;

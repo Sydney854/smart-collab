@@ -18,6 +18,28 @@
 -- ─────────────────────────────────────────────
 -- Outils communs : journal automatique, interdiction de suppression
 -- ─────────────────────────────────────────────
+-- Valeurs sensibles du journal (prix d'achat, coût des mouvements) : rangées à part, dans une colonne que l'écran ne lit pas
+-- directement ; old_value / new_value n'indiquent que « masqué » (contrôle de sécurité du 13/12/2026 : le journal ne doit pas
+-- contourner le masque du prix d'achat). Lecture future par une fonction qui applique le masque du lecteur.
+alter table public.audit_log add column if not exists sensitive_values jsonb;
+revoke select on public.audit_log from authenticated;
+grant select (id, tenant_id, occurred_at, user_id, device_id, app_id, action, entity, entity_id, old_value, new_value,
+              reason, severity, actor_roles) on public.audit_log to authenticated;
+
+create or replace function app.audit_mask(v jsonb) returns jsonb
+language sql immutable set search_path = '' as $$
+  select case when v is null then null else
+    (select coalesce(jsonb_object_agg(key, case when key in ('cost_price', 'unit_cost') then to_jsonb('masqué'::text) else value end), '{}')
+     from jsonb_each(v)) end
+$$;
+create or replace function app.audit_sensitive(o jsonb, n jsonb) returns jsonb
+language sql immutable set search_path = '' as $$
+  select nullif(jsonb_strip_nulls(jsonb_build_object(
+    'old', nullif(coalesce(o, '{}') - array(select k from jsonb_object_keys(coalesce(o, '{}')) k where k not in ('cost_price', 'unit_cost')), '{}'),
+    'new', nullif(coalesce(n, '{}') - array(select k from jsonb_object_keys(coalesce(n, '{}')) k where k not in ('cost_price', 'unit_cost')), '{}'))), '{}')
+$$;
+revoke all on function app.audit_mask(jsonb), app.audit_sensitive(jsonb, jsonb) from public, anon, authenticated;
+
 -- Écrit une ligne d'audit pour chaque création ou modification (seulement les champs changés).
 -- Arguments : application, entité. L'auteur est la personne connectée si elle est membre de l'entreprise, sinon vide (action système).
 create or replace function app.audit_row() returns trigger
@@ -29,8 +51,8 @@ declare
 begin
   select m.user_id into who from public.memberships m where m.tenant_id = t and m.user_id = auth.uid();
   if tg_op = 'INSERT' then
-    insert into public.audit_log (tenant_id, user_id, app_id, action, entity, entity_id, new_value)
-    values (t, who, tg_argv[0], 'create', tg_argv[1], eid, n - 'tenant_id');
+    insert into public.audit_log (tenant_id, user_id, app_id, action, entity, entity_id, new_value, sensitive_values)
+    values (t, who, tg_argv[0], 'create', tg_argv[1], eid, app.audit_mask(n - 'tenant_id'), app.audit_sensitive(null, n));
     return new;
   end if;
   o := to_jsonb(old);
@@ -45,8 +67,8 @@ begin
               when (o ->> 'is_active') = 'false' and (n ->> 'is_active') = 'true' then 'restore'
               when (o ->> 'status') is distinct from (n ->> 'status') and (n ->> 'status') = 'cancelled' then 'cancel'
               else 'update' end;
-  insert into public.audit_log (tenant_id, user_id, app_id, action, entity, entity_id, old_value, new_value)
-  values (t, who, tg_argv[0], act, tg_argv[1], eid, before_v, after_v);
+  insert into public.audit_log (tenant_id, user_id, app_id, action, entity, entity_id, old_value, new_value, sensitive_values)
+  values (t, who, tg_argv[0], act, tg_argv[1], eid, app.audit_mask(before_v), app.audit_mask(after_v), app.audit_sensitive(before_v, after_v));
   return new;
 end $$;
 revoke all on function app.audit_row() from public, anon, authenticated;
@@ -358,13 +380,13 @@ where a.qty_available <= 0 or a.qty_available < v.min_stock
 
 -- Prix d'achat et coûts : seulement pour qui a le droit inventory.view et dont le rôle ne masque pas le champ
 -- (vue au nom du propriétaire, filtrée explicitement par entreprise ; les colonnes ne sont pas lisibles directement)
-create view public.v_variant_costs as
+create view public.v_variant_costs with (security_barrier = true) as
 select v.tenant_id, v.id as variant_id, v.cost_price
 from public.product_variants v
 where v.tenant_id = (select app.current_tenant())
   and (select app.has_permission('inventory.view'))
   and (select app.field_visible('product_variant', 'cost_price'));
-create view public.v_stock_move_costs as
+create view public.v_stock_move_costs with (security_barrier = true) as
 select m.tenant_id, m.id as move_id, m.unit_cost
 from public.stock_moves m
 where m.tenant_id = (select app.current_tenant())
