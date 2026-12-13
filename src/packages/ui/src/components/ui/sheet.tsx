@@ -6,6 +6,12 @@ import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { Button } from "@smart-collab/ui/components/ui/button"
 import { XIcon } from "lucide-react"
+import { useTranslations } from "next-intl"
+
+/** Libellé « Fermer » traduit (fr / en), lu par les lecteurs d'écran */
+function CloseLabel() {
+  return <>{useTranslations("ui")("closeLabel")}</>
+}
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -77,7 +83,7 @@ function SheetContent({
             >
               <XIcon
               />
-              <span className="sr-only">Close</span>
+              <span className="sr-only"><CloseLabel /></span>
             </Button>
           </SheetPrimitive.Close>
         )}

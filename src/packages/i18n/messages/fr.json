@@ -1075,11 +1075,12 @@
         },
         "noCamera": "Caméra indisponible",
         "typeCode": "Ou tapez le code-barres ou la référence",
-        "placeholder": "Code-barres ou référence",
+        "placeholder": "Code ou référence",
         "search": "Chercher",
         "notFound": "Aucun produit pour le code {code}"
       }
-    }
+    },
+    "closeLabel": "Fermer"
   },
   "dashboard": {
     "title": "Tableau de bord",

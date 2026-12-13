@@ -6,6 +6,12 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@smart-collab/ui/components/ui/button"
 import { XIcon } from "lucide-react"
+import { useTranslations } from "next-intl"
+
+/** Libellé « Fermer » traduit (fr / en), lu par les lecteurs d'écran */
+function CloseLabel() {
+  return <>{useTranslations("ui")("closeLabel")}</>
+}
 
 function Dialog({
   ...props
@@ -79,7 +85,7 @@ function DialogContent({
             >
               <XIcon
               />
-              <span className="sr-only">Close</span>
+              <span className="sr-only"><CloseLabel /></span>
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -118,7 +124,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
+          <Button variant="outline"><CloseLabel /></Button>
         </DialogPrimitive.Close>
       )}
     </div>

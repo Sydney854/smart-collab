@@ -1075,11 +1075,12 @@
         },
         "noCamera": "Camera unavailable",
         "typeCode": "Or type the barcode or reference",
-        "placeholder": "Barcode or reference",
+        "placeholder": "Code or reference",
         "search": "Search",
         "notFound": "No product for code {code}"
       }
-    }
+    },
+    "closeLabel": "Close"
   },
   "dashboard": {
     "title": "Dashboard",
