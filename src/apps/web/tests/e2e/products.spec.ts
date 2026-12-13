@@ -147,6 +147,16 @@ test("étiquettes : saisie au clavier, prix boutique / promo exclusifs, N° de l
   }
   const queue = page.getByTestId("label-queue");
   await expect(queue.locator("[data-label-line]")).toHaveCount(3);
+  // Bandeau de la planche (illustration du 13/12) : Marquage à gauche, marges haute et gauche à droite
+  const bar = page.getByTestId("label-layout-bar");
+  await expect(bar).toContainText("1ʳᵉ étiquette · Marquage :");
+  await expect(page.getByTestId("margin-top")).toHaveValue("10,00");
+  await page.getByTestId("margin-left").fill("7,5");
+  await page.getByTestId("margin-top").click();
+  await expect(page.getByTestId("margin-left")).toHaveValue("7,50");
+  await page.getByTestId("marking-input").fill("3");
+  await expect(page.getByTestId("start-cell-plan")).toContainText("Case 4");
+  await page.getByTestId("marking-input").fill("0");
   await expect(screen(page).getByRole("button", { name: "Imprimer (45)" })).toBeVisible();
   // Pas de bouton corbeille
   await expect(screen(page).getByRole("button", { name: /Supprimer/ })).toHaveCount(0);

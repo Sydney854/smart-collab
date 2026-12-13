@@ -51,7 +51,8 @@ import { DateField, money } from "./parts";
  * cochées ensemble (aucune cochée = pas de prix) ; « N° de lot » décoché = ni saisie, ni colonne, ni lot imprimé.
  */
 export type LabelOptions = { showName: boolean; price: "shop" | "promo" | "none"; showLot: boolean; showDate: boolean; date: string; showCompany: boolean };
-export type LabelMargins = { top: number; left: number; right: number };
+/** Marges de la planche A4, en mm (la droite suit la gauche : planche centrée) */
+export type LabelMargins = { top: number; left: number };
 
 const francs = (n: number) => formatMoney(Math.round(n), "F");
 
@@ -322,22 +323,64 @@ export function LabelOptionsPanel({ options, onChange, hasPromo }: { options: La
   );
 }
 
-/** Marges de la planche (la 1ʳᵉ étiquette se choisit dans la fenêtre d'impression, format A4 : décision du 12/12/2026, A3) */
-export function LabelLayoutBar({ margins, onMargins }: { margins: LabelMargins; onMargins: (m: LabelMargins) => void }) {
-  const t = useTranslations("ui.products.labels");
-  const mm = (key: keyof LabelMargins) => (
-    <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
-      {t(`margins.${key}`)}
-      <Input type="number" min={0} max={30} className="h-8 w-16" value={margins[key]} onChange={(e) => onMargins({ ...margins, [key]: Math.max(0, Number(e.target.value) || 0) })} />
-      {t("mm")}
-    </label>
-  );
+/** Nombre décimal saisi à la française (« 10,00 ») ; affiché avec 2 décimales en quittant le champ */
+function DecimalInput({ value, onChange, label, testId, max }: { value: number; onChange: (n: number) => void; label: string; testId: string; max: number }) {
+  const fmt = (n: number) => n.toFixed(2).replace(".", ",");
+  const [text, setText] = useState(fmt(value));
+  const [editing, setEditing] = useState(false);
   return (
-    <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border bg-card p-3 shadow-card">
-      <span className="mr-auto text-sm font-medium">{t("marginsTitle")}</span>
-      {mm("top")}
-      {mm("left")}
-      {mm("right")}
+    <Input
+      inputMode="decimal"
+      aria-label={label}
+      data-testid={testId}
+      className="h-8 w-24 bg-muted/40 text-right tabular-nums"
+      value={editing ? text : fmt(value)}
+      onFocus={(e) => {
+        setEditing(true);
+        setText(fmt(value));
+        e.currentTarget.select();
+      }}
+      onChange={(e) => {
+        setText(e.target.value);
+        const n = Number(e.target.value.replace(",", ".").replace(/\s/g, ""));
+        if (Number.isFinite(n)) onChange(Math.min(max, Math.max(0, n)));
+      }}
+      onBlur={() => setEditing(false)}
+    />
+  );
+}
+
+/**
+ * Bandeau de la planche (illustration de la cheffe de projet, 13/12/2026) : à gauche « 1ʳᵉ étiquette · Marquage »
+ * (nombre de cases déjà utilisées, 0 = planche neuve, avec le plan de la planche), à droite les marges haute et gauche.
+ */
+export function LabelLayoutBar({ margins, onMargins, startCell, onStartCell }: { margins: LabelMargins; onMargins: (m: LabelMargins) => void; startCell: number; onStartCell: (n: number) => void }) {
+  const t = useTranslations("ui.products.labels");
+  const max = LABEL_FORMATS.a4.perPage - 1;
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border bg-card p-3 shadow-card" data-testid="label-layout-bar">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="font-medium">{t("marking.label")}</span>
+        <Input
+          type="number"
+          min={0}
+          max={max}
+          aria-label={t("marking.label")}
+          data-testid="marking-input"
+          className="h-8 w-20 bg-muted/40 tabular-nums"
+          value={startCell}
+          onChange={(e) => onStartCell(Math.min(max, Math.max(0, Math.floor(Number(e.target.value) || 0))))}
+        />
+        <StartCellPicker value={startCell} onChange={onStartCell} compact />
+      </div>
+      <div className="ml-auto flex flex-wrap items-center gap-4 text-sm">
+        {(["top", "left"] as const).map((k) => (
+          <label key={k} className="flex items-center gap-2 font-medium">
+            {t(`margins.${k}`)}
+            <DecimalInput value={margins[k]} onChange={(n) => onMargins({ ...margins, [k]: n })} label={`${t(`margins.${k}`)} (${t("mm")})`} testId={`margin-${k}`} max={30} />
+          </label>
+        ))}
+      </div>
     </div>
   );
 }
@@ -469,7 +512,7 @@ export function LabelPrintWindow({
       key={n}
       data-sheet-page={n + 1}
       className={`mx-auto grid content-start gap-[3px] bg-card text-foreground shadow-lg ${format === "roll" ? "w-[220px] p-2" : zoom === "100" ? "w-[595px]" : zoom === "page" ? "w-[430px]" : zoom === "two" ? "w-[min(100%,420px)]" : "w-full max-w-[760px]"}`}
-      style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, ...(format === "a4" ? { padding: `${14 + margins.top * 2}px ${10 + margins.right * 2}px 14px ${10 + margins.left * 2}px` } : {}) }}
+      style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, ...(format === "a4" ? { padding: `${14 + margins.top * 2}px ${10 + margins.left * 2}px 14px ${10 + margins.left * 2}px` } : {}) }}
     >
       {Array.from({ length: format === "a4" ? LABEL_FORMATS.a4.perPage : Math.max(1, cells.length) }, (_, i) => {
         const l = cells[i];
@@ -722,7 +765,7 @@ export function LabelPrintWindow({
  * Entrée de marquage de la planche A4 (demande du 13/12/2026) : un plan de la planche (5 × 8) où l'on clique
  * la première case libre ; les cases d'avant sont marquées « déjà utilisées » et restent vides à l'impression.
  */
-export function StartCellPicker({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+export function StartCellPicker({ value, onChange, compact }: { value: number; onChange: (n: number) => void; compact?: boolean }) {
   const t = useTranslations("ui.products.labels");
   const { columns, perPage } = LABEL_FORMATS.a4;
   const [open, setOpen] = useState(false);
@@ -730,7 +773,7 @@ export function StartCellPicker({ value, onChange }: { value: number; onChange: 
     <div className="flex flex-col gap-1 text-xs">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <button type="button" className="flex h-8 items-center gap-2 rounded-md border bg-card px-2 hover:bg-muted" data-testid="start-cell" aria-label={t("marking.open", { n: value + 1 })}>
+          <button type="button" className="flex h-8 items-center gap-2 rounded-md border bg-card px-2 hover:bg-muted" data-testid={compact ? "start-cell-plan" : "start-cell"} aria-label={t("marking.open", { n: value + 1 })}>
             <span aria-hidden className="grid grid-cols-5 gap-px">
               {Array.from({ length: 10 }, (_, i) => (
                 <span key={i} className={`size-1.5 rounded-[1px] ${i < Math.min(value, 10) ? "bg-muted-foreground/40" : i === value ? "bg-selection" : "border border-border"}`} />
@@ -780,7 +823,7 @@ export function StartCellPicker({ value, onChange }: { value: number; onChange: 
           </div>
         </PopoverContent>
       </Popover>
-      <span className="text-muted-foreground">{t("startCellHint", { n: value })}</span>
+      {!compact && <span className="text-muted-foreground">{t("startCellHint", { n: value })}</span>}
     </div>
   );
 }

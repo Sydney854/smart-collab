@@ -681,9 +681,8 @@
           "priceRule": "Only one of the two; none ticked = no price on the label."
         },
         "margins": {
-          "top": "Top",
-          "left": "Left",
-          "right": "Right"
+          "top": "Top margin",
+          "left": "Left margin"
         },
         "startCell": "1st label · Marking",
         "startCellHint": "{n, plural, =0 {New sheet} one {# cell already used} other {# cells already used}}",
@@ -786,7 +785,6 @@
           "description": "Demo: nothing is actually printed or sent."
         },
         "mm": "mm",
-        "marginsTitle": "Sheet margins",
         "expiryShort": "Exp.",
         "marking": {
           "open": "Choose the first label (cell {n})",
@@ -795,7 +793,8 @@
           "used": "Cell {n}, already used",
           "first": "1st",
           "reset": "New sheet",
-          "legend": "Already used"
+          "legend": "Already used",
+          "label": "First label · Marking:"
         }
       },
       "overview": {
@@ -1287,7 +1286,7 @@
         "selection": "The colour of main buttons, links and everything that is chosen, everywhere in the app.",
         "eventColors": "One colour per message type, for the whole company.",
         "eventIcons": "The style and icon of each event, for the whole company.",
-        "bars": "In List and Mosaic mode alike.",
+        "bars": "List or Mosaic mode, open-screens bar and screen width.",
         "windows": "Mosaic mode, on computer: windows arrange themselves on every open, close or minimise.",
         "period": "At the top of the Dashboard.",
         "wizard": "The module choice offered to new users.",
@@ -1770,6 +1769,15 @@
       "error": "The sign-in page could not be saved. Your choices are still shown.",
       "percent": "{n}%",
       "noImage": "Add at least one image."
+    },
+    "pageWidth": "Screen width",
+    "pageWidthHint": "Content width when a screen is shown full screen (List mode or maximised window). The home page is not affected.",
+    "pageWidthDefault": "approved on 12/08",
+    "pageWidths": {
+      "proportional": "Proportional margins",
+      "full": "Edge to edge",
+      "comfort": "Comfortable (1,440 px)",
+      "compact": "Compact (1,200 px)"
     }
   },
   "store": {

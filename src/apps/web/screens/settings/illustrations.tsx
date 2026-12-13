@@ -1,4 +1,4 @@
-import { EMAIL_INKS, ICON_SIZES, type BarPosition, type IconSize, type OverviewVeil, type WeekStart, type WizardLayout } from "@smart-collab/ui";
+import { EMAIL_INKS, ICON_SIZES, type BarPosition, type PageWidth, type IconSize, type OverviewVeil, type WeekStart, type WizardLayout } from "@smart-collab/ui";
 import { useId } from "react";
 
 /**
@@ -224,6 +224,31 @@ export function LoginPanelIllustration({ mode }: { mode: "current" | "images" | 
       <rect x="86" y="44" width="58" height="9" rx="3" className="fill-card stroke-border" />
       <rect x="86" y="58" width="58" height="9" rx="3" className="fill-card stroke-border" />
       <rect x="86" y="74" width="58" height="10" rx="4" className="fill-primary" />
+    </Svg>
+  );
+}
+
+/** Largeur des écrans : menu à gauche, contenu plus ou moins large dans la zone de travail (13/12/2026) */
+export function PageWidthIllustration({ width }: { width: PageWidth }) {
+  // Zone de travail de x = 30 à 156 ; marges selon le choix
+  const m = { full: 0, proportional: 12, comfort: 20, compact: 30 }[width];
+  const x = 32 + m;
+  const w = 122 - 2 * m;
+  return (
+    <Svg>
+      <rect width="160" height="100" rx="8" className="fill-muted" />
+      <rect width="26" height="100" className="fill-nav-1 dark:fill-muted-foreground" />
+      <rect x={x} y="10" width={w} height="10" rx="3" className="fill-card stroke-border" />
+      <rect x={x} y="26" width={(w - 4) / 3} height="18" rx="3" className="fill-primary" />
+      <rect x={x + (w - 4) / 3 + 2} y="26" width={(w - 4) / 3} height="18" rx="3" className="fill-card stroke-border" />
+      <rect x={x + ((w - 4) / 3 + 2) * 2} y="26" width={(w - 4) / 3} height="18" rx="3" className="fill-card stroke-border" />
+      <rect x={x} y="50" width={w} height="40" rx="4" className="fill-card stroke-border" />
+      {m > 0 && (
+        <>
+          <line x1={x - 1} y1="6" x2={x - 1} y2="94" className="stroke-primary" strokeDasharray="2 2" />
+          <line x1={x + w + 1} y1="6" x2={x + w + 1} y2="94" className="stroke-primary" strokeDasharray="2 2" />
+        </>
+      )}
     </Svg>
   );
 }

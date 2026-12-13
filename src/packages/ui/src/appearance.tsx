@@ -4,6 +4,7 @@ import { createContext, useContext } from "react";
 import {
   type Appearance,
   DEFAULT_BAR_POSITION,
+  DEFAULT_PAGE_WIDTH,
   DEFAULT_ICON_SIZE,
   DEFAULT_PERIOD_DEFAULT,
   DEFAULT_PERIOD_SHORTCUTS,
@@ -27,6 +28,7 @@ export const AppearanceContext = createContext<AppearanceValue>({
   iconSize: DEFAULT_ICON_SIZE,
   wizardLayout: DEFAULT_WIZARD_LAYOUT,
   barPosition: DEFAULT_BAR_POSITION,
+  pageWidth: DEFAULT_PAGE_WIDTH,
   selection: DEFAULT_SELECTION,
   periodShortcuts: DEFAULT_PERIOD_SHORTCUTS,
   periodDefault: DEFAULT_PERIOD_DEFAULT,

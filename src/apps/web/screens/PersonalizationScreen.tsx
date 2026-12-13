@@ -18,6 +18,8 @@ import {
   parsePeriodShortcuts,
   presetRange,
   type RangeValue,
+  PAGE_WIDTHS,
+  type PageWidth,
   useAppearance,
   WEEK_STARTS,
   WIZARD_LAYOUTS,
@@ -38,7 +40,7 @@ import { ProductDisplaySettings } from "./products/ProductDisplaySettings";
 import { Choice } from "./settings/Choice";
 import { type Section, visibleSections } from "./settings/sections";
 import { Setting } from "./settings/Setting";
-import { BarIllustration, SizeIllustration, WeekIllustration, WizardIllustration } from "./settings/illustrations";
+import { BarIllustration, PageWidthIllustration, SizeIllustration, WeekIllustration, WizardIllustration } from "./settings/illustrations";
 import { EventColorSettings } from "./events/EventColorSettings";
 import { EventIconSettings } from "./events/EventIconSettings";
 import { TextSettings } from "./TextSettings";
@@ -94,7 +96,7 @@ export function PersonalizationScreen() {
   const can = useCan();
   // Pastilles de la couleur principale : la teinte réellement appliquée dans le thème en cours
   const dark = useScTheme().mode === "dark";
-  const { iconStyle, iconPalette, iconSize, wizardLayout, barPosition, periodShortcuts, periodDefault, weekStart, selection, set } = useAppearance();
+  const { iconStyle, iconPalette, iconSize, wizardLayout, barPosition, pageWidth, periodShortcuts, periodDefault, weekStart, selection, set } = useAppearance();
   // Les couleurs des e-mails sont un réglage de l'entreprise : rubrique masquée sans le droit
   // Les réglages de l'entreprise (assistant, e-mails) : rubriques masquées sans le droit (décision du 05/12/2026, P1)
   const sections = visibleSections(can);
@@ -213,6 +215,16 @@ export function PersonalizationScreen() {
           {BAR_POSITIONS.map((p: BarPosition) => (
             <Choice key={p} checked={barPosition === p} onSelect={() => set("barPosition", p)} label={t(`barPositions.${p}`)} setting="barPosition" value={p}>
               <BarIllustration position={p} />
+            </Choice>
+          ))}
+        </div>
+      </Setting>
+      {/* Largeur des écrans en plein écran (demande du 13/12/2026) : proportionnelle (variante D du 08/12) par défaut */}
+      <Setting id="set-page-width" testId="setting-page-width" title={t("pageWidth")} hint={t("pageWidthHint")}>
+        <div role="radiogroup" aria-labelledby="set-page-width" className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
+          {PAGE_WIDTHS.map((w: PageWidth) => (
+            <Choice key={w} checked={pageWidth === w} onSelect={() => set("pageWidth", w)} label={t(`pageWidths.${w}`)} hint={w === "proportional" ? t("pageWidthDefault") : undefined} data={{ "data-value": w }}>
+              <PageWidthIllustration width={w} />
             </Choice>
           ))}
         </div>

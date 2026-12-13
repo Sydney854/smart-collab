@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 export function PlannedScreen({ name, lot }: { name: string; lot: number }) {
   const t = useTranslations("screens");
   return (
-    <div className="rounded-xl border bg-card shadow-card">
+    <div className="sc-page rounded-xl border bg-card shadow-card">
       <EmptyState icon={<ConstructionIcon className="size-6" />} title={name} description={t("planned", { lot })} />
     </div>
   );

@@ -245,3 +245,32 @@ test("icônes d'événements : clic droit sur un style pour en faire le défaut 
   await expect(card("douce")).toHaveAttribute("data-default", "true");
   expect(errors).toEqual([]);
 });
+
+test("largeur des écrans réglable (13/12/2026) : Stock suit le réglage, marges proportionnelles par défaut", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Sur téléphone, bord à bord");
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.context().addCookies([{ name: "sc-layout", value: "list", url: "http://localhost:3100" }]);
+  await page.goto("/?ecran=stock");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  const stock = page.getByTestId("products-screen");
+  const gap = () => stock.evaluate((el) => (el.parentElement as HTMLElement).clientWidth - el.getBoundingClientRect().width);
+  // Par défaut : variante D (marges proportionnelles, 160 px au plus de chaque côté)
+  expect(await gap()).toBeGreaterThan(100);
+  expect(await gap()).toBeLessThanOrEqual(2 * 160 + 64);
+  await page.goto("/?ecran=personalization");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByTestId("personalization-nav").locator("[data-section=bars]").first().click();
+  const setting = page.getByTestId("setting-page-width");
+  await expect(setting.locator("[data-value=proportional]")).toHaveAttribute("aria-checked", "true");
+  await setting.locator("[data-value=compact]").click();
+  await expect(page.locator("html")).toHaveAttribute("data-page-width", "compact");
+  await page.goto("/?ecran=stock");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  expect(await stock.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(1200);
+  await page.goto("/?ecran=personalization");
+  await page.getByTestId("personalization-nav").locator("[data-section=bars]").first().click();
+  await page.getByTestId("setting-page-width").locator("[data-value=full]").click();
+  await page.goto("/?ecran=stock");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  expect(await gap()).toBeLessThan(8);
+});

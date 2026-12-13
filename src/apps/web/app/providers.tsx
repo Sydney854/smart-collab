@@ -57,6 +57,11 @@ export function Providers({
     const style = document.getElementById("sc-tokens");
     if (style) style.textContent = cssVariables(selection);
   }, [selection]);
+  // Largeur des écrans (13/12/2026) : appliquée tout de suite
+  const { pageWidth } = appearance;
+  useEffect(() => {
+    document.documentElement.dataset.pageWidth = pageWidth;
+  }, [pageWidth]);
   // Texte (taille, épaisseur, police, contraste) : appliqué tout de suite à toute l'application
   const { textSize, textWeight, font, contrast, contrastAuto } = appearance;
   useEffect(() => {

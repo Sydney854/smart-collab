@@ -209,3 +209,15 @@
   min-width: 0;
   margin-inline: clamp(0px, calc((100% - 1200px) / 4), 160px);
 }
+/* Largeur des écrans réglable (Paramètres → Personnalisation → Barres et largeur, demande du 13/12/2026) */
+:root[data-page-width="full"] .sc-page {
+  margin-inline: 0;
+}
+:root[data-page-width="comfort"] .sc-page {
+  max-width: 1440px;
+  margin-inline: auto;
+}
+:root[data-page-width="compact"] .sc-page {
+  max-width: 1200px;
+  margin-inline: auto;
+}

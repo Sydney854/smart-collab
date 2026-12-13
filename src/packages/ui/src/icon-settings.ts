@@ -43,6 +43,16 @@ export const DEFAULT_WIZARD_LAYOUT: WizardLayout = "1";
 export const BAR_POSITIONS = ["bottom", "top"] as const;
 export type BarPosition = (typeof BAR_POSITIONS)[number];
 export const DEFAULT_BAR_POSITION: BarPosition = "bottom";
+/**
+ * Largeur des écrans en plein écran (demande du 13/12/2026) : « proportionnelle » = variante D validée le 08/12/2026
+ * (bord à bord jusqu'à 1 200 px, puis un quart de l'excédent en marge, 160 px au plus), par défaut.
+ */
+export const PAGE_WIDTHS = ["proportional", "full", "comfort", "compact"] as const;
+export type PageWidth = (typeof PAGE_WIDTHS)[number];
+export const DEFAULT_PAGE_WIDTH: PageWidth = "proportional";
+export function isPageWidth(value: unknown): value is PageWidth {
+  return typeof value === "string" && (PAGE_WIDTHS as readonly string[]).includes(value);
+}
 export function isBarPosition(value: unknown): value is BarPosition {
   return typeof value === "string" && (BAR_POSITIONS as readonly string[]).includes(value);
 }
@@ -102,6 +112,8 @@ export type Appearance = TextSettings & {
   iconSize: IconSize;
   wizardLayout: WizardLayout;
   barPosition: BarPosition;
+  /** Largeur des écrans en plein écran (13/12/2026) */
+  pageWidth: PageWidth;
   /** Couleur de sélection (vert par défaut, décision du 08/12/2026) */
   selection: SelectionColor;
   /** Raccourcis de la barre de période, séparés par des virgules (voir parsePeriodShortcuts) */
@@ -170,6 +182,7 @@ export function readAppearance(get: (name: string) => string | undefined, defaul
   const iconSz = get(APPEARANCE_COOKIES.iconSize);
   const wizard = get(APPEARANCE_COOKIES.wizardLayout);
   const bar = get(APPEARANCE_COOKIES.barPosition);
+  const width = get(APPEARANCE_COOKIES.pageWidth);
   const shortcuts = parsePeriodShortcuts(get(APPEARANCE_COOKIES.periodShortcuts));
   const periodDef = get(APPEARANCE_COOKIES.periodDefault);
   const week = get(APPEARANCE_COOKIES.weekStart);
@@ -191,6 +204,7 @@ export function readAppearance(get: (name: string) => string | undefined, defaul
     periodDefault: isPeriodShortcut(periodDef) && shortcuts.includes(periodDef) ? periodDef : shortcuts.includes(DEFAULT_PERIOD_DEFAULT) ? DEFAULT_PERIOD_DEFAULT : (shortcuts[0] as PeriodShortcut),
     weekStart: isWeekStart(week) ? week : def("weekStart"),
     barPosition: isBarPosition(bar) ? bar : def("barPosition"),
+    pageWidth: isPageWidth(width) ? width : DEFAULT_PAGE_WIDTH,
     iconStyle: isIconStyle(style) ? style : def("iconStyle"),
     iconPalette: isIconPalette(palette) ? palette : def("iconPalette"),
     overviewVeil: oneOf(OVERVIEW_VEILS, veil) ? veil : def("overviewVeil"),
@@ -206,6 +220,7 @@ export const APPEARANCE_COOKIES = {
   iconSize: "sc-icon-size",
   wizardLayout: "sc-wizard",
   barPosition: "sc-bar-position",
+  pageWidth: "sc-page-width",
   periodShortcuts: "sc-period-shortcuts",
   periodDefault: "sc-period-default",
   weekStart: "sc-week-start",

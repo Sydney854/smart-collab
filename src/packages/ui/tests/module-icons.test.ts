@@ -56,6 +56,8 @@ describe("icônes illustrées des modules", () => {
       iconSize: "l",
       wizardLayout: "1",
       barPosition: "bottom",
+      // Largeur des écrans : marges proportionnelles par défaut (13/12/2026)
+      pageWidth: "proportional",
       periodShortcuts: DEFAULT_PERIOD_SHORTCUTS,
       periodDefault: "thisMonth",
       weekStart: "monday",

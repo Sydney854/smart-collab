@@ -81,7 +81,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
   const [uid, setUid] = useState(1);
   const [options, setOptions] = useState<LabelOptions>({ showName: true, price: "shop", showLot: true, showDate: true, date: DEMO_TODAY, showCompany: true });
   const [startCell, setStartCell] = useState(0);
-  const [margins, setMargins] = useState<LabelMargins>({ top: 10, left: 5, right: 5 });
+  const [margins, setMargins] = useState<LabelMargins>({ top: 10, left: 5 });
   const [printOpen, setPrintOpen] = useState(false);
 
   const scoped = useMemo(() => scopeToSite(catalogue, site), [catalogue, site]);
@@ -223,7 +223,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
   };
 
   return (
-    <div className="flex flex-col gap-4" data-sheet={sheetKind} data-creation={creationKind} data-testid="products-screen">
+    <div className="sc-page flex flex-col gap-4" data-sheet={sheetKind} data-creation={creationKind} data-testid="products-screen">
       {connected && (
         <p role="note" data-testid="products-demo-banner" className="flex items-start gap-2 rounded-xl border border-amber/40 bg-amber-l px-3 py-2 text-sm text-amber">
           <InfoIcon className="mt-0.5 size-4 shrink-0" />
@@ -317,7 +317,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
               {t("labels.printCount", { n: lines.reduce((a, l) => a + l.qty, 0) })}
             </Button>
           </div>
-          <LabelLayoutBar margins={margins} onMargins={setMargins} />
+          <LabelLayoutBar margins={margins} onMargins={setMargins} startCell={startCell} onStartCell={setStartCell} />
           <div className="grid gap-4 xl:grid-cols-[1fr_18rem]">
             <div className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-3 shadow-card">
               <LabelEntryLine products={catalogue} onAdd={addLine} showLot={options.showLot} />

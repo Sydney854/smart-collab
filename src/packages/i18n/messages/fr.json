@@ -681,9 +681,8 @@
           "priceRule": "Une seule des deux cases ; aucune cochée = pas de prix sur l'étiquette."
         },
         "margins": {
-          "top": "Haute",
-          "left": "Gauche",
-          "right": "Droite"
+          "top": "Marge haute",
+          "left": "Marge gauche"
         },
         "startCell": "1ʳᵉ étiquette · Marquage",
         "startCellHint": "{n, plural, =0 {Planche neuve} one {# case déjà utilisée} other {# cases déjà utilisées}}",
@@ -786,7 +785,6 @@
           "description": "Démonstration : rien n'est réellement imprimé ni envoyé."
         },
         "mm": "mm",
-        "marginsTitle": "Marges de la planche",
         "expiryShort": "Pér.",
         "marking": {
           "open": "Choisir la 1ʳᵉ étiquette (case {n})",
@@ -795,7 +793,8 @@
           "used": "Case {n}, déjà utilisée",
           "first": "1ʳᵉ",
           "reset": "Planche neuve",
-          "legend": "Déjà utilisée"
+          "legend": "Déjà utilisée",
+          "label": "1ʳᵉ étiquette · Marquage :"
         }
       },
       "overview": {
@@ -1287,7 +1286,7 @@
         "selection": "La couleur des boutons principaux, des liens et de tout ce qui est choisi, partout dans l'application.",
         "eventColors": "Une couleur par type de message, pour toute l'entreprise.",
         "eventIcons": "Le style et l'icône de chaque événement, pour toute l'entreprise.",
-        "bars": "En mode Liste comme en Mosaïque.",
+        "bars": "Mode Liste ou Mosaïque, barre des écrans ouverts et largeur des écrans.",
         "windows": "Mode Mosaïque, sur ordinateur : les fenêtres se rangent seules à chaque ouverture, fermeture ou réduction.",
         "period": "En tête du Tableau de bord.",
         "wizard": "Le choix des modules proposé aux nouveaux utilisateurs.",
@@ -1770,6 +1769,15 @@
       "error": "La page de connexion n'a pas pu être enregistrée. Vos choix restent affichés.",
       "percent": "{n} %",
       "noImage": "Ajoutez au moins une image."
+    },
+    "pageWidth": "Largeur des écrans",
+    "pageWidthHint": "Largeur du contenu quand un écran est affiché en plein écran (mode Liste ou fenêtre agrandie). La page d'accueil n'est pas concernée.",
+    "pageWidthDefault": "validée le 08/12",
+    "pageWidths": {
+      "proportional": "Marges proportionnelles",
+      "full": "Bord à bord",
+      "comfort": "Confort (1 440 px)",
+      "compact": "Compacte (1 200 px)"
     }
   },
   "store": {
