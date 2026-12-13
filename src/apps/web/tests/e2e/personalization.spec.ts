@@ -273,4 +273,14 @@ test("largeur des écrans réglable (13/12/2026) : Stock suit le réglage, marge
   await page.goto("/?ecran=stock");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
   expect(await gap()).toBeLessThan(8);
+  // Clic droit : « Confort » devient le choix par défaut de l'entreprise (13/12/2026)
+  await page.goto("/?ecran=personalization");
+  await page.getByTestId("personalization-nav").locator("[data-section=bars]").first().click();
+  const comfort = page.getByTestId("setting-page-width").locator("[data-value=comfort]");
+  await comfort.click({ button: "right" });
+  await page.getByTestId("default-menu-set").click();
+  await expect(comfort).toHaveAttribute("data-default", "true");
+  await comfort.click({ button: "right" });
+  await page.getByTestId("default-menu-origin").click();
+  await expect(page.getByTestId("setting-page-width").locator("[data-value=proportional]")).toHaveAttribute("data-default", "true");
 });

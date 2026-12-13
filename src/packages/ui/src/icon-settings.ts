@@ -127,7 +127,7 @@ export type Appearance = TextSettings & {
  * permet à l'administrateur d'en faire le choix par défaut de toute l'entreprise. Il s'applique à chaque personne
  * tant qu'elle n'a rien choisi ; un réglage absent suit la valeur d'origine de l'application.
  */
-export const COMPANY_DEFAULT_KEYS = ["iconStyle", "iconPalette", "iconSize", "layoutMode", "barPosition", "overviewVeil", "weekStart", "textSize", "textWeight", "font", "contrast", "selection", "eventIconStyle"] as const;
+export const COMPANY_DEFAULT_KEYS = ["iconStyle", "iconPalette", "iconSize", "layoutMode", "barPosition", "overviewVeil", "weekStart", "textSize", "textWeight", "font", "contrast", "selection", "eventIconStyle", "pageWidth"] as const;
 export type CompanyDefaultKey = (typeof COMPANY_DEFAULT_KEYS)[number];
 export type CompanyDefaults = Partial<Record<CompanyDefaultKey, string>>;
 const COMPANY_DEFAULT_RULES: Record<CompanyDefaultKey, [origin: string, valid: (v: unknown) => boolean]> = {
@@ -145,6 +145,8 @@ const COMPANY_DEFAULT_RULES: Record<CompanyDefaultKey, [origin: string, valid: (
   selection: [DEFAULT_SELECTION, isSelectionColor],
   // Style des icônes d'événements (clic droit, demande du 08/12/2026) : repris par « Revenir aux réglages par défaut »
   eventIconStyle: ["douce", (v) => oneOf(EVENT_ICON_STYLES, v)],
+  // Largeur des écrans (clic droit, décision du 13/12/2026)
+  pageWidth: [DEFAULT_PAGE_WIDTH, isPageWidth],
 };
 export function isCompanyDefaultKey(value: unknown): value is CompanyDefaultKey {
   return typeof value === "string" && (COMPANY_DEFAULT_KEYS as readonly string[]).includes(value);
@@ -204,7 +206,7 @@ export function readAppearance(get: (name: string) => string | undefined, defaul
     periodDefault: isPeriodShortcut(periodDef) && shortcuts.includes(periodDef) ? periodDef : shortcuts.includes(DEFAULT_PERIOD_DEFAULT) ? DEFAULT_PERIOD_DEFAULT : (shortcuts[0] as PeriodShortcut),
     weekStart: isWeekStart(week) ? week : def("weekStart"),
     barPosition: isBarPosition(bar) ? bar : def("barPosition"),
-    pageWidth: isPageWidth(width) ? width : DEFAULT_PAGE_WIDTH,
+    pageWidth: isPageWidth(width) ? width : def("pageWidth"),
     iconStyle: isIconStyle(style) ? style : def("iconStyle"),
     iconPalette: isIconPalette(palette) ? palette : def("iconPalette"),
     overviewVeil: oneOf(OVERVIEW_VEILS, veil) ? veil : def("overviewVeil"),

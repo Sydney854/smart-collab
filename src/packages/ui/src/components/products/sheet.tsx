@@ -222,7 +222,7 @@ export function ProductTabs({ product, sites, movements, today, tab, onTab }: { 
       <div className="overflow-x-auto">
         <TabsList variant="line" className="w-max">
           {SHEET_TABS.map((k) => (
-            <TabsTrigger key={k} value={k} className="flex-none">
+            <TabsTrigger key={k} value={k} className="flex-none" data-section={k}>
               {t(k)}
             </TabsTrigger>
           ))}

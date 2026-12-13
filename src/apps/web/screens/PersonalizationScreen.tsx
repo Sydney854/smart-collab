@@ -223,7 +223,7 @@ export function PersonalizationScreen() {
       <Setting id="set-page-width" testId="setting-page-width" title={t("pageWidth")} hint={t("pageWidthHint")}>
         <div role="radiogroup" aria-labelledby="set-page-width" className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
           {PAGE_WIDTHS.map((w: PageWidth) => (
-            <Choice key={w} checked={pageWidth === w} onSelect={() => set("pageWidth", w)} label={t(`pageWidths.${w}`)} hint={w === "proportional" ? t("pageWidthDefault") : undefined} data={{ "data-value": w }}>
+            <Choice key={w} checked={pageWidth === w} onSelect={() => set("pageWidth", w)} label={t(`pageWidths.${w}`)} hint={w === "proportional" ? t("pageWidthDefault") : undefined} setting="pageWidth" value={w} data={{ "data-value": w }}>
               <PageWidthIllustration width={w} />
             </Choice>
           ))}

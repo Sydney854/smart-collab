@@ -1724,7 +1724,8 @@
         "font": "Font",
         "contrast": "Contrast",
         "selection": "Main colour",
-        "eventIconStyle": "Event icon style"
+        "eventIconStyle": "Event icon style",
+        "pageWidth": "Screen width"
       }
     },
     "loginPage": {

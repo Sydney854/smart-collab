@@ -313,7 +313,7 @@ export function SiteStockBars({ product: p, sites }: { product: Product; sites: 
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-muted-foreground">{t("thresholdInfo", { n: p.threshold })}</p>
+      <p className="mt-3 rounded-lg bg-muted px-3 py-2 text-[13px] text-muted-foreground" data-testid="threshold-info">{t("thresholdInfo", { n: p.threshold })}</p>
     </div>
   );
 }
@@ -336,14 +336,15 @@ export function QuickActions({ onAction, compact }: { onAction: (a: QuickAction)
 }
 
 /** En-tête de la fiche visuelle : photo, nom, code · catégorie, prix, pastilles */
-export function ProductIdentity({ product: p, photo = "aspect-[4/3]" }: { product: Product; photo?: string }) {
+/** bleed : la photo occupe tout le haut de la carte, bord à bord (fiche visuelle, comme la maquette) */
+export function ProductIdentity({ product: p, photo = "aspect-[4/3]", bleed = false }: { product: Product; photo?: string; bleed?: boolean }) {
   const t = useTranslations("ui.products");
   return (
     <>
-      <div className={photo}>
-        <ProductThumb product={p} size="fill" className="rounded-lg [&_svg]:size-16" />
+      <div className={photo} data-testid={bleed ? "identity-photo" : undefined}>
+        <ProductThumb product={p} size="fill" className={`${bleed ? "rounded-none" : "rounded-lg"} [&_svg]:size-16`} />
       </div>
-      <div className="flex min-w-0 flex-col gap-1">
+      <div className={`flex min-w-0 flex-col gap-1 ${bleed ? "px-4 pb-4" : ""}`}>
         <h2 className="text-2xl font-semibold">{p.name}</h2>
         <p className="text-sm text-muted-foreground">
           {p.code} · {p.family}

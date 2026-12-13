@@ -63,7 +63,14 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   for (const name of ["Ajuster", "Transférer", "Commander", "Étiquette"]) await expect(preview.getByRole("button", { name })).toBeVisible();
   await preview.getByRole("button", { name: /Ouvrir la fiche/ }).click();
   const sheet = page.getByTestId("product-sheet-visual");
-  await expect(sheet.locator("details[data-section]")).toHaveCount(7);
+  // Toutes les informations : les 7 rubriques en onglets, sur une seule ligne (maquette)
+  await sheet.getByTestId("all-sections").locator("summary").click();
+  const heads = sheet.getByTestId("all-sections").locator("[role=tab][data-section]");
+  await expect(heads).toHaveCount(7);
+  const tops = await heads.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+  await expect(sheet.getByTestId("identity-photo")).toBeVisible();
+  await expect(sheet.getByTestId("threshold-info")).toBeVisible();
   // Modifier : bandeau, puis Enregistrer
   await sheet.getByRole("button", { name: "Modifier", exact: true }).click();
   const banner = page.getByTestId("edit-banner");
@@ -274,9 +281,10 @@ test("création, page complète par défaut : coefficient calculé ou ajusté, m
   await expect(page.getByTestId("product-sheet-visual")).toBeVisible();
   // La déclinaison s'affiche telle que saisie, sans « Taille » ajouté devant
   await page.getByTestId("all-sections").locator("summary").first().click();
-  await page.locator("[data-section=variants] summary").click();
-  await expect(page.locator("[data-section=variants]")).toContainText("Couleur : Bleu");
-  await expect(page.locator("[data-section=variants]")).not.toContainText("Taille Couleur");
+  await page.getByTestId("all-sections").locator("[role=tab][data-section=variants]").click();
+  const panel = page.getByTestId("all-sections").getByRole("tabpanel");
+  await expect(panel).toContainText("Couleur : Bleu");
+  await expect(panel).not.toContainText("Taille Couleur");
 });
 
 test("fiche visuelle : un site en rupture s'affiche en rouge", async ({ page }) => {

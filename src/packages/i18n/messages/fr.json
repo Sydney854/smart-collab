@@ -1724,7 +1724,8 @@
         "font": "Police",
         "contrast": "Contraste",
         "selection": "Couleur principale",
-        "eventIconStyle": "Style des icônes d'événements"
+        "eventIconStyle": "Style des icônes d'événements",
+        "pageWidth": "Largeur des écrans"
       }
     },
     "loginPage": {

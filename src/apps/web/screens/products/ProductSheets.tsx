@@ -2,7 +2,7 @@
 
 import { ProductIdentity, type QuickAction, QuickActions, SiteStockBars } from "@smart-collab/ui/components/products/catalog";
 import { AbcPill, ProductThumb, RotationPill, money } from "@smart-collab/ui/components/products/parts";
-import { SHEET_TABS, SheetSection, ProductTabs, type SheetTab } from "@smart-collab/ui/components/products/sheet";
+import { SHEET_TABS, ProductTabs, type SheetTab } from "@smart-collab/ui/components/products/sheet";
 import { StatusBadge } from "@smart-collab/ui";
 import { Button } from "@smart-collab/ui/components/ui/button";
 import { type Product, demoMovements, stockStatus, totalStock } from "@smart-collab/ui/lib/products";
@@ -154,14 +154,15 @@ export function ProductSheetVisual({ product: p, sites, today, onBack, onQuick, 
   const tabs = useTranslations("ui.products.tabs");
   const t = useTranslations("ui.products");
   const movements = useMemo(() => demoMovements(p), [p]);
+  const [tab, setTab] = useState<SheetTab>("identity");
   return (
     <div className="flex flex-col gap-3" data-testid="product-sheet-visual">
       <Crumb name={p.name} onBack={onBack} />
       <SheetHead onBack={onBack} onEdit={onEdit} onArchive={onArchive} editing={editing} />
       {editing && <EditBanner product={p} onCancel={() => onEdit(false)} onSave={onSave} />}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_1fr]">
-        <div className="flex flex-col gap-3 self-start rounded-xl border bg-card p-3 shadow-card">
-          <ProductIdentity product={p} />
+        <div className="flex flex-col gap-3 self-start overflow-hidden rounded-xl border bg-card shadow-card">
+          <ProductIdentity product={p} bleed />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <QuickActions onAction={onQuick} />
@@ -173,15 +174,8 @@ export function ProductSheetVisual({ product: p, sites, today, onBack, onQuick, 
             <summary className="cursor-pointer list-none px-4 py-3 font-semibold">
               <ChevronRightIcon aria-hidden className="inline size-4 transition-transform group-open:rotate-90" /> {t("allInfo", { n: SHEET_TABS.length })}
             </summary>
-            <div className="flex flex-col gap-2 px-4 pb-4">
-              {SHEET_TABS.map((k) => (
-                <details key={k} className="rounded-lg border" data-section={k}>
-                  <summary className="cursor-pointer px-3 py-2 text-sm font-medium">{tabs(k)}</summary>
-                  <div className="border-t p-3">
-                    <SheetSection tab={k} product={p} sites={sites} movements={movements} today={today} />
-                  </div>
-                </details>
-              ))}
+            <div className="px-4 pb-4">
+              <ProductTabs product={p} sites={sites} movements={movements} today={today} tab={tab} onTab={setTab} />
             </div>
           </details>
         </div>

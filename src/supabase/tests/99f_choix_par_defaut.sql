@@ -17,6 +17,9 @@ begin
   perform public.set_appearance_default('eventIconStyle', 'carre');
   assert public.appearance_defaults() ->> 'eventIconStyle' = 'carre', 'Style des icônes d''événements non enregistré';
   perform public.set_appearance_default('eventIconStyle', null);
+  perform public.set_appearance_default('pageWidth', 'comfort');
+  assert public.appearance_defaults() ->> 'pageWidth' = 'comfort', 'Largeur des écrans non enregistrée';
+  perform public.set_appearance_default('pageWidth', null);
   assert public.appearance_defaults() = '{"iconStyle":"multi","textSize":"l"}'::jsonb, 'Choix par défaut mal enregistrés';
   -- Retour à la valeur d'origine pour un seul réglage
   perform public.set_appearance_default('iconStyle', null);
