@@ -227,5 +227,8 @@ describe("fiche modifiable : prix recalculé et documents", () => {
     expect(checkDocument({ name: "photo.JPG", type: "", size: 1000 })).toBeNull();
     expect(checkDocument({ name: "virus.exe", type: "application/octet-stream", size: 10 })).toBe("type");
     expect(checkDocument({ name: "gros.png", type: "image/png", size: 10 * 1024 * 1024 + 1 })).toBe("size");
+    // Extension et type doivent concorder
+    expect(checkDocument({ name: "piege.pdf", type: "text/html", size: 10 })).toBe("type");
+    expect(checkDocument({ name: "facture.pdf.html", type: "application/pdf", size: 10 })).toBe("type");
   });
 });

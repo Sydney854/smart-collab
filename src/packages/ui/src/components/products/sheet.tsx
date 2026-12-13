@@ -3,7 +3,7 @@
 import { FileTextIcon, ImageIcon, PlusIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState } from "react";
-import { DEFAULT_LEAD_TIME, DEFAULT_VAT, GENRES, MOVEMENT_NATURES, type Movement, type MovementNature, type Product, type ProductDocument, VAT_RATES, checkDocument, marginOf, saleFromCoefficient, saleFromMargin, saleFromRate, variantBarcode } from "../../lib/products";
+import { DEFAULT_LEAD_TIME, DEFAULT_VAT, GENRES, MOVEMENT_NATURES, type Movement, type MovementNature, type Product, type ProductDocument, VAT_RATES, checkDocument, documentMime, marginOf, saleFromCoefficient, saleFromMargin, saleFromRate, variantBarcode } from "../../lib/products";
 import { useToast } from "../Toast";
 import { Button } from "../ui/button";
 import { useIsoDate } from "../../lib/dates";
@@ -184,8 +184,11 @@ function DocumentDrop({ onFiles }: { onFiles: (docs: ProductDocument[]) => void 
         toast.error(t(`documents.${err}`, { name: f.name }));
         continue;
       }
-      const url = typeof URL.createObjectURL === "function" ? URL.createObjectURL(f) : undefined;
-      ok.push({ id: `${Date.now()}-${f.name}`, name: f.name, kind: f.type === "application/pdf" || /\.pdf$/i.test(f.name) ? "pdf" : "image", size: f.size, date: new Date().toISOString().slice(0, 10), url });
+      const mime = documentMime(f.name) ?? "application/pdf";
+      // Le fichier est ouvert avec le type imposé par son extension, jamais deviné par le navigateur
+      const url = typeof URL.createObjectURL === "function" ? URL.createObjectURL(new Blob([f], { type: mime })) : undefined;
+      const id = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+      ok.push({ id, name: f.name, kind: mime === "application/pdf" ? "pdf" : "image", size: f.size, date: new Date().toISOString().slice(0, 10), url });
     }
     if (ok.length) onFiles(ok);
   };
@@ -511,7 +514,11 @@ export function SheetSection({ tab, product: p, sites, movements, today, edit }:
                       </span>
                     </div>
                     {d && isNew && (
-                      <Button type="button" variant="ghost" size="icon" aria-label={t("documents.remove", { name: doc.name })} onClick={() => set({ documents: docs.filter((x) => x.id !== doc.id) })}>
+                      <Button type="button" variant="ghost" size="icon" aria-label={t("documents.remove", { name: doc.name })} onClick={() => {
+                          if (doc.url) URL.revokeObjectURL(doc.url);
+                          set({ documents: docs.filter((x) => x.id !== doc.id) });
+                        }}
+                      >
                         <Trash2Icon />
                       </Button>
                     )}

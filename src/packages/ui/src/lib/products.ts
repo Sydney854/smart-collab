@@ -87,9 +87,14 @@ export type ProductDocument = { id: string; name: string; kind: "pdf" | "image";
 export const DOCUMENT_TYPES = ["application/pdf", "image/jpeg", "image/png"] as const;
 export const DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
 export const DEFAULT_LEAD_TIME = 10;
+/** Type imposé d'après l'extension : un fichier n'est accepté que si son extension ET son type (quand il est connu) concordent */
+export function documentMime(name: string): (typeof DOCUMENT_TYPES)[number] | null {
+  const ext = /\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase();
+  return ext === "pdf" ? "application/pdf" : ext === "jpg" || ext === "jpeg" ? "image/jpeg" : ext === "png" ? "image/png" : null;
+}
 export function checkDocument(f: { name: string; type: string; size: number }): "type" | "size" | null {
-  const ext = /\.(pdf|jpe?g|png)$/i.test(f.name);
-  if (!(DOCUMENT_TYPES as readonly string[]).includes(f.type) && !ext) return "type";
+  const mime = documentMime(f.name);
+  if (!mime || (f.type && f.type !== mime)) return "type";
   if (f.size > DOCUMENT_MAX_BYTES) return "size";
   return null;
 }
