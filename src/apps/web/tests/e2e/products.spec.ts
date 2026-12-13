@@ -41,6 +41,10 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   // Onglets du haut : pas de cadre vert après un clic (retour du 13/12)
   const ring = await tab(page, "Produits").evaluate((el) => `${getComputedStyle(el).boxShadow} ${getComputedStyle(el).outlineStyle}`);
   expect(ring).not.toMatch(/3px|solid/);
+  // Présentation d'origine : trait de l'onglet actif à la couleur du texte (pas la couleur de sélection), texte non gras
+  const style = await tab(page, "Produits").evaluate((el) => ({ line: getComputedStyle(el, "::after").backgroundColor, text: getComputedStyle(el).color, weight: getComputedStyle(el).fontWeight }));
+  expect(style.weight).toBe("500");
+  expect(style.line).toBe(await screen(page).getByRole("heading", { name: "Produits" }).evaluate((el) => getComputedStyle(el).color));
   // Scanner : ouvre la caméra (ici sans caméra) ; le code tapé ouvre la fiche, un code inconnu est signalé (retour du 13/12)
   await screen(page).getByRole("button", { name: "Scanner" }).click();
   const scanner = page.getByTestId("scanner");
@@ -115,6 +119,11 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   await adjust.click();
   await expect(sheet.getByRole("heading", { name: "Robe en lin bleue" })).toBeVisible();
   await expect(adjust).not.toHaveAttribute("data-pending");
+  // Juste après « Ajuster », quitter la fiche ne redemande plus « Quitter sans valider ? » (retour du 13/12)
+  await sheet.getByTestId("sheet-crumb-back").click();
+  await expect(page.getByText("Quitter sans valider ?")).toHaveCount(0);
+  await screen(page).locator("tr[data-product]").filter({ hasText: "Robe en lin bleue" }).first().click();
+  await sheet.getByTestId("all-sections").locator("summary").click();
   // Prix d'achat vidé : « Ajuster » refuse, rien n'est enregistré
   await sheet.getByTestId("all-sections").locator("[role=tab][data-section=prices]").click();
   await panel.getByLabel("Prix d'achat HT").fill("");
@@ -175,6 +184,13 @@ test("recherche avancée : type + champ d'application, pastille active, et clic 
   await page.getByRole("option", { name: "Une catégorie" }).click();
   await dlg.getByTestId("search-values").getByRole("checkbox").nth(1).click(); // nth(0) = « Tout cocher »
   const n = (await page.getByTestId("search-count").textContent())?.match(/\d+/)?.[0] ?? "0";
+  // Pas de liseré au-dessus du bandeau : fenêtre sans fond propre, bandeau collé au bord haut (retour du 13/12)
+  const edge = await dlg.evaluate((el) => {
+    const head = el.querySelector("[data-testid=advanced-search-head]") as HTMLElement;
+    return { bg: getComputedStyle(el).backgroundColor, gap: head.getBoundingClientRect().top - el.getBoundingClientRect().top };
+  });
+  expect(edge.bg).toBe("rgba(0, 0, 0, 0)");
+  expect(edge.gap).toBeLessThanOrEqual(0.5);
   // « Tout cocher » avant les choix (retour du 13/12)
   await page.getByTestId("search-scope").click();
   await page.getByRole("option", { name: "Une catégorie" }).click();
