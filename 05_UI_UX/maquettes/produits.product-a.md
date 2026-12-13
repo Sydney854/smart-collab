@@ -17,7 +17,7 @@ Données de la maquette et de la démonstration : fictives (boutique de démonst
 
 ## Zones de l'écran
 
-1. Fil d'Ariane « Produits › nom » ; en-tête : nom, code, catégorie / sous-catégorie ; « ‹ Retour », « Archiver », « Modifier ».
+1. Fil d'Ariane « Produits › nom » ; en-tête : nom, code, catégorie / sous-catégorie ; « ‹ Retour », « Archiver », « Nouveau » et « Ajuster » (actif dès qu'une information a été modifiée).
 2. Colonne gauche : grande photo et galerie, statut, classe ABC et rotation, prix de vente, stock total.
 3. Colonne droite : **7 onglets** — Identité, Prix et marges, Déclinaisons, Stock par site, Fournisseur et appro, Historique, Documents.
 
@@ -42,4 +42,4 @@ Données de la maquette et de la démonstration : fictives (boutique de démonst
 
 ## Mise à jour du 8ᵉ tour (validée le 13/12/2026)
 
-Devient l'**option 1** de la fiche produit (Paramètres → Personnalisation, administrateur). Bouton Modifier : bandeau de modification (Annuler / Enregistrer).
+Devient l'**option 1** de la fiche produit (Paramètres → Personnalisation, administrateur). Mise à jour du 13/12/2026 : plus de bouton Modifier ni de bandeau. Les informations se modifient directement dans les onglets (crayon sur les champs modifiables) et la modification prend effet en appuyant sur « Ajuster » ; quitter la fiche avec une modification non validée demande confirmation.
