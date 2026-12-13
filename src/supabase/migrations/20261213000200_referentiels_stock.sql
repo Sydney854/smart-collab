@@ -418,7 +418,8 @@ end $$;
 -- Droits (catalogue des permissions des deux applications)
 -- ─────────────────────────────────────────────
 insert into public.permissions (code, app_id, action, label) values
-  ('partners.view',             'partners',  'view',   '{"fr":"Voir les tiers","en":"View partners"}'),
+  ('partners.view',             'partners',  'view',   '{"fr":"Voir tous les tiers (clients, fournisseurs, déposants)","en":"View all partners (customers, suppliers, consignors)"}'),
+  ('partners.customers.view',   'partners',  'view',   '{"fr":"Voir les clients seulement","en":"View customers only"}'),
   ('partners.create',           'partners',  'create', '{"fr":"Créer des tiers","en":"Create partners"}'),
   ('partners.update',           'partners',  'update', '{"fr":"Modifier ou archiver des tiers","en":"Edit or archive partners"}'),
   ('inventory.view',            'inventory', 'view',   '{"fr":"Voir les produits et le stock","en":"View products and stock"}'),
@@ -440,7 +441,8 @@ language sql immutable set search_path = '' as $$
     when p_code in ('manager','network_director','store_manager','partner','management') then array['partners.view','inventory.view']
     when p_code in ('storekeeper','logistics_manager','picker') then array['partners.view','inventory.view','inventory.stock.update']
     when p_code in ('central_buyer','buyer') then array['partners.view','partners.create','partners.update','inventory.view','inventory.create','inventory.update']
-    when p_code in ('cashier','seller_cashier','sales','site_manager','technician','designer') then array['partners.view','inventory.view']
+    -- décision du 13/12/2026 : caissier et vendeur voient les clients, pas les fournisseurs ni les déposants
+    when p_code in ('cashier','seller_cashier','sales','site_manager','technician','designer') then array['partners.customers.view','inventory.view']
     else '{}'::text[] end
 $$;
 revoke all on function app.lot2_permissions(text) from public, anon, authenticated;
@@ -486,8 +488,15 @@ begin
     perm := case when t = 'partners' then 'partners.view' else 'inventory.view' end;
     execute format('alter table public.%I enable row level security', t);
     execute format('alter table public.%I force row level security', t);
-    execute format('create policy tenant_isolation on public.%I for select to authenticated using '
-                   '(tenant_id = (select app.current_tenant()) and (select app.has_permission(%L)))', t, perm);
+    if t = 'partners' then
+      -- tous les tiers avec partners.view ; les clients seulement avec partners.customers.view (décision du 13/12/2026)
+      execute 'create policy tenant_isolation on public.partners for select to authenticated using '
+              '(tenant_id = (select app.current_tenant()) and ((select app.has_permission(''partners.view''))'
+              ' or (is_customer and (select app.has_permission(''partners.customers.view'')))))';
+    else
+      execute format('create policy tenant_isolation on public.%I for select to authenticated using '
+                     '(tenant_id = (select app.current_tenant()) and (select app.has_permission(%L)))', t, perm);
+    end if;
     execute format('revoke all on public.%I from anon, authenticated', t);
     if t not in ('product_variants', 'stock_moves') then
       execute format('grant select on public.%I to authenticated', t);

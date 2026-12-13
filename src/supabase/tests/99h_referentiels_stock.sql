@@ -133,6 +133,16 @@ set local role authenticated;
 do $$ begin
   assert (select count(*) from public.products) >= 1, 'Le vendeur doit voir les produits';
   assert (select count(*) from public.partners) = 0, 'Le vendeur voit les tiers sans le droit partners.view';
+end $$;
+reset role;
+-- Le vendeur reçoit « clients seulement » : il voit les clients, jamais les fournisseurs ni les déposants
+insert into public.partners (tenant_id, name, is_customer) values ('aaaaaaaa-0000-0000-0000-000000000001', 'Cliente test', true);
+insert into public.role_permissions (tenant_id, role_id, permission)
+  select tenant_id, id, 'partners.customers.view' from public.roles where code = 'vendeur_test';
+set local role authenticated;
+do $$ begin
+  assert (select count(*) from public.partners) = 1, 'Le vendeur doit voir le client';
+  assert not exists (select 1 from public.partners where is_supplier or is_consignor or not is_customer), 'Le vendeur voit un fournisseur';
   assert (select count(*) from public.v_variant_costs) = 0, 'Prix d''achat visible malgré le masque';
   assert (select count(*) from public.v_stock_move_costs) = 0, 'Coût des mouvements visible malgré le masque';
 end $$;

@@ -119,3 +119,5 @@ Dernière mise à jour : 26/11/2026.
 - Un bouton qui ne fait pas encore vraiment son travail est grisé (avec « Bientôt disponible »), jamais remplacé par un message de démonstration (13/12/2026).
 - La quantité d'une déclinaison ne se saisit qu'à la réception, par le bon de livraison, jamais à la création ni dans la fiche du produit (13/12/2026).
 - Une fois un écran validé, ne pas reproposer d'ajustements sur cet écran : ne soumettre que les questions indispensables à l'étape suivante (13/12/2026).
+- Données inspirées d'un vrai fichier client : on reprend la structure (sites, familles, types de fournisseurs, ordres de grandeur), jamais les valeurs ni les noms ; tout nom qui pourrait correspondre au client lui est soumis avant le chargement (13/12/2026).
+- Droits par défaut : chaque rôle ne voit que ce dont il a besoin pour son travail (son site, ses clients) ; l'entreprise élargit dans Profils et droits (13/12/2026).

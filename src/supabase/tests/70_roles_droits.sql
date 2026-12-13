@@ -18,7 +18,7 @@ do $$ begin
           where r.tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001' and r.code = 'cashier' and rp.permission like 'core.%') = 0, 'Le caissier ne doit avoir aucun droit du socle';
   -- Lot 2 : le caissier voit les produits et les tiers, sans rien modifier
   assert (select array_agg(rp.permission order by rp.permission) from public.role_permissions rp join public.roles r on r.id = rp.role_id
-          where r.tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001' and r.code = 'cashier') = array['inventory.view','partners.view'], 'Droits du lot 2 du caissier';
+          where r.tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001' and r.code = 'cashier') = array['inventory.view','partners.customers.view'], 'Droits du lot 2 du caissier';
   assert exists (select 1 from public.role_permissions rp join public.roles r on r.id = rp.role_id
           where r.tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001' and r.code = 'admin' and rp.permission = 'core.roles.manage'), 'Administrateur sans droits';
 end $$;
@@ -36,7 +36,7 @@ do $$
 declare rc uuid; rm uuid;
 begin
   assert not exists (select 1 from unnest(public.my_permissions()) p where p like 'core.%'), 'Le caissier a des droits du socle';
-  assert public.my_permissions() = array['inventory.view','partners.view'], 'Le caissier : lecture des produits et des tiers seulement';
+  assert public.my_permissions() = array['inventory.view','partners.customers.view'], 'Le caissier : lecture des produits et des clients seulement';
   assert (select count(*) from public.audit_log) = 0, 'Le caissier lit le journal d''audit';
   assert (select count(*) from public.access_log) = 0, 'Le caissier lit le journal des accès';
   select id into rc from public.roles where code = 'cashier';
