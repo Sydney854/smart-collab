@@ -1,11 +1,10 @@
 "use client";
 
-import { FileTextIcon, PlusIcon } from "lucide-react";
+import { FileTextIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState } from "react";
 import { MOVEMENT_NATURES, type Movement, type MovementNature, type Product, DEFAULT_VAT, marginOf } from "../../lib/products";
 import { useIsoDate } from "../../lib/dates";
-import { Button } from "../ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { PeriodSiteBar, type ProductPeriod, defaultPeriod, money, periodIso } from "./parts";
@@ -205,10 +204,6 @@ export function SheetSection({ tab, product: p, sites, movements, today }: { tab
         <div className="flex flex-col items-center gap-3 py-6 text-sm text-muted-foreground">
           <FileTextIcon className="size-6" />
           {t("noDocuments")}
-          <Button size="sm" variant="outline" disabled title={t("later")}>
-            <PlusIcon />
-            {t("add")}
-          </Button>
         </div>
       );
   }
@@ -222,7 +217,7 @@ export function ProductTabs({ product, sites, movements, today, tab, onTab }: { 
       <div className="overflow-x-auto">
         <TabsList variant="line" className="w-max">
           {SHEET_TABS.map((k) => (
-            <TabsTrigger key={k} value={k} className="flex-none" data-section={k}>
+            <TabsTrigger key={k} value={k} className="flex-none data-active:font-semibold data-active:after:bg-selection" data-section={k}>
               {t(k)}
             </TabsTrigger>
           ))}

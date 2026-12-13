@@ -530,8 +530,6 @@
       "fictitious": "{name} (fictif)",
       "days": "{n} jours",
       "noDocuments": "Aucun document pour ce produit.",
-      "later": "Disponible au branchement des vraies données",
-      "add": "Ajouter",
       "tabs": {
         "identity": "Identité",
         "prices": "Prix et marges",

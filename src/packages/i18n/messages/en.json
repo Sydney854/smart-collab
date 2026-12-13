@@ -530,8 +530,6 @@
       "fictitious": "{name} (fictitious)",
       "days": "{n} days",
       "noDocuments": "No document for this product.",
-      "later": "Available once real data are connected",
-      "add": "Add",
       "tabs": {
         "identity": "Identity",
         "prices": "Prices and margins",
