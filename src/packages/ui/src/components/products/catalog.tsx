@@ -335,7 +335,7 @@ export function QuickActions({ onAction, compact, pending }: { onAction: (a: Qui
         // Boutons pas encore prêts grisés (D1 du 13/12/2026) ; « Ajuster » n'est actif que s'il y a des modifications à valider
         const off = k === "transfer" || k === "order" || (k === "adjust" && !pending);
         return (
-          <span key={k} className="grid" title={off ? t(k === "adjust" ? "quickAdjustIdle" : "quickSoon") : undefined}>
+          <span key={k} className="grid" title={off ? t(k !== "adjust" ? "quickSoon" : compact ? "quickAdjustSheet" : "quickAdjustIdle") : undefined}>
             <Button
               variant="outline"
               className={`${compact ? "h-14" : "h-16"} flex-col gap-1 [&_svg]:size-5 ${pending && k === "adjust" ? "border-selection bg-selection/10 text-selection ring-2 ring-selection/40" : ""}`}

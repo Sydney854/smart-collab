@@ -385,7 +385,7 @@ export function drillToSearch(d: DrillFilter): AdvancedSearch {
   if (d.family) return { type, scope: "family", values: [d.family] };
   if (d.supplier) return { type, scope: "supplier", values: [d.supplier] };
   if (d.genre) return { type, scope: "genre", values: [d.genre] };
-  if (d.site !== undefined && d.site >= 0) return { type, scope: "site", values: [String(d.site)] };
+  // Un site n'est plus une recherche (C2 du 13/12/2026) : l'écran règle son filtre Site
   return { type, scope: "all", values: [] };
 }
 

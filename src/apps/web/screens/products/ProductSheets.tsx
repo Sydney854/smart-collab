@@ -70,6 +70,12 @@ function useSheetDraft(p: Product, onSave: (patch: ProductPatch) => void, suppli
   // Quitter la fiche (Retour, Nouveau) avec un changement non validé : confirmation d'abord
   const [leaving, setLeaving] = useState<null | (() => void)>(null);
   const guard = (go: () => void) => () => (pending ? setLeaving(() => go) : go());
+  // Flèche de retour : la question « Quitter sans valider ? » ouverte se ferme en premier
+  useBackStep(() => {
+    if (leaving === null) return false;
+    setLeaving(null);
+    return true;
+  }, 3);
   const leaveDialog = (
     <ConfirmDialog
       open={leaving !== null}

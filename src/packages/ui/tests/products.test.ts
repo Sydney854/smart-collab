@@ -115,7 +115,8 @@ describe("recherche avancée du catalogue", () => {
     const a = run(drillToSearch({ abc: "A", rotation: "fast" }));
     expect(a.every((p) => p.abc === "A" && p.rotation === "fast")).toBe(true);
     expect(run(drillToSearch({ supplier: "Perles d'Or" })).length).toBe(4);
-    expect(run(drillToSearch({ site: 3 })).length).toBe(0);
+    // Un site n'est plus une recherche (C2) : l'écran règle son filtre Site
+    expect(drillToSearch({ site: 3 })).toEqual({ type: "all", scope: "all", values: [] });
     expect(drillToSearch({ status: "dormant" })).toEqual({ type: "dormant", scope: "all", values: [] });
   });
   it("tri : nouveautés / plus anciens, puis en-têtes croissant → décroissant → sans tri", () => {

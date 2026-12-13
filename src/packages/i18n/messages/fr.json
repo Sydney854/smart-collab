@@ -915,11 +915,9 @@
       },
       "catalogTitleA": "Produits",
       "scan": "Scanner",
-      "scanDemo": "Le scanner s'ouvrira au branchement (démonstration).",
       "newProduct": "Nouveau produit",
       "breadcrumb": "Fil d'Ariane",
       "back": "Retour",
-      "demoOnly": "Démonstration : cette action sera disponible au branchement des vraies données.",
       "archive": "Archiver",
       "edit": "Modifier",
       "status": "Statut",
@@ -1061,7 +1059,8 @@
       "quickSoon": "Bientôt disponible",
       "quickAdjustIdle": "Modifiez une information de la fiche pour pouvoir l'ajuster",
       "scanSoon": "Le scanner sera disponible avec la caméra ou une douchette (bientôt)",
-      "periodLimit": "Période possible : du 01/01/{year} à aujourd'hui (pas de date future)"
+      "periodLimit": "Période possible : du {date} à aujourd'hui (pas de date future)",
+      "quickAdjustSheet": "Ouvrez la fiche pour modifier puis ajuster"
     }
   },
   "dashboard": {

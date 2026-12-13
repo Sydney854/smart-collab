@@ -44,3 +44,11 @@ Données de la maquette et de la démonstration : fictives (boutique de démonst
 ## Mise à jour du 8ᵉ tour (validée le 13/12/2026)
 
 Présentation unique de Smart Collab. En-tête : titre, « Scanner », « Nouveau produit », puis le site. Une seule carte : recherche, « Recherche avancée » (fenêtre centrée : type de recherche à gauche — liste selon les données —, champ d'application et valeurs à cocher à droite, « Exécuter »), « Trier » (Nouveautés / Plus anciens), nombre de produits, Tableau / Mosaïque. Pastille de la recherche active (✕, « Modifier »). Tableau : en-têtes triables (croissant, décroissant, sans tri), liste continue sans pages, en-tête fixe, menu Action ⋮ : Aperçu (fenêtre centrée, synthèse de la fiche visuelle), Modifier (fiche en mode modification), Supprimer (produit avec mouvements = archivé avec motif). Les clics de la vue d'ensemble deviennent une recherche avancée.
+
+## Mise à jour du 13/12/2026 (réponses aux 23 points)
+
+- Menu ⋮ du tableau : **Aperçu, Supprimer** (« Modifier » retiré, la fiche est modifiable directement).
+- Recherche avancée : les champs « Un site » et « Un bon de livraison » sont retirés ; le site se choisit avec le filtre Site de l'écran (un clic sur un site dans la Vue d'ensemble règle ce filtre).
+- Mosaïque : les tuiles sont dans la même carte que la barre d'outils.
+- Scanner, Transférer, Commander : présents mais grisés (« Bientôt disponible ») ; « Ajuster » grisé tant que rien n'est modifié.
+- Codes-barres de démonstration à 13 chiffres ; l'étiquette d'un produit à déclinaisons donne une ligne par déclinaison, chacune avec son code-barres.

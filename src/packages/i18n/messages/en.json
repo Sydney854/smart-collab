@@ -915,11 +915,9 @@
       },
       "catalogTitleA": "Products",
       "scan": "Scan",
-      "scanDemo": "The scanner will open once connected (demo).",
       "newProduct": "New product",
       "breadcrumb": "Breadcrumb",
       "back": "Back",
-      "demoOnly": "Demo: this action will be available once real data are connected.",
       "archive": "Archive",
       "edit": "Edit",
       "status": "Status",
@@ -1061,7 +1059,8 @@
       "quickSoon": "Coming soon",
       "quickAdjustIdle": "Change something in the sheet to be able to adjust it",
       "scanSoon": "The scanner will be available with a camera or a handheld reader (soon)",
-      "periodLimit": "Available period: from 01/01/{year} to today (no future dates)"
+      "periodLimit": "Available period: from {date} to today (no future dates)",
+      "quickAdjustSheet": "Open the sheet to change and then adjust"
     }
   },
   "dashboard": {

@@ -120,6 +120,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
   };
   const drill = (d: DrillRequest) => {
     setFilters({ ...EMPTY_FILTERS, search: drillToSearch(d.filter) });
+    if (d.filter.site !== undefined && d.filter.site >= 0) setSite(d.filter.site);
     setView("catalog");
   };
   const sortColumn = useCallback((c: SortColumn) => setColumnSort((cur) => nextColumnSort(cur, c)), []);
@@ -307,7 +308,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
       {view === "catalog" && (
         <>
           {catalogHead}
-          {/* Barre d'outils et tableau dans une même carte (maquette) ; la mosaïque reste en dessous */}
+          {/* Barre d'outils, tableau ou tuiles de la Mosaïque dans une même carte (A5 du 13/12/2026) */}
           <div className="flex flex-col gap-2.5 rounded-xl border bg-card p-2.5 shadow-card" data-testid="catalog-card">
             <CatalogBar
               query={filters.query}

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { formatMoney } from "../../format";
 import type { AbcClass, Product, Rotation } from "../../lib/products";
+import { useIsoDate } from "../../lib/dates";
 import { DateInput, DateRangePicker, type RangeValue, firstRangeYear, presetRange } from "../DateRangePicker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
@@ -106,6 +107,7 @@ export function PeriodSiteBar({
   compact?: boolean;
 }) {
   const t = useTranslations("ui.products");
+  const dmy = useIsoDate();
   return (
     <div role="group" aria-label={t("periodBar")} className={`flex flex-wrap items-end gap-3 rounded-xl border bg-card ${compact ? "p-2" : "p-3 shadow-card"}`}>
       {compact ? (
@@ -113,7 +115,7 @@ export function PeriodSiteBar({
           <DateRangePicker value={period} onChange={onPeriod} />
           {/* Historique : limite de la période écrite sous le choix (D2 du 13/12/2026) */}
           <span className="text-xs text-muted-foreground" data-testid="period-limit">
-            {t("periodLimit", { year: firstRangeYear() })}
+            {t("periodLimit", { date: dmy(`${firstRangeYear()}-01-01`) })}
           </span>
         </div>
       ) : (
