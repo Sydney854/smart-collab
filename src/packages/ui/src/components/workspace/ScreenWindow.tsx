@@ -1,6 +1,6 @@
 "use client";
 
-import { Maximize2Icon, Minimize2Icon, MinusIcon, XIcon } from "lucide-react";
+import { ArrowLeftIcon, Maximize2Icon, Minimize2Icon, MinusIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type PointerEvent as ReactPointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Rnd } from "react-rnd";
@@ -22,6 +22,8 @@ type WindowProps = {
   fullScreen: boolean;
   onFocus: () => void;
   onMinimize: () => void;
+  /** Flèche de retour : étape précédente de l'écran, puis réduit la fenêtre (demande du 13/12/2026) */
+  onBack?: () => void;
   onToggleMaximize: () => void;
   onClose: () => void;
   onPlace: (rect: Placement) => void;
@@ -37,6 +39,7 @@ function TitleBar({
   fullScreen,
   maximized,
   onMinimize,
+  onBack,
   onToggleMaximize,
   onClose,
   onDragStart,
@@ -65,6 +68,11 @@ function TitleBar({
       onDoubleClick={fullScreen ? undefined : onToggleMaximize}
       onPointerDown={onDragStart}
     >
+      {onBack && (
+        <Button variant="ghost" size="icon-sm" aria-label={t("back", { name: title })} title={t("back", { name: title })} onClick={onBack} onPointerDown={(e) => e.stopPropagation()} data-testid="window-back">
+          <ArrowLeftIcon />
+        </Button>
+      )}
       <span className="text-gold-strong [&_svg]:size-4" aria-hidden>
         {icon}
       </span>
@@ -137,7 +145,7 @@ const DRAG_THRESHOLD = 3;
  * saute à la place du contour. Échap annule. Les fenêtres peuvent dépasser les bords du bureau,
  * mais leur barre de titre reste attrapable (clampRect).
  */
-export function ScreenWindow({ win, title, icon, active, fullScreen, onFocus, onMinimize, onToggleMaximize, onClose, onPlace, onLayout, children }: WindowProps) {
+export function ScreenWindow({ win, title, icon, active, fullScreen, onFocus, onMinimize, onBack, onToggleMaximize, onClose, onPlace, onLayout, children }: WindowProps) {
   const [outline, setOutline] = useState<Rect | null>(null);
   const drag = useRef<{ startX: number; startY: number; moved: boolean; desk: { w: number; h: number } } | null>(null);
   const anchorRef = useRef<HTMLSpanElement>(null);
@@ -221,6 +229,7 @@ export function ScreenWindow({ win, title, icon, active, fullScreen, onFocus, on
         fullScreen={fullScreen}
         maximized={win.maximized}
         onMinimize={onMinimize}
+        onBack={onBack}
         onToggleMaximize={onToggleMaximize}
         onClose={onClose}
         onDragStart={startDrag}

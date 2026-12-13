@@ -3,12 +3,12 @@
 import { ProductIdentity, type QuickAction, QuickActions, SiteStockBars } from "@smart-collab/ui/components/products/catalog";
 import { AbcPill, ProductThumb, RotationPill, money } from "@smart-collab/ui/components/products/parts";
 import { SHEET_TABS, type ProductPatch, ProductTabs, type SheetTab, patchChanged, patchOf } from "@smart-collab/ui/components/products/sheet";
-import { ConfirmDialog, StatusBadge, useToast } from "@smart-collab/ui";
+import { ConfirmDialog, StatusBadge, useBackStep, useToast } from "@smart-collab/ui";
 import { Button } from "@smart-collab/ui/components/ui/button";
 import { type Product, demoMovements, stockStatus, totalStock } from "@smart-collab/ui/lib/products";
 import { ArchiveIcon, ChevronLeftIcon, ChevronRightIcon, DiffIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 
 function Crumb({ name, onBack, from }: { name: string; onBack: () => void; from: string }) {
   const t = useTranslations("ui.products");
@@ -89,6 +89,38 @@ function useSheetDraft(p: Product, onSave: (patch: ProductPatch) => void, suppli
   return { edit: { draft, onDraft: setDraft, suppliers }, pending, adjust, guard, leaveDialog };
 }
 
+/**
+ * Onglets de la fiche avec mémoire : la flèche de retour de la fenêtre revient d'abord à l'onglet précédent,
+ * puis, s'il reste un changement non validé, demande confirmation avant de quitter la fiche (13/12/2026)
+ */
+function useSheetTabs(pending: boolean, leave: () => void) {
+  const [tab, setTabRaw] = useState<SheetTab>("identity");
+  const [history, setHistory] = useState<SheetTab[]>([]);
+  // Onglet courant tenu à jour dès le clic : un même clic peut annoncer deux fois le même onglet
+  const shown = useRef<SheetTab>("identity");
+  const setTab = (next: SheetTab) => {
+    const from = shown.current;
+    shown.current = next;
+    if (next !== from) setHistory((h) => [...h, from].slice(-20));
+    setTabRaw(next);
+  };
+  useBackStep(() => {
+    const prev = history.at(-1);
+    if (prev) {
+      setHistory((h) => h.slice(0, -1));
+      shown.current = prev;
+      setTabRaw(prev);
+      return true;
+    }
+    if (pending) {
+      leave();
+      return true;
+    }
+    return false;
+  }, 1);
+  return [tab, setTab] as const;
+}
+
 function SheetHead({ onBack, onNew, onArchive, children, extra }: { onBack: () => void; onNew: () => void; onArchive: () => void; children?: ReactNode; extra?: ReactNode }) {
   const t = useTranslations("ui.products");
   return (
@@ -114,9 +146,9 @@ function SheetHead({ onBack, onNew, onArchive, children, extra }: { onBack: () =
 /** Fiche produit option 1 · page DreamsERP : photos à gauche, 7 onglets à droite */
 export function ProductSheetPage({ product: p, sites, today, onBack, backLabel, suppliers, onNew, onSave, onArchive }: SheetProps) {
   const t = useTranslations("ui.products");
-  const [tab, setTab] = useState<SheetTab>("identity");
   const movements = useMemo(() => demoMovements(p), [p]);
   const { edit, pending, adjust, guard, leaveDialog } = useSheetDraft(p, onSave, suppliers);
+  const [tab, setTab] = useSheetTabs(pending, guard(onBack));
   // Option 1 sans boutons rapides : « Ajuster » dans l'en-tête, actif dès qu'une information a changé
   const adjustButton = (
     <Button variant="outline" disabled={!pending} onClick={adjust} data-testid="sheet-adjust" className={pending ? "border-selection text-selection" : ""}>
@@ -175,9 +207,9 @@ export function ProductSheetVisual({ product: p, sites, today, onBack, backLabel
   const tabs = useTranslations("ui.products.tabs");
   const t = useTranslations("ui.products");
   const movements = useMemo(() => demoMovements(p), [p]);
-  const [tab, setTab] = useState<SheetTab>("identity");
   const [infoOpen, setInfoOpen] = useState(editing);
   const { edit, pending, adjust, guard, leaveDialog } = useSheetDraft(p, onSave, suppliers);
+  const [tab, setTab] = useSheetTabs(pending, guard(onBack));
   return (
     <div className="flex flex-col gap-3" data-testid="product-sheet-visual">
       <Crumb name={p.name} onBack={guard(onBack)} from={backLabel} />

@@ -304,8 +304,9 @@
       "close": "Close {name}",
       "backToWindow": "Put “{name}” back in a window",
       "maximizedTools": "Maximised window tools",
-      "home": "Back (previous step, then home screen)",
-      "float": "Put “{name}” back in a window"
+      "home": "Back (previous step, then minimize the window)",
+      "float": "Put “{name}” back in a window",
+      "back": "Back in {name} (previous step, then minimize)"
     },
     "search": {
       "open": "Search",

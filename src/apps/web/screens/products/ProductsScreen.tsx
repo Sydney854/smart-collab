@@ -1,6 +1,6 @@
 "use client";
 
-import { ConfirmDialog, StorageScopeContext, useToast } from "@smart-collab/ui";
+import { ConfirmDialog, StorageScopeContext, useBackStep, useToast } from "@smart-collab/ui";
 import { AdvancedSearchDialog, CatalogBar, ProductMosaic, ProductPreviewDialog, ProductTable, type QuickAction, SearchChip, useSearchLabel } from "@smart-collab/ui/components/products/catalog";
 import { LabelEntryLine, LabelLayoutBar, type LabelMargins, type LabelOptions, LabelOptionsPanel, LabelPrintWindow, LabelQueue } from "@smart-collab/ui/components/products/labels";
 import { ProductsOverview, type DrillRequest } from "@smart-collab/ui/components/products/overview";
@@ -201,7 +201,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
   }
 
   const nav = (
-    <Tabs value={view === "product" ? "catalog" : view === "create" ? "catalog" : view} onValueChange={(v) => setView(v as View)}>
+    <Tabs value={view === "product" ? "catalog" : view === "create" ? "catalog" : view} onValueChange={(v) => v !== "catalog" && setView(v as View)}>
       <div className="overflow-x-auto">
         <TabsList variant="line" className="w-max">
           <TabsTrigger value="overview" className="flex-none">{t("nav.overview")}</TabsTrigger>
@@ -232,6 +232,22 @@ function ProductsDemo({ connected }: { connected: boolean }) {
       <SiteSelect sites={DEMO_SITES} value={site} onChange={setSite} label />
     </div>
   );
+
+  // Flèche de retour de la fenêtre (demande du 13/12/2026) : ferme d'abord la fenêtre ouverte par-dessus,
+  // puis revient à l'écran précédent ; quand il n'y a plus rien en arrière, la fenêtre se réduit
+  useBackStep(() => {
+    if (printOpen) setPrintOpen(false);
+    else if (searchOpen) setSearchOpen(false);
+    else if (preview) setPreview(null);
+    else if (removing) setRemoving(null);
+    else return false;
+    return true;
+  }, 2);
+  useBackStep(() => {
+    if (!trail.length) return false;
+    back();
+    return true;
+  }, 0);
 
   /** Nom de l'écran précédent, pour le fil d'Ariane et le bouton Retour */
   const backLabel = !prevPlace

@@ -445,6 +445,33 @@ test("fiche : « Retour » revient à l'écran précédent, toutes les rubriques
   expect(errors).toEqual([]);
 });
 
+test("flèche de retour de la fenêtre : onglet précédent, écran précédent, puis la fenêtre se réduit (demande du 13/12/2026)", async ({ page, context, isMobile }) => {
+  test.skip(isMobile, "ordinateur : fenêtre flottante du mode Mosaïque");
+  await context.addCookies([{ name: "sc-layout", value: "mosaic", url: "http://localhost:3100" }]);
+  await openStock(page);
+  const back = page.getByTestId("window-back");
+  await tab(page, "Produits").click();
+  await screen(page).locator("tr[data-product]").first().click();
+  const sheet = page.getByTestId("product-sheet-visual");
+  const all = sheet.getByTestId("all-sections");
+  await all.locator("summary").click();
+  await all.locator("[role=tab][data-section=prices]").click();
+  await all.locator("[role=tab][data-section=supplier]").click();
+  // Dernière action d'abord : l'onglet précédent, puis le suivant
+  await back.click();
+  await expect(all.locator("[role=tab][data-section=prices]")).toHaveAttribute("aria-selected", "true");
+  await back.click();
+  await expect(all.locator("[role=tab][data-section=identity]")).toHaveAttribute("aria-selected", "true");
+  // Puis l'écran précédent : le catalogue, puis la vue d'ensemble
+  await back.click();
+  await expect(screen(page).getByTestId("catalog-card")).toBeVisible();
+  await back.click();
+  await expect(page.getByTestId("best-sellers")).toBeVisible();
+  // Plus rien en arrière : la fenêtre se réduit
+  await back.click();
+  await expect(page.getByTestId("products-screen")).toBeHidden();
+});
+
 test("Personnalisation (administrateur) : fiche produit et création, puis retour aux réglages par défaut", async ({ page }) => {
   await page.goto("/?ecran=personalization");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });

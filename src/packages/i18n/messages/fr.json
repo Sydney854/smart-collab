@@ -304,8 +304,9 @@
       "close": "Fermer {name}",
       "backToWindow": "Remettre « {name} » en fenêtre",
       "maximizedTools": "Outils de la fenêtre agrandie",
-      "home": "Retour (étape précédente, puis écran d'accueil)",
-      "float": "Remettre « {name} » en fenêtre"
+      "home": "Retour (étape précédente, puis réduire la fenêtre)",
+      "float": "Remettre « {name} » en fenêtre",
+      "back": "Retour dans {name} (étape précédente, puis réduire)"
     },
     "search": {
       "open": "Rechercher",

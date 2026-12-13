@@ -746,6 +746,8 @@ export function AppShell({
                   if (o.key !== state.current) dispatch({ type: "focus", key: o.key });
                 }}
                 onMinimize={() => dispatch({ type: "minimize", key: o.key })}
+                // Flèche de retour : étape précédente de l'écran, puis la fenêtre se réduit (demande du 13/12/2026)
+                onBack={() => stepBack(o.key) || dispatch({ type: "minimize", key: o.key })}
                 onToggleMaximize={() => dispatch({ type: "toggleMaximize", key: o.key })}
                 onClose={() => closeScreen(o.key)}
                 onPlace={(rect) => dispatch({ type: "place", key: o.key, rect })}
@@ -793,7 +795,7 @@ export function AppShell({
               className="absolute top-2 right-3 z-[9999] flex flex-col gap-1.5 rounded-full border bg-card/90 p-1 shadow-card backdrop-blur"
             >
               {/* Retour : d'abord en arrière dans l'écran (rubriques), puis l'écran d'accueil (demande du 08/12/2026) */}
-              <button type="button" title={twin("home")} aria-label={twin("home")} data-testid="maximized-back" onClick={() => stepBack(maximizedTop) || dispatch({ type: "minimizeAll" })}
+              <button type="button" title={twin("home")} aria-label={twin("home")} data-testid="maximized-back" onClick={() => stepBack(maximizedTop) || dispatch({ type: "minimize", key: maximizedTop })}
                 className="grid size-8 place-items-center rounded-full bg-primary/15 text-gold-strong outline-none hover:bg-primary/25 focus-visible:ring-2 focus-visible:ring-ring">
                 <ArrowLeftIcon className="size-4" />
               </button>
