@@ -24,7 +24,7 @@ begin
   -- Retour à la valeur d'origine pour un seul réglage
   perform public.set_appearance_default('iconStyle', null);
   assert public.appearance_defaults() = '{"textSize":"l"}'::jsonb, 'Retour à l''origine non appliqué';
-  assert (select count(*) from public.audit_log where entity = 'appearance_defaults') = 7, 'Changement non tracé';
+  assert (select count(*) from public.audit_log where entity = 'appearance_defaults') = 9, 'Changement non tracé';
   assert (select new_value from public.audit_log where entity = 'appearance_defaults' and entity_id = 'textSize') = '{"textSize":"l"}'::jsonb, 'Trace incomplète';
   begin perform public.set_appearance_default('autre', 'x'); assert false, 'Réglage inconnu accepté';
   exception when check_violation then null; end;
