@@ -21,6 +21,32 @@ Mise en ligne : Vercel (préversion par branche, production depuis la branche pr
 
 Après chaque lot, documenter ici : commandes d'installation et de lancement (dont `supabase start` en local), comptes de démonstration, adresse locale, commande des tests.
 
+## Lot 2 (branche `lot-02`) — étape 1 : base des tiers et du stock
+
+```
+src/supabase/
+  migrations/20261213000200_referentiels_stock.sql  tiers, sites complétés, emplacements, familles, marques, unités, produits,
+                                                    déclinaisons, prix par site, mouvements (ajout seul), cache du stock,
+                                                    réservations, vues disponible / alertes / coûts, droits du lot 2
+  seed/demo_stock.sql                               données FICTIVES sur le modèle d'un commerce multi-sites (après demo.sql)
+  tests/99h_referentiels_stock.sql                  isolation, stock = somme des mouvements, disponible, alertes, journal, masques
+  tests/99i_donnees_demo_stock.sql                  chargement des données fictives : volumes, codes-barres EAN-13, cohérence
+```
+
+Règles : chaque lien entre tables vérifie aussi l'entreprise ; lecture seulement avec `partners.view` / `inventory.view` ;
+le prix d'achat (`cost_price`, `unit_cost`) n'est lisible que par `v_variant_costs` / `v_stock_move_costs`, selon les masques du rôle ;
+toute création ou modification écrit dans `audit_log` par la base ; mouvements jamais modifiés ni supprimés ; tiers, produits et
+déclinaisons archivés, jamais supprimés. Les tables d'inventaire (comptage) viendront avec le lot de l'inventaire.
+
+Données de démonstration (base de développement seulement, réglage `allow_demo_data`) : après `seed/demo.sql`, exécuter
+`seed/demo_stock.sql`. Réseau Démo Plateau : entrepôt central + 5 boutiques + transit, 60 fournisseurs dont 15 déposants,
+1 200 produits, 1 752 déclinaisons, stock d'ouverture au 01/12/2026. Boutique Démo Cocody : boutique + réserve, 300 produits.
+
+```bash
+cd src
+pnpm test:db
+```
+
 ## Lot 1 (branche `lot-01`) — étape 1 : base de données du socle
 
 ```
