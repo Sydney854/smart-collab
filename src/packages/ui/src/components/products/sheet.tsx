@@ -471,7 +471,7 @@ export function SheetSection({ tab, product: p, sites, movements, today, edit }:
         <Fields>
           {d ? (
             <>
-              {/* Le fournisseur se choisit parmi ceux de l'entreprise ; on n'en crée pas ici (module Achats) */}
+              {/* Le fournisseur se choisit parmi ceux de l'entreprise ; on n'en crée pas ici (écran Tiers du lot 2) */}
               <SelectField
                 testId="supplier"
                 label={t("fields.supplier")}
