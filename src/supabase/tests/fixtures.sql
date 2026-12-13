@@ -33,7 +33,7 @@ insert into public.memberships (tenant_id, user_id, is_active) values
 
 do $$
 declare
-  t uuid; u uuid; r uuid; c uuid; d uuid; k uuid;
+  t uuid; u uuid; r uuid; c uuid; d uuid; k uuid; s uuid; pa uuid; ca uuid; br uuid; un uuid; pr uuid; v uuid;
 begin
   foreach t in array array['aaaaaaaa-0000-0000-0000-000000000001'::uuid, 'bbbbbbbb-0000-0000-0000-000000000002'::uuid] loop
     u := case when t::text like 'aaaa%' then 'a1000000-0000-0000-0000-000000000001'::uuid else 'b2000000-0000-0000-0000-000000000002'::uuid end;
@@ -46,7 +46,24 @@ begin
     insert into public.config_items (tenant_id, app_id, kind, code) values (t, 'core', 'theme', 'default') returning id into c;
     insert into public.config_versions (tenant_id, config_item_id, version, valid_from, definition) values (t, c, 1, '2026-01-01', '{}');
     insert into public.number_sequences (tenant_id, code, prefix) values (t, 'pos.ticket', 'T');
-    insert into public.sites (tenant_id, name, city) values (t, 'Site fixture', 'Abidjan');
+    insert into public.sites (tenant_id, name, city) values (t, 'Site fixture', 'Abidjan') returning id into s;
+    -- Lot 2 : une ligne par table de tiers et de stock ; droits de lecture pour l'administrateur
+    insert into public.role_permissions (tenant_id, role_id, permission) values (t, r, 'partners.view'), (t, r, 'inventory.view');
+    insert into public.partners (tenant_id, name, is_supplier) values (t, 'Fournisseur fixture', true) returning id into pa;
+    insert into public.locations (tenant_id, site_id, name) values (t, s, 'Réserve');
+    insert into public.user_sites (tenant_id, user_id, site_id) values (t, u, s);
+    insert into public.categories (tenant_id, name) values (t, 'Famille fixture') returning id into ca;
+    insert into public.brands (tenant_id, name) values (t, 'Marque fixture') returning id into br;
+    insert into public.units (tenant_id, code, name) values (t, 'pce', '{"fr":"pièce","en":"piece"}') returning id into un;
+    insert into public.products (tenant_id, code, name, category_id, brand_id, unit_id, main_supplier_id)
+      values (t, 'P-1', 'Produit fixture', ca, br, un, pa) returning id into pr;
+    insert into public.product_variants (tenant_id, product_id, sku, cost_price, sale_price, min_stock)
+      values (t, pr, 'P-1', 1000, 1800, 2) returning id into v;
+    insert into public.product_images (tenant_id, product_id, storage_key) values (t, pr, 'fixture.png');
+    insert into public.site_prices (tenant_id, variant_id, site_id, sale_price) values (t, v, s, 1900);
+    insert into public.stock_moves (tenant_id, variant_id, site_id, qty, unit_cost, reason, source_app) values (t, v, s, 5, 1000, 'opening', 'inventory');
+    insert into public.stock_reservations (tenant_id, variant_id, site_id, qty_reserved, source_app, ref_type, ref_id)
+      values (t, v, s, 1, 'inventory', 'fixture', gen_random_uuid());
     insert into public.audit_log (tenant_id, user_id, action, entity, entity_id) values (t, u, 'install', 'app', 'core');
     insert into public.access_log (tenant_id, email, event) values (t, 'x@demo.test', 'login');
     insert into public.event_outbox (tenant_id, type, payload, processed_at) values (t, 'core.app.installed', '{}', now()) returning id into k;
