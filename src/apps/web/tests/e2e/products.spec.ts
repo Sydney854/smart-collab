@@ -409,7 +409,8 @@ test("fiche : « Retour » revient à l'écran précédent, toutes les rubriques
   await expect(panel.getByLabel("TVA")).toBeVisible();
   // Fournisseur : fournisseur et délai modifiables, quantité minimale et dernière livraison en lecture
   await all.locator("[role=tab][data-section=supplier]").click();
-  await expect(panel.getByLabel("Fournisseur")).toBeEditable();
+  await expect(panel.getByLabel("Fournisseur")).toBeEnabled();
+  await expect(panel.getByLabel("Fournisseur")).toHaveJSProperty("tagName", "SELECT");
   await panel.getByLabel("Délai de livraison (jours)").fill("7");
   await expect(panel.locator("[data-readonly]")).toHaveCount(2);
   // Déclinaisons : ajout d'une ligne avec son code-barres

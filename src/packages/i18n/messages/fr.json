@@ -520,7 +520,7 @@
         "supplier": "Fournisseur",
         "leadTime": "Délai de livraison",
         "minQty": "Quantité minimale",
-        "lastReceipt": "Dernière réception",
+        "lastReceipt": "Dernière livraison",
         "leadTimeDays": "Délai de livraison (jours)"
       },
       "supply": {
@@ -1053,7 +1053,9 @@
         "size": "« {name} » est trop lourd : 10 Mo au plus.",
         "added": "Ajouté le {date}",
         "remove": "Retirer {name}",
-        "note": "Le document est gardé après « Ajuster ». En démonstration, il disparaît en rechargeant la page. La facture d'achat enregistrée avec un bon de livraison arrivera ici avec le module Achats."
+        "note": "Le document est gardé après « Ajuster ». En démonstration, il disparaît en rechargeant la page. La facture d'achat enregistrée avec un bon de livraison arrivera ici avec le module Achats.",
+        "sizeKb": "{n} Ko",
+        "sizeMb": "{n} Mo"
       }
     }
   },

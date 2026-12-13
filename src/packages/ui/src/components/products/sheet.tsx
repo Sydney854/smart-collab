@@ -1,7 +1,7 @@
 "use client";
 
 import { FileTextIcon, ImageIcon, PlusIcon, Trash2Icon, UploadIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState } from "react";
 import { DEFAULT_LEAD_TIME, DEFAULT_VAT, GENRES, MOVEMENT_NATURES, type Movement, type MovementNature, type Product, type ProductDocument, VAT_RATES, checkDocument, documentMime, marginOf, saleFromCoefficient, saleFromMargin, saleFromRate, variantBarcode } from "../../lib/products";
 import { useToast } from "../Toast";
@@ -134,10 +134,10 @@ function AddVariant({ unit, onAdd }: { unit: string; onAdd: (label: string) => v
   const [row, setRow] = useState({ name: "", value: "", qty: "" });
   const hint = (k: "name" | "value" | "qty") => tc(`variantHints.${unit}.${k}`);
   const unitName = tc(`units.${unit}`).toLowerCase();
-  const ok = row.value.trim() && /^$|^\d+([.,]\d+)?$/.test(row.qty.trim());
+  const ok = row.name.trim() && row.value.trim() && /^$|^\d+([.,]\d+)?$/.test(row.qty.trim());
   const add = () => {
     if (!ok) return;
-    const base = row.name.trim() ? `${row.name.trim()} : ${row.value.trim()}` : row.value.trim();
+    const base = `${row.name.trim()} : ${row.value.trim()}`;
     onAdd(row.qty.trim() ? `${base} · ${row.qty.trim()} ${unitName}` : base);
     setRow({ name: "", value: "", qty: "" });
   };
@@ -217,7 +217,12 @@ function DocumentDrop({ onFiles }: { onFiles: (docs: ProductDocument[]) => void 
   );
 }
 
-const sizeLabel = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1).replace(".", ",")} Mo` : `${Math.max(1, Math.round(n / 1024))} Ko`);
+/** Taille lisible, dans la langue de l'écran */
+function useSizeLabel() {
+  const t = useTranslations("ui.products.documents");
+  const locale = useLocale();
+  return (n: number) => (n >= 1024 * 1024 ? t("sizeMb", { n: (n / 1024 / 1024).toLocaleString(locale, { maximumFractionDigits: 1 }) }) : t("sizeKb", { n: Math.max(1, Math.round(n / 1024)) }));
+}
 
 /** Historique filtrable : période (calendrier avec raccourcis), site, nature avec compteurs */
 export function ProductHistory({ movements, sites }: { movements: Movement[]; sites: string[]; today?: string }) {
@@ -329,6 +334,9 @@ export function SheetSection({ tab, product: p, sites, movements, today, edit }:
   const t = useTranslations("ui.products");
   const g = useTranslations("ui.products.genre");
   const dmy = useIsoDate();
+  const sizeLabel = useSizeLabel();
+  const tc = useTranslations("ui.products.create");
+  const unitName = tc(`units.${p.unit ?? "piece"}`).toLowerCase();
   const d = edit?.draft;
   const o = patchOf(p);
   const vat = d?.vat ?? o.vat;
@@ -409,7 +417,7 @@ export function SheetSection({ tab, product: p, sites, movements, today, edit }:
                   <TableRow>
                     <TableHead>{t("variant")}</TableHead>
                     <TableHead>{t("fields.barcode")}</TableHead>
-                    <TableHead className="text-right">{t("columns.qty")}</TableHead>
+                    <TableHead className="text-right">{tc("variantQty", { unit: unitName })}</TableHead>
                     {d && <TableHead className="w-10" />}
                   </TableRow>
                 </TableHeader>
@@ -463,12 +471,15 @@ export function SheetSection({ tab, product: p, sites, movements, today, edit }:
         <Fields>
           {d ? (
             <>
-              <EditField testId="supplier" label={t("fields.supplier")} value={d.supplier} changed={d.supplier !== o.supplier} onChange={(v) => set({ supplier: v })} list="sheet-suppliers" />
-              <datalist id="sheet-suppliers">
-                {(edit?.suppliers ?? []).map((s) => (
-                  <option key={s} value={s} />
-                ))}
-              </datalist>
+              {/* Le fournisseur se choisit parmi ceux de l'entreprise ; on n'en crée pas ici (module Achats) */}
+              <SelectField
+                testId="supplier"
+                label={t("fields.supplier")}
+                value={d.supplier}
+                changed={d.supplier !== o.supplier}
+                onChange={(v) => set({ supplier: v })}
+                options={[...new Set([o.supplier, ...(edit?.suppliers ?? [])])].map((x) => ({ value: x, label: t("fictitious", { name: x }) }))}
+              />
             </>
           ) : (
             <Field label={t("fields.supplier")}>{t("fictitious", { name: p.supplier })}</Field>
@@ -477,12 +488,12 @@ export function SheetSection({ tab, product: p, sites, movements, today, edit }:
           {d ? (
             <>
               <ReadOnly label={t("fields.minQty")} note={roNote}>12</ReadOnly>
-              <ReadOnly label={t("fields.lastReceipt")} note={roNote}>28/11/2026</ReadOnly>
+              <ReadOnly label={t("fields.lastReceipt")} note={roNote}>28/11/2026 · BL-1144</ReadOnly>
             </>
           ) : (
             <>
               <Field label={t("fields.minQty")}>12</Field>
-              <Field label={t("fields.lastReceipt")}>28/11/2026</Field>
+              <Field label={t("fields.lastReceipt")}>28/11/2026 · BL-1144</Field>
             </>
           )}
         </Fields>

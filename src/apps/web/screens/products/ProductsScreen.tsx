@@ -72,8 +72,8 @@ function ProductsDemo({ connected }: { connected: boolean }) {
    * et « Retour » ramène à l'écran précédent, même à travers plusieurs écrans (vue d'ensemble → fiche → étiquettes…).
    */
   const [trail, setTrail] = useState<{ view: View; current: number | null }[]>([]);
-  const setView = (next: View) => {
-    if (view !== next) setTrail((xs) => [...xs, { view, current }].slice(-30));
+  const setView = (next: View, nextProduct?: number) => {
+    if (view !== next || (nextProduct !== undefined && nextProduct !== current)) setTrail((xs) => [...xs, { view, current }].slice(-30));
     setViewRaw(next);
   };
   const back = () => {
@@ -110,13 +110,13 @@ function ProductsDemo({ connected }: { connected: boolean }) {
     setCurrent(p.id);
     setEditing(false);
     setPreview(null);
-    setView("product");
+    setView("product", p.id);
   };
   const edit = (p: Product) => {
     setCurrent(p.id);
     setEditing(true);
     setPreview(null);
-    setView("product");
+    setView("product", p.id);
   };
   const drill = (d: DrillRequest) => {
     setFilters({ ...EMPTY_FILTERS, search: drillToSearch(d.filter) });
@@ -175,6 +175,8 @@ function ProductsDemo({ connected }: { connected: boolean }) {
       stock: received,
       threshold: values.threshold,
       consignment: values.supply === "consignment",
+      unit: values.unit,
+      vat: values.vat,
       variants: values.variants.filter((v) => v.value.trim()).map((v) => variantLabel(v, values.unit, unitName)),
       week: [0, 0, 0, 0, 0, 0, 0],
       hue: id % 7,
