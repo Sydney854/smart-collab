@@ -34,7 +34,7 @@ src/supabase/
 ```
 
 Règles : chaque lien entre tables vérifie aussi l'entreprise ; lecture seulement avec `partners.view` / `inventory.view` ;
-le prix d'achat (`cost_price`, `unit_cost`) n'est lisible que par `v_variant_costs` / `v_stock_move_costs`, selon les masques du rôle ;
+le prix d'achat (`cost_price`, `unit_cost`) n'est lisible que par les fonctions `variant_costs()` / `stock_move_costs()`, selon les masques du rôle ;
 toute création ou modification écrit dans `audit_log` par la base ; mouvements jamais modifiés ni supprimés ; tiers, produits et
 déclinaisons archivés, jamais supprimés. Les tables d'inventaire (comptage) viendront avec le lot de l'inventaire.
 

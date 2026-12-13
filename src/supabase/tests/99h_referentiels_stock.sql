@@ -98,10 +98,10 @@ set local role authenticated;
 do $$ begin
   assert (select count(*) from public.product_variants) >= 2, 'Alice ne voit pas les déclinaisons';
   assert (select count(*) from public.v_stock_alerts) >= 1, 'Alice ne voit pas les alertes';
-  assert (select count(*) from public.v_variant_costs) >= 2, 'Alice (administratrice) doit voir les prix d''achat';
-  assert not exists (select 1 from public.v_variant_costs where tenant_id <> 'aaaaaaaa-0000-0000-0000-000000000001'), 'Coûts d''une autre entreprise';
-  assert (select count(*) from public.v_stock_move_costs) >= 1, 'Alice (administratrice) doit voir le coût des mouvements';
-  assert not exists (select 1 from public.v_stock_move_costs where tenant_id <> 'aaaaaaaa-0000-0000-0000-000000000001'), 'Coûts de mouvements d''une autre entreprise';
+  assert (select count(*) from public.variant_costs()) >= 2, 'Alice (administratrice) doit voir les prix d''achat';
+  assert (select count(*) from public.variant_costs()) = (select count(*) from public.product_variants where tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001'), 'Coûts d''une autre entreprise';
+  assert (select count(*) from public.stock_move_costs()) >= 1, 'Alice (administratrice) doit voir le coût des mouvements';
+  assert (select count(*) from public.stock_move_costs()) = (select count(*) from public.stock_moves where tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001'), 'Coûts de mouvements d''une autre entreprise';
   -- Journal : le prix d'achat n'y figure qu'en « masqué » ; la valeur est dans une colonne illisible depuis l'écran
   assert not exists (select 1 from public.audit_log where entity = 'product_variant' and (new_value ->> 'cost_price') is distinct from 'masqué'), 'Prix d''achat en clair dans le journal';
   begin perform sensitive_values from public.audit_log; assert false, 'Valeurs sensibles du journal lisibles';
@@ -143,8 +143,8 @@ set local role authenticated;
 do $$ begin
   assert (select count(*) from public.partners) = 1, 'Le vendeur doit voir le client';
   assert not exists (select 1 from public.partners where is_supplier or is_consignor or not is_customer), 'Le vendeur voit un fournisseur';
-  assert (select count(*) from public.v_variant_costs) = 0, 'Prix d''achat visible malgré le masque';
-  assert (select count(*) from public.v_stock_move_costs) = 0, 'Coût des mouvements visible malgré le masque';
+  assert (select count(*) from public.variant_costs()) = 0, 'Prix d''achat visible malgré le masque';
+  assert (select count(*) from public.stock_move_costs()) = 0, 'Coût des mouvements visible malgré le masque';
 end $$;
 reset role;
 rollback;
