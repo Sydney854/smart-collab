@@ -57,7 +57,7 @@ export type SheetDraft = { draft: ProductPatch; onDraft: (d: ProductPatch) => vo
 
 /** Cadre d'une case modifiable : on clique la case pour la modifier (pas de crayon, décision du 13/12/2026) ; bordure ambrée tant que le changement n'est pas ajusté */
 const editFrame = (changed: boolean) =>
-  `flex flex-col gap-0.5 rounded-lg border px-3 py-2 focus-within:border-selection focus-within:ring-2 focus-within:ring-selection/25 ${changed ? "border-amber bg-amber-l/40" : "bg-card"}`;
+  `flex min-w-0 flex-col gap-0.5 rounded-lg border px-3 py-2 focus-within:border-selection focus-within:ring-2 focus-within:ring-selection/25 ${changed ? "border-amber bg-amber-l/40" : "bg-card"}`;
 
 function EditField({ label, value, changed, onChange, numeric, list, testId }: { label: string; value: string | number; changed: boolean; onChange: (v: string) => void; numeric?: boolean; list?: string; testId?: string }) {
   return (
@@ -68,7 +68,7 @@ function EditField({ label, value, changed, onChange, numeric, list, testId }: {
         list={list}
         inputMode={numeric ? "numeric" : undefined}
         onChange={(e) => onChange(numeric ? e.target.value.replace(/\D/g, "") : e.target.value)}
-        className="bg-transparent text-sm font-medium outline-none"
+        className="w-full min-w-0 bg-transparent text-sm font-medium outline-none"
         aria-label={label}
       />
     </label>
@@ -151,14 +151,14 @@ function AddVariant({ unit, onAdd }: { unit: string; onAdd: (label: string) => v
         inputMode={k === "qty" ? "decimal" : undefined}
         onChange={(e) => setRow({ ...row, [k]: e.target.value })}
         onKeyDown={(e) => e.key === "Enter" && add()}
-        className="bg-transparent text-sm font-medium outline-none placeholder:font-normal placeholder:text-muted-foreground/70"
+        className="w-full min-w-0 bg-transparent text-sm font-medium outline-none placeholder:font-normal placeholder:text-muted-foreground/70"
         aria-label={label}
         data-variant-input={k}
       />
     </label>
   );
   return (
-    <div className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]" data-testid="variant-add">
+    <div className="flex flex-wrap items-end gap-2 [&>label]:min-w-36 [&>label]:flex-1" data-testid="variant-add">
       {input("name", tc("variantName"))}
       {input("value", tc("variantValue"))}
       {input("qty", tc("variantQty", { unit: unitName }))}
