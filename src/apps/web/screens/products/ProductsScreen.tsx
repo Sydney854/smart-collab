@@ -11,7 +11,8 @@ import { Button } from "@smart-collab/ui/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@smart-collab/ui/components/ui/tabs";
 
 /** Onglets du haut (Vue d'ensemble, Produits, Étiquettes) : présentation d'origine, trait foncé, texte normal (retour du 13/12/2026, en attente du choix parmi 4 styles) */
-const TOP_TAB = "flex-none after:bg-foreground! data-active:font-medium!";
+// Pas de cadre vert au clic (le composant donne le focus à la souris) ; au clavier, le texte de l'onglet est souligné
+const TOP_TAB = "flex-none after:bg-foreground! data-active:font-medium! focus-visible:border-transparent! focus-visible:ring-0! focus-visible:outline-none! focus-visible:underline underline-offset-4";
 import { useProductCreation, useProductSheet } from "@smart-collab/ui/hooks/use-product-display";
 import {
   type CatalogFilters,

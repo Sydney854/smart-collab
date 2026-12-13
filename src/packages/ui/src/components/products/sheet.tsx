@@ -404,6 +404,10 @@ export function SheetSection({ tab, product: p, sites, movements, today, edit }:
     case "variants": {
       const variants = d?.variants ?? p.variants;
       const added = (i: number) => i >= p.variants.length;
+      // Démonstration : le stock du produit (tous sites) réparti entre ses déclinaisons enregistrées
+      const total = p.stock.reduce((a, q) => a + Math.max(0, q), 0);
+      const n = Math.max(1, p.variants.length);
+      const variantStock = (i: number) => Math.floor(total / n) + (i < total % n ? 1 : 0);
       return (
         <div className="flex flex-col gap-3">
           {variants.length ? (
@@ -412,7 +416,7 @@ export function SheetSection({ tab, product: p, sites, movements, today, edit }:
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t("variant")}</TableHead>
-                    <TableHead>{t("fields.barcode")}</TableHead>
+                    <TableHead className="hidden sm:table-cell">{t("fields.barcode")}</TableHead>
                     <TableHead className="text-right">{t("variantStock", { unit: unitName })}</TableHead>
                     {d && <TableHead className="w-10" />}
                   </TableRow>
@@ -420,11 +424,15 @@ export function SheetSection({ tab, product: p, sites, movements, today, edit }:
                 <TableBody>
                   {variants.map((v, i) => (
                     <TableRow key={`${v}-${i}`} className={added(i) ? "bg-amber-l/40" : ""} data-new={added(i) || undefined}>
-                      <TableCell>{v}</TableCell>
-                      <TableCell className="font-mono tabular-nums" data-testid="variant-barcode">
+                      <TableCell>
+                        {v}
+                        {/* Téléphone : code-barres sous le nom, pour garder la colonne du stock visible */}
+                        <span className="block font-mono text-xs text-muted-foreground tabular-nums sm:hidden">{variantBarcode(p.id, i)}</span>
+                      </TableCell>
+                      <TableCell className="hidden font-mono tabular-nums sm:table-cell" data-testid="variant-barcode">
                         {variantBarcode(p.id, i)}
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">{added(i) ? 0 : ([3, 8, 2][i] ?? 0)}</TableCell>
+                      <TableCell className="text-right tabular-nums">{added(i) ? 0 : variantStock(i)}</TableCell>
                       {d && (
                         <TableCell>
                           {added(i) && (

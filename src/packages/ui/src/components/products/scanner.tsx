@@ -59,8 +59,13 @@ function ScannerBody({ onCode }: { onCode: (code: string) => boolean }) {
       if (!Reader) return setState("noReader");
       setState("live");
       const reader = new Reader({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39"] });
+      let busy = false;
       timer = setInterval(async () => {
+        // Une seule lecture à la fois : pas d'empilement sur un téléphone lent
+        if (busy) return;
+        busy = true;
         const found = await reader.detect(el).catch(() => []);
+        busy = false;
         const code = found[0]?.rawValue?.trim();
         if (code && !stopped) {
           // Code lu mais inconnu : on le signale et la lecture continue
@@ -109,7 +114,7 @@ function ScannerBody({ onCode }: { onCode: (code: string) => boolean }) {
       >
         <label className="flex flex-1 flex-col gap-1 text-sm">
           <span className="font-medium">{t("typeCode")}</span>
-          <Input value={typed} onChange={(e) => setTyped(e.target.value.replace(/[^0-9A-Za-z-]/g, "").slice(0, 40))} inputMode="numeric" placeholder={t("placeholder")} data-testid="scanner-input" />
+          <Input value={typed} onChange={(e) => setTyped(e.target.value.replace(/[^0-9A-Za-z-]/g, "").slice(0, 40))} placeholder={t("placeholder")} data-testid="scanner-input" />
         </label>
         <Button type="submit" disabled={!typed.trim()} data-testid="scanner-search">
           <SearchIcon />

@@ -31,12 +31,16 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   await expect(page.locator("[data-health-action]")).toHaveCount(4);
   // « Lancer l'inventaire » visible mais grisé (retour du 13/12)
   await expect(page.getByTestId("health-cta-soon")).toBeDisabled();
+  await expect(page.locator("[data-health-action]").filter({ has: page.getByTestId("health-cta-soon") })).toContainText("Bientôt disponible");
   await expect(page.getByTestId("best-sellers").locator("[data-best]")).toHaveCount(4);
   await expect(screen(page).getByRole("button", { name: /^(Imprimer|Exporter|Ajouter)/ })).toHaveCount(0);
   await expect(page.getByTestId("range-shortcut")).toBeVisible();
 
   await tab(page, "Produits").click();
   await expect(screen(page).getByRole("heading", { name: "Produits" })).toBeVisible();
+  // Onglets du haut : pas de cadre vert après un clic (retour du 13/12)
+  const ring = await tab(page, "Produits").evaluate((el) => `${getComputedStyle(el).boxShadow} ${getComputedStyle(el).outlineStyle}`);
+  expect(ring).not.toMatch(/3px|solid/);
   // Scanner : ouvre la caméra (ici sans caméra) ; le code tapé ouvre la fiche, un code inconnu est signalé (retour du 13/12)
   await screen(page).getByRole("button", { name: "Scanner" }).click();
   const scanner = page.getByTestId("scanner");
@@ -176,6 +180,7 @@ test("recherche avancée : type + champ d'application, pastille active, et clic 
   await page.getByRole("option", { name: "Une catégorie" }).click();
   await page.getByTestId("search-values-all").click();
   const boxes = dlg.getByTestId("search-values").getByRole("checkbox");
+  await expect(page.getByTestId("search-values-all")).toHaveAttribute("data-state", "checked");
   await expect(boxes.nth(1)).toBeChecked();
   await expect(boxes.last()).toBeChecked();
   await page.getByTestId("search-values-all").click();

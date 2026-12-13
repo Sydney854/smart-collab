@@ -101,11 +101,13 @@ export function ProductsOverview({ products, sites, onDrill, onOpen }: { product
         </Button>
       ) : (
         // Action pas encore prête (inventaire) : visible mais grisée (retour du 13/12/2026)
-        <span className="mt-2" title={o("health.cards.soon")}>
+        <span className="mt-2 flex flex-col items-start gap-1" title={o("health.cards.soon")}>
           <Button size="sm" variant="outline" disabled data-testid="health-cta-soon">
             {cta}
             <ChevronRightIcon />
           </Button>
+          {/* Écrit sous le bouton : lisible aussi sur téléphone (pas seulement au survol) */}
+          <span className="text-xs text-muted-foreground">{o("health.cards.soon")}</span>
         </span>
       )}
     </div>

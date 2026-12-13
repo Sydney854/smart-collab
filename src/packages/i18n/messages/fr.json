@@ -1074,8 +1074,8 @@
           "none": "Aucune caméra disponible : tapez le code ci-dessous."
         },
         "noCamera": "Caméra indisponible",
-        "typeCode": "Ou tapez le code-barres",
-        "placeholder": "13 chiffres",
+        "typeCode": "Ou tapez le code-barres ou la référence",
+        "placeholder": "Code-barres ou référence",
         "search": "Chercher",
         "notFound": "Aucun produit pour le code {code}"
       }

@@ -276,7 +276,6 @@ export function AdvancedSearchDialog({
                     <label htmlFor={`sv-${draft.scope}-all`} className="flex-1 cursor-pointer text-sm font-medium">
                       {t("search.tickAll")}
                     </label>
-                    <span className="text-xs text-muted-foreground tabular-nums">{options.length}</span>
                   </li>
                 )}
                 {options.map((o) => {
