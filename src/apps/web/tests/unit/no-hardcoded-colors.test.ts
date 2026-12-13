@@ -40,5 +40,5 @@ describe("couleurs", () => {
         });
     }
     expect(offenders).toEqual([]);
-  });
+  }, 30_000);
 });

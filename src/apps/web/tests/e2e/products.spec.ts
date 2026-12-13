@@ -51,10 +51,12 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   const sale = screen(page).locator("[data-sort=sale]");
   await sale.click();
   await expect(sale).toHaveAttribute("data-dir", "asc");
+  await expect(page.getByTestId("sort-button")).toHaveText("Trier : Prix de vente");
   await sale.click();
   await expect(sale).toHaveAttribute("data-dir", "desc");
   await sale.click();
   await expect(sale).toHaveAttribute("data-dir", "none");
+  await expect(page.getByTestId("sort-button")).toHaveText("Trier : Plus anciens");
 
   // Menu Action → Aperçu : synthèse de la fiche visuelle dans une fenêtre centrée
   const first = screen(page).locator("tr[data-product]").first();
@@ -349,6 +351,26 @@ test("fiche visuelle : un site en rupture s'affiche en rouge", async ({ page }) 
   await expect(out).toHaveCount(1);
   await expect(out).toHaveText("0");
   await expect(out).toHaveClass(/text-red-strong/);
+  // Produit avec déclinaisons : un code-barres par ligne, pas de code-barres du produit
+  const all = page.getByTestId("all-sections");
+  await all.locator("summary").click();
+  const variants = all.locator("[role=tab][data-section=variants]");
+  await variants.click();
+  await expect(all.getByRole("tabpanel").getByTestId("variant-barcode")).toHaveCount(3);
+  await expect(all.getByTestId("product-barcode")).toHaveCount(0);
+  // Onglet actif : en gras, souligné de la couleur de sélection
+  const sel = await page.evaluate(() => { const d = document.createElement("div"); d.style.background = "var(--color-selection)"; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; });
+  // Mesures après la courte animation de l'onglet
+  await expect.poll(() => variants.evaluate((el) => getComputedStyle(el, "::after").backgroundColor)).toBe(sel);
+  const idle = all.locator("[role=tab][data-section=identity]");
+  await expect.poll(async () => Number(await variants.evaluate((el) => getComputedStyle(el).fontWeight)) - Number(await idle.evaluate((el) => getComputedStyle(el).fontWeight))).toBeGreaterThan(0);
+  // Produit sans déclinaison : son code-barres apparaît dans l'onglet Déclinaisons
+  await page.getByTestId("product-sheet-visual").getByRole("button", { name: "Retour" }).click();
+  await screen(page).getByRole("searchbox").fill("Stylos");
+  await screen(page).locator("tr[data-product]").first().click();
+  await all.locator("summary").click();
+  await all.locator("[role=tab][data-section=variants]").click();
+  await expect(all.getByTestId("product-barcode")).toHaveText(/^\d{11,13}$/);
 });
 
 test("Personnalisation (administrateur) : fiche produit et création, puis retour aux réglages par défaut", async ({ page }) => {

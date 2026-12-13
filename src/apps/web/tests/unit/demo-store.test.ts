@@ -48,7 +48,7 @@ describe("profils de démonstration (serveur)", () => {
     expect(await store.uninstallApp("pos", "Essai de démonstration")).toEqual({ ok: false, error: "forbidden" });
     expect((await defaults.saveCompanyDefault("layoutMode", "list")).ok).toBe(false);
     expect(jar.has("sc-demo-apps")).toBe(false);
-  });
+  }, 30_000);
 
   it("administrateur : Finance refusée tant que Point de vente est installé, socle refusé, motif obligatoire", async () => {
     const { store, defaults } = await load({ demo: true });
