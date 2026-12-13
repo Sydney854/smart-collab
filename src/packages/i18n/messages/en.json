@@ -1057,7 +1057,11 @@
         "note": "The document is kept after “Adjust”. In the demo it disappears when the page reloads. The purchase invoice saved with a delivery note will appear here with the Purchasing module.",
         "sizeKb": "{n} KB",
         "sizeMb": "{n} MB"
-      }
+      },
+      "quickSoon": "Coming soon",
+      "quickAdjustIdle": "Change something in the sheet to be able to adjust it",
+      "scanSoon": "The scanner will be available with a camera or a handheld reader (soon)",
+      "periodLimit": "Available period: from 01/01/{year} to today (no future dates)"
     }
   },
   "dashboard": {

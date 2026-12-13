@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type KeyboardEvent, type ReactNode, useMemo, useRef, useState } from "react";
-import { type LabelFormat, type LabelLine, LABEL_FORMATS, type Product, demoBarcode, expandLabels, labelPages, labelPrice, toggleSelection } from "../../lib/products";
+import { type LabelFormat, type LabelLine, LABEL_FORMATS, type Product, demoBarcode, expandLabels, variantBarcode, labelPages, labelPrice, toggleSelection } from "../../lib/products";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "../ui/context-menu";
@@ -61,12 +61,12 @@ export function LabelTag({ line, product, options, company }: { line: LabelLine;
   const dmy = useIsoDate();
   const t = useTranslations("ui.products.labels");
   const { price: shown, struck } = labelPrice(line, product?.promo ?? 0, options.price === "promo" ? "promo" : "shop");
-  const digits = product?.barcode || demoBarcode(line.productId);
+  const digits = line.variant !== undefined ? variantBarcode(line.productId, line.variant) : product?.barcode || demoBarcode(line.productId);
   // Bâtons du code-barres dérivés des chiffres (démonstration : dessin, pas un vrai EAN lisible)
   const bars = useMemo(() => [...digits].flatMap((c) => [(Number(c) % 3) + 1, 1, (Number(c) % 2) + 1, 1]), [digits]);
   const lot = options.showLot && line.lot;
   return (
-    <div className="flex h-full flex-col justify-between overflow-hidden rounded-[3px] border border-border/70 bg-card px-1 py-0.5 leading-tight text-foreground" data-label-tag>
+    <div className="flex h-full flex-col justify-between overflow-hidden rounded-[3px] border border-border/70 bg-card px-1 py-0.5 leading-tight text-foreground" data-label-tag data-paper>
       {options.showCompany && <span className="truncate text-center text-[6.5px] font-bold tracking-wide uppercase">{company}</span>}
       {options.showName && <span className="truncate text-center text-[7.5px] font-semibold">{line.name}</span>}
       <span aria-hidden className="mx-auto flex h-4 items-stretch gap-px">
@@ -509,6 +509,7 @@ export function LabelPrintWindow({
     <div
       key={n}
       data-sheet-page={n + 1}
+      data-paper
       className={`mx-auto grid content-start gap-[3px] bg-card text-foreground shadow-lg ${format === "roll" ? "w-[220px] p-2" : zoom === "100" ? "w-[595px]" : zoom === "page" ? "w-[430px]" : zoom === "two" ? "w-[min(100%,420px)]" : "w-full max-w-[760px]"}`}
       style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, ...(format === "a4" ? { padding: `${14 + margins.top * 2}px ${10 + margins.left * 2}px 14px ${10 + margins.left * 2}px` } : {}) }}
     >

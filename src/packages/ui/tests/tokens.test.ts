@@ -38,7 +38,7 @@ describe("jetons de design", () => {
 
   it("génère une variable CSS par jeton, en clair et en sombre", () => {
     const css = cssVariables();
-    for (const token of COLOR_TOKENS) expect(css.match(new RegExp(`--sc-${token}:`, "g"))?.length, token).toBe(2);
+    for (const token of COLOR_TOKENS) expect(css.match(new RegExp(`--sc-${token}:`, "g"))?.length, token).toBe(3); // clair, sombre, et planche « papier » toujours claire (D3)
     expect(css).toContain(':root[data-theme="dark"]');
   });
 

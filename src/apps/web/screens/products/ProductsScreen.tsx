@@ -128,13 +128,17 @@ function ProductsDemo({ connected }: { connected: boolean }) {
     setUid((n) => n + 1);
   };
   function labelsFor(p: Product) {
-    addLine({ productId: p.id, code: p.code, name: p.name, price: p.sale, qty: 1, lot: "", expiry: "" });
+    // Produit à déclinaisons : une ligne par déclinaison, chacune avec son propre code-barres (A2 du 13/12/2026)
+    const base = { productId: p.id, code: p.code, price: p.sale, qty: 1, lot: "", expiry: "" };
+    const add = p.variants.length ? p.variants.map((v, i) => ({ ...base, name: `${p.name} · ${v.split(" · ")[0]}`, variant: i })) : [{ ...base, name: p.name }];
+    setLines((xs) => [...xs, ...add.map((l, i) => ({ ...l, uid: uid + i }))]);
+    setUid((n) => n + add.length);
     setPreview(null);
     setView("labels");
   }
   function quick(p: Product, a: QuickAction) {
+    // Seule « Étiquette » est active ici ; « Ajuster » est géré par la fiche, les autres sont grisés (D1)
     if (a === "label") labelsFor(p);
-    else toast.info(t("demoOnly"));
   }
   function save(patch: ProductPatch) {
     if (!product) return;
@@ -221,10 +225,12 @@ function ProductsDemo({ connected }: { connected: boolean }) {
         <h2 className="text-xl font-semibold">{t("catalogTitleA")}</h2>
         <p className="text-sm text-muted-foreground">{t("references", { count: list.length })}</p>
       </div>
-      <Button variant="outline" onClick={() => toast.info(t("scanDemo"))}>
-        <ScanBarcodeIcon />
-        {t("scan")}
-      </Button>
+      <span title={t("scanSoon")}>
+        <Button variant="outline" disabled data-testid="scan-button">
+          <ScanBarcodeIcon />
+          {t("scan")}
+        </Button>
+      </span>
       <Button onClick={() => setView("create")}>
         <PlusIcon />
         {t("newProduct")}
@@ -322,10 +328,11 @@ function ProductsDemo({ connected }: { connected: boolean }) {
               <SearchChip label={searchLabel(filters.search, DEMO_SITES)} count={list.length} onClear={() => setFilters({ ...filters, search: EMPTY_SEARCH })} onEdit={() => setSearchOpen(true)} />
             )}
             {mode === "table" && (
-              <ProductTable products={list} site={site} sites={DEMO_SITES} onOpen={open} onPreview={setPreview} onEdit={edit} onDelete={setRemoving} columnSort={columnSort} onColumnSort={sortColumn} />
+              <ProductTable products={list} site={site} sites={DEMO_SITES} onOpen={open} onPreview={setPreview} onDelete={setRemoving} columnSort={columnSort} onColumnSort={sortColumn} />
             )}
+            {/* Tuiles de la Mosaïque à l'intérieur de la carte, comme le tableau (A5 du 13/12/2026) */}
+            {mode === "mosaic" && <ProductMosaic products={list} site={site} sites={DEMO_SITES} onOpen={open} />}
           </div>
-          {mode === "mosaic" && <ProductMosaic products={list} site={site} sites={DEMO_SITES} onOpen={open} />}
           <AdvancedSearchDialog open={searchOpen} onOpenChange={setSearchOpen} products={scoped} notes={notes} sites={DEMO_SITES} value={filters.search} onApply={(search) => setFilters({ ...filters, search })} />
         </>
       )}

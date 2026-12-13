@@ -30,6 +30,8 @@ export type RangeValue = { preset: RangePreset | "custom"; from: Date; to: Date 
 
 const QUARTERS = { q1: 0, q2: 3, q3: 6, q4: 9 } as const;
 const YEARS_BACK = 9;
+/** Première année que le calendrier propose (limite écrite sous le choix de période, D2 du 13/12/2026) */
+export const firstRangeYear = (today: Date = new Date()) => today.getFullYear() - YEARS_BACK;
 const YEARS_AHEAD = 5;
 
 /** Dates d'un raccourci, calculées par rapport à aujourd'hui (jamais au-delà d'aujourd'hui). */

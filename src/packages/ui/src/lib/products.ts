@@ -211,7 +211,8 @@ export function demoProducts(): Product[] {
       list.push({
         id,
         code: `PRD-0${id}`,
-        barcode: `61${String(20000 + id * 7).padStart(5, "0")}${String(id).padStart(4, "0")}`.slice(0, 13),
+        // EAN-13 complet (décision A4 du 13/12/2026)
+        barcode: ean13(`61${String(20000 + id * 7).padStart(6, "0")}${String(id).padStart(4, "0")}`),
         name,
         family,
         subFamily,
@@ -505,7 +506,7 @@ export function abcRotationMatrix(products: Product[]): Record<AbcClass, Record<
 /* ------------------------------------------------------------------ */
 
 /** `customPrice` : prix saisi sur la ligne, qui passe avant le prix du catalogue (boutique ou promotion) */
-export type LabelLine = { uid: number; productId: number; code: string; name: string; price: number; customPrice?: boolean; qty: number; lot: string; expiry: string };
+export type LabelLine = { uid: number; productId: number; code: string; name: string; price: number; customPrice?: boolean; qty: number; lot: string; expiry: string; /** Déclinaison imprimée (son code-barres propre) */ variant?: number };
 
 /** Prix imprimé : le prix saisi sur la ligne, sinon le prix promotionnel (si choisi et existant), sinon le prix boutique */
 export function labelPrice(line: LabelLine, promo: number, kind: "shop" | "promo"): { price: number; struck: number } {

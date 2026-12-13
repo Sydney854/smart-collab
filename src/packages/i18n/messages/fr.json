@@ -1057,7 +1057,11 @@
         "note": "Le document est gardé après « Ajuster ». En démonstration, il disparaît en rechargeant la page. La facture d'achat enregistrée avec un bon de livraison arrivera ici avec le module Achats.",
         "sizeKb": "{n} Ko",
         "sizeMb": "{n} Mo"
-      }
+      },
+      "quickSoon": "Bientôt disponible",
+      "quickAdjustIdle": "Modifiez une information de la fiche pour pouvoir l'ajuster",
+      "scanSoon": "Le scanner sera disponible avec la caméra ou une douchette (bientôt)",
+      "periodLimit": "Période possible : du 01/01/{year} à aujourd'hui (pas de date future)"
     }
   },
   "dashboard": {

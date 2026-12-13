@@ -277,7 +277,9 @@ export function cssVariables(accent: AccentPreset = DEFAULT_ACCENT): string {
     // Texte « or » : couleur principale d'origine dans les deux modes (choix A5 du 06/12/2026, qui annule R5 pour l'or ; contraste 2,8:1 en clair)
     block(":root", { ...common, ...prefixed(resolveColors("light", accent)), ...semantic, "sc-accent-text": "var(--sc-accent-strong)" }),
     block(':root[data-theme="dark"]', { ...prefixed(resolveColors("dark", accent)), "sc-accent-text": "var(--sc-accent-strong)" }),
-    ':root { color-scheme: light; }\n:root[data-theme="dark"] { color-scheme: dark; }',
+    // Planche d'étiquettes : reste « papier blanc » même en thème sombre (D3 du 13/12/2026)
+    block("[data-paper]", { ...prefixed(resolveColors("light", accent)), ...semantic, "sc-accent-text": "var(--sc-accent-strong)" }),
+    ':root { color-scheme: light; }\n:root[data-theme="dark"] { color-scheme: dark; }\n[data-paper] { color-scheme: light; }',
     selectionCss(),
   ].join("\n");
 }

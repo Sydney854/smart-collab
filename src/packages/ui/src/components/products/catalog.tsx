@@ -205,7 +205,8 @@ export function AdvancedSearchDialog({
     if (open) setDraft(value);
   }
   const types = useMemo(() => availableSearchTypes(products, notes), [products, notes]);
-  const scopes = SEARCH_SCOPES.filter((s) => (s !== "site" || sites.length > 1) && (s !== "deliveryNote" || notes.length > 0) && (s !== "genre" || products.some((p) => p.genre !== "none")));
+  // « Un site » et « Un bon de livraison » retirés de la recherche (C2 du 13/12/2026) ; le site reste choisi par le filtre Site de l'écran
+  const scopes = SEARCH_SCOPES.filter((s) => s !== "site" && s !== "deliveryNote" && (s !== "genre" || products.some((p) => p.genre !== "none")));
   const options = useMemo(() => scopeOptions(products, draft, notes), [products, draft, notes]);
   const count = useMemo(() => products.filter((p) => matchesSearch(p, draft, notes)).length, [products, draft, notes]);
   const run = () => {
@@ -330,19 +331,25 @@ export function QuickActions({ onAction, compact, pending }: { onAction: (a: Qui
   const t = useTranslations("ui.products");
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      {(Object.keys(QUICK_ICONS) as QuickAction[]).map((k) => (
-        <Button
-          key={k}
-          variant="outline"
-          className={`${compact ? "h-14" : "h-16"} flex-col gap-1 [&_svg]:size-5 ${pending && k === "adjust" ? "border-selection bg-selection/10 text-selection ring-2 ring-selection/40" : ""}`}
-          data-pending={(pending && k === "adjust") || undefined}
-          data-quick={k}
-          onClick={() => onAction(k)}
-        >
-          {QUICK_ICONS[k]}
-          {t(`quick.${k}`)}
-        </Button>
-      ))}
+      {(Object.keys(QUICK_ICONS) as QuickAction[]).map((k) => {
+        // Boutons pas encore prêts grisés (D1 du 13/12/2026) ; « Ajuster » n'est actif que s'il y a des modifications à valider
+        const off = k === "transfer" || k === "order" || (k === "adjust" && !pending);
+        return (
+          <span key={k} className="grid" title={off ? t(k === "adjust" ? "quickAdjustIdle" : "quickSoon") : undefined}>
+            <Button
+              variant="outline"
+              className={`${compact ? "h-14" : "h-16"} flex-col gap-1 [&_svg]:size-5 ${pending && k === "adjust" ? "border-selection bg-selection/10 text-selection ring-2 ring-selection/40" : ""}`}
+              data-pending={(pending && k === "adjust") || undefined}
+              data-quick={k}
+              disabled={off}
+              onClick={() => onAction(k)}
+            >
+              {QUICK_ICONS[k]}
+              {t(`quick.${k}`)}
+            </Button>
+          </span>
+        );
+      })}
     </div>
   );
 }
@@ -553,7 +560,7 @@ function SortHeader({ column, label, right, sort, onSort }: { column: SortColumn
 
 /**
  * Tableau des produits : en-têtes triables (croissant, décroissant, sans tri), liste continue sans pages
- * (en-tête fixe), menu Action ⋮ : Aperçu, Modifier, Supprimer. Clic sur une ligne = fiche.
+ * (en-tête fixe), menu Action ⋮ : Aperçu, Supprimer (« Modifier » retiré le 13/12/2026 : la fiche est modifiable directement). Clic sur une ligne = fiche.
  */
 export function ProductTable({
   products,
@@ -561,7 +568,6 @@ export function ProductTable({
   sites,
   onOpen,
   onPreview,
-  onEdit,
   onDelete,
   columnSort,
   onColumnSort,
@@ -571,7 +577,6 @@ export function ProductTable({
   sites: string[];
   onOpen: (p: Product) => void;
   onPreview: (p: Product) => void;
-  onEdit: (p: Product) => void;
   onDelete: (p: Product) => void;
   columnSort: ColumnSort;
   onColumnSort: (c: SortColumn) => void;
@@ -617,10 +622,6 @@ export function ProductTable({
                   <EyeIcon />
                   {t("actions.preview")}
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => onEdit(row.original)}>
-                  <PencilIcon />
-                  {t("actions.edit")}
-                </DropdownMenuItem>
                 <DropdownMenuItem variant="destructive" onSelect={() => onDelete(row.original)}>
                   <Trash2Icon />
                   {t("actions.delete")}
@@ -631,7 +632,7 @@ export function ProductTable({
         ),
       },
     ];
-  }, [t, site, sites, onPreview, onEdit, onDelete, columnSort, onColumnSort]);
+  }, [t, site, sites, onPreview, onDelete, columnSort, onColumnSort]);
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({ data: products, columns, getCoreRowModel: getCoreRowModel() });
   if (!products.length) return <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{t("empty")}</p>;

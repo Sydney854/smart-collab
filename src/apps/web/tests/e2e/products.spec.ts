@@ -19,7 +19,7 @@ async function openStock(page: Page) {
 const screen = (page: Page) => page.getByTestId("products-screen");
 const tab = (page: Page, name: string) => screen(page).getByRole("tab", { name, exact: true });
 
-test("catalogue : une seule barre, en-têtes triables, liste continue, menu Action (Aperçu, Modifier, Supprimer)", async ({ page }) => {
+test("catalogue : une seule barre, en-têtes triables, liste continue, menu Action (Aperçu, Supprimer)", async ({ page }) => {
   await openStock(page);
   // Réglages par défaut : fiche visuelle (option 2), création en page complète (option 3)
   await expect(screen(page)).toHaveAttribute("data-sheet", "visual");
@@ -35,7 +35,8 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
 
   await tab(page, "Produits").click();
   await expect(screen(page).getByRole("heading", { name: "Produits" })).toBeVisible();
-  await expect(screen(page).getByRole("button", { name: "Scanner" })).toBeVisible();
+  // Scanner grisé tant qu'il n'ouvre pas réellement la caméra (C5, D1)
+  await expect(screen(page).getByRole("button", { name: "Scanner" })).toBeDisabled();
   // Liste continue : les 26 produits, sans pages
   await expect(screen(page).locator("tr[data-product]")).toHaveCount(26);
   await expect(page.getByTestId("table-end")).toContainText("26 produits");
@@ -61,11 +62,13 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   // Menu Action → Aperçu : synthèse de la fiche visuelle dans une fenêtre centrée
   const first = screen(page).locator("tr[data-product]").first();
   await first.getByRole("button", { name: /Ouvrir la fiche de/ }).click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Aperçu", "Modifier", "Supprimer"]);
+  await expect(page.getByRole("menuitem")).toHaveText(["Aperçu", "Supprimer"]);
   await page.getByRole("menuitem", { name: "Aperçu" }).click();
   const preview = page.getByTestId("product-preview");
   await expect(preview.getByTestId("preview-status")).toContainText(/Stock total\s*\d+ unités?/);
-  for (const name of ["Ajuster", "Transférer", "Commander", "Étiquette"]) await expect(preview.getByRole("button", { name })).toBeVisible();
+  // Boutons pas prêts grisés (D1) : « Ajuster » sans modification, « Transférer », « Commander » ; « Étiquette » actif
+  for (const name of ["Ajuster", "Transférer", "Commander"]) await expect(preview.getByRole("button", { name })).toBeDisabled();
+  await expect(preview.getByRole("button", { name: "Étiquette" })).toBeEnabled();
   await preview.getByRole("button", { name: /Ouvrir la fiche/ }).click();
   const sheet = page.getByTestId("product-sheet-visual");
   // Toutes les informations : les 7 rubriques en onglets, sur une seule ligne (maquette)
@@ -104,8 +107,20 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   const leave = page.getByRole("alertdialog");
   await expect(leave).toContainText("Quitter sans valider ?");
   await leave.getByRole("button", { name: "Quitter sans valider" }).click();
-  // Étiquette : ouvre les étiquettes avec le produit dans la file
-  await expect(page.getByTestId("label-queue").locator("[data-label-line]")).toHaveCount(1);
+  // Étiquette : produit à 3 déclinaisons (Taille S, M, L) = 3 lignes, chacune avec son propre code-barres (A2)
+  const queue = page.getByTestId("label-queue").locator("[data-label-line]");
+  await expect(queue).toHaveCount(3);
+  await expect(queue.first()).toContainText("Taille : S");
+  await screen(page).getByRole("button", { name: /^Imprimer \(/ }).click();
+  const codes = await page.getByTestId("print-window").locator("[data-label-tag] span.tabular-nums").filter({ hasText: /^\d{13}$/ }).allTextContents();
+  expect(new Set(codes).size).toBeGreaterThanOrEqual(3);
+  // Planche d'étiquettes toujours blanche, même en thème sombre (D3)
+  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+  const bg = await page.locator("[data-label-tag]").first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  await page.evaluate(() => document.documentElement.removeAttribute("data-theme"));
+  const [r, g, b] = (bg.match(/[\d.]+/g) ?? []).map(Number);
+  expect(r + g + b).toBeGreaterThan(700);
+  await page.keyboard.press("Escape");
 
   // Supprimer : un produit avec mouvements est archivé, motif obligatoire
   await tab(page, "Produits").click();
@@ -139,6 +154,10 @@ test("recherche avancée : type + champ d'application, pastille active, et clic 
   await page.getByRole("option", { name: "Une catégorie" }).click();
   await dlg.getByTestId("search-values").getByRole("checkbox").first().click();
   const n = (await page.getByTestId("search-count").textContent())?.match(/\d+/)?.[0] ?? "0";
+  // « Un site » et « Un bon de livraison » ne sont plus proposés (C2)
+  await page.getByTestId("search-scope").click();
+  await expect(page.getByRole("option", { name: /Un site|Un bon de livraison/ })).toHaveCount(0);
+  await page.keyboard.press("Escape");
   // Champ sans valeur à cocher
   await page.getByTestId("search-scope").click();
   await page.getByRole("option", { name: "Produits en rupture" }).click();
@@ -370,7 +389,7 @@ test("fiche visuelle : un site en rupture s'affiche en rouge", async ({ page }) 
   await screen(page).locator("tr[data-product]").first().click();
   await all.locator("summary").click();
   await all.locator("[role=tab][data-section=variants]").click();
-  await expect(all.getByTestId("product-barcode")).toHaveText(/^\d{11,13}$/);
+  await expect(all.getByTestId("product-barcode")).toHaveText(/^\d{13}$/);
 });
 
 test("fiche : « Retour » revient à l'écran précédent, toutes les rubriques se modifient, déclinaison et document ajoutés", async ({ page }) => {
@@ -408,6 +427,10 @@ test("fiche : « Retour » revient à l'écran précédent, toutes les rubriques
   await panel.getByLabel("Coefficient").fill("3");
   await panel.getByLabel("Coefficient").press("Enter");
   await expect(panel.getByLabel(/Prix de vente/)).toHaveValue("30000");
+  // Historique : la limite de la période est écrite sous le choix (D2)
+  await all.locator("[role=tab][data-section=history]").click();
+  await expect(panel.getByTestId("period-limit")).toContainText(/du 01\/01\/\d{4} à aujourd'hui/);
+  await all.locator("[role=tab][data-section=prices]").click();
   await expect(panel.getByLabel("TVA")).toBeVisible();
   // Fournisseur : fournisseur et délai modifiables, quantité minimale et dernière livraison en lecture
   await all.locator("[role=tab][data-section=supplier]").click();
