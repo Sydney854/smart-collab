@@ -1,11 +1,11 @@
-# suppliers.overview — Module Fournisseurs (Vue d'ensemble + Fiche fournisseur)
+# suppliers.overview — Module Fournisseurs (Vue d'ensemble + Répertoire fournisseurs)
 
 **Statut : proposée** (maquette présentée le 14/12/2026, en attente de validation). Remplace la fiche « Tiers » du 13/12/2026 (décision du 14/12/2026 : fournisseurs seulement ; les clients vont dans Clients et CRM).
 
 | | |
 |---|---|
 | Application | `suppliers` (lit la table commune `partners`, lignes `is_supplier` ou `is_consignor`) |
-| Écrans | `overview` (Vue d'ensemble) et `detail` (Fiche fournisseur) |
+| Écrans | `overview` (Vue d'ensemble), `directory` (Répertoire fournisseurs) et `detail` (fiche, ouverte depuis le répertoire) |
 | Lot | 2, étape 2 ; les indicateurs de ventes et d'achats s'allument aux lots 3 et 4 |
 | Modèle de présentation | Écran Produits validé (onglets soulignés, fiche à onglets validée par « Ajuster ») |
 | Écrans liés plus tard | `purchase.supplier-performance`, `purchase.supplier-detail`, `sales.consignment` (leurs indicateurs viendront remplir ce module, sans second écran) |
@@ -16,19 +16,25 @@
 - Chaque type porte un fonctionnement : **achat ferme** (achat puis revente, marge de l'entreprise) ou **dépôt-vente** (point mensuel : ventes du mois, prix de cession reversé au déposant, marge gardée).
 - Démo : « Achat ferme » et « Dépôt-vente ».
 
-## Vue d'ensemble
+## Vue d'ensemble (commentaires du 14/12/2026 intégrés)
 
-- Filtre Tous / par type ; Période grisée jusqu'aux ventes.
-- 8 cartes : fournisseurs actifs, références, stock au prix de vente, marge prévue, ruptures, fournisseurs sans produit ; chiffre d'affaires du mois et montant à reverser aux déposants grisés.
-- Classement en barres (top 8), critère = colonne de tri du tableau ; couleur = type (turquoise achat ferme, ambre dépôt-vente), légende.
-- Barre de répartition achat ferme / dépôt-vente avec pourcentages et nombre de fournisseurs.
-- Comparateur de 3 fournisseurs côte à côte, ★ sur le meilleur de chaque ligne.
-- Tableau de performance triable : rang, fournisseur, type, famille dominante, réf., unités, stock au coût, stock au prix de vente, marge prévue, ruptures ; CA et écoulement grisés. Exporter grisé (étape 8).
-- Clic sur un nom = Fiche fournisseur.
+- Sélecteur de période de Smart Collab à l'extrême gauche (Raccourci, Du, Au ; « Ce mois-ci » par défaut) ; filtre Tous / Achat ferme / Dépôt-vente à droite.
+- 4 cartes : Chiffre d'affaires, Marge (selon la période ; « — » jusqu'aux ventes), Stock au prix de vente, Références.
+- Ligne « À traiter » : Déposants à régler (point du mois à envoyer), Fournisseurs en rupture (plus de 3 références épuisées), Marge faible (taux marge ÷ coût sous 90 %, seuil réglable proposé), Sans produit ; chaque bouton filtre le tableau.
+- Classement en barres (top 8), couleur = type ; répartition achat ferme / dépôt-vente ; comparateur de 3 fournisseurs (★ meilleur) ; tableau de performance triable avec colonne « Taux / coût ».
+- Clic sur un nom = fiche du fournisseur.
+
+## Répertoire fournisseurs (page d'accueil du sous-onglet)
+
+- Titre « Répertoire des fournisseurs », « Cliquez un fournisseur pour ouvrir sa fiche », « + Nouveau fournisseur ».
+- 6 cartes : Fournisseurs, Actifs sur la période, Déposants, Ayant livré (BL), Premier par CA, Sans référence.
+- Recherche, Tous / Achat ferme / Dépôt-vente, compteur, Liste / Mosaïque.
+- Tableau classé par CA : rang (3 premiers en doré), initiales + nom + code, type, famille dominante, règlement (« Point mensuel » pour un déposant), réf., CA, part, marge, taux (rouge sous 90 %), BL.
+- La fiche ne s'ouvre qu'au clic sur une ligne ou une tuile ; « ‹ Répertoire » pour revenir.
 
 ## Fiche fournisseur
 
-- Sélecteur de fournisseur, Archiver (motif), Ajuster, « + Nouveau fournisseur ».
+- Retour au répertoire, Archiver (motif), Ajuster, « + Nouveau fournisseur ».
 - Carte de gauche : initiales, nom, code, ville, type, téléphone, références, stock au prix de vente, famille dominante.
 - Actions rapides : Commander, Réception ou Point mensuel (grisés), Voir dans Produits, Appeler.
 - Onglets : Identité (nom, code, type, n° contribuable) ; Coordonnées ; Conditions (achat ferme : délai, minimum ; dépôt-vente : mode de reversement, jour du point mensuel ; règlement et solde grisés) ; Produits ; Performance ; Historique ; Documents (grisé).
