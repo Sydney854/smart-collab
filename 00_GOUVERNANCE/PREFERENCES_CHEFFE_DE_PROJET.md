@@ -121,3 +121,4 @@ Dernière mise à jour : 26/11/2026.
 - Une fois un écran validé, ne pas reproposer d'ajustements sur cet écran : ne soumettre que les questions indispensables à l'étape suivante (13/12/2026).
 - Données inspirées d'un vrai fichier client : on reprend la structure (sites, familles, types de fournisseurs, ordres de grandeur), jamais les valeurs ni les noms ; tout nom qui pourrait correspondre au client lui est soumis avant le chargement (13/12/2026).
 - Droits par défaut : chaque rôle ne voit que ce dont il a besoin pour son travail (son site, ses clients) ; l'entreprise élargit dans Profils et droits (13/12/2026).
+- Un module = un métier : les fournisseurs dans le module Fournisseurs, les clients dans Clients et CRM, sans écran « Tiers » mélangé ; chaque module a sa vue d'ensemble de performance (classement, comparaison) puis sa fiche (14/12/2026).
