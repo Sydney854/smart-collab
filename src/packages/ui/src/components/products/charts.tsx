@@ -20,7 +20,28 @@ export type ChartRow = { key: string; label: string; value: number };
 /**
  * Anneau cliquable (ApexCharts) : chaque part et chaque étiquette sous l'anneau ouvre le catalogue filtré.
  */
-export function RingChart({ rows, total, unit, onSelect, ariaLabel, legend, chips = true }: { rows: ChartRow[]; total: string; unit: string; onSelect: (key: string) => void; ariaLabel: string; legend?: boolean; chips?: boolean }) {
+export function RingChart({
+  rows,
+  total,
+  unit,
+  onSelect,
+  ariaLabel,
+  legend,
+  chips = true,
+  tokens = SERIES_TOKENS,
+  bars = BAR_CLASSES,
+}: {
+  rows: ChartRow[];
+  total: string;
+  unit: string;
+  onSelect: (key: string) => void;
+  ariaLabel: string;
+  legend?: boolean;
+  chips?: boolean;
+  /** Couleurs propres à chaque part (jetons pour l'anneau, classes pour la légende) ; par défaut, la suite habituelle */
+  tokens?: ColorToken[];
+  bars?: string[];
+}) {
   const { colors, mode } = useScTheme();
   const options = useMemo<ApexOptions>(
     () => ({
@@ -37,7 +58,7 @@ export function RingChart({ rows, total, unit, onSelect, ariaLabel, legend, chip
       },
       theme: { mode },
       labels: rows.map((r) => r.label),
-      colors: rows.map((_, i) => colors[SERIES_TOKENS[i % SERIES_TOKENS.length]]),
+      colors: rows.map((_, i) => colors[tokens[i % tokens.length]]),
       legend: { show: false },
       dataLabels: { enabled: false },
       stroke: { width: 2, colors: [colors.card] },
@@ -53,7 +74,7 @@ export function RingChart({ rows, total, unit, onSelect, ariaLabel, legend, chip
       },
       tooltip: { theme: mode },
     }),
-    [rows, colors, mode, unit, total, onSelect],
+    [rows, colors, mode, unit, total, onSelect, tokens],
   );
   const sumAll = rows.reduce((a, r) => a + Math.max(0, r.value), 0) || 1;
   const ring = (
@@ -70,7 +91,7 @@ export function RingChart({ rows, total, unit, onSelect, ariaLabel, legend, chip
             {rows.map((r, i) => (
               <li key={r.key}>
                 <button type="button" onClick={() => onSelect(r.key)} className="flex w-full items-center gap-2 rounded-md px-1 py-0.5 text-left hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-                  <span aria-hidden className={`size-2.5 rounded-sm ${BAR_CLASSES[i % BAR_CLASSES.length]}`} />
+                  <span aria-hidden className={`size-2.5 rounded-sm ${bars[i % bars.length]}`} />
                   <span className="min-w-0 flex-1 truncate">{r.label}</span>
                   <b className="tabular-nums">{Math.round((Math.max(0, r.value) / sumAll) * 100)} %</b>
                 </button>
@@ -84,7 +105,7 @@ export function RingChart({ rows, total, unit, onSelect, ariaLabel, legend, chip
       {chips && <div className={`flex flex-wrap gap-2 ${legend ? "" : "justify-center"}`}>
         {rows.map((r, i) => (
           <button key={r.key} type="button" onClick={() => onSelect(r.key)} className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" data-chart-chip={r.key}>
-            <span aria-hidden className={`size-2 rounded-full ${BAR_CLASSES[i % BAR_CLASSES.length]}`} />
+            <span aria-hidden className={`size-2 rounded-full ${bars[i % bars.length]}`} />
             {r.label} ›
           </button>
         ))}
