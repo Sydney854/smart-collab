@@ -1426,7 +1426,8 @@
         "outOfStock": "Items out of stock",
         "bestTitle": "Best products",
         "bestHint": "Ranked by revenue · class A = 80% of revenue, B = 15%, C = 5% · turnover = sales ÷ average stock over the period",
-        "seeAll": "See all products in Products"
+        "seeAll": "See all products in Products",
+        "soon": "Coming soon"
       }
     }
   },

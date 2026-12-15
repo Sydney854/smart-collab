@@ -32,7 +32,7 @@ function StatusPill({ status }: { status: PaymentStatus }) {
  * période propre, 4 pastilles (Insight, Règlement, Stock et classement, Best seller). Valeurs d'exemple
  * jusqu'aux ventes (lot 3) et aux achats (lot 4).
  */
-export function SupplierPerformance({ supplier: s, sites, period, onPeriod, periodIso, onSeeProducts }: { supplier: Supplier; sites: string[]; period: RangeValue; onPeriod: (p: RangeValue) => void; periodIso: { from: string; to: string }; onSeeProducts: () => void }) {
+export function SupplierPerformance({ supplier: s, sites, period, onPeriod, periodIso, onSeeProducts }: { supplier: Supplier; sites: string[]; period: RangeValue; onPeriod: (p: RangeValue) => void; periodIso: { from: string; to: string }; onSeeProducts?: () => void }) {
   const p = useTranslations("ui.suppliers.perf");
   const dmy = useIsoDate();
   const [pill, setPill] = useState<PerfPill>("insight");
@@ -390,7 +390,7 @@ function StockPanel({ supplier: s, sites }: { supplier: Supplier; sites: string[
   );
 }
 
-function BestPanel({ supplier: s, periodIso, onSeeProducts }: { supplier: Supplier; periodIso: { from: string; to: string }; onSeeProducts: () => void }) {
+function BestPanel({ supplier: s, periodIso, onSeeProducts }: { supplier: Supplier; periodIso: { from: string; to: string }; onSeeProducts?: () => void }) {
   const p = useTranslations("ui.suppliers.perf");
   const best = demoBestProducts(s, demoInsight(s, periodIso.from, periodIso.to).revenue);
   return (
@@ -429,7 +429,7 @@ function BestPanel({ supplier: s, periodIso, onSeeProducts }: { supplier: Suppli
         </table>
       </div>
       <div>
-        <Button variant="outline" onClick={onSeeProducts}>
+        <Button variant="outline" onClick={onSeeProducts} disabled={!onSeeProducts} title={onSeeProducts ? undefined : p("soon")}>
           {p("seeAll")}
           <ChevronRightIcon />
         </Button>

@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ConfirmDialog, StorageScopeContext, useBackStep, useOpenScreen, useToast } from "@smart-collab/ui";
+import { ConfirmDialog, StorageScopeContext, useBackStep, useToast } from "@smart-collab/ui";
 import { type RangeValue, presetRange } from "@smart-collab/ui/components/DateRangePicker";
 import { periodIso } from "@smart-collab/ui/components/products/parts";
 import { SuppliersDirectory } from "@smart-collab/ui/components/suppliers/directory";
@@ -56,7 +56,6 @@ function SuppliersDemo({ connected }: { connected: boolean }) {
   const t = useTranslations("ui.suppliers");
   const toast = useToast();
   const can = useCan();
-  const openScreen = useOpenScreen();
   const canCreate = can("partners.create");
   const canEdit = can("partners.update");
   const [suppliers, setSuppliers] = useState<Supplier[]>(() => demoSuppliers());
@@ -171,13 +170,12 @@ function SuppliersDemo({ connected }: { connected: boolean }) {
             onSave={save}
             onArchive={() => setArchiving(true)}
             onRestore={restore}
-            onSeeProducts={() => openScreen("stock")}
             draft={draft}
             onDraft={setDraft}
             tab={tab}
             onTab={setTab}
           />
-          <SupplierPerformance supplier={supplier} sites={DEMO_SITES} period={perfPeriod} onPeriod={setPerfPeriod} periodIso={perfIso} onSeeProducts={() => openScreen("stock")} />
+          <SupplierPerformance supplier={supplier} sites={DEMO_SITES} period={perfPeriod} onPeriod={setPerfPeriod} periodIso={perfIso} />
         </>
       )}
 

@@ -23,7 +23,8 @@ type Props = {
   onSave: (draft: SupplierDraft) => void;
   onArchive: () => void;
   onRestore: () => void;
-  onSeeProducts: () => void;
+  /** Absent : grisé « Bientôt disponible » (le filtre par fournisseur arrive au branchement) */
+  onSeeProducts?: () => void;
   /** Brouillon tenu par l'écran (la flèche de retour demande confirmation s'il reste un changement) */
   draft: SupplierDraft;
   onDraft: (d: SupplierDraft) => void;

@@ -1426,7 +1426,8 @@
         "outOfStock": "Références en rupture",
         "bestTitle": "Meilleurs produits",
         "bestHint": "Classement par CA · classe A = 80 % du CA, B = 15 %, C = 5 % · rotation = ventes ÷ stock moyen sur la période",
-        "seeAll": "Voir tous les produits dans Produits"
+        "seeAll": "Voir tous les produits dans Produits",
+        "soon": "Bientôt disponible"
       }
     }
   },

@@ -108,7 +108,7 @@ export function SuppliersDirectory({ suppliers, days, onOpen, onNew, canCreate }
                   return (
                     <tr key={s.id} tabIndex={0} onClick={open(s)} onKeyDown={key(s)} className="cursor-pointer border-b last:border-0 hover:bg-muted/60 focus-visible:bg-muted focus-visible:outline-none" data-supplier={s.code}>
                       <td className="px-2 py-2">
-                        {i < 3 ? <span className="inline-flex size-6 items-center justify-center rounded-full bg-amber-l text-xs font-bold text-amber-strong">{i + 1}</span> : <span className="text-muted-foreground">{i + 1}</span>}
+                        {i < 3 ? <span className="inline-flex size-6 items-center justify-center rounded-full bg-amber text-xs font-bold text-card">{i + 1}</span> : <span className="text-muted-foreground">{i + 1}</span>}
                       </td>
                       <td className="px-2 py-2">
                         <div className="flex items-center gap-2.5">
