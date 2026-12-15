@@ -122,11 +122,11 @@ export const byMode = (list: Supplier[], mode: ModeFilter) => list.filter((s) =>
 export const matchesQuery = (s: Supplier, q: string) => !q.trim() || `${s.name} ${s.code}`.toLowerCase().includes(q.trim().toLowerCase());
 
 /** Critères de tri du tableau de performance (et du classement en barres) */
-export const METRICS = ["stockSale", "stockCost", "refs", "units", "plannedMargin", "outOfStock"] as const;
+export const METRICS = ["stockSale", "stockCost", "refs", "units", "plannedMargin", "rateOnCost", "outOfStock"] as const;
 export type Metric = (typeof METRICS)[number];
 export type PerfSort = { key: Metric | "name"; dir: 1 | -1 };
 export function metricOf(s: Supplier, m: Metric): number {
-  return m === "plannedMargin" ? plannedMargin(s) : s[m];
+  return m === "plannedMargin" ? plannedMargin(s) : m === "rateOnCost" ? marginOnCost(s) : s[m];
 }
 export function sortSuppliers(list: Supplier[], sort: PerfSort): Supplier[] {
   return [...list].sort((a, b) => (sort.key === "name" ? a.name.localeCompare(b.name, "fr") * sort.dir : (metricOf(a, sort.key) - metricOf(b, sort.key)) * sort.dir));

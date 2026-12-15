@@ -65,7 +65,7 @@ export function SuppliersOverview({
   const metric: Metric = sort.key === "name" ? "stockSale" : sort.key;
   const rank = sortSuppliers(pool, { key: metric, dir: -1 }).slice(0, 8);
   const max = Math.max(1, ...rank.map((s) => metricOf(s, metric)));
-  const fmtMetric = (m: Metric, v: number, short = false) => (m === "stockSale" || m === "stockCost" ? (short ? compact(v) : money(v)) : m === "plannedMargin" ? `${v} %` : units(v));
+  const fmtMetric = (m: Metric, v: number, short = false) => (m === "stockSale" || m === "stockCost" ? (short ? compact(v) : money(v)) : m === "plannedMargin" || m === "rateOnCost" ? `${v} %` : units(v));
   const salePurchase = active.filter((s) => s.mode === "purchase").reduce((a, s) => a + s.stockSale, 0);
   const saleConsign = active.filter((s) => s.mode === "consignment").reduce((a, s) => a + s.stockSale, 0);
   const pct = (v: number) => Math.round((v / Math.max(1, salePurchase + saleConsign)) * 100);
@@ -200,7 +200,7 @@ export function SuppliersOverview({
             <b className={`text-3xl leading-none font-bold tabular-nums ${FOCUS_TONE[f]}`}>{active.filter((s) => matchesFocus(s, f)).length}</b>
             <strong className="mt-1 text-base">{o(`focus.${f}.title`)}</strong>
             <span className="text-sm text-muted-foreground">{o(`focus.${f}.hint`, { rate: LOW_MARGIN_RATE })}</span>
-            <Button size="sm" variant="outline" className="mt-2" aria-pressed={focus === f} onClick={() => setFocus((cur) => (cur === f ? null : f))}>
+            <Button size="sm" variant="outline" className="mt-2 h-auto max-w-full py-1 text-left whitespace-normal" aria-pressed={focus === f} onClick={() => setFocus((cur) => (cur === f ? null : f))}>
               {o(`focus.${f}.cta`)}
               <ChevronRightIcon />
             </Button>
@@ -245,7 +245,7 @@ export function SuppliersOverview({
                 {th("stockCost", o("col.stockCost"), true)}
                 {th("stockSale", o("col.stockSale"), true)}
                 {th("plannedMargin", o("col.plannedMargin"), true)}
-                <th className="px-2 py-2 text-right font-medium">{o("col.rateOnCost")}</th>
+                {th("rateOnCost", o("col.rateOnCost"), true)}
                 {th("outOfStock", o("col.outOfStock"), true)}
                 <th className="px-2 py-2 text-right font-medium text-muted-foreground/70">{o("revenue")}</th>
                 <th className="px-2 py-2 text-right font-medium text-muted-foreground/70">{o("sellThrough")}</th>

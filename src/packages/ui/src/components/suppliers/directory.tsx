@@ -49,9 +49,9 @@ export function SuppliersDirectory({ suppliers, days, onOpen, onNew, canCreate }
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        <Kpi label={d("kpi.suppliers")} value={active.length} hint={d("kpi.suppliersHint")} />
-        <Kpi label={d("kpi.active")} value={active.filter((s) => s.revenue14 > 0).length} hint={d("kpi.activeHint")} example />
-        <Kpi label={d("kpi.consignors")} value={active.filter((s) => s.mode === "consignment").length} hint={t("mode.consignment")} />
+        <Kpi label={d("kpi.suppliers")} value={scoped.length} hint={d("kpi.suppliersHint")} />
+        <Kpi label={d("kpi.active")} value={scoped.filter((s) => s.revenue14 > 0).length} hint={d("kpi.activeHint")} example />
+        <Kpi label={d("kpi.consignors")} value={scoped.filter((s) => s.mode === "consignment").length} hint={t("mode.consignment")} />
         <Kpi label={d("kpi.stockCost")} value={compact(scoped.reduce((a, s) => a + s.stockCost, 0))} hint={d("kpi.stockCostHint")} />
         <Kpi label={d("kpi.stockSale")} value={compact(scoped.reduce((a, s) => a + s.stockSale, 0))} hint={d("kpi.stockSaleHint")} />
       </div>
@@ -108,7 +108,7 @@ export function SuppliersDirectory({ suppliers, days, onOpen, onNew, canCreate }
                   return (
                     <tr key={s.id} tabIndex={0} onClick={open(s)} onKeyDown={key(s)} className="cursor-pointer border-b last:border-0 hover:bg-muted/60 focus-visible:bg-muted focus-visible:outline-none" data-supplier={s.code}>
                       <td className="px-2 py-2">
-                        {i < 3 ? <span className="inline-flex size-6 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-gold-strong">{i + 1}</span> : <span className="text-muted-foreground">{i + 1}</span>}
+                        {i < 3 ? <span className="inline-flex size-6 items-center justify-center rounded-full bg-amber-l text-xs font-bold text-amber-strong">{i + 1}</span> : <span className="text-muted-foreground">{i + 1}</span>}
                       </td>
                       <td className="px-2 py-2">
                         <div className="flex items-center gap-2.5">

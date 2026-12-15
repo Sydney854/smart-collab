@@ -1118,7 +1118,8 @@
           "refs": "Items",
           "units": "Units in stock",
           "plannedMargin": "Expected margin",
-          "outOfStock": "Out of stock"
+          "outOfStock": "Out of stock",
+          "rateOnCost": "Rate on cost"
         },
         "split": "Outright purchase or consignment",
         "splitHint": "Share of stock at sale price",

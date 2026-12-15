@@ -1118,7 +1118,8 @@
           "refs": "Références",
           "units": "Unités en stock",
           "plannedMargin": "Marge prévue",
-          "outOfStock": "Ruptures"
+          "outOfStock": "Ruptures",
+          "rateOnCost": "Taux sur coût"
         },
         "split": "Achat ferme ou dépôt-vente",
         "splitHint": "Part du stock au prix de vente",
