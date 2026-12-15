@@ -61,8 +61,20 @@ begin
   exception when check_violation then null; end;
   begin perform public.customer_save(c1, '{"message_locale":"de"}'); assert false, 'Langue inconnue acceptée';
   exception when check_violation then null; end;
-  begin perform public.customer_save(c1, jsonb_build_object('code', (select code from public.partners where id = c2))); assert false, 'Code en double accepté';
+  perform public.customer_save(c2, '{"code":"CLT-PRO-01"}');
+  begin perform public.customer_save(c1, '{"code":"CLT-PRO-01"}'); assert false, 'Code en double accepté';
   exception when unique_violation then null; end;
+  -- Codes C + chiffres réservés à la numérotation automatique ; renvoyer son propre code reste permis
+  begin perform public.customer_save(c1, '{"code":"C999999"}'); assert false, 'Code C + chiffres saisi accepté';
+  exception when check_violation then null; end;
+  perform public.customer_save(c1, jsonb_build_object('code', (select code from public.partners where id = c1)));
+  begin perform public.customer_save(null, '{"first_name":"Test","code":"C0500"}'); assert false, 'Code C + chiffres saisi à la création accepté';
+  exception when check_violation then null; end;
+  -- Types vérifiés à l'entrée : pays, jour et mois d'anniversaire
+  begin perform public.customer_save(c1, '{"birth_day":"12","birth_month":3}'); assert false, 'Jour non numérique accepté';
+  exception when check_violation then null; end;
+  begin perform public.customer_save(c1, '{"country":225}'); assert false, 'Pays non texte accepté';
+  exception when check_violation then null; end;
   begin perform public.customer_save(c1, jsonb_build_object('preferred_site_id', (select v from ids where k = 'siteB'))); assert false, 'Boutique d''une autre entreprise acceptée';
   exception when check_violation then null; end;
   begin perform public.customer_save(c1, '{"preferred_site_id":"pas-un-uuid"}'); assert false, 'Identifiant invalide accepté';

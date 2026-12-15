@@ -4,6 +4,7 @@ import { LayoutGridIcon, ListIcon, PlusIcon, SearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { type Customer, OLD_PURCHASE_DAYS, SEGMENTS, type Segment, WALLET_RULES, activeIn, matchesQuery, segmentOf } from "../../lib/customers";
+import { useIsoDate } from "../../lib/dates";
 import { units } from "../products/parts";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -14,6 +15,7 @@ import { Avatar, ExampleTag, Kpi, LastPurchase, ScoreBar, SegmentPill, rowKey } 
 type Props = {
   customers: Customer[];
   days: number;
+  period: { from: string; to: string };
   today: string;
   segment: Segment | "all";
   onSegment: (s: Segment | "all") => void;
@@ -26,9 +28,10 @@ type Props = {
  * Répertoire des clients (accueil du sous-onglet, maquette validée le 15/12/2026) : filtre Segment, 5 cartes,
  * recherche par nom, téléphone ou code, Liste / Mosaïque ; un clic ouvre la fiche.
  */
-export function CustomersDirectory({ customers, days, today, segment, onSegment, onOpen, onNew, canCreate }: Props) {
+export function CustomersDirectory({ customers, days, period, today, segment, onSegment, onOpen, onNew, canCreate }: Props) {
   const t = useTranslations("ui.customers");
   const d = useTranslations("ui.customers.directory");
+  const dmy = useIsoDate();
   const [query, setQuery] = useState("");
   const [view, setView] = useState<"list" | "mosaic">("list");
   const active = customers.filter((c) => c.active);
@@ -42,7 +45,7 @@ export function CustomersDirectory({ customers, days, today, segment, onSegment,
       <div className="flex flex-wrap items-center gap-2">
         <div className="mr-auto">
           <h2 className="text-xl font-semibold">{d("title")}</h2>
-          <p className="text-sm text-muted-foreground">{d("subtitle")}</p>
+          <p className="text-sm text-muted-foreground">{d("subtitle", { from: dmy(period.from), to: dmy(period.to) })}</p>
         </div>
         <Select value={segment} onValueChange={(v) => onSegment(v as Segment | "all")}>
           <SelectTrigger className="w-48" aria-label={d("segmentFilter")} data-testid="customers-segment">

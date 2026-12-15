@@ -8,13 +8,13 @@ import { useIsoDate } from "../../lib/dates";
 
 /** Couleur de chaque segment : pastille, barre (classes) et jeton (graphiques) */
 export const SEGMENT_STYLE: Record<Segment, { pill: string; bar: string; token: ColorToken }> = {
-  vip: { pill: "bg-primary/15 text-gold-strong", bar: "bg-primary", token: "accent" },
+  vip: { pill: "bg-purple-l text-purple", bar: "bg-purple", token: "purple" },
   loyal: { pill: "bg-teal-l text-teal", bar: "bg-teal", token: "teal" },
   regular: { pill: "bg-blue-l text-blue", bar: "bg-blue", token: "blue" },
   new: { pill: "bg-green-l text-green-strong", bar: "bg-green", token: "green" },
   atRisk: { pill: "bg-amber-l text-amber-strong", bar: "bg-amber", token: "amber" },
   dormant: { pill: "bg-muted text-ink-2", bar: "bg-faint", token: "faint" },
-  prospect: { pill: "bg-purple-l text-purple", bar: "bg-purple", token: "purple" },
+  prospect: { pill: "bg-red-l text-red-strong", bar: "bg-red", token: "red" },
   occasional: { pill: "bg-muted text-muted-foreground", bar: "bg-muted-foreground", token: "muted" },
 };
 
@@ -74,7 +74,7 @@ export function Kpi({ label, value, hint, example, testId }: { label: string; va
         {label}
         {example && <ExampleTag />}
       </span>
-      <b className="truncate text-2xl leading-tight font-bold tabular-nums">{value}</b>
+      <b className="text-xl leading-tight font-bold tabular-nums [overflow-wrap:anywhere] sm:text-2xl">{value}</b>
       {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
     </div>
   );

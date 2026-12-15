@@ -201,7 +201,7 @@ function CustomersDemo({ connected }: { connected: boolean }) {
         />
       )}
       {view === "directory" && !customer && (
-        <CustomersDirectory customers={customers} days={periodDays(iso.from, iso.to)} today={today} segment={segment} onSegment={setSegment} onOpen={open} onNew={() => setCreating(true)} canCreate={canCreate} />
+        <CustomersDirectory customers={customers} days={periodDays(iso.from, iso.to)} period={iso} today={today} segment={segment} onSegment={setSegment} onOpen={open} onNew={() => setCreating(true)} canCreate={canCreate} />
       )}
       {view === "directory" && customer && draft && (
         <>

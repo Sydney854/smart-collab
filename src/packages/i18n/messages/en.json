@@ -1543,7 +1543,7 @@
       },
       "directory": {
         "title": "Customer directory",
-        "subtitle": "Click a customer to open their record",
+        "subtitle": "Active customers counted from {from} to {to} (Overview period) · click a customer to open their record",
         "segmentFilter": "Segment",
         "allSegments": "All segments",
         "new": "New customer",
@@ -1664,7 +1664,7 @@
           "archived": "Archived",
           "restored": "Restored",
           "updated": "Record adjusted",
-          "segment": "Segment: Regular → {segment}"
+          "segment": "Segment recalculated: {segment}"
         },
         "invalid": {
           "firstName": "60 characters at most",

@@ -110,7 +110,7 @@ function InsightPanel({ customer: c, all, periodIso }: { customer: Customer; all
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [colors, mode, monthKey, fromM, toM, crossYear],
   );
-  const firstVisit = c.firstDays === null ? "—" : String(year - Math.floor(c.firstDays / 365));
+  const firstVisit = c.firstDays === null ? "—" : format.dateTime(new Date(Date.parse(`${periodIso.to}T12:00:00`) - c.firstDays * 86_400_000), { month: "long", year: "numeric" });
   return (
     <div className="flex flex-col gap-4" data-testid="perf-insight">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">

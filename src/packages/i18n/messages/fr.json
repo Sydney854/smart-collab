@@ -1543,7 +1543,7 @@
       },
       "directory": {
         "title": "Répertoire des clients",
-        "subtitle": "Cliquez un client pour ouvrir sa fiche",
+        "subtitle": "Actifs calculés du {from} au {to} (période de la Vue d'ensemble) · cliquez un client pour ouvrir sa fiche",
         "segmentFilter": "Segment",
         "allSegments": "Tous les segments",
         "new": "Nouveau client",
@@ -1664,7 +1664,7 @@
           "archived": "Archivage",
           "restored": "Restauration",
           "updated": "Fiche ajustée",
-          "segment": "Segment : Régulier → {segment}"
+          "segment": "Segment recalculé : {segment}"
         },
         "invalid": {
           "firstName": "60 caractères au plus",

@@ -87,7 +87,7 @@ export function CustomersOverview({ customers, sites, today, month, period, onPe
     () => ({
       chart: { background: "transparent", fontFamily: "inherit", stacked: true, toolbar: { show: false }, zoom: { enabled: false }, animations: { enabled: false } },
       theme: { mode },
-      colors: [colors.teal, colors.accent],
+      colors: [colors.teal, colors.amber],
       plotOptions: { bar: { columnWidth: "55%", borderRadius: 4, borderRadiusApplication: "end", borderRadiusWhenStacked: "last" } },
       dataLabels: { enabled: false },
       legend: { show: true, position: "bottom", labels: { colors: colors.muted } },

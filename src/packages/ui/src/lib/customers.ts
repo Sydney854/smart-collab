@@ -270,7 +270,8 @@ export function demoCustomers(sites: string[], month: number): Customer[] {
     const firstName = FIRST[i % FIRST.length];
     const lastName = LAST[(i * 5 + 3) % LAST.length];
     const pad = (n: number) => String(n).padStart(2, "0");
-    const phone = `+225 0${[1, 5, 7][i % 3]} ${pad(20 + ((i * 13) % 79))} ${pad(10 + ((i * 29) % 89))} ${pad(11 + ((i * 17) % 88))} ${pad(30 + ((i * 7) % 69))}`;
+    // Numéros manifestement fictifs (« 00 00 » n'est attribué à personne) : un clic sur « Appeler » ne joint pas un inconnu
+    const phone = `+225 00 00 ${pad(10 + ((i * 29) % 89))} ${pad(11 + ((i * 17) % 88))} ${pad(i + 1)}`;
     const birthMonth = i % 11 === 2 ? month : ((i * 5) % 12) + 1;
     const since = 2019 + ri(0, 7);
     return {
