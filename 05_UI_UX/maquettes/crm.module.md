@@ -1,12 +1,12 @@
 # crm.module — Module Clients et CRM (maquette d'ensemble)
 
-**Statut : proposée** (maquette présentée le 14/12/2026, à valider). Construite sur le modèle validé du module Fournisseurs (`suppliers.overview.md`). Elle regroupe et remplace, pour la présentation, les fiches `crm.overview`, `crm.customer-list`, `crm.customer-360`, `crm.segmentation` et `crm.follow-ups`. Ces fiches restent la référence pour les états (chargement, erreur, hors ligne) et les droits.
+**Statut : validée le 15/12/2026** par la cheffe de projet (maquette version 2, sous-onglet Affaires retiré). Construite sur le modèle validé du module Fournisseurs (`suppliers.overview.md`). Elle regroupe et remplace, pour la présentation, les fiches `crm.overview`, `crm.customer-list`, `crm.customer-360`, `crm.segmentation` et `crm.follow-ups`. Ces fiches restent la référence pour les états (chargement, erreur, hors ligne) et les droits.
 
 | | |
 |---|---|
 | Application | `crm` (lit la table commune `partners`, lignes `is_customer` ou `is_prospect`) |
-| Lot | Conception faite en avance pendant le lot 2, à la demande de la cheffe de projet. Construction : la base clients relève de la table `partners` (lot 2) ; les indicateurs de vente arrivent avec le lot 3 ; le CRM (segments, relances, affaires, portefeuille) est construit au lot 5 |
-| Exigences | EF-CRM-01, EF-CRM-02, EF-CRM-03 |
+| Lot | Conception faite en avance pendant le lot 2, à la demande de la cheffe de projet. Construction : la base clients relève de la table `partners` (lot 2) ; les indicateurs de vente arrivent avec le lot 3 ; le CRM (segments, relances, portefeuille) est construit au lot 5 |
+| Exigences | EF-CRM-01, EF-CRM-02, EF-CRM-03 (relances et cibles ; pistes et affaires écartées, voir ci-dessous) |
 
 ## Sous-onglets
 
@@ -46,10 +46,10 @@
    - 6 cibles (nombre de clients, CA, panier, « Voir les clients », « → Campagne » grisé).
    - Tâches : responsable, échéance, priorité, statut, Terminer.
    - Liste des clients de la cible choisie, avec leurs consentements.
-6. **Affaires**
-   - 4 cartes : en cours, montant pondéré, gagnées, taux de transformation.
-   - Colonnes par étape : piste, contact, proposition, négociation, gagnée, perdue.
-   - Étapes réglables. L'onglet peut être masqué pour un commerce de caisse.
+
+## Écarté
+
+- Sous-onglet **Affaires** (pistes, affaires, pipeline par étapes) : retiré le 15/12/2026 à la demande de la cheffe de projet. Les campagnes et le chiffre d'affaires attribué (EF-CRM-03) relèvent du module Marketing.
 
 ## Segments proposés (règles du moteur de configuration, valeurs réglables)
 
