@@ -150,3 +150,24 @@ test("segmentation et relances : une ligne ouvre le répertoire filtré, tâche 
   await last.getByRole("button").click();
   await expect(last).toHaveClass(/text-muted-foreground/);
 });
+
+test("anglais et sombre, puis téléphone : aucun débordement horizontal sur les 4 onglets et la fiche", async ({ page, context }) => {
+  await context.addCookies([["NEXT_LOCALE", "en"], ["sc-theme", "dark"]].map(([name, value]) => ({ name, value, url: "http://localhost:3100" })));
+  await page.goto("/?ecran=customers");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await expect(screen(page).getByRole("tablist").first().getByRole("tab")).toHaveText(["Overview", "Customer directory", "Segmentation", "Follow-ups and tasks"]);
+  const fits = async () => {
+    const [scroll, width] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+    expect(scroll).toBeLessThanOrEqual(width);
+  };
+  await fits();
+  for (const name of ["Customer directory", "Segmentation", "Follow-ups and tasks"]) {
+    await tab(page, name).click();
+    await fits();
+  }
+  await tab(page, "Customer directory").click();
+  await page.getByTestId("customers-directory").locator("tr[data-customer]").first().click();
+  await expect(page.getByTestId("customer-sheet")).toBeVisible();
+  await expect(page.getByTestId("customer-sheet")).not.toContainText(/Répertoire|Coordonnées|Préférences|Historique/);
+  await fits();
+});
