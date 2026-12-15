@@ -5,6 +5,17 @@ import { type Page, expect, test } from "@playwright/test";
  * Vue d'ensemble, Répertoire, fiche et performance. Données fictives, rien n'est enregistré.
  */
 
+// Aucune erreur dans la console pendant les parcours
+test.beforeEach(async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  (page as Page & { _scErrors?: string[] })._scErrors = errors;
+});
+test.afterEach(async ({ page }) => {
+  expect((page as Page & { _scErrors?: string[] })._scErrors ?? []).toEqual([]);
+});
+
 async function openSuppliers(page: Page) {
   await page.goto("/?ecran=suppliers");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });

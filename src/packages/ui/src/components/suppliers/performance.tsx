@@ -87,6 +87,7 @@ function InsightPanel({ supplier: s, periodIso }: { supplier: Supplier; periodIs
   const crossYear = Number(periodIso.from.slice(0, 4)) < year;
   const inPeriod = (m: number) => (crossYear ? m >= fromM || m <= toM : m >= fromM && m <= toM);
   const months = Array.from({ length: 12 }, (_, m) => format.dateTime(new Date(year, m, 1), { month: "short" }));
+  const monthKey = months.join();
   const options = useMemo<ApexOptions>(
     () => ({
       chart: { background: "transparent", fontFamily: "inherit", toolbar: { show: false }, zoom: { enabled: false }, animations: { enabled: false } },
@@ -108,7 +109,7 @@ function InsightPanel({ supplier: s, periodIso }: { supplier: Supplier; periodIs
       tooltip: { theme: mode, y: { formatter: (v: number) => money(v) } },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [colors, mode, months.join(), fromM, toM, crossYear],
+    [colors, mode, monthKey, fromM, toM, crossYear],
   );
   const series = [
     { name: p("revenueSold"), type: "column", data: i.months.map((m) => m.revenue) },
