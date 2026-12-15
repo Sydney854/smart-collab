@@ -5,6 +5,7 @@ import {
   AppWindowIcon,
   BoxesIcon,
   ComponentIcon,
+  FactoryIcon,
   LayoutDashboardIcon,
   ListChecksIcon,
   PaletteIcon,
@@ -26,6 +27,7 @@ import { DashboardScreen } from "./DashboardScreen";
 import { PlannedScreen } from "./PlannedScreen";
 import { ProductsScreen } from "./products/ProductsScreen";
 import { SettingsScreen } from "./SettingsScreen";
+import { SuppliersScreen } from "./suppliers/SuppliersScreen";
 import { requestSettingsPage } from "./settings/SettingsNav";
 import { SetupWizardScreen } from "./SetupWizardScreen";
 
@@ -44,7 +46,7 @@ type GatedScreen = ScreenDef & { needs?: string | string[] };
 const SETTINGS_NEEDS = ["core.settings.view", "core.users.view", "core.roles.view", "core.audit.view"];
 
 /** Droit nécessaire pour voir un écran (sert aussi à proposer la première fenêtre d'un profil) */
-export const SCREEN_NEEDS: Record<string, string | string[]> = { apps: "core.apps.view", settings: SETTINGS_NEEDS, people: "core.users.view", roles: "core.roles.view", audit: "core.audit.view", personalization: "core.settings.view" };
+export const SCREEN_NEEDS: Record<string, string | string[]> = { apps: "core.apps.view", settings: SETTINGS_NEEDS, people: "core.users.view", roles: "core.roles.view", audit: "core.audit.view", personalization: "core.settings.view", suppliers: "partners.view" };
 
 export function useScreens(): ScreenDef[] {
   const t = useTranslations("apps");
@@ -60,6 +62,8 @@ export function useScreens(): ScreenDef[] {
       { key: "dashboard", label: t("dashboard"), description: d("dashboard"), icon: <LayoutDashboardIcon />, moduleIcon: "dashboard", render: () => <DashboardScreen /> },
       { key: "sales", label: t("sales"), description: d("sales"), icon: <ReceiptIcon />, moduleIcon: "sales", render: planned("sales"), app: "sales" },
       { key: "stock", label: t("stock"), description: d("stock"), icon: <BoxesIcon />, moduleIcon: "stock", render: () => <ProductsScreen />, app: "inventory" },
+      // Fournisseurs (lot 2, étape 2) : caissier et vendeur n'y ont pas accès (droit partners.view)
+      { key: "suppliers", label: t("suppliers"), description: d("suppliers"), icon: <FactoryIcon />, moduleIcon: "partners", render: () => <SuppliersScreen />, app: "partners", needs: "partners.view" },
       { key: "purchases", label: t("purchases"), description: d("purchases"), icon: <TruckIcon />, moduleIcon: "purchases", render: planned("purchases"), app: "purchase" },
       { key: "pos", label: t("pos"), description: d("pos"), icon: <StoreIcon />, moduleIcon: "pos", render: planned("pos"), app: "pos" },
       { key: "finance", label: t("finance"), description: d("finance"), icon: <WalletIcon />, moduleIcon: "finance", render: planned("finance"), app: "finance" },
