@@ -225,7 +225,7 @@ function SettlementPanel({ supplier: s, periodIso, onOpen }: { supplier: Supplie
       </div>
       <Card title={consignment ? p("reversals") : p("payments")} subtitle={p("tableHint")}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[44rem] text-sm" data-testid="payments-table">
+          <table className="w-full min-w-[44rem] text-sm [&_td]:whitespace-nowrap" data-testid="payments-table">
             <thead className="border-b text-muted-foreground">
               <tr className="[&>th]:px-2 [&>th]:py-2 [&>th]:font-medium">
                 <th className="text-left">{p("col.month")}</th>

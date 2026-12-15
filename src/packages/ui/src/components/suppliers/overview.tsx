@@ -233,7 +233,7 @@ export function SuppliersOverview({
           </Button>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[56rem] text-sm">
+          <table className="w-full min-w-[56rem] text-sm [&_td]:whitespace-nowrap">
             <thead className="border-b text-muted-foreground">
               <tr>
                 <th className="px-2 py-2 text-left font-medium">#</th>
