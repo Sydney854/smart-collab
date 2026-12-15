@@ -89,7 +89,7 @@ alter table public.partners
   add column contact_name           text check (contact_name is null or length(trim(contact_name)) between 2 and 80),
   add column address                text check (address is null or length(trim(address)) <= 200),
   add column lead_time_days         smallint check (lead_time_days is null or lead_time_days between 0 and 365),
-  add column min_order              numeric(14,2) check (min_order is null or min_order >= 0),
+  add column min_order              numeric(14,2) check (min_order is null or min_order between 0 and 999999999999),  -- exclut aussi NaN et l'infini
   add column payment_terms_days     smallint check (payment_terms_days is null or payment_terms_days between 0 and 180),  -- 0 = comptant
   add column consignment_settlement text check (consignment_settlement in ('cession_price', 'sale_percent')),
   add column consignment_percent    numeric(5,2) check (consignment_percent is null or (consignment_percent > 0 and consignment_percent < 100)),
@@ -300,13 +300,17 @@ begin
     raise exception 'Motif obligatoire (3 caractères au moins)' using errcode = 'check_violation';
   end if;
   if cur.is_active = p_active then return; end if;
+  -- Restaurer un fournisseur dont le type a été désactivé : changer d'abord de type
+  if p_active and not exists (select 1 from public.supplier_types st where st.tenant_id = t and st.id = cur.supplier_type_id and st.is_active) then
+    raise exception 'Type de fournisseur désactivé : choisir un autre type avant de restaurer' using errcode = 'check_violation';
+  end if;
   perform set_config('app.audit_reason', left(trim(coalesce(p_reason, '')), 500), true);
   update public.partners set is_active = p_active, updated_by = auth.uid(), updated_at = now() where id = p_id;
   perform set_config('app.audit_reason', '', true);
 end $$;
 
 -- Crée (p_id vide) ou modifie un type de fournisseur (administrateur)
-create or replace function public.supplier_type_save(p_id uuid, p_code text, p_name_fr text, p_name_en text, p_mode text, p_active boolean default true)
+create or replace function public.supplier_type_save(p_id uuid, p_code text, p_name_fr text, p_name_en text, p_mode text, p_active boolean default true, p_reason text default null)
 returns uuid language plpgsql volatile security definer set search_path = '' as $$
 declare t uuid := app.current_tenant(); cur public.supplier_types; rid uuid;
 begin
@@ -334,14 +338,20 @@ begin
   if not coalesce(p_active, true) and exists (select 1 from public.partners where tenant_id = t and supplier_type_id = p_id and is_active) then
     raise exception 'Type utilisé par des fournisseurs actifs : changer d''abord leur type' using errcode = 'check_violation';
   end if;
+  -- Désactiver un type : motif obligatoire, inscrit au journal (comme l'archivage d'un fournisseur)
+  if cur.is_active and not coalesce(p_active, true) and length(trim(coalesce(p_reason, ''))) < 3 then
+    raise exception 'Motif obligatoire (3 caractères au moins)' using errcode = 'check_violation';
+  end if;
+  perform set_config('app.audit_reason', left(trim(coalesce(p_reason, '')), 500), true);
   update public.supplier_types
   set name = jsonb_build_object('fr', trim(coalesce(p_name_fr, '')), 'en', trim(coalesce(p_name_en, ''))),
       mode = p_mode, is_active = coalesce(p_active, true)
   where id = p_id;
+  perform set_config('app.audit_reason', '', true);
   return p_id;
 end $$;
 
 revoke all on function public.supplier_save(uuid, jsonb), public.supplier_set_active(uuid, boolean, text),
-                        public.supplier_type_save(uuid, text, text, text, text, boolean) from public, anon;
+                        public.supplier_type_save(uuid, text, text, text, text, boolean, text) from public, anon;
 grant execute on function public.supplier_save(uuid, jsonb), public.supplier_set_active(uuid, boolean, text),
-                          public.supplier_type_save(uuid, text, text, text, text, boolean) to authenticated;
+                          public.supplier_type_save(uuid, text, text, text, text, boolean, text) to authenticated;

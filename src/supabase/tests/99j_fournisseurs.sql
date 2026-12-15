@@ -79,6 +79,10 @@ begin
   exception when unique_violation then null; end;
   begin perform public.supplier_save(id2, '{"lead_time_days":"dix"}'); assert false, 'Délai non numérique accepté';
   exception when check_violation then null; end;
+  begin perform public.supplier_save(id1, '{"min_order":"NaN"}'); assert false, 'Minimum de commande NaN accepté';
+  exception when check_violation then null; end;
+  begin perform public.supplier_save(id1, '{"min_order":"Infinity"}'); assert false, 'Minimum de commande infini accepté';
+  exception when check_violation then null; end;
   begin perform public.supplier_save((select v from ids where k = 'client'), '{"name":"Client"}');
     assert false, 'Client modifié par la fonction fournisseur';
   exception when no_data_found then null; end;
@@ -95,6 +99,18 @@ begin
   -- 6. Types : création, fonctionnement non modifiable s'il est utilisé, désactivation refusée s'il sert
   perform public.supplier_type_save(null, 'commission', 'Commission', 'Commission', 'consignment');
   assert (select count(*) from public.supplier_types) = 3, 'Type non créé';
+  -- Désactiver un type : motif obligatoire ; restaurer un fournisseur dont le type est désactivé : refusé
+  perform public.supplier_save(id2, jsonb_build_object('type_id', (select id from public.supplier_types where code = 'commission')));
+  perform public.supplier_set_active(id2, false, 'Pause');
+  begin perform public.supplier_type_save((select id from public.supplier_types where code = 'commission'), null, 'Commission', 'Commission', 'consignment', false);
+    assert false, 'Type désactivé sans motif';
+  exception when check_violation then null; end;
+  perform public.supplier_type_save((select id from public.supplier_types where code = 'commission'), null, 'Commission', 'Commission', 'consignment', false, 'Plus utilisé');
+  begin perform public.supplier_set_active(id2, true); assert false, 'Restauré vers un type désactivé';
+  exception when check_violation then null; end;
+  perform public.supplier_type_save((select id from public.supplier_types where code = 'commission'), null, 'Commission', 'Commission', 'consignment', true);
+  perform public.supplier_set_active(id2, true);
+  perform public.supplier_save(id2, jsonb_build_object('type_id', dv));
   begin perform public.supplier_type_save(dv, null, 'Dépôt', 'Consignment', 'purchase'); assert false, 'Fonctionnement d''un type utilisé changé';
   exception when check_violation then null; end;
   begin perform public.supplier_type_save(dv, null, 'Dépôt-vente', 'Consignment', 'consignment', false); assert false, 'Type utilisé désactivé';
@@ -117,12 +133,14 @@ begin
                  and user_id = 'a1000000-0000-0000-0000-000000000001'), 'Création non tracée (ou sans auteur)';
   assert (select new_value from public.audit_log where entity = 'partner' and entity_id = id1::text and action = 'update'
           order by occurred_at, id limit 1) = '{"city":"Bouaflé"}'::jsonb, 'Modification mal tracée';
-  assert (select reason from public.audit_log where entity = 'partner' and entity_id = id2::text and action = 'archive') = 'Ne livre plus',
+  assert exists (select 1 from public.audit_log where entity = 'partner' and entity_id = id2::text and action = 'archive' and reason = 'Ne livre plus'),
          'Motif d''archivage absent du journal';
   assert exists (select 1 from public.audit_log where entity = 'partner' and entity_id = id2::text and action = 'restore' and reason is null),
          'Restauration non tracée (ou motif resté collé)';
   assert exists (select 1 from public.audit_log where entity = 'supplier_type' and action = 'create' and new_value ->> 'code' = 'commission'),
          'Création de type non tracée';
+  assert exists (select 1 from public.audit_log where entity = 'supplier_type' and action = 'archive' and reason = 'Plus utilisé'),
+         'Motif de désactivation du type absent du journal';
 end $$;
 
 -- 9. Sans droit : Bob (B) ne voit ni ne modifie les fournisseurs de A ; un acheteur sans « gérer les types » ne crée pas de type
@@ -140,12 +158,20 @@ begin
   exception when insufficient_privilege then null; end;
 end $$;
 reset role;
--- Bob reçoit le droit de modifier dans B : un fournisseur de A reste introuvable pour lui
+-- Bob reçoit tous les droits du module dans B : les fournisseurs et les types de A restent introuvables pour lui
 insert into public.role_permissions (tenant_id, role_id, permission)
-select tenant_id, id, 'partners.update' from public.roles where tenant_id = 'bbbbbbbb-0000-0000-0000-000000000002' and code = 'admin';
+select tenant_id, id, p from public.roles, unnest(array['partners.create','partners.update','partners.settings.manage']) p
+where tenant_id = 'bbbbbbbb-0000-0000-0000-000000000002' and code = 'admin';
+insert into ids select 'typeA', id from public.supplier_types where tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001' and code = 'purchase';
 set local role authenticated;
 do $$ begin
   begin perform public.supplier_save((select v from ids where k = 'af'), '{"name":"Piraté"}'); assert false, 'Fournisseur de A modifié depuis B';
+  exception when no_data_found then null; end;
+  begin perform public.supplier_set_active((select v from ids where k = 'af'), false, 'Piratage'); assert false, 'Fournisseur de A archivé depuis B';
+  exception when no_data_found then null; end;
+  begin perform public.supplier_save(null, jsonb_build_object('name', 'Pirate', 'type_id', (select v from ids where k = 'typeA'))); assert false, 'Fournisseur de B créé avec un type de A';
+  exception when check_violation then null; end;
+  begin perform public.supplier_type_save((select v from ids where k = 'typeA'), null, 'Piraté', 'Hacked', 'purchase'); assert false, 'Type de A modifié depuis B';
   exception when no_data_found then null; end;
 end $$;
 reset role;

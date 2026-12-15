@@ -453,7 +453,7 @@ export const supplierDraftSchema = z.object({
   contactName: z.union([z.literal(""), z.string().trim().min(2).max(80)]),
   address: optText(200),
   leadTimeDays: optInt(0, 365),
-  minOrder: z.number().min(0).nullable(),
+  minOrder: z.number().int().min(0).max(999999999999).nullable(),
   paymentTermsDays: optInt(0, 180),
   settlement: z.enum(["cession_price", "sale_percent"]).nullable(),
   settlementDay: optInt(1, 28),
