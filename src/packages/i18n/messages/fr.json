@@ -1013,7 +1013,8 @@
         "archiveText": "Ce produit a des mouvements de stock : il n'est pas supprimé mais archivé (il disparaît des listes, son historique reste). Indiquez le motif.",
         "deleteText": "Ce produit n'a aucun mouvement : il sera supprimé.",
         "archive": "Archiver",
-        "delete": "Supprimer"
+        "delete": "Supprimer",
+        "archiveTextLive": "Le produit n'est jamais supprimé : il est archivé (il disparaît des listes, son historique reste et il peut être restauré). Indiquez le motif."
       },
       "displaySettings": {
         "sheetLabel": "Fiche produit",

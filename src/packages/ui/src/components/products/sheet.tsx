@@ -335,7 +335,7 @@ export function SheetSection({ tab, product: p, sites, movements, today, edit }:
   const { demo, costHidden } = useProductsData();
   const supplierName = (name: string) => (demo ? t("fictitious", { name }) : name || "—");
   const dmy = useIsoDate();
-  // Valeurs d'achat de démonstration ; sur les vraies données elles viendront des achats (lot 3)
+  // Valeurs d'achat de démonstration ; sur les vraies données elles viendront des achats (lot 4)
   const minQty = demo ? "12" : "—";
   const lastReceipt = demo ? t("lastReceiptValue", { date: dmy("2026-11-28"), ref: "BL-1144" }) : "—";
   const sizeLabel = useSizeLabel();

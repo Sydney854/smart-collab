@@ -560,7 +560,7 @@ function ProductsWorkspace({ initial, sites, company, today, banner, backend }: 
         open={removing !== null}
         onOpenChange={(o) => !o && setRemoving(null)}
         title={removing && hasMovements(removing) ? t("remove.archiveTitle", { name: removing.name }) : t("remove.deleteTitle", { name: removing?.name ?? "" })}
-        description={removing && hasMovements(removing) ? t("remove.archiveText") : t("remove.deleteText")}
+        description={backend ? t("remove.archiveTextLive") : removing && hasMovements(removing) ? t("remove.archiveText") : t("remove.deleteText")}
         danger
         requireReason={Boolean(removing && hasMovements(removing))}
         confirmLabel={removing && hasMovements(removing) ? t("remove.archive") : t("remove.delete")}

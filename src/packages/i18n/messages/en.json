@@ -1013,7 +1013,8 @@
         "archiveText": "This product has stock movements: it is not deleted but archived (it leaves the lists, its history stays). Give the reason.",
         "deleteText": "This product has no movement: it will be deleted.",
         "archive": "Archive",
-        "delete": "Delete"
+        "delete": "Delete",
+        "archiveTextLive": "The product is never deleted: it is archived (it leaves the lists, its history stays and it can be restored). Give the reason."
       },
       "displaySettings": {
         "sheetLabel": "Product sheet",
