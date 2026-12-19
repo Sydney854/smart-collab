@@ -10,8 +10,10 @@ const SRC = join(import.meta.dirname, "../../../..");
 const ROOTS = ["apps/web/app", "apps/web/components", "apps/web/lib", "apps/web/screens", "packages/ui/src"];
 const ALLOWED = new Set(["packages/ui/src/tokens.ts"]);
 const COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|hwb)\(/;
-// Couleurs Tailwind par défaut (bg-red-500, text-white…) : interdites aussi
-const TAILWIND_DEFAULT = /\b(?:bg|text|border|ring|fill|stroke|from|to|via|outline|shadow)-(?:white|black|slate|gray|zinc|neutral|stone|orange|yellow|lime|emerald|cyan|sky|indigo|violet|fuchsia|pink|rose|(?:red|amber|green|blue|purple|teal)-\d{2,3})\b/;
+// Couleurs Tailwind par défaut (bg-red-500, text-white…) : interdites aussi.
+// red, amber, green, blue, purple, teal, orange et pink sont aussi nos jetons (bg-orange-l, text-pink-strong…) :
+// pour eux, seules les nuances numérotées de Tailwind (bg-orange-500) sont refusées.
+const TAILWIND_DEFAULT = /\b(?:bg|text|border|ring|fill|stroke|from|to|via|outline|shadow)-(?:white|black|slate|gray|zinc|neutral|stone|yellow|lime|emerald|cyan|sky|indigo|violet|fuchsia|rose|(?:red|amber|green|blue|purple|teal|orange|pink)-\d{2,3})\b/;
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -23,6 +25,11 @@ function files(dir: string): string[] {
 
 describe("couleurs", () => {
   const all = ROOTS.flatMap((r) => files(join(SRC, r)));
+
+  it("reconnaît nos jetons orange et rose, refuse les nuances Tailwind par défaut", () => {
+    for (const ok of ["bg-orange-l", "text-orange-strong", "bg-orange", "bg-pink-l", "text-pink-strong", "bg-pink"]) expect(TAILWIND_DEFAULT.test(ok)).toBe(false);
+    for (const ko of ["bg-orange-500", "text-pink-600", "bg-rose-l", "text-white"]) expect(TAILWIND_DEFAULT.test(ko)).toBe(true);
+  });
 
   it("trouve bien les fichiers à contrôler", () => {
     expect(all.length).toBeGreaterThan(15);
