@@ -73,15 +73,15 @@ export async function loadCatalogue(): Promise<Catalogue | null> {
   const canSuppliers = perms.includes("partners.view");
   const [sites, categories, units, products, variants, stock, suppliers, costs, company] = await Promise.all([
     supabase.from("sites").select("id, name, kind, is_main, created_at").eq("tenant_id", tenant).eq("is_active", true).neq("kind", "transit").order("is_main", { ascending: false }).order("created_at"),
-    all((a, b) => supabase.from("categories").select("id, name, parent_id").eq("tenant_id", tenant).eq("is_active", true).order("name").range(a, b)),
+    all((a, b) => supabase.from("categories").select("id, name, parent_id").eq("tenant_id", tenant).eq("is_active", true).order("name").order("id").range(a, b)),
     supabase.from("units").select("id, code").eq("tenant_id", tenant),
-    all((a, b) => supabase.from("products").select("id, code, name, category_id, unit_id, main_supplier_id, supply_mode, custom_fields, created_at").eq("tenant_id", tenant).eq("is_active", true).order("created_at").range(a, b)),
+    all((a, b) => supabase.from("products").select("id, code, name, category_id, unit_id, main_supplier_id, supply_mode, custom_fields, created_at").eq("tenant_id", tenant).eq("is_active", true).order("created_at").order("id").range(a, b)),
     all((a, b) => supabase.from("product_variants").select("id, product_id, sku, attributes, barcode, sale_price, min_stock, max_stock").eq("tenant_id", tenant).eq("is_active", true).order("sku").range(a, b)),
-    all((a, b) => supabase.rpc("product_stock_summary").range(a, b)),
+    all((a, b) => supabase.rpc("product_stock_summary").order("variant_id").order("site_id").range(a, b)),
     canSuppliers
-      ? all((a, b) => supabase.from("partners").select("id, name").eq("tenant_id", tenant).eq("is_active", true).or("is_supplier.eq.true,is_consignor.eq.true").order("name").range(a, b))
+      ? all((a, b) => supabase.from("partners").select("id, name").eq("tenant_id", tenant).eq("is_active", true).or("is_supplier.eq.true,is_consignor.eq.true").order("name").order("id").range(a, b))
       : Promise.resolve([] as { id: string; name: string }[]),
-    costVisible ? all((a, b) => supabase.rpc("variant_costs").range(a, b)) : Promise.resolve(null),
+    costVisible ? all((a, b) => supabase.rpc("variant_costs").order("variant_id").range(a, b)) : Promise.resolve(null),
     supabase.from("tenants").select("name").eq("id", tenant).maybeSingle(),
   ]);
   const unitCode = new Map((units.data ?? []).map((u) => [u.id as string, u.code as string]));

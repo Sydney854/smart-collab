@@ -25,8 +25,9 @@ test("alerte de surstock (19/12/2026) : carte de la vue d'ensemble et liste filt
   await expect(page.getByTestId("catalog-card")).toBeVisible();
   await expect(page.getByText("Produits en surstock").first()).toBeVisible();
   await expect(screen(page).getByText("1 produit", { exact: true }).first()).toBeVisible();
-  // Fiche du produit : pastille « Surstock » dans l'onglet Stock
-  await expect(screen(page).getByText("PRD-0425").first()).toBeVisible();
+  // Le produit en surstock (stock total 60 pour un maximum de 40) porte le statut « Surstock » dans la liste
+  const row = screen(page).locator("tr[data-product]").filter({ hasText: "PRD-0425" });
+  await expect(row.getByText("Surstock", { exact: true })).toBeVisible();
 });
 
 test("catalogue : une seule barre, en-têtes triables, liste continue, menu Action (Aperçu, Supprimer)", async ({ page }) => {
