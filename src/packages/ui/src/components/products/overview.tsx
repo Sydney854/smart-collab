@@ -25,7 +25,7 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 import { AbcMatrix, HBarChart, RingChart } from "./charts";
-import { ProductThumb, RotationPill, money, units } from "./parts";
+import { ProductThumb, RotationPill, money, units, useProductsData } from "./parts";
 
 /** Demande d'ouverture du catalogue filtré (libellé affiché dans le bandeau « Retirer le filtre ») */
 export type DrillRequest = { filter: DrillFilter; label: string };
@@ -54,6 +54,7 @@ export function ProductsOverview({
   lateCounts?: number;
 }) {
   const t = useTranslations("ui.products");
+  const { demo, costHidden } = useProductsData();
   const o = useTranslations("ui.products.overview");
   const kpis = useMemo(() => overviewKpis(products), [products]);
   const health = useMemo(() => stockHealth(products, lateCounts), [products, lateCounts]);
@@ -156,8 +157,8 @@ export function ProductsOverview({
             <TableRow>
               {header("name", label)}
               {header("revenue", o("revenue"), true)}
-              <TableHead className="text-right">{o("marginHt")}</TableHead>
-              <TableHead className="text-right">{o("rate")}</TableHead>
+              {!costHidden && <TableHead className="text-right">{o("marginHt")}</TableHead>}
+              {!costHidden && <TableHead className="text-right">{o("rate")}</TableHead>}
               <TableHead className="text-right">{o("productsCol")}</TableHead>
             </TableRow>
           </TableHeader>
@@ -166,10 +167,10 @@ export function ProductsOverview({
               const go = () => onDrill({ filter: { [key]: r.name }, label: `${label} : ${r.name}` });
               return (
                 <TableRow key={r.name} className="cursor-pointer" tabIndex={0} onClick={go} onKeyDown={(e) => e.key === "Enter" && go()} data-rent-row={r.name}>
-                  <TableCell className="font-semibold">{key === "supplier" ? t("fictitious", { name: r.name }) : r.name}</TableCell>
+                  <TableCell className="font-semibold">{key === "supplier" && demo ? t("fictitious", { name: r.name }) : r.name}</TableCell>
                   <TableCell className="text-right tabular-nums">{compact(r.revenue)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{compact(r.margin)}</TableCell>
-                  <TableCell className={`text-right tabular-nums ${r.rate >= 50 ? "text-green-strong" : r.rate < 25 ? "text-red-strong" : ""}`}>{r.rate} %</TableCell>
+                  {!costHidden && <TableCell className="text-right tabular-nums">{compact(r.margin)}</TableCell>}
+                  {!costHidden && <TableCell className={`text-right tabular-nums ${r.rate >= 50 ? "text-green-strong" : r.rate < 25 ? "text-red-strong" : ""}`}>{r.rate} %</TableCell>}
                   <TableCell className="text-right tabular-nums">{r.count}</TableCell>
                 </TableRow>
               );
@@ -191,7 +192,7 @@ export function ProductsOverview({
     <div className="flex flex-col gap-4" data-testid="products-overview">
       <div className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-3" data-testid="overview-kpis">
         {kpi(o("kpi.revenue"), `${compact(kpis.revenue)} FCFA`, o("kpi.revenueHint"))}
-        {kpi(o("kpi.margin"), `${compact(kpis.margin)} FCFA`, o("kpi.marginHint", { rate: kpis.marginRate }), true)}
+        {!costHidden && kpi(o("kpi.margin"), `${compact(kpis.margin)} FCFA`, o("kpi.marginHint", { rate: kpis.marginRate }), true)}
         {kpi(o("kpi.sold"), units(kpis.soldProducts), o("kpi.soldHint", { total: kpis.total }))}
         {kpi(o("kpi.classified"), `${kpis.classifiedRate} %`, o("kpi.classifiedHint"))}
         {kpi(o("kpi.classA"), units(kpis.classA), o("kpi.classAHint"), false, { filter: { abc: "A" }, label: t("classLabel", { abc: "A" }) })}
@@ -217,11 +218,11 @@ export function ProductsOverview({
           </div>
         </div>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {action(health.outOfStock, "text-red-strong", o("health.cards.outOfStock"), o("health.cards.outOfStockHint"), o("health.cards.order"), { filter: { status: "outOfStock" }, label: o("health.cards.outOfStock") })}
         {action(health.low, "text-amber", o("health.cards.low"), o("health.cards.lowHint"), o("health.cards.prepare"), { filter: { status: "lowStock" }, label: o("health.cards.low") })}
         {action(health.overstock, "text-blue", o("health.cards.overstock"), o("health.cards.overstockHint"), o("health.cards.seeList"), { filter: { status: "overstock" }, label: o("health.cards.overstock") })}
-        {action(health.dormant, "text-blue", o("health.cards.dormant"), o("health.cards.dormantHint", { value: money(dormantValue) }), o("health.cards.promo"), { filter: { status: "dormant" }, label: o("health.cards.dormant") })}
+        {action(health.dormant, "text-blue", o("health.cards.dormant"), o("health.cards.dormantHint", { value: costHidden ? "—" : money(dormantValue) }), o("health.cards.promo"), { filter: { status: "dormant" }, label: o("health.cards.dormant") })}
         {action(health.lateCounts, "text-selection", o("health.cards.counts"), o("health.cards.countsHint"), o("health.cards.inventory"), null)}
       </div>
 

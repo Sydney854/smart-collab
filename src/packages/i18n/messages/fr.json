@@ -994,7 +994,8 @@
       "actions": {
         "preview": "Aperçu",
         "edit": "Modifier",
-        "delete": "Supprimer"
+        "delete": "Supprimer",
+        "archive": "Archiver"
       },
       "listEnd": "{count, plural, one {# produit} other {# produits}} · liste continue, sans pages",
       "promoPill": "Promo {price}",
@@ -1094,7 +1095,7 @@
       },
       "overstockBadge": "Surstock",
       "db": {
-        "loadError": "Le catalogue n'a pas pu être chargé.",
+        "loadError": "Données indisponibles — le catalogue n'a pas pu être chargé.",
         "retry": "Réessayer",
         "errors": {
           "forbidden": "Votre profil ne permet pas cette action.",

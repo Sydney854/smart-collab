@@ -2,6 +2,7 @@
 
 import { type ColumnDef, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import {
+  ArchiveIcon,
   ArrowDownIcon,
   ArrowLeftRightIcon,
   ArrowUpDownIcon,
@@ -52,7 +53,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import { AbcPill, Pill, ProductThumb, RotationPill, money, units } from "./parts";
+import { AbcPill, Pill, ProductThumb, RotationPill, money, units, useProductsData } from "./parts";
 
 /**
  * Barre du catalogue (8e tour) : une seule carte avec la recherche, « Recherche avancée » (pastille quand
@@ -458,6 +459,7 @@ export function ProductPreviewDialog({
 /** Bulle d'information au survol d'un produit (prix, marge, stock et ventes par site, rotation, déclinaisons) */
 export function ProductBubble({ product: p, sites }: { product: Product; sites: string[] }) {
   const t = useTranslations("ui.products");
+  const { costHidden } = useProductsData();
   const m = marginOf(p.purchase, p.sale);
   const row = (label: string, value: string, tone = "") => (
     <div className="flex justify-between gap-6">
@@ -473,9 +475,9 @@ export function ProductBubble({ product: p, sites }: { product: Product; sites: 
         {p.family} · {p.subFamily}
       </div>
       {head(t("bubble.prices"))}
-      {row(t("purchasePrice"), money(p.purchase))}
+      {!costHidden && row(t("purchasePrice"), money(p.purchase))}
       {row(t("salePrice"), money(p.sale))}
-      {row(t("bubble.margin"), `${money(m.unit)} · ${m.rate} %`, m.unit < 0 ? "text-red-strong" : "text-green-strong")}
+      {!costHidden && row(t("bubble.margin"), `${money(m.unit)} · ${m.rate} %`, m.unit < 0 ? "text-red-strong" : "text-green-strong")}
       {head(t("bubble.stockBySite"))}
       {sites.map((s, i) => row(s, t("unitsShort", { n: p.stock[i] }), p.stock[i] <= 0 ? "text-red-strong" : ""))}
       {row(t("total"), t("unitsShort", { n: p.stock.reduce((a, b) => a + b, 0) }))}
@@ -576,6 +578,7 @@ function SortHeader({ column, label, right, sort, onSort }: { column: SortColumn
 /**
  * Tableau des produits : en-têtes triables (croissant, décroissant, sans tri), liste continue sans pages
  * (en-tête fixe), menu Action ⋮ : Aperçu, Supprimer (« Modifier » retiré le 13/12/2026 : la fiche est modifiable directement). Clic sur une ligne = fiche.
+ * Sur les vraies données : « Archiver » au lieu de « Supprimer » (jamais de suppression), absent sans le droit ; colonne prix d'achat masquée sans le droit de voir le coût.
  */
 export function ProductTable({
   products,
@@ -592,11 +595,12 @@ export function ProductTable({
   sites: string[];
   onOpen: (p: Product) => void;
   onPreview: (p: Product) => void;
-  onDelete: (p: Product) => void;
+  onDelete?: (p: Product) => void;
   columnSort: ColumnSort;
   onColumnSort: (c: SortColumn) => void;
 }) {
   const t = useTranslations("ui.products");
+  const { demo, costHidden } = useProductsData();
   const columns = useMemo<ColumnDef<Product>[]>(() => {
     const sortable = (column: SortColumn, label: string, right = false) =>
       function Header() {
@@ -620,7 +624,9 @@ export function ProductTable({
       { id: "qty", header: sortable("qty", t("columns.qty"), true), cell: ({ row }) => <span className="block text-right tabular-nums">{units(siteStock(row.original, site))}</span> },
       { id: "status", header: sortable("status", t("columns.status")), cell: ({ row }) => <StatusBadge status={stockStatus(row.original, site)} /> },
       { id: "sale", header: sortable("sale", t("columns.sale"), true), cell: ({ row }) => <span className="block text-right tabular-nums">{money(row.original.sale)}</span> },
-      { id: "purchase", header: () => <span className="block text-right">{t("columns.purchase")}</span>, cell: ({ row }) => <span className="block text-right tabular-nums">{money(row.original.purchase)}</span> },
+      ...(costHidden
+        ? []
+        : [{ id: "purchase", header: () => <span className="block text-right">{t("columns.purchase")}</span>, cell: ({ row }) => <span className="block text-right tabular-nums">{money(row.original.purchase)}</span> } satisfies ColumnDef<Product>]),
       {
         id: "action",
         header: () => t("columns.action"),
@@ -637,17 +643,19 @@ export function ProductTable({
                   <EyeIcon />
                   {t("actions.preview")}
                 </DropdownMenuItem>
-                <DropdownMenuItem variant="destructive" onSelect={() => onDelete(row.original)}>
-                  <Trash2Icon />
-                  {t("actions.delete")}
-                </DropdownMenuItem>
+                {onDelete && (
+                  <DropdownMenuItem variant="destructive" onSelect={() => onDelete(row.original)}>
+                    {demo ? <Trash2Icon /> : <ArchiveIcon />}
+                    {demo ? t("actions.delete") : t("actions.archive")}
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </span>
         ),
       },
     ];
-  }, [t, site, sites, onPreview, onDelete, columnSort, onColumnSort]);
+  }, [t, site, sites, onPreview, onDelete, columnSort, onColumnSort, demo, costHidden]);
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({ data: products, columns, getCoreRowModel: getCoreRowModel() });
   if (!products.length) return <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{t("empty")}</p>;

@@ -13,7 +13,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Textarea } from "../ui/textarea";
-import { DateField, ProductThumb, money } from "./parts";
+import { DateField, ProductThumb, money, useProductsData } from "./parts";
 
 /** En-tête d'assistant : étapes numérotées, chacune cliquable, coche sur les étapes passées */
 export function StepWizard({ steps, current, onStep, children, footer }: { steps: string[]; current: number; onStep: (i: number) => void; children: ReactNode; footer: ReactNode }) {
@@ -51,7 +51,7 @@ export const PRODUCT_UNITS = ["piece", "pair", "lot", "meter", "kg", "liter"] as
 const variantSchema = z.object({ name: z.string().max(40), value: z.string().max(40), qty: z.string().trim().regex(/^$|^\d+([.,]\d+)?$/) });
 export type VariantRow = z.output<typeof variantSchema>;
 
-const schema = z.object({
+const fields = z.object({
   name: z.string().trim().min(1),
   reference: z.string().trim(),
   category: z.string().min(1),
@@ -77,7 +77,11 @@ const schema = z.object({
   receivedSite: z.coerce.number<string | number>().int().min(0),
   variants: z.array(variantSchema),
   status: z.enum(["active", "draft"]),
-}).refine((x) => x.maxStock === "" || Number(x.maxStock) >= x.threshold, { path: ["maxStock"] });
+});
+const maxOk = (x: { maxStock: string; threshold: number }) => x.maxStock === "" || Number(x.maxStock) >= x.threshold;
+const schema = fields.refine(maxOk, { path: ["maxStock"] });
+/** Sans le droit de voir le coût, le prix d'achat n'est ni affiché ni demandé (il reste à 0, saisi plus tard par un responsable) */
+const schemaCostHidden = fields.extend({ purchase: z.coerce.number<string | number>().min(0) }).refine(maxOk, { path: ["maxStock"] });
 export type NewProduct = z.output<typeof schema>;
 type FormIn = z.input<typeof schema>;
 type Form = UseFormReturn<FormIn, unknown, NewProduct>;
@@ -117,8 +121,9 @@ export type ProductChoices = { families: string[]; subFamilies: Record<string, s
  * Mêmes cases partout ; le code-barres n'est pas saisi, il est attribué à l'enregistrement.
  */
 export function ProductCreate(props: Props) {
+  const { costHidden } = useProductsData();
   const form = useForm<FormIn, unknown, NewProduct>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(costHidden ? schemaCostHidden : schema),
     defaultValues: {
       name: "",
       reference: props.nextReference,
@@ -158,6 +163,7 @@ export function ProductCreate(props: Props) {
 function useFields(form: Form, products: Product[], variantBarcode: (i: number) => string, choices?: ProductChoices) {
   const t = useTranslations("ui.products.create");
   const p = useTranslations("ui.products");
+  const { costHidden } = useProductsData();
   const { register, setValue, control, formState } = form;
   const v = useWatch({ control });
   const families = choices ? choices.families : unique(products.map((x) => x.family));
@@ -231,7 +237,7 @@ function useFields(form: Form, products: Product[], variantBarcode: (i: number) 
   const coefShown = v.coefAdjusted ? (v.coefficient ?? "") : known ? (sale / purchase).toFixed(2) : "";
   const prices = (
     <div className="grid gap-3 sm:grid-cols-3" data-testid="price-fields">
-      {label(
+      {!costHidden && label(
         t("fields.purchase"),
         true,
         <>
@@ -252,6 +258,7 @@ function useFields(form: Form, products: Product[], variantBarcode: (i: number) 
         </>,
         t("inFcfa"),
       )}
+      {!costHidden && (
       <label className="flex flex-col gap-1 text-sm">
         <span className="flex items-center gap-1.5 font-medium">
           {t("coefficient")}
@@ -275,6 +282,7 @@ function useFields(form: Form, products: Product[], variantBarcode: (i: number) 
         />
         <span className="text-xs text-muted-foreground">{t("coefHint")}</span>
       </label>
+      )}
       {label(
         t("fields.sale"),
         true,
@@ -296,6 +304,8 @@ function useFields(form: Form, products: Product[], variantBarcode: (i: number) 
         t("inFcfa"),
       )}
       {label(t("fields.vat"), false, select("vat", VAT_RATES.map((r) => [String(r), r === 0 ? t("exempt") : `${r} %`])))}
+      {!costHidden && (
+      <>
       <div className="flex flex-col gap-1 text-sm">
         <span className="font-medium">{t("marginHt")}</span>
         <span className={`flex h-9 items-center rounded-md px-3 font-semibold tabular-nums ${!known ? "bg-muted text-muted-foreground" : m.unit < 0 ? "bg-red-l text-red-strong" : "bg-green-l text-green-strong"}`} data-testid="margin-box">
@@ -310,6 +320,8 @@ function useFields(form: Form, products: Product[], variantBarcode: (i: number) 
         </span>
         <span className="text-xs text-muted-foreground">{t("rateHint")}</span>
       </div>
+      </>
+      )}
     </div>
   );
 

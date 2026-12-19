@@ -3,12 +3,16 @@
 import { format } from "date-fns";
 import { FootprintsIcon, GemIcon, LampIcon, MapPinIcon, NotebookPenIcon, ShirtIcon, ShoppingBagIcon, SparklesIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { type ReactNode, createContext, useContext } from "react";
 import { formatMoney } from "../../format";
 import type { AbcClass, Product, Rotation } from "../../lib/products";
 import { useIsoDate } from "../../lib/dates";
 import { DateInput, DateRangePicker, type RangeValue, firstRangeYear, presetRange } from "../DateRangePicker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+
+/** Nature des données affichées : démonstration (noms « fictif ») ou vraies données ; coût masqué quand le droit manque */
+export const ProductsDataContext = createContext<{ demo: boolean; costHidden: boolean }>({ demo: true, costHidden: false });
+export const useProductsData = () => useContext(ProductsDataContext);
 
 /** Devise affichée dans la démonstration (maquette validée : FCFA) */
 export const CURRENCY = "FCFA";

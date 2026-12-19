@@ -38,7 +38,8 @@ type SheetProps = {
   editing: boolean;
   /** Absents quand le profil n'a pas le droit (bouton masqué, la base refuse de toute façon) */
   onNew?: () => void;
-  onSave: (patch: ProductPatch) => void;
+  /** Absent sans le droit de modifier : la fiche reste en lecture */
+  onSave?: (patch: ProductPatch) => void;
   /** Vraies données : mouvements lus dans la base (sinon, mouvements fictifs de la démonstration) */
   loadMovements?: (p: Product) => Promise<Movement[]>;
   onArchive?: () => void;
@@ -48,7 +49,7 @@ type SheetProps = {
  * Brouillon des informations modifiées dans la fiche (décision du 13/12/2026) : on change une case,
  * puis « Ajuster » valide. Un autre produit repart des valeurs enregistrées.
  */
-function useSheetDraft(p: Product, onSave: (patch: ProductPatch) => void, suppliers: string[]) {
+function useSheetDraft(p: Product, onSave: ((patch: ProductPatch) => void) | undefined, suppliers: string[]) {
   const t = useTranslations("ui.products");
   const toast = useToast();
   const [draft, setDraft] = useState<ProductPatch>(() => patchOf(p));
@@ -60,10 +61,10 @@ function useSheetDraft(p: Product, onSave: (patch: ProductPatch) => void, suppli
   const pending = patchChanged(p, draft);
   /** Valide les changements ; renvoie false s'il n'y avait rien à valider */
   const adjust = () => {
-    if (!pending) return false;
+    if (!pending || !onSave) return false;
     const name = draft.name.trim();
     const code = draft.code.trim();
-    if (!name || name.length > 120 || !code || code.length > 40 || !draft.family.trim() || draft.purchase <= 0 || draft.sale <= 0 || draft.promo >= draft.sale) {
+    if (!name || name.length > 120 || !code || code.length > 40 || !draft.family.trim() || draft.purchase < 0 || (draft.purchase === 0 && p.purchase > 0) || draft.sale <= 0 || draft.promo >= draft.sale) {
       toast.error(t("adjustInvalid"));
       return true;
     }
@@ -98,7 +99,7 @@ function useSheetDraft(p: Product, onSave: (patch: ProductPatch) => void, suppli
       }}
     />
   );
-  return { edit: { draft, onDraft: setDraft, suppliers }, pending, adjust, guard, leaveDialog };
+  return { edit: onSave ? { draft, onDraft: setDraft, suppliers } : undefined, pending, adjust, guard, leaveDialog };
 }
 
 /**
@@ -181,7 +182,7 @@ export function ProductSheetPage({ product: p, sites, today, onBack, backLabel, 
   const { edit, pending, adjust, guard, leaveDialog } = useSheetDraft(p, onSave, suppliers);
   const [tab, setTab] = useSheetTabs(pending, guard(onBack));
   // Option 1 sans boutons rapides : « Ajuster » dans l'en-tête, actif dès qu'une information a changé
-  const adjustButton = (
+  const adjustButton = onSave && (
     <Button variant="outline" disabled={!pending} onClick={adjust} data-testid="sheet-adjust" className={pending ? "border-selection text-selection" : ""}>
       <DiffIcon />
       {t("quick.adjust")}

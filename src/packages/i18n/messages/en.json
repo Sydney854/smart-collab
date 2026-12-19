@@ -493,7 +493,7 @@
           "sale": "Sales",
           "correction": "Corrections",
           "transfer": "Transfers",
-          "opening": "Opening stock"
+          "opening": "Openings"
         },
         "date": "Date",
         "natureCol": "Type",
@@ -994,7 +994,8 @@
       "actions": {
         "preview": "Preview",
         "edit": "Edit",
-        "delete": "Delete"
+        "delete": "Delete",
+        "archive": "Archive"
       },
       "listEnd": "{count, plural, one {# product} other {# products}} · continuous list, no pages",
       "promoPill": "Promo {price}",
@@ -1094,7 +1095,7 @@
       },
       "overstockBadge": "Overstock",
       "db": {
-        "loadError": "The catalogue could not be loaded.",
+        "loadError": "Data unavailable — the catalogue could not be loaded.",
         "retry": "Retry",
         "errors": {
           "forbidden": "Your profile does not allow this action.",

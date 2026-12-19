@@ -9,7 +9,7 @@ import { Button } from "../ui/button";
 import { useIsoDate } from "../../lib/dates";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
-import { CURRENCY, PeriodSiteBar, type ProductPeriod, defaultPeriod, money, periodIso } from "./parts";
+import { CURRENCY, PeriodSiteBar, type ProductPeriod, defaultPeriod, money, periodIso, useProductsData } from "./parts";
 
 export const SHEET_TABS = ["identity", "prices", "variants", "stock", "supplier", "history", "documents"] as const;
 export type SheetTab = (typeof SHEET_TABS)[number];
@@ -332,7 +332,12 @@ export function StockBySiteTable({ product: p, sites }: { product: Product; site
 export function SheetSection({ tab, product: p, sites, movements, today, edit }: { tab: SheetTab; product: Product; sites: string[]; movements: Movement[]; today: string; edit?: SheetDraft }) {
   const t = useTranslations("ui.products");
   const g = useTranslations("ui.products.genre");
+  const { demo, costHidden } = useProductsData();
+  const supplierName = (name: string) => (demo ? t("fictitious", { name }) : name || "—");
   const dmy = useIsoDate();
+  // Valeurs d'achat de démonstration ; sur les vraies données elles viendront des achats (lot 3)
+  const minQty = demo ? "12" : "—";
+  const lastReceipt = demo ? t("lastReceiptValue", { date: dmy("2026-11-28"), ref: "BL-1144" }) : "—";
   const sizeLabel = useSizeLabel();
   const tc = useTranslations("ui.products.create");
   const unitName = tc(`units.${p.unit ?? "piece"}`).toLowerCase();
@@ -379,29 +384,37 @@ export function SheetSection({ tab, product: p, sites, movements, today, edit }:
       return d ? (
         <div className="flex flex-col gap-2">
           <Fields>
-            {num("purchase", t("fields.purchase"), money(p.purchase))}
+            {!costHidden && num("purchase", t("fields.purchase"), money(p.purchase))}
             {num("sale", t("fields.sale"), money(p.sale))}
             {num("promo", t("fields.promo"), p.promo ? money(p.promo) : "—")}
             <SelectField testId="vat" label={t("fields.vat")} value={String(d.vat)} changed={d.vat !== o.vat} onChange={(v) => set({ vat: Number(v) })} options={VAT_RATES.map((r) => ({ value: String(r), label: `${r} %` }))} />
+            {!costHidden && (
+              <>
             <DerivedField testId="coefficient" label={t("fields.coefficient")} shown={m.coefficient.toFixed(2).replace(".", ",")} onCommit={(c) => c > 0 && set({ sale: saleFromCoefficient(purchase, c) })} />
             <DerivedField testId="unitMargin" label={t("fields.unitMargin")} shown={String(m.unit)} suffix={CURRENCY} tone={marginTone} onCommit={(u) => set({ sale: saleFromMargin(purchase, u, vat) })} />
             <DerivedField testId="marginRate" label={t("fields.marginRate")} shown={String(m.rate)} suffix="%" tone={marginTone} onCommit={(r) => set({ sale: saleFromRate(purchase, r, vat) })} />
+              </>
+            )}
           </Fields>
-          <p className="text-xs text-muted-foreground">{t("derivedHint")}</p>
+          {!costHidden && <p className="text-xs text-muted-foreground">{t("derivedHint")}</p>}
         </div>
       ) : (
         <Fields>
-          <Field label={t("fields.purchase")}>{money(p.purchase)}</Field>
+          {!costHidden && <Field label={t("fields.purchase")}>{money(p.purchase)}</Field>}
           <Field label={t("fields.sale")}>{money(p.sale)}</Field>
           <Field label={t("fields.promo")}>{p.promo ? money(p.promo) : "—"}</Field>
           <Field label={t("fields.vat")}>{vat} %</Field>
-          <Field label={t("fields.unitMargin")} tone={marginTone}>
-            {money(m.unit)}
-          </Field>
-          <Field label={t("fields.marginRate")} tone={marginTone}>
-            {m.rate} %
-          </Field>
-          <Field label={t("fields.coefficient")}>× {m.coefficient.toFixed(2).replace(".", ",")}</Field>
+          {!costHidden && (
+            <>
+              <Field label={t("fields.unitMargin")} tone={marginTone}>
+                {money(m.unit)}
+              </Field>
+              <Field label={t("fields.marginRate")} tone={marginTone}>
+                {m.rate} %
+              </Field>
+              <Field label={t("fields.coefficient")}>× {m.coefficient.toFixed(2).replace(".", ",")}</Field>
+            </>
+          )}
         </Fields>
       );
     case "variants": {
@@ -497,22 +510,22 @@ export function SheetSection({ tab, product: p, sites, movements, today, edit }:
                 value={d.supplier}
                 changed={d.supplier !== o.supplier}
                 onChange={(v) => set({ supplier: v })}
-                options={[...new Set([o.supplier, ...(edit?.suppliers ?? [])])].map((x) => ({ value: x, label: t("fictitious", { name: x }) }))}
+                options={[...new Set([o.supplier, ...(edit?.suppliers ?? [])])].map((x) => ({ value: x, label: supplierName(x) }))}
               />
             </>
           ) : (
-            <Field label={t("fields.supplier")}>{t("fictitious", { name: p.supplier })}</Field>
+            <Field label={t("fields.supplier")}>{supplierName(p.supplier)}</Field>
           )}
           {num("leadTime", t("fields.leadTimeDays"), t("days", { n: o.leadTime }))}
           {d ? (
             <>
-              <ReadOnly label={t("fields.minQty")} note={roNote}>12</ReadOnly>
-              <ReadOnly label={t("fields.lastReceipt")} note={roNote}>{t("lastReceiptValue", { date: dmy("2026-11-28"), ref: "BL-1144" })}</ReadOnly>
+              <ReadOnly label={t("fields.minQty")} note={roNote}>{minQty}</ReadOnly>
+              <ReadOnly label={t("fields.lastReceipt")} note={roNote}>{lastReceipt}</ReadOnly>
             </>
           ) : (
             <>
-              <Field label={t("fields.minQty")}>12</Field>
-              <Field label={t("fields.lastReceipt")}>{t("lastReceiptValue", { date: dmy("2026-11-28"), ref: "BL-1144" })}</Field>
+              <Field label={t("fields.minQty")}>{minQty}</Field>
+              <Field label={t("fields.lastReceipt")}>{lastReceipt}</Field>
             </>
           )}
         </Fields>

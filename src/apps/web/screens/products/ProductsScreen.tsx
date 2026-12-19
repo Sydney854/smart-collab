@@ -5,7 +5,7 @@ import { ScannerDialog } from "@smart-collab/ui/components/products/scanner";
 import { AdvancedSearchDialog, CatalogBar, ProductMosaic, ProductPreviewDialog, ProductTable, type QuickAction, SearchChip, useSearchLabel } from "@smart-collab/ui/components/products/catalog";
 import { LabelEntryLine, LabelLayoutBar, type LabelMargins, type LabelOptions, LabelOptionsPanel, LabelPrintWindow, LabelQueue } from "@smart-collab/ui/components/products/labels";
 import { ProductsOverview, type DrillRequest } from "@smart-collab/ui/components/products/overview";
-import { PeriodSiteBar, type ProductPeriod, SiteSelect, defaultPeriod } from "@smart-collab/ui/components/products/parts";
+import { PeriodSiteBar, type ProductPeriod, ProductsDataContext, SiteSelect, defaultPeriod } from "@smart-collab/ui/components/products/parts";
 import { type NewProduct, ProductCreate, type ProductChoices, variantLabel } from "@smart-collab/ui/components/products/wizard";
 import { choicesFromRows, productsFromRows } from "@smart-collab/ui/lib/products-db";
 import { type Catalogue, type InventoryResult, type InventoryRights, archiveProduct, createProduct, loadCatalogue, loadMovements, updateProduct } from "@/lib/inventory/actions";
@@ -171,7 +171,7 @@ function ProductsConnected() {
     <ProductsWorkspace
       initial={live.products}
       sites={live.catalogue.rows.sites.map((s) => s.name)}
-      company={live.catalogue.company || DEMO_COMPANY}
+      company={live.catalogue.company}
       today={format(new Date(), "yyyy-MM-dd")}
       backend={backend}
     />
@@ -201,6 +201,7 @@ function ProductsWorkspace({ initial, sites, company, today, banner, backend }: 
   // Une écriture à la fois (double clic) : les boutons restent, la seconde demande est ignorée
   const [busy, setBusy] = useState(false);
   const rights = backend?.rights;
+  const dataKind = useMemo(() => ({ demo: !backend, costHidden: Boolean(backend && !backend.rights.cost) }), [backend]);
   const dbError = (r: InventoryResult) => toast.error(t(`db.errors.${r.error ?? "failed"}`));
   const [view, setViewRaw] = useState<View>("overview");
   const [current, setCurrent] = useState<number | null>(null);
@@ -473,12 +474,13 @@ function ProductsWorkspace({ initial, sites, company, today, banner, backend }: 
     suppliers: backend ? backend.choices.suppliers : [...new Set(catalogue.map((p) => p.supplier))].sort(),
     editing,
     onNew: !rights || rights.create ? () => setView("create") : undefined,
-    onSave: save,
+    onSave: !rights || rights.update ? save : undefined,
     onArchive: !rights || rights.update ? () => setRemoving(product) : undefined,
     loadMovements: backend?.movements,
   };
 
   return (
+    <ProductsDataContext.Provider value={dataKind}>
     <div className="sc-page flex flex-col gap-4" data-sheet={sheetKind} data-creation={creationKind} data-testid="products-screen">
       {banner && (
         <p role="note" data-testid="products-demo-banner" className="flex items-start gap-2 rounded-xl border border-amber/40 bg-amber-l px-3 py-2 text-sm text-amber">
@@ -523,7 +525,7 @@ function ProductsWorkspace({ initial, sites, company, today, banner, backend }: 
               <SearchChip label={searchLabel(filters.search, sites)} count={list.length} onClear={() => setFilters({ ...filters, search: EMPTY_SEARCH })} onEdit={() => setSearchOpen(true)} />
             )}
             {mode === "table" && (
-              <ProductTable products={list} site={site} sites={sites} onOpen={open} onPreview={setPreview} onDelete={setRemoving} columnSort={columnSort} onColumnSort={sortColumn} />
+              <ProductTable products={list} site={site} sites={sites} onOpen={open} onPreview={setPreview} onDelete={!rights || rights.update ? setRemoving : undefined} columnSort={columnSort} onColumnSort={sortColumn} />
             )}
             {/* Tuiles de la Mosaïque à l'intérieur de la carte, comme le tableau (A5 du 13/12/2026) */}
             {mode === "mosaic" && <ProductMosaic products={list} site={site} sites={sites} onOpen={open} />}
@@ -614,5 +616,6 @@ function ProductsWorkspace({ initial, sites, company, today, banner, backend }: 
         </>
       )}
     </div>
+    </ProductsDataContext.Provider>
   );
 }
