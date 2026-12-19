@@ -13,7 +13,7 @@ test("Personnalisation : ouverte par la tuile de Paramètres, rubriques dans l'o
   await expect(page.getByTestId("setting-style")).toHaveCount(0);
   await page.locator("[data-open=personalization]").click();
   await expect(page.getByRole("heading", { level: 1, name: "Personnalisation" })).toBeVisible();
-  await expect(nav(page).locator("[data-section]")).toHaveText(["Icônes", "Texte", "Couleur principale", "Couleurs d'événements", "Icônes d'événements", "Menu et barres", "Fenêtres", "Période", "Assistant", "E-mails", "Page de connexion", "Produits et stocks"]);
+  await expect(nav(page).locator("[data-section]")).toHaveText(["Icônes", "Texte", "Couleur principale", "Couleurs d'événements", "Icônes d'événements", "Menu et barres", "Fenêtres", "Période", "Assistant", "E-mails", "Page de connexion", "Produits et stocks", "Segments clients"]);
   await expect(nav(page).locator("[data-section=icons]")).toHaveAttribute("aria-current", "page");
   // Barres : deux dessins, la barre en bas puis en haut
   await nav(page).locator("[data-section=bars]").click();
@@ -63,7 +63,7 @@ test("Personnalisation en anglais, sombre, sur téléphone : rubriques en pastil
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?ecran=personalization");
   await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
-  await expect(nav(page).locator("[data-section]")).toHaveText(["Icons", "Text", "Main colour", "Event colours", "Event icons", "Menu and bars", "Windows", "Period", "Wizard", "Emails", "Sign-in page", "Products and stock"]);
+  await expect(nav(page).locator("[data-section]")).toHaveText(["Icons", "Text", "Main colour", "Event colours", "Event icons", "Menu and bars", "Windows", "Period", "Wizard", "Emails", "Sign-in page", "Products and stock", "Customer segments"]);
   for (const s of ["icons", "selection", "bars", "windows", "period", "wizard", "email", "catalog", "loginPage"]) {
     await nav(page).locator(`[data-section=${s}]`).click();
     await expect(page.getByTestId("personalization-content")).toHaveAttribute("data-section", s);
@@ -283,4 +283,18 @@ test("largeur des écrans réglable (13/12/2026) : Stock suit le réglage, marge
   await comfort.click({ button: "right" });
   await page.getByTestId("default-menu-origin").click();
   await expect(page.getByTestId("setting-page-width").locator("[data-value=proportional]")).toHaveAttribute("data-default", "true");
+});
+
+/** Paramètres → Personnalisation → Segments clients (19/12/2026) : couleurs des étiquettes, partagées avec Clients → Segmentation */
+test("Segments clients : couleur changée dans Paramètres, retour aux couleurs par défaut", async ({ page }) => {
+  await page.goto("/?ecran=personalization");
+  await page.locator("html[data-ready=true]").waitFor({ state: "attached" });
+  await page.getByTestId("personalization-nav").locator("[data-section=segments]").click();
+  const colors = page.getByTestId("segmentation-colors");
+  await expect(colors.locator("[data-segment-color=prospect] span").first()).toHaveClass(/bg-orange-l/);
+  await colors.locator("[data-segment-color=prospect]").getByRole("combobox").click();
+  await page.getByRole("option").first().click();
+  await expect(colors.locator("[data-segment-color=prospect] span").first()).not.toHaveClass(/bg-orange-l/);
+  await page.getByTestId("segment-colors-reset").click();
+  await expect(colors.locator("[data-segment-color=prospect] span").first()).toHaveClass(/bg-orange-l/);
 });

@@ -86,7 +86,7 @@ export function CustomersSegmentation({ customers, canCustomize, onDirectory }: 
           </div>
         </Card>
       </div>
-      <LabelColors canCustomize={canCustomize} />
+      <SegmentColorSettings canCustomize={canCustomize} />
       <Card title={s("table")} subtitle={s("tableHint")} testId="segmentation-table">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[56rem] text-sm [&_td]:whitespace-nowrap">
@@ -133,7 +133,7 @@ export function CustomersSegmentation({ customers, canCustomize, onDirectory }: 
 }
 
 /** Couleurs des étiquettes : une couleur par segment, couleurs par défaut de la maquette (décision du 19/12/2026) */
-function LabelColors({ canCustomize }: { canCustomize: boolean }) {
+export function SegmentColorSettings({ canCustomize }: { canCustomize: boolean }) {
   const s = useTranslations("ui.customers.segmentation.colors");
   const seg = useTranslations("ui.customers.segment");
   const { colors, setColor, reset, isDefault } = useSegmentColors();

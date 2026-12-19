@@ -30,7 +30,7 @@ import { Checkbox } from "@smart-collab/ui/components/ui/checkbox";
 import { ConfirmDialog, hasUnsaved, useBackStep, useLayoutMode, useScreenKey, useScTheme } from "@smart-collab/ui";
 import { SELECTION_COLORS, type SelectionColor } from "@smart-collab/ui/tokens";
 import { LAYOUT_MODES } from "@smart-collab/ui/workspace";
-import { BellRingIcon, BoxesIcon, CalendarDaysIcon, CheckIcon, MousePointerClickIcon, PaletteIcon, TypeIcon, LayoutGridIcon, ListChecksIcon, ListIcon, LogInIcon, MailIcon, PanelBottomIcon, SquareStackIcon } from "lucide-react";
+import { BellRingIcon, BoxesIcon, CalendarDaysIcon, CheckIcon, MousePointerClickIcon, PaletteIcon, TypeIcon, LayoutGridIcon, ListChecksIcon, ListIcon, LogInIcon, MailIcon, PanelBottomIcon, SquareStackIcon, TagsIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useRef, useState } from "react";
 import { useCan } from "@/lib/permissions";
@@ -42,6 +42,7 @@ import { type Section, visibleSections } from "./settings/sections";
 import { Setting } from "./settings/Setting";
 import { BarIllustration, PageWidthIllustration, SizeIllustration, WeekIllustration, WizardIllustration } from "./settings/illustrations";
 import { EventColorSettings } from "./events/EventColorSettings";
+import { SegmentColorSettings } from "@smart-collab/ui/components/customers/segmentation";
 import { EventIconSettings } from "./events/EventIconSettings";
 import { TextSettings } from "./TextSettings";
 import { WindowSettings } from "./WindowSettings";
@@ -82,6 +83,7 @@ const SECTION_ICONS: Record<Section, ReactNode> = {
   email: <MailIcon />,
   loginPage: <LogInIcon />,
   catalog: <BoxesIcon />,
+  segments: <TagsIcon />,
 };
 
 /**
@@ -245,6 +247,8 @@ export function PersonalizationScreen() {
       </Setting>
     ),
     eventColors: <EventColorSettings />,
+    // Couleurs des segments clients (décision du 19/12/2026), aussi visibles dans Clients → Segmentation
+    segments: <SegmentColorSettings canCustomize={can("partners.settings.manage")} />,
     eventIcons: <EventIconSettings />,
     windows: <WindowSettings />,
     period: (
@@ -377,7 +381,7 @@ export function PersonalizationScreen() {
         />
       </div>
       {/* Texte a sa propre phrase (« Chaque choix s'applique tout de suite… ») : pas de doublon */}
-      {!["email", "text", "eventColors", "eventIcons", "loginPage", "catalog"].includes(section) && <p className="text-sm text-muted-foreground">{t("appearanceHint")}</p>}
+      {!["email", "text", "eventColors", "eventIcons", "loginPage", "catalog", "segments"].includes(section) && <p className="text-sm text-muted-foreground">{t("appearanceHint")}</p>}
     </div>
   );
 }

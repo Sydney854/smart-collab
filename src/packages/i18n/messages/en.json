@@ -2300,7 +2300,8 @@
         "wizard": "Wizard",
         "email": "Emails",
         "loginPage": "Sign-in page",
-        "catalog": "Products and stock"
+        "catalog": "Products and stock",
+        "segments": "Customer segments"
       },
       "hints": {
         "icons": "Module tiles: menu mosaic, App Store and wizard.",
@@ -2314,7 +2315,8 @@
         "wizard": "The module choice offered to new users.",
         "email": "Emails Smart Collab sends to your team.",
         "loginPage": "Your company's sign-in screen: only the left panel changes.",
-        "catalog": "How Products and stock is displayed for the whole company."
+        "catalog": "How Products and stock is displayed for the whole company.",
+        "segments": "The label colour of each customer segment, for the whole company."
       },
       "weekHint": "The first column of the period calendar.",
       "weekLetters": "M,T,W,T,F,S,S",

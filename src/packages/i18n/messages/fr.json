@@ -2300,7 +2300,8 @@
         "wizard": "Assistant",
         "email": "E-mails",
         "loginPage": "Page de connexion",
-        "catalog": "Produits et stocks"
+        "catalog": "Produits et stocks",
+        "segments": "Segments clients"
       },
       "hints": {
         "icons": "Les tuiles des modules : mosaïque du menu, App Store et assistant.",
@@ -2314,7 +2315,8 @@
         "wizard": "Le choix des modules proposé aux nouveaux utilisateurs.",
         "email": "Les e-mails envoyés par Smart Collab à vos collaborateurs.",
         "loginPage": "L'écran de connexion de votre entreprise : seul le panneau de gauche change.",
-        "catalog": "Comment Produits et stocks s'affiche pour toute l'entreprise."
+        "catalog": "Comment Produits et stocks s'affiche pour toute l'entreprise.",
+        "segments": "La couleur de l'étiquette de chaque segment client, pour toute l'entreprise."
       },
       "weekHint": "La première colonne du calendrier de la période.",
       "weekLetters": "L,M,M,J,V,S,D",
