@@ -112,7 +112,8 @@ export async function loadCatalogue(): Promise<Catalogue | null> {
 
 const uuid = z.string().uuid();
 const text = (max: number) => z.string().trim().max(max);
-const amount = z.number().finite().min(0).max(1e12);
+// Montants en francs entiers (le franc CFA n'a pas de centimes ; la devise sera réglable au branchement commun)
+const amount = z.number().int().min(0).max(1e12);
 const qty = z.number().int().min(0).max(1e9);
 const genre = z.enum(["women", "men", "unisex", "none"]);
 const unit = z.string().trim().regex(/^[a-z0-9_]{1,12}$/);
@@ -161,8 +162,9 @@ export type ProductChanges = z.input<typeof patchSchema>;
 async function supplierKeys(supabase: Awaited<ReturnType<typeof createClient>>, tenant: string, name: string) {
   const n = name.trim();
   if (!n) return { supplier_id: null, supplier_label: null };
-  const { data } = await supabase.from("partners").select("id, name").eq("tenant_id", tenant).eq("is_active", true).or("is_supplier.eq.true,is_consignor.eq.true").ilike("name", n.replace(/[%_\\]/g, "\\$&")).limit(1);
-  const id = (data?.[0]?.id as string | undefined) ?? null;
+  // Nom exact (sans tenir compte des majuscules), comparé ici : aucun motif de recherche n'est envoyé à la base
+  const { data } = await supabase.from("partners").select("id, name").eq("tenant_id", tenant).eq("is_active", true).or("is_supplier.eq.true,is_consignor.eq.true");
+  const id = ((data ?? []).find((x) => String(x.name).trim().toLocaleLowerCase("fr") === n.toLocaleLowerCase("fr"))?.id as string | undefined) ?? null;
   return id ? { supplier_id: id, supplier_label: null } : { supplier_id: null, supplier_label: n };
 }
 

@@ -23,7 +23,7 @@ grant select, insert on ids to authenticated;
 insert into ids select 'siteA', id from public.sites where tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001' and name = 'Site fixture';
 insert into ids select 'siteB', id from public.sites where tenant_id = 'bbbbbbbb-0000-0000-0000-000000000002' and name = 'Site fixture';
 insert into ids select 'supplier', id from public.partners where tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001' and name = 'Fournisseur fixture';
-insert into public.sites (tenant_id, name, city) values ('aaaaaaaa-0000-0000-0000-000000000001', 'Second site', 'Bouaké');
+insert into public.sites (tenant_id, name, city) values ('aaaaaaaa-0000-0000-0000-000000000001', 'Second site', 'Ville test');
 insert into ids select 'site2', id from public.sites where tenant_id = 'aaaaaaaa-0000-0000-0000-000000000001' and name = 'Second site';
 
 select set_config('request.jwt.claims', '{"sub":"a1000000-0000-0000-0000-000000000001","tenant_id":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
