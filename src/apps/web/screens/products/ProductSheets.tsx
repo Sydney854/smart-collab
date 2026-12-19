@@ -5,10 +5,10 @@ import { AbcPill, ProductThumb, RotationPill, money } from "@smart-collab/ui/com
 import { SHEET_TABS, type ProductPatch, ProductTabs, type SheetTab, patchChanged, patchOf } from "@smart-collab/ui/components/products/sheet";
 import { ConfirmDialog, StatusBadge, useBackStep, useToast } from "@smart-collab/ui";
 import { Button } from "@smart-collab/ui/components/ui/button";
-import { type Product, demoMovements, stockStatus, totalStock } from "@smart-collab/ui/lib/products";
+import { type Movement, type Product, demoMovements, stockStatus, totalStock } from "@smart-collab/ui/lib/products";
 import { ArchiveIcon, ChevronLeftIcon, ChevronRightIcon, DiffIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 function Crumb({ name, onBack, from }: { name: string; onBack: () => void; from: string }) {
   const t = useTranslations("ui.products");
@@ -36,9 +36,12 @@ type SheetProps = {
   suppliers: string[];
   /** Ouverte par « Modifier » (menu Action) : « Toutes les informations » déjà dépliée */
   editing: boolean;
-  onNew: () => void;
+  /** Absents quand le profil n'a pas le droit (bouton masqué, la base refuse de toute façon) */
+  onNew?: () => void;
   onSave: (patch: ProductPatch) => void;
-  onArchive: () => void;
+  /** Vraies données : mouvements lus dans la base (sinon, mouvements fictifs de la démonstration) */
+  loadMovements?: (p: Product) => Promise<Movement[]>;
+  onArchive?: () => void;
 };
 
 /**
@@ -130,7 +133,7 @@ function useSheetTabs(pending: boolean, leave: () => void) {
   return [tab, setTab] as const;
 }
 
-function SheetHead({ onBack, onNew, onArchive, children, extra }: { onBack: () => void; onNew: () => void; onArchive: () => void; children?: ReactNode; extra?: ReactNode }) {
+function SheetHead({ onBack, onNew, onArchive, children, extra }: { onBack: () => void; onNew?: () => void; onArchive?: () => void; children?: ReactNode; extra?: ReactNode }) {
   const t = useTranslations("ui.products");
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -139,23 +142,42 @@ function SheetHead({ onBack, onNew, onArchive, children, extra }: { onBack: () =
         <ChevronLeftIcon />
         {t("back")}
       </Button>
-      <Button variant="outline" onClick={onArchive}>
-        <ArchiveIcon />
-        {t("archive")}
-      </Button>
+      {onArchive && (
+        <Button variant="outline" onClick={onArchive}>
+          <ArchiveIcon />
+          {t("archive")}
+        </Button>
+      )}
       {extra}
-      <Button onClick={onNew} data-testid="sheet-new">
-        <PlusIcon />
-        {t("newShort")}
-      </Button>
+      {onNew && (
+        <Button onClick={onNew} data-testid="sheet-new">
+          <PlusIcon />
+          {t("newShort")}
+        </Button>
+      )}
     </div>
   );
 }
 
 /** Fiche produit option 1 · page DreamsERP : photos à gauche, 7 onglets à droite */
-export function ProductSheetPage({ product: p, sites, today, onBack, backLabel, suppliers, onNew, onSave, onArchive }: SheetProps) {
+/** Mouvements de l'onglet Historique : fictifs en démonstration, lus dans la base sur les vraies données */
+function useMovements(p: Product, load?: (p: Product) => Promise<Movement[]>) {
+  const demo = useMemo(() => (load ? [] : demoMovements(p)), [p, load]);
+  const [real, setReal] = useState<Movement[]>([]);
+  useEffect(() => {
+    if (!load) return;
+    let live = true;
+    load(p).then((m) => live && setReal(m), () => live && setReal([]));
+    return () => {
+      live = false;
+    };
+  }, [p, load]);
+  return load ? real : demo;
+}
+
+export function ProductSheetPage({ product: p, sites, today, onBack, backLabel, suppliers, onNew, onSave, onArchive, loadMovements }: SheetProps) {
   const t = useTranslations("ui.products");
-  const movements = useMemo(() => demoMovements(p), [p]);
+  const movements = useMovements(p, loadMovements);
   const { edit, pending, adjust, guard, leaveDialog } = useSheetDraft(p, onSave, suppliers);
   const [tab, setTab] = useSheetTabs(pending, guard(onBack));
   // Option 1 sans boutons rapides : « Ajuster » dans l'en-tête, actif dès qu'une information a changé
@@ -169,7 +191,7 @@ export function ProductSheetPage({ product: p, sites, today, onBack, backLabel, 
     <div className="flex flex-col gap-3" data-testid="product-sheet-page">
       <Crumb name={p.name} onBack={guard(onBack)} from={backLabel} />
       {leaveDialog}
-      <SheetHead onBack={guard(onBack)} onNew={guard(onNew)} onArchive={onArchive} extra={adjustButton}>
+      <SheetHead onBack={guard(onBack)} onNew={onNew && guard(onNew)} onArchive={onArchive} extra={adjustButton}>
         <h2 className="truncate text-xl font-semibold">{p.name}</h2>
         <p className="text-sm text-muted-foreground">
           {p.code} · {p.family} / {p.subFamily}
@@ -212,10 +234,10 @@ export function ProductSheetPage({ product: p, sites, today, onBack, backLabel, 
 }
 
 /** Fiche produit option 2 · fiche visuelle (par défaut) : grande photo, boutons rapides, stock par site, 7 rubriques */
-export function ProductSheetVisual({ product: p, sites, today, onBack, backLabel, suppliers, onQuick, editing, onNew, onSave, onArchive }: SheetProps & { onQuick: (a: QuickAction) => void }) {
+export function ProductSheetVisual({ product: p, sites, today, onBack, backLabel, suppliers, onQuick, editing, onNew, onSave, onArchive, loadMovements }: SheetProps & { onQuick: (a: QuickAction) => void }) {
   const tabs = useTranslations("ui.products.tabs");
   const t = useTranslations("ui.products");
-  const movements = useMemo(() => demoMovements(p), [p]);
+  const movements = useMovements(p, loadMovements);
   const [infoOpen, setInfoOpen] = useState(editing);
   const { edit, pending, adjust, guard, leaveDialog } = useSheetDraft(p, onSave, suppliers);
   const [tab, setTab] = useSheetTabs(pending, guard(onBack));
@@ -223,7 +245,7 @@ export function ProductSheetVisual({ product: p, sites, today, onBack, backLabel
     <div className="flex flex-col gap-3" data-testid="product-sheet-visual">
       <Crumb name={p.name} onBack={guard(onBack)} from={backLabel} />
       {leaveDialog}
-      <SheetHead onBack={guard(onBack)} onNew={guard(onNew)} onArchive={onArchive} />
+      <SheetHead onBack={guard(onBack)} onNew={onNew && guard(onNew)} onArchive={onArchive} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_1fr]">
         <div className="flex flex-col gap-3 self-start overflow-hidden rounded-xl border bg-card shadow-card">
           <ProductIdentity product={p} bleed />

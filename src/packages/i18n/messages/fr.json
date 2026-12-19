@@ -257,7 +257,8 @@
       "inStock": "En stock",
       "lowStock": "Stock faible",
       "outOfStock": "Rupture",
-      "info": "Information"
+      "info": "Information",
+      "overstock": "Surstock"
     },
     "offline": {
       "online": "En ligne — tout est synchronisé",
@@ -491,7 +492,8 @@
           "purchase": "Achats (BL)",
           "sale": "Ventes",
           "correction": "Corrections",
-          "transfer": "Transferts"
+          "transfer": "Transferts",
+          "opening": "Ouvertures"
         },
         "date": "Date",
         "natureCol": "Nature",
@@ -557,7 +559,8 @@
           "category": "Choisissez une catégorie.",
           "supplier": "Choisissez un fournisseur.",
           "sale": "Saisissez le prix de vente.",
-          "purchase": "Saisissez le prix d'achat."
+          "purchase": "Saisissez le prix d'achat.",
+          "maxStock": "Le stock maximum doit être au moins égal au seuil."
         },
         "choose": "Choisir…",
         "chooseCategoryFirst": "Choisissez d'abord la catégorie",
@@ -582,7 +585,8 @@
           "received": "Quantité reçue",
           "variants": "Déclinaisons",
           "description": "Description",
-          "status": "Statut"
+          "status": "Statut",
+          "maxStock": "Stock maximum"
         },
         "units": {
           "piece": "Pièce",
@@ -685,7 +689,9 @@
           }
         },
         "variantQty": "Quantité ({unit})",
-        "variantQtyShort": "Quantité"
+        "variantQtyShort": "Quantité",
+        "maxStockHint": "Au-dessus, le produit est signalé en surstock",
+        "chooseOrType": "Choisir ou saisir"
       },
       "labels": {
         "title": "Impression de codes-barres",
@@ -868,11 +874,15 @@
             "lowHint": "commande suggérée prête",
             "dormantHint": "{value} immobilisés",
             "countsHint": "classe A, Site B",
-            "soon": "Bientôt disponible"
+            "soon": "Bientôt disponible",
+            "overstock": "Surstocks",
+            "overstockHint": "au-dessus du stock maximum",
+            "seeList": "Voir la liste"
           },
           "of100": "sur 100",
           "summary": "{good, select, yes {Bonne santé} other {À surveiller}}, {n, plural, =0 {rien à regarder} one {# point à regarder} other {# points à regarder}}",
-          "explain": "Le score combine ruptures, stock sous le seuil, stock dormant et produits sans prix d'achat."
+          "explain": "Le score combine ruptures, stock sous le seuil, stock dormant et produits sans prix d'achat.",
+          "overstock": "{n, plural, one {# surstock} other {# surstocks}}"
         },
         "best": {
           "title": "Les plus vendus",
@@ -975,7 +985,8 @@
           "site": "Un site (en stock)",
           "deliveryNote": "Un bon de livraison",
           "outOfStock": "Produits en rupture",
-          "lowStock": "Produits sous le seuil"
+          "lowStock": "Produits sous le seuil",
+          "overstock": "Produits en surstock"
         },
         "tickAll": "Tout cocher"
       },
@@ -1080,6 +1091,21 @@
         "placeholder": "Code ou référence",
         "search": "Chercher",
         "notFound": "Aucun produit pour le code {code}"
+      },
+      "overstockBadge": "Surstock",
+      "db": {
+        "loadError": "Le catalogue n'a pas pu être chargé.",
+        "retry": "Réessayer",
+        "errors": {
+          "forbidden": "Votre profil ne permet pas cette action.",
+          "invalid": "Une information est incorrecte : vérifiez la saisie.",
+          "exists": "Cette référence ou ce code-barres est déjà utilisé.",
+          "reason": "Indiquez un motif (3 caractères au moins).",
+          "archived": "Ce produit est archivé : il ne peut plus être modifié.",
+          "maxStock": "Le stock maximum doit être au moins égal au seuil.",
+          "variantsLocked": "Les déclinaisons se saisissent à la création du produit.",
+          "failed": "L'enregistrement a échoué. Réessayez dans un instant."
+        }
       }
     },
     "closeLabel": "Fermer",

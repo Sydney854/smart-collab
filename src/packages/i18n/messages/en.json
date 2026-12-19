@@ -257,7 +257,8 @@
       "inStock": "In stock",
       "lowStock": "Low stock",
       "outOfStock": "Out of stock",
-      "info": "Information"
+      "info": "Information",
+      "overstock": "Overstock"
     },
     "offline": {
       "online": "Online — everything is synced",
@@ -491,7 +492,8 @@
           "purchase": "Purchases (DN)",
           "sale": "Sales",
           "correction": "Corrections",
-          "transfer": "Transfers"
+          "transfer": "Transfers",
+          "opening": "Opening stock"
         },
         "date": "Date",
         "natureCol": "Type",
@@ -557,7 +559,8 @@
           "category": "Choose a category.",
           "supplier": "Choose a supplier.",
           "sale": "Enter the sale price.",
-          "purchase": "Enter the purchase price."
+          "purchase": "Enter the purchase price.",
+          "maxStock": "Maximum stock must be at least the threshold."
         },
         "choose": "Choose…",
         "chooseCategoryFirst": "Choose the category first",
@@ -582,7 +585,8 @@
           "received": "Quantity received",
           "variants": "Variants",
           "description": "Description",
-          "status": "Status"
+          "status": "Status",
+          "maxStock": "Maximum stock"
         },
         "units": {
           "piece": "Piece",
@@ -685,7 +689,9 @@
           }
         },
         "variantQty": "Quantity ({unit})",
-        "variantQtyShort": "Quantity"
+        "variantQtyShort": "Quantity",
+        "maxStockHint": "Above it, the product is flagged as overstocked",
+        "chooseOrType": "Choose or type"
       },
       "labels": {
         "title": "Barcode printing",
@@ -868,11 +874,15 @@
             "lowHint": "suggested order ready",
             "dormantHint": "{value} tied up",
             "countsHint": "class A, Site B",
-            "soon": "Coming soon"
+            "soon": "Coming soon",
+            "overstock": "Overstocks",
+            "overstockHint": "above the maximum stock",
+            "seeList": "See the list"
           },
           "of100": "out of 100",
           "summary": "{good, select, yes {Healthy} other {Needs attention}}, {n, plural, =0 {nothing to check} one {# point to check} other {# points to check}}",
-          "explain": "The score combines stock-outs, stock below threshold, dormant stock and products without a purchase price."
+          "explain": "The score combines stock-outs, stock below threshold, dormant stock and products without a purchase price.",
+          "overstock": "{n, plural, one {# overstock} other {# overstocks}}"
         },
         "best": {
           "title": "Best sellers",
@@ -975,7 +985,8 @@
           "site": "A site (in stock)",
           "deliveryNote": "A delivery note",
           "outOfStock": "Out-of-stock products",
-          "lowStock": "Products below threshold"
+          "lowStock": "Products below threshold",
+          "overstock": "Overstocked products"
         },
         "tickAll": "Tick all"
       },
@@ -1080,6 +1091,21 @@
         "placeholder": "Code or reference",
         "search": "Search",
         "notFound": "No product for code {code}"
+      },
+      "overstockBadge": "Overstock",
+      "db": {
+        "loadError": "The catalogue could not be loaded.",
+        "retry": "Retry",
+        "errors": {
+          "forbidden": "Your profile does not allow this action.",
+          "invalid": "Some information is incorrect: please check your entry.",
+          "exists": "This reference or barcode is already in use.",
+          "reason": "Give a reason (at least 3 characters).",
+          "archived": "This product is archived: it can no longer be edited.",
+          "maxStock": "Maximum stock must be at least the threshold.",
+          "variantsLocked": "Variants are entered when the product is created.",
+          "failed": "Saving failed. Please try again in a moment."
+        }
       }
     },
     "closeLabel": "Close",

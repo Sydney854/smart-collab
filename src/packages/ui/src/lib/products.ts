@@ -59,6 +59,8 @@ export type Product = {
   sold: number[];
   stock: number[];
   threshold: number;
+  /** Stock maximum (facultatif) : au-dessus, surstock */
+  maxStock?: number;
   consignment: boolean;
   variants: string[];
   /** Unité de vente choisie à la création (pièce par défaut) */
@@ -73,6 +75,9 @@ export type Product = {
   week: number[];
   /** Teinte de la vignette (0 à 6, jetons de couleur) */
   hue: number;
+  /** Vraies données : identifiant du produit et de ses déclinaisons dans la base */
+  dbId?: string;
+  variantIds?: string[];
   /** Calculés */
   revenue: number;
   margin: number;
@@ -99,8 +104,8 @@ export function checkDocument(f: { name: string; type: string; size: number }): 
   return null;
 }
 
-export type Movement = { date: string; nature: MovementNature; ref: string; qty: number; site: number };
-export const MOVEMENT_NATURES = ["purchase", "sale", "correction", "transfer"] as const;
+export type Movement = { date: string; nature: MovementNature; ref: string; qty: number; site: number; id?: string };
+export const MOVEMENT_NATURES = ["opening", "purchase", "sale", "correction", "transfer"] as const;
 export type MovementNature = (typeof MOVEMENT_NATURES)[number];
 
 /* ------------------------------------------------------------------ */
@@ -150,11 +155,13 @@ const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
 export const totalStock = (p: Product) => sum(p.stock);
 /** Stock d'un site (-1 = tous les sites) */
 export const siteStock = (p: Product, site: number) => (site < 0 ? totalStock(p) : (p.stock[site] ?? 0));
-export type StockStatus = "inStock" | "lowStock" | "outOfStock";
+export type StockStatus = "inStock" | "lowStock" | "outOfStock" | "overstock";
+/** Même règle que la base (v_stock_alerts) : rupture ≤ 0, sous le seuil ≤ seuil, surstock au-dessus du maximum */
 export function stockStatus(p: Product, site = -1): StockStatus {
   const s = siteStock(p, site);
   if (s <= 0) return "outOfStock";
-  return s <= p.threshold ? "lowStock" : "inStock";
+  if (s <= p.threshold) return "lowStock";
+  return p.maxStock != null && s > p.maxStock ? "overstock" : "inStock";
 }
 
 /** Classement ABC sur le chiffre d'affaires cumulé (80 % / 95 %) */
@@ -225,6 +232,8 @@ export function demoProducts(): Product[] {
         sold,
         stock,
         threshold: Math.max(3, sale < 5000 ? 10 : 4),
+        // Stock maximum sur quelques produits, pour montrer l'alerte de surstock (19/12/2026)
+        ...(id % 5 === 0 ? { maxStock: 40 } : {}),
         consignment,
         variants: ["Robes", "T-shirts", "Sandales"].includes(subFamily) ? ["Taille : S", "Taille : M", "Taille : L"] : [],
         week,
@@ -283,7 +292,7 @@ export const SEARCH_TYPES = ["all", "negativeMargin", "dormant", "restock", "A",
 export type SearchType = (typeof SEARCH_TYPES)[number];
 
 /** Champ d'application des critères ; ceux qui ont des valeurs les montrent en cases à cocher */
-export const SEARCH_SCOPES = ["all", "family", "subFamily", "supplier", "abc", "rotation", "genre", "site", "deliveryNote", "outOfStock", "lowStock"] as const;
+export const SEARCH_SCOPES = ["all", "family", "subFamily", "supplier", "abc", "rotation", "genre", "site", "deliveryNote", "outOfStock", "lowStock", "overstock"] as const;
 export type SearchScope = (typeof SEARCH_SCOPES)[number];
 export type AdvancedSearch = { type: SearchType; scope: SearchScope; values: string[] };
 export const EMPTY_SEARCH: AdvancedSearch = { type: "all", scope: "all", values: [] };
@@ -344,7 +353,7 @@ function scopeValues(p: Product, scope: SearchScope, notes: DeliveryNote[]): str
   }
 }
 /** Champs d'application sans case à cocher (une condition fixe) */
-export const scopeHasValues = (scope: SearchScope) => !["all", "outOfStock", "lowStock"].includes(scope);
+export const scopeHasValues = (scope: SearchScope) => !["all", "outOfStock", "lowStock", "overstock"].includes(scope);
 
 /** Valeurs à cocher d'un champ d'application, avec leur nombre de produits (selon le type choisi) */
 export function scopeOptions(products: Product[], search: AdvancedSearch, notes: DeliveryNote[] = []): { value: string; count: number }[] {
@@ -360,6 +369,7 @@ export function matchesSearch(p: Product, s: AdvancedSearch, notes: DeliveryNote
   if (!typeTest(s.type, notes)(p)) return false;
   if (s.scope === "outOfStock") return totalStock(p) <= 0;
   if (s.scope === "lowStock") return stockStatus(p) === "lowStock";
+  if (s.scope === "overstock") return stockStatus(p) === "overstock";
   if (!scopeHasValues(s.scope) || !s.values.length) return true;
   const own = scopeValues(p, s.scope, notes);
   return s.values.some((v) => own.includes(v));
@@ -376,11 +386,11 @@ export type DrillFilter = {
   rotation?: Rotation;
   genre?: Genre;
   site?: number;
-  status?: "outOfStock" | "lowStock" | "dormant";
+  status?: "outOfStock" | "lowStock" | "overstock" | "dormant";
 };
 export function drillToSearch(d: DrillFilter): AdvancedSearch {
   const type: SearchType = d.abc ?? (d.status === "dormant" ? "dormant" : "all");
-  if (d.status === "outOfStock" || d.status === "lowStock") return { type, scope: d.status, values: [] };
+  if (d.status === "outOfStock" || d.status === "lowStock" || d.status === "overstock") return { type, scope: d.status, values: [] };
   if (d.rotation) return { type, scope: "rotation", values: [d.rotation] };
   if (d.family) return { type, scope: "family", values: [d.family] };
   if (d.supplier) return { type, scope: "supplier", values: [d.supplier] };
@@ -408,7 +418,7 @@ export function nextColumnSort(current: ColumnSort, column: SortColumn): ColumnS
   if (!current || current.column !== column) return { column, dir: "asc" };
   return current.dir === "asc" ? { column, dir: "desc" } : null;
 }
-const STATUS_ORDER = { outOfStock: 0, lowStock: 1, inStock: 2 } as Record<string, number>;
+const STATUS_ORDER = { outOfStock: 0, lowStock: 1, overstock: 2, inStock: 3 } as Record<string, number>;
 export function sortProducts(list: Product[], sort: ProductSort, site = -1, column: ColumnSort = null): Product[] {
   const copy = [...list];
   if (column) {
@@ -448,11 +458,13 @@ export function overviewKpis(products: Product[]) {
   };
 }
 
-export function stockHealth(products: Product[]) {
+/** lateCounts : inventaires en retard (exemple fixe de la démonstration ; 0 sur les vraies données en attendant le lot 4) */
+export function stockHealth(products: Product[], lateCounts = 2) {
   const outOfStock = products.filter((p) => totalStock(p) <= 0).length;
   const low = products.filter((p) => stockStatus(p) === "lowStock").length;
+  const overstock = products.filter((p) => stockStatus(p) === "overstock").length;
   const dormant = products.filter((p) => p.rotation === "slow").length;
-  return { score: Math.max(40, 100 - outOfStock * 4 - low - dormant), outOfStock, low, dormant, lateCounts: 2 };
+  return { score: Math.max(40, 100 - outOfStock * 4 - low - dormant), outOfStock, low, overstock, dormant, lateCounts };
 }
 
 /** Plus vendus : semaine (7 derniers jours) ou mois (ventes cumulées) */
@@ -465,9 +477,9 @@ export function bestSellers(products: Product[], period: "week" | "month", n = 4
 
 export type DistributionAxis = "genre" | "family" | "site";
 /** Valeur du stock au prix d'achat, par genre, catégorie ou site */
-export function stockDistribution(products: Product[], axis: DistributionAxis): { key: string; value: number }[] {
+export function stockDistribution(products: Product[], axis: DistributionAxis, sites: string[] = DEMO_SITES): { key: string; value: number }[] {
   const value = (p: Product) => Math.max(0, totalStock(p)) * p.purchase;
-  if (axis === "site") return DEMO_SITES.map((key, i) => ({ key, value: sum(products.map((p) => Math.max(0, p.stock[i] ?? 0) * p.purchase)) }));
+  if (axis === "site") return sites.map((key, i) => ({ key, value: sum(products.map((p) => Math.max(0, p.stock[i] ?? 0) * p.purchase)) }));
   const keys: string[] = axis === "genre" ? GENRES : unique(products.map((p) => p.family));
   const rows = keys.map((key) => ({ key, value: sum(products.filter((p) => (axis === "genre" ? p.genre : p.family) === key).map(value)) }));
   return axis === "family" ? rows.sort((a, b) => b.value - a.value) : rows;

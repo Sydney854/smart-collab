@@ -71,11 +71,13 @@ const schema = z.object({
   promoFrom: z.string(),
   promoTo: z.string(),
   threshold: z.coerce.number<string | number>().int().min(0),
+  /** Stock maximum (facultatif) : au-dessus, le produit est signalé en surstock */
+  maxStock: z.string().trim().regex(/^$|^\d+$/),
   received: z.coerce.number<string | number>().int().min(0),
   receivedSite: z.coerce.number<string | number>().int().min(0),
   variants: z.array(variantSchema),
   status: z.enum(["active", "draft"]),
-});
+}).refine((x) => x.maxStock === "" || Number(x.maxStock) >= x.threshold, { path: ["maxStock"] });
 export type NewProduct = z.output<typeof schema>;
 type FormIn = z.input<typeof schema>;
 type Form = UseFormReturn<FormIn, unknown, NewProduct>;
@@ -88,7 +90,7 @@ export function variantLabel(v: VariantRow, productUnit: string, unitName: (u: s
 }
 
 const round100 = (x: number) => Math.round(x / 100) * 100;
-const STEP_FIELDS: (keyof FormIn)[][] = [[], ["name", "category", "supplier", "unit"], ["purchase", "sale", "vat", "promo"], ["threshold", "received"]];
+const STEP_FIELDS: (keyof FormIn)[][] = [[], ["name", "category", "supplier", "unit"], ["purchase", "sale", "vat", "promo"], ["threshold", "maxStock", "received"]];
 
 type Props = {
   kind: ProductCreationKind;
@@ -101,7 +103,13 @@ type Props = {
   today: string;
   onCreate: (p: NewProduct, print: boolean) => void;
   onCancel: () => void;
+  /**
+   * Vraies données : listes de l'entreprise, et saisie libre d'une nouvelle famille, sous-famille ou d'un
+   * nouveau fournisseur (une entreprise qui démarre n'en a aucun). Sans ce réglage : listes tirées des produits fictifs.
+   */
+  choices?: ProductChoices;
 };
+export type ProductChoices = { families: string[]; subFamilies: Record<string, string[]>; suppliers: string[] };
 
 /**
  * Création d'un produit (8e tour), 3 façons au choix de l'administrateur (Paramètres → Personnalisation) :
@@ -130,6 +138,7 @@ export function ProductCreate(props: Props) {
       promoFrom: "",
       promoTo: "",
       threshold: 4,
+      maxStock: "",
       received: 0,
       receivedSite: 0,
       variants: [],
@@ -146,14 +155,38 @@ export function ProductCreate(props: Props) {
 /* Cases communes                                                      */
 /* ------------------------------------------------------------------ */
 
-function useFields(form: Form, products: Product[], variantBarcode: (i: number) => string) {
+function useFields(form: Form, products: Product[], variantBarcode: (i: number) => string, choices?: ProductChoices) {
   const t = useTranslations("ui.products.create");
   const p = useTranslations("ui.products");
   const { register, setValue, control, formState } = form;
   const v = useWatch({ control });
-  const families = unique(products.map((x) => x.family));
-  const suppliers = unique(products.map((x) => x.supplier));
-  const subFamilies = unique(products.filter((x) => x.family === v.category).map((x) => x.subFamily));
+  const families = choices ? choices.families : unique(products.map((x) => x.family));
+  const suppliers = choices ? choices.suppliers : unique(products.map((x) => x.supplier));
+  const subFamilies = choices ? (choices.subFamilies[v.category ?? ""] ?? []) : unique(products.filter((x) => x.family === v.category).map((x) => x.subFamily));
+  const listId = useId();
+  /** Saisie libre avec propositions (vraies données) : on choisit dans la liste ou on tape un nouveau nom */
+  const free = (name: "category" | "subCategory" | "supplier", options: string[]) => (
+    <>
+      <Input
+        {...register(name, {
+          onChange: () => {
+            if (name === "category") setValue("subCategory", "");
+          },
+        })}
+        list={`${listId}-${name}`}
+        autoComplete="off"
+        placeholder={t("chooseOrType")}
+        aria-invalid={Boolean(formState.errors[name])}
+        aria-label={t(`fields.${name}`)}
+        data-field={name}
+      />
+      <datalist id={`${listId}-${name}`}>
+        {options.map((o) => (
+          <option key={o} value={o} />
+        ))}
+      </datalist>
+    </>
+  );
   const purchase = Number(v.purchase) || 0;
   const sale = Number(v.sale) || 0;
   const m = marginOf(purchase, sale, Number(v.vat));
@@ -299,13 +332,18 @@ function useFields(form: Form, products: Product[], variantBarcode: (i: number) 
   const reference = label(t("fields.reference"), false, <Input {...register("reference")} />, t("referenceHint"));
   // Code-barres du produit seulement sans déclinaison : sinon chaque ligne de déclinaison porte le sien (13/12/2026)
   const barcode = (v.variants?.length ?? 0) > 0 ? null : label(t("fields.barcode"), false, <Input readOnly disabled placeholder={t("barcodeAuto")} aria-label={t("fields.barcode")} />, t("barcodeHint"));
-  const category = label(t("fields.category"), true, <>{select("category", families.map((f) => [f, f]))}{err("category")}</>);
-  const subCategory = label(t("fields.subCategory"), false, select("subCategory", subFamilies.map((f) => [f, f]), v.category ? undefined : t("chooseCategoryFirst")));
+  const category = label(t("fields.category"), true, <>{choices ? free("category", families) : select("category", families.map((f) => [f, f]))}{err("category")}</>);
+  const subCategory = label(t("fields.subCategory"), false, choices ? free("subCategory", subFamilies) : select("subCategory", subFamilies.map((f) => [f, f]), v.category ? undefined : t("chooseCategoryFirst")));
   const genre = label(t("fields.genre"), false, select("genre", GENRES.map((g) => [g, p(`genre.${g}`)])));
-  const supplier = label(t("fields.supplier"), true, <>{select("supplier", suppliers.map((s) => [s, p("fictitious", { name: s })]))}{err("supplier")}</>);
+  const supplier = label(t("fields.supplier"), true, <>{choices ? free("supplier", suppliers) : select("supplier", suppliers.map((s) => [s, p("fictitious", { name: s })]))}{err("supplier")}</>);
   const supply = label(t("fields.supply"), false, select("supply", [["firm", p("supply.firm")], ["consignment", p("supply.consignment")]]));
   const description = label(t("fields.description"), false, <Textarea rows={2} placeholder={t("optional")} {...register("description")} />, undefined, true);
-  const threshold = label(t("fields.threshold"), false, <Input type="number" min={0} {...register("threshold")} />, t("thresholdHint"));
+  const threshold = (
+    <>
+      {label(t("fields.threshold"), false, <Input type="number" min={0} {...register("threshold")} />, t("thresholdHint"))}
+      {label(t("fields.maxStock"), false, <><Input type="number" min={0} placeholder={t("optional")} {...register("maxStock")} aria-invalid={Boolean(formState.errors.maxStock)} />{err("maxStock")}</>, t("maxStockHint"))}
+    </>
+  );
   const unitAndVariants = <UnitVariants form={form} select={select} variantBarcode={variantBarcode} />;
   return { t, v, sale, prices, promo, name, reference, barcode, category, subCategory, genre, supplier, supply, description, threshold, unitAndVariants, select, label, register, unitName };
 }
@@ -402,8 +440,8 @@ const Card = ({ title, children, testId }: { title?: string; children: ReactNode
 /* Option 1 : assistant en 4 étapes                                    */
 /* ------------------------------------------------------------------ */
 
-function WizardLayout({ form, products, variantBarcode, sites, onCreate, onCancel }: Props & { form: Form }) {
-  const f = useFields(form, products, variantBarcode);
+function WizardLayout({ form, products, variantBarcode, sites, onCreate, onCancel, choices }: Props & { form: Form }) {
+  const f = useFields(form, products, variantBarcode, choices);
   const { t } = f;
   const [step, setStep] = useState(0);
   const submit = useSubmit(form, onCreate, (fields) => {
@@ -561,13 +599,13 @@ function PhotoPicker({ drop }: { drop?: boolean }) {
 /* Option 2 : écran court avec aperçu en direct                        */
 /* ------------------------------------------------------------------ */
 
-function ShortLayout({ form, products, variantBarcode, nextReference, company, today, onCreate, onCancel }: Props & { form: Form }) {
-  const f = useFields(form, products, variantBarcode);
+function ShortLayout({ form, products, variantBarcode, nextReference, company, today, onCreate, onCancel, choices }: Props & { form: Form }) {
+  const f = useFields(form, products, variantBarcode, choices);
   const { t, v } = f;
   const toast = useToast();
   const [more, setMore] = useState(false);
   const submit = useSubmit(form, onCreate, (fields) => {
-    if (fields.some((x) => ["unit", "threshold", "promo"].includes(x))) setMore(true);
+    if (fields.some((x) => ["unit", "threshold", "maxStock", "promo"].includes(x))) setMore(true);
   });
   // Doublon possible : un produit existant qui partage un mot de la désignation
   const words = (v.name ?? "").toLowerCase().split(/\s+/).filter((w) => w.length >= 4);
@@ -675,8 +713,8 @@ function ShortLayout({ form, products, variantBarcode, nextReference, company, t
 /* Option 3 : page complète (par défaut)                               */
 /* ------------------------------------------------------------------ */
 
-function PageLayout({ form, products, variantBarcode, onCreate, onCancel }: Props & { form: Form }) {
-  const f = useFields(form, products, variantBarcode);
+function PageLayout({ form, products, variantBarcode, onCreate, onCancel, choices }: Props & { form: Form }) {
+  const f = useFields(form, products, variantBarcode, choices);
   const { t } = f;
   const p = useTranslations("ui.products");
   const submit = useSubmit(form, onCreate);

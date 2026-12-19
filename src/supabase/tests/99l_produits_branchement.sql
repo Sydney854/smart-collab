@@ -34,6 +34,7 @@ declare p1 uuid; p2 uuid; v1 uuid; n int; site uuid := (select v from ids where 
 begin
   -- 1. Création : référence PRD-…, famille et sous-famille créées, une déclinaison par libellé, code-barres EAN-13 attribué,
   --    stock d'ouverture sur la première déclinaison, le tout dans la même transaction
+  assert public.my_cost_visible(), 'Prix d''achat annoncé masqué pour l''administrateur';
   p1 := public.product_save(null, jsonb_build_object('name', ' Robe en lin ', 'category', 'Prêt-à-porter', 'sub_category', 'Robes',
           'supplier_id', sup, 'unit', 'piece', 'genre', 'women', 'vat', 18, 'promo', 0, 'purchase', 9000, 'sale', 23000,
           'min_stock', 4, 'max_stock', 20, 'variants', jsonb_build_array('Taille : S', 'Taille : M'),
@@ -58,6 +59,11 @@ begin
   assert (select count(*) = 1 and bool_and(sku = (select code from public.products where id = p2)) from public.product_variants where product_id = p2), 'Déclinaison par défaut absente';
   assert (select code from public.products where id = p2) <> (select code from public.products where id = p1), 'Références identiques';
   insert into ids values ('p2', p2);
+  -- fournisseur pas encore dans les tiers : son nom est gardé sur le produit, puis remplacé par le lien
+  perform public.product_save(p2, '{"supplier_label":"Savanes Bio"}');
+  assert (select custom_fields ->> 'supplier_label' = 'Savanes Bio' and main_supplier_id is null from public.products where id = p2), 'Nom du fournisseur non gardé';
+  perform public.product_save(p2, jsonb_build_object('supplier_id', sup));
+  assert (select not (custom_fields ? 'supplier_label') and main_supplier_id = sup from public.products where id = p2), 'Lien au fournisseur non posé';
 
   -- 2. Création tout ou rien : un site inconnu annule aussi le produit et ses déclinaisons
   select count(*) into n from public.products;
@@ -138,6 +144,7 @@ set local role authenticated;
 do $$
 declare p uuid;
 begin
+  assert not public.my_cost_visible(), 'Prix d''achat annoncé visible malgré le masque';
   p := public.product_save(null, '{"name":"Panier tressé","sale":4000}');
   assert p is not null, 'Création refusée à l''acheteur';
   begin perform public.product_save(p, '{"purchase":1500}'); assert false, 'Prix d''achat accepté malgré le masque';

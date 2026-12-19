@@ -19,6 +19,16 @@ async function openStock(page: Page) {
 const screen = (page: Page) => page.getByTestId("products-screen");
 const tab = (page: Page, name: string) => screen(page).getByRole("tab", { name, exact: true });
 
+test("alerte de surstock (19/12/2026) : carte de la vue d'ensemble et liste filtrée", async ({ page }) => {
+  await openStock(page);
+  await page.locator('[data-health-action="Surstocks"]').getByRole("button", { name: "Voir la liste" }).click();
+  await expect(page.getByTestId("catalog-card")).toBeVisible();
+  await expect(page.getByText("Produits en surstock").first()).toBeVisible();
+  await expect(screen(page).getByText("1 produit", { exact: true }).first()).toBeVisible();
+  // Fiche du produit : pastille « Surstock » dans l'onglet Stock
+  await expect(screen(page).getByText("PRD-0425").first()).toBeVisible();
+});
+
 test("catalogue : une seule barre, en-têtes triables, liste continue, menu Action (Aperçu, Supprimer)", async ({ page }) => {
   await openStock(page);
   // Réglages par défaut : fiche visuelle (option 2), création en page complète (option 3)
@@ -28,7 +38,9 @@ test("catalogue : une seule barre, en-têtes triables, liste continue, menu Acti
   await expect(page.getByTestId("products-overview")).toBeVisible();
   await expect(page.getByTestId("overview-kpis").locator("[data-kpi]")).toHaveCount(6);
   await expect(page.getByTestId("health-score")).toContainText("points à regarder");
-  await expect(page.locator("[data-health-action]")).toHaveCount(4);
+  // 5 actions depuis le 19/12/2026 : ruptures, sous le seuil, surstocks, dormants, comptages
+  await expect(page.locator("[data-health-action]")).toHaveCount(5);
+  await expect(page.getByTestId("health-overstock")).toHaveText("1 surstock");
   // « Lancer l'inventaire » visible mais grisé (retour du 13/12)
   await expect(page.getByTestId("health-cta-soon")).toBeDisabled();
   await expect(page.locator("[data-health-action]").filter({ has: page.getByTestId("health-cta-soon") })).toContainText("Bientôt disponible");

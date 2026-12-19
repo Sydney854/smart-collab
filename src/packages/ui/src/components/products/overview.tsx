@@ -39,24 +39,37 @@ type RentSort = { key: "name" | "revenue"; dir: "asc" | "desc" };
  * Vue d'ensemble (maquette du 8e tour validée le 13/12/2026) : 6 chiffres clés sur une ligne, santé du stock
  * (score, 4 actions), les plus vendus, puis les analyses. Tout est cliquable et ouvre le catalogue filtré ou la fiche.
  */
-export function ProductsOverview({ products, sites, onDrill, onOpen }: { products: Product[]; sites: string[]; onDrill: (d: DrillRequest) => void; onOpen: (p: Product) => void }) {
+export function ProductsOverview({
+  products,
+  sites,
+  onDrill,
+  onOpen,
+  lateCounts = 2,
+}: {
+  products: Product[];
+  sites: string[];
+  onDrill: (d: DrillRequest) => void;
+  onOpen: (p: Product) => void;
+  /** Comptages en retard : exemple fixe en démonstration, 0 sur les vraies données (inventaires au lot 4) */
+  lateCounts?: number;
+}) {
   const t = useTranslations("ui.products");
   const o = useTranslations("ui.products.overview");
   const kpis = useMemo(() => overviewKpis(products), [products]);
-  const health = useMemo(() => stockHealth(products), [products]);
+  const health = useMemo(() => stockHealth(products, lateCounts), [products, lateCounts]);
   const [best, setBest] = useState<"week" | "month">("week");
   const [axis, setAxis] = useState<DistributionAxis>(() => (hasGenres(products) ? "genre" : "family"));
   const [cell, setCell] = useState<[AbcClass, Rotation] | null>(null);
   const [rentSort, setRentSort] = useState<Record<"family" | "supplier", RentSort>>({ family: { key: "revenue", dir: "desc" }, supplier: { key: "revenue", dir: "desc" } });
   const matrix = useMemo(() => abcRotationMatrix(products), [products]);
-  const dist = useMemo(() => stockDistribution(products, axis), [products, axis]);
+  const dist = useMemo(() => stockDistribution(products, axis, sites), [products, axis, sites]);
   const totalValue = dist.reduce((a, b) => a + b.value, 0);
   const rot = useMemo(() => rotationSplit(products), [products]);
   const slow = useMemo(() => products.filter((p) => p.rotation === "slow").sort((a, b) => a.rotationRate - b.rotationRate), [products]);
   const dormantValue = useMemo(() => slow.reduce((a, p) => a + Math.max(0, totalStock(p)) * p.purchase, 0), [slow]);
   const byFamily = useMemo(() => profitability(products, "family"), [products]);
   const bySupplier = useMemo(() => profitability(products, "supplier"), [products]);
-  const points = [health.outOfStock, health.low, health.dormant].filter(Boolean).length;
+  const points = [health.outOfStock, health.low, health.overstock, health.dormant].filter(Boolean).length;
 
   const distLabel = (key: string) => (axis === "genre" ? t(`genre.${key as Genre}`) : key);
   const onDist = useCallback(
@@ -199,13 +212,15 @@ export function ProductsOverview({ products, sites, onDrill, onOpen }: { product
           <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
             <span className="rounded-full bg-red-l px-2 py-0.5 text-red-strong">{o("health.outOfStock", { n: health.outOfStock })}</span>
             <span className="rounded-full bg-amber-l px-2 py-0.5 text-amber">{o("health.low", { n: health.low })}</span>
+            <span className="rounded-full bg-blue-l px-2 py-0.5 text-blue" data-testid="health-overstock">{o("health.overstock", { n: health.overstock })}</span>
             <span className="rounded-full bg-blue-l px-2 py-0.5 text-blue">{o("health.dormant", { n: health.dormant })}</span>
           </div>
         </div>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         {action(health.outOfStock, "text-red-strong", o("health.cards.outOfStock"), o("health.cards.outOfStockHint"), o("health.cards.order"), { filter: { status: "outOfStock" }, label: o("health.cards.outOfStock") })}
         {action(health.low, "text-amber", o("health.cards.low"), o("health.cards.lowHint"), o("health.cards.prepare"), { filter: { status: "lowStock" }, label: o("health.cards.low") })}
+        {action(health.overstock, "text-blue", o("health.cards.overstock"), o("health.cards.overstockHint"), o("health.cards.seeList"), { filter: { status: "overstock" }, label: o("health.cards.overstock") })}
         {action(health.dormant, "text-blue", o("health.cards.dormant"), o("health.cards.dormantHint", { value: money(dormantValue) }), o("health.cards.promo"), { filter: { status: "dormant" }, label: o("health.cards.dormant") })}
         {action(health.lateCounts, "text-selection", o("health.cards.counts"), o("health.cards.countsHint"), o("health.cards.inventory"), null)}
       </div>

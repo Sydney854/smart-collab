@@ -25,7 +25,7 @@ function Field({ label, children, tone = "" }: { label: string; children: ReactN
 const Fields = ({ children }: { children: ReactNode }) => <div className="grid gap-2 sm:grid-cols-2">{children}</div>;
 
 /** Informations modifiables directement dans la fiche ; « Ajuster » les enregistre (décisions du 13/12/2026) */
-export type ProductPatch = Pick<Product, "name" | "code" | "family" | "subFamily" | "genre" | "consignment" | "supplier" | "purchase" | "sale" | "promo" | "threshold" | "variants"> & {
+export type ProductPatch = Pick<Product, "name" | "code" | "family" | "subFamily" | "genre" | "consignment" | "supplier" | "purchase" | "sale" | "promo" | "threshold" | "maxStock" | "variants"> & {
   vat: number;
   leadTime: number;
   documents: ProductDocument[];
@@ -42,6 +42,7 @@ export const patchOf = (p: Product): ProductPatch => ({
   sale: p.sale,
   promo: p.promo,
   threshold: p.threshold,
+  maxStock: p.maxStock,
   variants: p.variants,
   vat: p.vat ?? DEFAULT_VAT,
   leadTime: p.leadTime ?? DEFAULT_LEAD_TIME,
@@ -263,7 +264,7 @@ export function ProductHistory({ movements, sites }: { movements: Movement[]; si
           <TableBody>
             {rows.length ? (
               rows.map((m) => (
-                <TableRow key={m.ref}>
+                <TableRow key={m.id ?? m.ref}>
                   <TableCell className="tabular-nums">{dmy(m.date)}</TableCell>
                   <TableCell>{t(`history.nature.${m.nature}`)}</TableCell>
                   <TableCell className="tabular-nums">{m.ref}</TableCell>
@@ -315,6 +316,8 @@ export function StockBySiteTable({ product: p, sites }: { product: Product; site
                   <span className="rounded-full bg-red-l px-2 py-0.5 text-xs text-red-strong">{t("outOfStock")}</span>
                 ) : p.stock[i] <= p.threshold ? (
                   <span className="rounded-full bg-amber-l px-2 py-0.5 text-xs text-amber">{t("belowThreshold")}</span>
+                ) : p.maxStock != null && p.stock[i] > p.maxStock ? (
+                  <span className="rounded-full bg-blue-l px-2 py-0.5 text-xs text-blue" data-testid="site-overstock">{t("overstockBadge")}</span>
                 ) : null}
               </TableCell>
             </TableRow>
@@ -466,7 +469,19 @@ export function SheetSection({ tab, product: p, sites, movements, today, edit }:
     case "stock":
       return (
         <div className="flex flex-col gap-2">
-          {d && <div className="sm:w-1/2">{num("threshold", t("create.fields.threshold"), p.threshold)}</div>}
+          {d && (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {num("threshold", t("create.fields.threshold"), p.threshold)}
+              <EditField
+                testId="maxStock"
+                numeric
+                label={t("create.fields.maxStock")}
+                value={d.maxStock == null ? "" : String(d.maxStock)}
+                changed={d.maxStock !== o.maxStock}
+                onChange={(v) => set({ maxStock: v.trim() === "" ? undefined : Number(v) || 0 })}
+              />
+            </div>
+          )}
           <StockBySiteTable product={p} sites={sites} />
         </div>
       );

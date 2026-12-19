@@ -6,7 +6,10 @@ import { AdvancedSearchDialog, CatalogBar, ProductMosaic, ProductPreviewDialog, 
 import { LabelEntryLine, LabelLayoutBar, type LabelMargins, type LabelOptions, LabelOptionsPanel, LabelPrintWindow, LabelQueue } from "@smart-collab/ui/components/products/labels";
 import { ProductsOverview, type DrillRequest } from "@smart-collab/ui/components/products/overview";
 import { PeriodSiteBar, type ProductPeriod, SiteSelect, defaultPeriod } from "@smart-collab/ui/components/products/parts";
-import { type NewProduct, ProductCreate, variantLabel } from "@smart-collab/ui/components/products/wizard";
+import { type NewProduct, ProductCreate, type ProductChoices, variantLabel } from "@smart-collab/ui/components/products/wizard";
+import { choicesFromRows, productsFromRows } from "@smart-collab/ui/lib/products-db";
+import { type Catalogue, type InventoryResult, type InventoryRights, archiveProduct, createProduct, loadCatalogue, loadMovements, updateProduct } from "@/lib/inventory/actions";
+import { format } from "date-fns";
 import { Button } from "@smart-collab/ui/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@smart-collab/ui/components/ui/tabs";
 
@@ -22,6 +25,7 @@ import {
   EMPTY_FILTERS,
   EMPTY_SEARCH,
   type LabelLine,
+  type Movement,
   type Product,
   type ProductSort,
   type SortColumn,
@@ -39,37 +43,165 @@ import {
   scopeToSite,
   sortProducts,
 } from "@smart-collab/ui/lib/products";
-import { ChevronLeftIcon, InfoIcon, PlusIcon, PrinterIcon, RotateCcwIcon, ScanBarcodeIcon } from "lucide-react";
+import { ChevronLeftIcon, InfoIcon, PlusIcon, PrinterIcon, RefreshCwIcon, RotateCcwIcon, ScanBarcodeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useContext, useMemo, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { type ProductPatch, ProductSheetPage, ProductSheetVisual } from "./ProductSheets";
+import { patchOf } from "@smart-collab/ui/components/products/sheet";
 
 /** « Aujourd'hui » de la démonstration : fixe, pour des captures et des tests stables */
 export const DEMO_TODAY = "2026-12-12";
 type View = "overview" | "catalog" | "product" | "create" | "labels";
 
 /**
- * Produits et stocks : écran complet sur données fictives (présentation DreamsERP, 8e tour validé).
- * La fiche produit (page ou visuelle) et la façon de créer un produit se choisissent dans
- * Paramètres → Personnalisation (administrateur).
- * Connecté, la même démonstration s'affiche avec un bandeau « données fictives, rien n'est enregistré »
- * en attendant le branchement aux vraies données (demande de la cheffe de projet, 12/12/2026).
- * Rien n'est lu ni écrit dans la base : tout reste en mémoire dans le navigateur.
+ * Produits et stocks (présentation DreamsERP, 8e tour validé). La fiche produit (page ou visuelle) et la façon de
+ * créer un produit se choisissent dans Paramètres → Personnalisation (administrateur).
+ * - Démonstration sans connexion : données fictives, tout reste en mémoire.
+ * - Connecté (branchement du 19/12/2026) : produits, stock et mouvements lus dans Supabase ; création, modification
+ *   et archivage par les actions serveur (droits revérifiés par la base, tout est tracé au journal).
+ *   Sans le droit inventory.view (ou sans base configurée), la démonstration s'affiche avec son bandeau.
  */
 export function ProductsScreen() {
   const scope = useContext(StorageScopeContext);
-  return <ProductsDemo connected={scope !== "demo"} />;
+  return scope === "demo" ? <ProductsWorkspace initial={demoProducts()} sites={DEMO_SITES} company={DEMO_COMPANY} today={DEMO_TODAY} /> : <ProductsConnected />;
 }
 
-function ProductsDemo({ connected }: { connected: boolean }) {
+/** Ce que l'écran demande à la base quand il est branché sur les vraies données */
+type Backend = {
+  rights: InventoryRights;
+  choices: ProductChoices;
+  create: (values: NewProduct) => Promise<InventoryResult>;
+  update: (p: Product, patch: ProductPatch) => Promise<InventoryResult>;
+  archive: (p: Product, reason: string) => Promise<InventoryResult>;
+  movements: (p: Product) => Promise<Movement[]>;
+  /** Relit le catalogue après une écriture : l'écran montre toujours ce que la base a enregistré */
+  reload: () => Promise<Product[] | null>;
+};
+type Live = { catalogue: Catalogue; products: Product[] };
+
+function ProductsConnected() {
+  const t = useTranslations("ui.products");
+  const [state, setState] = useState<"loading" | "demo" | "error" | Live>("loading");
+  const fetchLive = useCallback(async (): Promise<Live | null> => {
+    const catalogue = await loadCatalogue();
+    return catalogue ? { catalogue, products: productsFromRows(catalogue.rows) } : null;
+  }, []);
+  const [attempt, setAttempt] = useState(0);
+  const load = () => {
+    setState("loading");
+    setAttempt((n) => n + 1);
+  };
+  useEffect(() => {
+    let alive = true;
+    fetchLive().then(
+      (l) => alive && setState(l ?? "demo"),
+      () => alive && setState("error"),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [fetchLive, attempt]);
+  const live = typeof state === "object" ? state : null;
+  const backend = useMemo<Backend | null>(() => {
+    if (!live) return null;
+    const siteIds = live.catalogue.rows.sites.map((s) => s.id);
+    return {
+      rights: live.catalogue.rights,
+      choices: choicesFromRows(live.catalogue.rows, live.products),
+      create: (v) =>
+        createProduct({
+          name: v.name,
+          reference: v.reference,
+          category: v.category,
+          subCategory: v.subCategory,
+          genre: v.genre,
+          supplier: v.supplier,
+          consignment: v.supply === "consignment",
+          description: v.description,
+          unit: v.unit,
+          purchase: live.catalogue.rights.cost ? v.purchase : null,
+          sale: v.sale,
+          vat: v.vat,
+          promo: v.promo,
+          threshold: v.threshold,
+          maxStock: v.maxStock === "" ? null : Number(v.maxStock),
+          variants: v.variants.filter((x) => x.value.trim()).map((x) => variantLabel(x, v.unit, (u) => u)),
+          opening: v.received > 0 && siteIds[v.receivedSite] ? { siteId: siteIds[v.receivedSite], qty: v.received } : null,
+        }),
+      update: (p, patch) => {
+        const before = patchOf(p);
+        const changed = <K extends keyof ProductPatch>(k: K) => JSON.stringify(patch[k]) !== JSON.stringify(before[k]);
+        const keys = ["name", "code", "family", "subFamily", "genre", "consignment", "supplier", "purchase", "sale", "promo", "threshold", "vat", "leadTime"] as const;
+        const changes = Object.fromEntries(keys.filter(changed).map((k) => [k, patch[k]]));
+        if (changed("maxStock")) Object.assign(changes, { maxStock: patch.maxStock ?? null });
+        return updateProduct(p.dbId ?? "", changes);
+      },
+      archive: (p, reason) => archiveProduct(p.dbId ?? "", reason),
+      movements: (p) => loadMovements(p.variantIds ?? [], siteIds),
+      reload: async () => {
+        const l = await fetchLive();
+        if (l) setState(l);
+        return l?.products ?? null;
+      },
+    };
+  }, [live, fetchLive]);
+
+  if (state === "loading")
+    return (
+      <div className="sc-page flex flex-col gap-3" data-testid="products-loading" aria-busy>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className="h-10 animate-pulse rounded-lg bg-muted" />
+        ))}
+      </div>
+    );
+  if (state === "error")
+    return (
+      <div className="sc-page">
+        <p role="alert" data-testid="products-load-error" className="flex flex-wrap items-center gap-2 rounded-xl border border-red/40 bg-red-l px-3 py-2 text-sm text-red-strong">
+          {t("db.loadError")}
+          <Button size="sm" variant="outline" onClick={load}>
+            <RefreshCwIcon />
+            {t("db.retry")}
+          </Button>
+        </p>
+      </div>
+    );
+  if (state === "demo" || !live || !backend) return <ProductsWorkspace initial={demoProducts()} sites={DEMO_SITES} company={DEMO_COMPANY} today={DEMO_TODAY} banner />;
+  return (
+    <ProductsWorkspace
+      initial={live.products}
+      sites={live.catalogue.rows.sites.map((s) => s.name)}
+      company={live.catalogue.company || DEMO_COMPANY}
+      today={format(new Date(), "yyyy-MM-dd")}
+      backend={backend}
+    />
+  );
+}
+
+type WorkspaceProps = {
+  initial: Product[];
+  sites: string[];
+  company: string;
+  today: string;
+  /** Démonstration affichée à une personne connectée : bandeau « données fictives » */
+  banner?: boolean;
+  backend?: Backend;
+};
+
+function ProductsWorkspace({ initial, sites, company, today, banner, backend }: WorkspaceProps) {
   const t = useTranslations("ui.products");
   const tc = useTranslations("ui.products.create");
   const toast = useToast();
   const [sheetKind] = useProductSheet();
   const [creationKind] = useProductCreation();
   const searchLabel = useSearchLabel();
-  const [catalogue, setCatalogue] = useState<Product[]>(() => demoProducts());
-  const notes = useMemo(() => demoDeliveryNotes(catalogue), [catalogue]);
+  const [catalogue, setCatalogue] = useState<Product[]>(initial);
+  // Bons de livraison : fictifs en démonstration ; sur les vraies données, ils viendront des achats (lot 4)
+  const notes = useMemo(() => (backend ? [] : demoDeliveryNotes(catalogue)), [catalogue, backend]);
+  // Une écriture à la fois (double clic) : les boutons restent, la seconde demande est ignorée
+  const [busy, setBusy] = useState(false);
+  const rights = backend?.rights;
+  const dbError = (r: InventoryResult) => toast.error(t(`db.errors.${r.error ?? "failed"}`));
   const [view, setViewRaw] = useState<View>("overview");
   const [current, setCurrent] = useState<number | null>(null);
   /**
@@ -101,7 +233,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
   // Étiquettes
   const [lines, setLines] = useState<LabelLine[]>([]);
   const [uid, setUid] = useState(1);
-  const [options, setOptions] = useState<LabelOptions>({ showName: true, price: "shop", showLot: true, showDate: true, date: DEMO_TODAY, showCompany: true });
+  const [options, setOptions] = useState<LabelOptions>({ showName: true, price: "shop", showLot: true, showDate: true, date: today, showCompany: true });
   const [startCell, setStartCell] = useState(0);
   const [margins, setMargins] = useState<LabelMargins>({ top: 10, left: 5 });
   const [printOpen, setPrintOpen] = useState(false);
@@ -156,25 +288,76 @@ function ProductsDemo({ connected }: { connected: boolean }) {
     // Seule « Étiquette » est active ici ; « Ajuster » est géré par la fiche, les autres sont grisés (D1)
     if (a === "label") labelsFor(p);
   }
-  function save(patch: ProductPatch) {
+  async function save(patch: ProductPatch) {
     if (!product) return;
+    if (backend) {
+      // Les déclinaisons et les documents se saisissent à la création (documents enregistrés plus tard)
+      if (JSON.stringify(patch.variants) !== JSON.stringify(product.variants)) return toast.error(t("db.errors.variantsLocked"));
+      if (busy) return;
+      setBusy(true);
+      const r = await backend.update(product, patch).finally(() => setBusy(false));
+      if (!r.ok) return dbError(r);
+      const fresh = await backend.reload();
+      if (fresh) setCatalogue(fresh);
+      setEditing(false);
+      toast.success(t("saved", { name: patch.name }));
+      return;
+    }
     setCatalogue((xs) => xs.map((p) => (p.id === product.id ? { ...p, ...patch } : p)));
     setEditing(false);
     toast.success(t("saved", { name: patch.name }));
   }
-  /** Un produit qui a des mouvements est archivé (motif obligatoire), sinon il est supprimé */
-  const hasMovements = (p: Product) => p.received.some((n) => n > 0) || p.sold.some((n) => n > 0);
-  function remove(p: Product, reason?: string) {
+  /**
+   * Démonstration : un produit qui a des mouvements est archivé (motif obligatoire), sinon il est supprimé.
+   * Vraies données : toujours archivé avec motif (aucune suppression physique, EF-GEN-02).
+   */
+  const hasMovements = (p: Product) => Boolean(backend) || p.received.some((n) => n > 0) || p.sold.some((n) => n > 0);
+  async function remove(p: Product, reason?: string) {
+    if (backend) {
+      if (busy) return;
+      setBusy(true);
+      const r = await backend.archive(p, reason ?? "").finally(() => setBusy(false));
+      if (!r.ok) return dbError(r);
+      const fresh = await backend.reload();
+      if (fresh) setCatalogue(fresh);
+      setTrail((xs) => xs.filter((x) => !(x.view === "product" && x.current === p.id)));
+      if (current === p.id) setViewRaw("catalog");
+      toast.success(t("archived", { name: p.name, reason: reason ?? "" }));
+      return;
+    }
     setCatalogue((xs) => xs.filter((x) => x.id !== p.id));
     // Le produit retiré disparaît aussi du chemin de « Retour »
     setTrail((xs) => xs.filter((x) => !(x.view === "product" && x.current === p.id)));
     if (current === p.id) setViewRaw("catalog");
     toast.success(hasMovements(p) ? t("archived", { name: p.name, reason: reason ?? "" }) : t("deleted", { name: p.name }));
   }
-  function create(values: NewProduct, print: boolean) {
+  /** Après la création : fiche du produit, ou étiquettes si « Créer et imprimer » */
+  function afterCreate(p: Product, values: NewProduct, print: boolean) {
+    toast.success(tc("created", { code: p.code, barcode: p.barcode }));
+    setCurrent(p.id);
+    setEditing(false);
+    if (print) {
+      setLines((xs) => [...xs, { uid, productId: p.id, code: p.code, name: p.name, price: p.sale, qty: Math.max(1, values.received), lot: "", expiry: "" }]);
+      setUid((n) => n + 1);
+      setViewRaw("labels");
+    } else setViewRaw("product");
+  }
+  async function create(values: NewProduct, print: boolean) {
+    if (backend) {
+      if (busy) return;
+      setBusy(true);
+      const r = await backend.create(values).finally(() => setBusy(false));
+      if (!r.ok) return dbError(r);
+      const fresh = await backend.reload();
+      const made = fresh?.find((x) => x.dbId === r.id);
+      if (!fresh || !made) return toast.error(t("db.errors.failed"));
+      setCatalogue(fresh);
+      afterCreate(made, values, print);
+      return;
+    }
     const id = Math.max(...catalogue.map((p) => p.id)) + 1;
-    const received = DEMO_SITES.map((_, i) => (i === values.receivedSite ? values.received : 0));
-    const sold = DEMO_SITES.map(() => 0);
+    const received = sites.map((_, i) => (i === values.receivedSite ? values.received : 0));
+    const sold = sites.map(() => 0);
     const { rate, rotation } = rotationOf(values.received, 0);
     const unitName = (u: string) => tc(`units.${u}`);
     const p: Product = {
@@ -194,6 +377,7 @@ function ProductsDemo({ connected }: { connected: boolean }) {
       sold,
       stock: received,
       threshold: values.threshold,
+      maxStock: values.maxStock === "" ? undefined : Number(values.maxStock),
       consignment: values.supply === "consignment",
       unit: values.unit,
       vat: values.vat,
@@ -209,15 +393,8 @@ function ProductsDemo({ connected }: { connected: boolean }) {
     const next = [...catalogue, p];
     classifyAbc(next).forEach((c, i) => (next[i] = { ...next[i], abc: c }));
     setCatalogue(next);
-    toast.success(tc("created", { code: p.code, barcode: p.barcode }));
-    setCurrent(id);
-    setEditing(false);
-    if (print) {
-      setLines((xs) => [...xs, { uid, productId: id, code: p.code, name: p.name, price: p.sale, qty: Math.max(1, values.received), lot: "", expiry: "" }]);
-      setUid((n) => n + 1);
-      setViewRaw("labels");
-    } else setViewRaw("product");
     // Après la création, « Retour » ramène à l'écran d'avant le formulaire, pas au formulaire
+    afterCreate(p, values, print);
   }
 
   const nav = (
@@ -245,11 +422,13 @@ function ProductsDemo({ connected }: { connected: boolean }) {
         <ScanBarcodeIcon />
         {t("scan")}
       </Button>
-      <Button onClick={() => setView("create")}>
-        <PlusIcon />
-        {t("newProduct")}
-      </Button>
-      <SiteSelect sites={DEMO_SITES} value={site} onChange={setSite} label />
+      {(!rights || rights.create) && (
+        <Button onClick={() => setView("create")}>
+          <PlusIcon />
+          {t("newProduct")}
+        </Button>
+      )}
+      <SiteSelect sites={sites} value={site} onChange={setSite} label />
     </div>
   );
 
@@ -287,20 +466,21 @@ function ProductsDemo({ connected }: { connected: boolean }) {
 
   const sheetProps = product && {
     product,
-    sites: DEMO_SITES,
-    today: DEMO_TODAY,
+    sites,
+    today,
     onBack: back,
     backLabel,
-    suppliers: [...new Set(catalogue.map((p) => p.supplier))].sort(),
+    suppliers: backend ? backend.choices.suppliers : [...new Set(catalogue.map((p) => p.supplier))].sort(),
     editing,
-    onNew: () => setView("create"),
+    onNew: !rights || rights.create ? () => setView("create") : undefined,
     onSave: save,
-    onArchive: () => setRemoving(product),
+    onArchive: !rights || rights.update ? () => setRemoving(product) : undefined,
+    loadMovements: backend?.movements,
   };
 
   return (
     <div className="sc-page flex flex-col gap-4" data-sheet={sheetKind} data-creation={creationKind} data-testid="products-screen">
-      {connected && (
+      {banner && (
         <p role="note" data-testid="products-demo-banner" className="flex items-start gap-2 rounded-xl border border-amber/40 bg-amber-l px-3 py-2 text-sm text-amber">
           <InfoIcon className="mt-0.5 size-4 shrink-0" />
           {t("connectedDemo")}
@@ -312,10 +492,10 @@ function ProductsDemo({ connected }: { connected: boolean }) {
         <>
           <div>
             <h2 className="text-xl font-semibold">{t("overview.title")}</h2>
-            <p className="text-sm text-muted-foreground">{t("overview.subtitle", { products: catalogue.length, sites: DEMO_SITES.length })}</p>
+            <p className="text-sm text-muted-foreground">{t("overview.subtitle", { products: catalogue.length, sites: sites.length })}</p>
           </div>
-          <PeriodSiteBar period={period} onPeriod={setPeriod} sites={DEMO_SITES} site={site} onSite={setSite} />
-          <ProductsOverview products={scoped} sites={DEMO_SITES} onDrill={drill} onOpen={open} />
+          <PeriodSiteBar period={period} onPeriod={setPeriod} sites={sites} site={site} onSite={setSite} />
+          <ProductsOverview products={scoped} sites={sites} onDrill={drill} onOpen={open} lateCounts={backend ? 0 : 2} />
         </>
       )}
 
@@ -340,16 +520,16 @@ function ProductsDemo({ connected }: { connected: boolean }) {
               onMode={setMode}
             />
             {isSearchActive(filters.search) && (
-              <SearchChip label={searchLabel(filters.search, DEMO_SITES)} count={list.length} onClear={() => setFilters({ ...filters, search: EMPTY_SEARCH })} onEdit={() => setSearchOpen(true)} />
+              <SearchChip label={searchLabel(filters.search, sites)} count={list.length} onClear={() => setFilters({ ...filters, search: EMPTY_SEARCH })} onEdit={() => setSearchOpen(true)} />
             )}
             {mode === "table" && (
-              <ProductTable products={list} site={site} sites={DEMO_SITES} onOpen={open} onPreview={setPreview} onDelete={setRemoving} columnSort={columnSort} onColumnSort={sortColumn} />
+              <ProductTable products={list} site={site} sites={sites} onOpen={open} onPreview={setPreview} onDelete={setRemoving} columnSort={columnSort} onColumnSort={sortColumn} />
             )}
             {/* Tuiles de la Mosaïque à l'intérieur de la carte, comme le tableau (A5 du 13/12/2026) */}
-            {mode === "mosaic" && <ProductMosaic products={list} site={site} sites={DEMO_SITES} onOpen={open} />}
+            {mode === "mosaic" && <ProductMosaic products={list} site={site} sites={sites} onOpen={open} />}
           </div>
           <ScannerDialog open={scanOpen} onOpenChange={setScanOpen} onCode={scanned} />
-          <AdvancedSearchDialog open={searchOpen} onOpenChange={setSearchOpen} products={scoped} notes={notes} sites={DEMO_SITES} value={filters.search} onApply={(search) => setFilters({ ...filters, search })} />
+          <AdvancedSearchDialog open={searchOpen} onOpenChange={setSearchOpen} products={scoped} notes={notes} sites={sites} value={filters.search} onApply={(search) => setFilters({ ...filters, search })} />
         </>
       )}
 
@@ -361,17 +541,19 @@ function ProductsDemo({ connected }: { connected: boolean }) {
         <ProductCreate
           kind={creationKind}
           products={catalogue}
-          sites={DEMO_SITES}
-          company={DEMO_COMPANY}
-          today={DEMO_TODAY}
-          nextReference={`PRD-0${Math.max(...catalogue.map((p) => p.id)) + 1}`}
-          variantBarcode={(i) => variantBarcode(Math.max(...catalogue.map((p) => p.id)) + 1, i)}
+          sites={sites}
+          company={company}
+          today={today}
+          // Vraies données : référence et codes-barres attribués par la base à l'enregistrement
+          nextReference={backend ? "" : `PRD-0${Math.max(...catalogue.map((p) => p.id)) + 1}`}
+          variantBarcode={(i) => (backend ? "" : variantBarcode(Math.max(...catalogue.map((p) => p.id)) + 1, i))}
           onCreate={create}
           onCancel={back}
+          choices={backend?.choices}
         />
       )}
 
-      <ProductPreviewDialog product={preview} sites={DEMO_SITES} onOpenChange={(o) => !o && setPreview(null)} onEdit={edit} onOpenSheet={open} onQuick={quick} />
+      <ProductPreviewDialog product={preview} sites={sites} onOpenChange={(o) => !o && setPreview(null)} onEdit={edit} onOpenSheet={open} onQuick={quick} />
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(o) => !o && setRemoving(null)}
@@ -422,12 +604,12 @@ function ProductsDemo({ connected }: { connected: boolean }) {
             lines={lines}
             products={catalogue}
             options={options}
-            company={DEMO_COMPANY}
+            company={company}
             startCell={startCell}
             onStartCell={setStartCell}
             margins={margins}
             onDone={(message) => toast.success(message)}
-            today={DEMO_TODAY}
+            today={today}
           />
         </>
       )}

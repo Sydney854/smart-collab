@@ -125,17 +125,19 @@ end $$;
 -- Création et modification d'un produit
 -- ─────────────────────────────────────────────
 -- Crée (p_id vide) ou modifie un produit. p_data : seules les clés présentes sont changées.
--- Clés : name, code, category, sub_category, supplier_id, unit, supply_mode, description, genre, vat, promo, lead_time,
+-- Clés : name, code, category, sub_category, supplier_id, supplier_label, unit, supply_mode, description, genre, vat, promo, lead_time,
 -- purchase, sale, min_stock, max_stock ; à la création seulement : barcode, variants (liste de libellés),
 -- opening ({site_id, qty}, posé sur la première déclinaison, droit inventory.stock.update).
 -- Prix et seuils s'appliquent à toutes les déclinaisons du produit.
+-- supplier_label : nom d'un fournisseur pas encore enregistré dans les tiers ; gardé sur le produit (l'application
+-- Produits n'écrit pas dans les tiers) et remplacé par le lien dès qu'un supplier_id est donné.
 create or replace function public.product_save(p_id uuid, p_data jsonb) returns uuid
 language plpgsql volatile security definer set search_path = '' as $$
 declare
   t uuid := app.current_tenant(); cur public.products; rid uuid; cat uuid; sub uuid; sup uuid; uni uuid;
   purchase numeric; sale numeric; mn numeric; mx numeric; promo numeric; vat numeric; lead_days numeric;
   custom jsonb := '{}'; labels jsonb; lbl jsonb; i int := 0; vid uuid; first_v uuid; s text; ref text;
-  txt constant text[] := array['name','code','category','sub_category','unit','supply_mode','description','genre','barcode'];
+  txt constant text[] := array['name','code','category','sub_category','unit','supply_mode','description','genre','barcode','supplier_label'];
   site uuid; qty numeric;
 begin
   if t is null or not app.has_permission(case when p_id is null then 'inventory.create' else 'inventory.update' end) then
@@ -199,6 +201,12 @@ begin
   if p_data ? 'vat' then custom := custom || jsonb_build_object('vat', vat); end if;
   if p_data ? 'promo' then custom := custom || jsonb_build_object('promo', coalesce(promo, 0)); end if;
   if p_data ? 'lead_time' then custom := custom || jsonb_build_object('lead_time', lead_days); end if;
+  if p_data ? 'supplier_label' and length(trim(coalesce(p_data ->> 'supplier_label', ''))) > 80 then
+    raise exception 'Nom de fournisseur trop long' using errcode = 'check_violation';
+  end if;
+  if sup is null and nullif(trim(coalesce(p_data ->> 'supplier_label', '')), '') is not null then
+    custom := custom || jsonb_build_object('supplier_label', trim(p_data ->> 'supplier_label'));
+  end if;
   labels := coalesce(p_data -> 'variants', '[]');
   if jsonb_typeof(labels) <> 'array' or jsonb_array_length(labels) > 50
      or exists (select 1 from jsonb_array_elements(labels) e where jsonb_typeof(e) <> 'string' or length(trim(e #>> '{}')) not between 1 and 80) then
@@ -247,7 +255,8 @@ begin
         main_supplier_id = case when p_data ? 'supplier_id' then sup else main_supplier_id end,
         supply_mode = case when p_data ? 'supply_mode' then p_data ->> 'supply_mode' else supply_mode end,
         description = case when p_data ? 'description' then nullif(trim(p_data ->> 'description'), '') else description end,
-        custom_fields = custom_fields || custom,
+        custom_fields = case when sup is not null or (p_data ? 'supplier_label' and nullif(trim(coalesce(p_data ->> 'supplier_label', '')), '') is null)
+                             then custom_fields - 'supplier_label' else custom_fields end || custom,
         updated_by = auth.uid(), updated_at = now()
       where id = p_id
       returning id into rid;
@@ -310,7 +319,13 @@ language sql stable security invoker set search_path = '' as $$
   ) m on m.variant_id = l.variant_id and m.site_id = l.site_id
 $$;
 
+-- L'écran demande si le prix d'achat lui est visible (pour griser la case, la base refuse de toute façon)
+create or replace function public.my_cost_visible() returns boolean
+language sql stable security invoker set search_path = '' as $$
+  select app.has_permission('inventory.view') and app.field_visible('product_variant', 'cost_price')
+$$;
+
 revoke all on function public.product_save(uuid, jsonb), public.product_set_active(uuid, boolean, text),
-  public.stock_opening(uuid, uuid, numeric), public.product_stock_summary() from public, anon;
+  public.stock_opening(uuid, uuid, numeric), public.product_stock_summary(), public.my_cost_visible() from public, anon;
 grant execute on function public.product_save(uuid, jsonb), public.product_set_active(uuid, boolean, text),
-  public.stock_opening(uuid, uuid, numeric), public.product_stock_summary() to authenticated;
+  public.stock_opening(uuid, uuid, numeric), public.product_stock_summary(), public.my_cost_visible() to authenticated;

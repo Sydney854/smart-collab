@@ -12,6 +12,7 @@ export const STATUS_TONES = {
   inStock: "green",
   lowStock: "amber",
   outOfStock: "red",
+  overstock: "blue",
   info: "blue",
 } as const;
 export type Status = keyof typeof STATUS_TONES;
