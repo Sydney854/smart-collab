@@ -1850,7 +1850,7 @@
           "atRisk": "Former regular with no purchase for {atRisk} days",
           "dormant": "No purchase for {dormant} days",
           "prospect": "No purchase",
-          "occasional": "1 to {occasionalMax} visits, recent purchase"
+          "occasional": "1 to {occasionalMax} visits, last purchase less than {dormant} days ago"
         },
         "editRules": "Edit rules",
         "editRulesHint": "Coming soon: Settings → Customers (administrator)",
@@ -1903,7 +1903,8 @@
             "orange": "Orange",
             "red": "Red",
             "grey": "Grey"
-          }
+          },
+          "duplicate": "Same colour for {segments}: these segments will look alike in the charts."
         }
       },
       "followups": {

@@ -151,6 +151,10 @@ test("segmentation et relances : une ligne ouvre le répertoire filtré, tâche 
   await colors.getByRole("combobox", { name: "Couleur de l'étiquette « VIP »" }).click();
   await page.getByRole("option", { name: "Rouge" }).click();
   await expect(vip.locator("td").first().locator("span")).toHaveClass(/bg-red-l/);
+  await expect(page.getByTestId("segment-colors-duplicate")).toHaveCount(0);
+  await colors.getByRole("combobox", { name: "Couleur de l'étiquette « Fidèle »" }).click();
+  await page.getByRole("option", { name: "Rouge" }).click();
+  await expect(page.getByTestId("segment-colors-duplicate")).toContainText("VIP, Fidèle");
   await page.getByTestId("segment-colors-reset").click();
   await expect(vip.locator("td").first().locator("span")).toHaveClass(/bg-purple-l/);
   await expect(page.getByTestId("segment-colors-reset")).toBeDisabled();

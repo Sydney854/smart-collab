@@ -159,6 +159,13 @@ function LabelColors({ canCustomize }: { canCustomize: boolean }) {
           </li>
         ))}
       </ul>
+      {SEGMENT_COLORS.map((c) => SEGMENTS.filter((x) => colors[x] === c))
+        .filter((xs) => xs.length > 1)
+        .map((xs) => (
+          <p key={xs.join()} role="status" className="text-sm text-amber-strong" data-testid="segment-colors-duplicate">
+            {s("duplicate", { segments: xs.map((x) => seg(x)).join(", ") })}
+          </p>
+        ))}
       {canCustomize && (
         <div>
           <Button variant="outline" onClick={reset} disabled={isDefault} data-testid="segment-colors-reset">

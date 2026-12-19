@@ -1850,7 +1850,7 @@
           "atRisk": "Ancien régulier sans achat depuis {atRisk} jours",
           "dormant": "Sans achat depuis {dormant} jours",
           "prospect": "Aucun achat",
-          "occasional": "1 à {occasionalMax} visites, achat récent"
+          "occasional": "1 à {occasionalMax} visites, dernier achat il y a moins de {dormant} jours"
         },
         "editRules": "Modifier les règles",
         "editRulesHint": "Bientôt : Paramètres → Clients (administrateur)",
@@ -1903,7 +1903,8 @@
             "orange": "Orange",
             "red": "Rouge",
             "grey": "Gris"
-          }
+          },
+          "duplicate": "Même couleur pour {segments} : ces segments se confondront dans les graphiques."
         }
       },
       "followups": {
