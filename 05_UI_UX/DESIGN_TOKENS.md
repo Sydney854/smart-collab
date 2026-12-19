@@ -24,6 +24,8 @@
 | `--red` / `--red-l` | `#ef4444` / `#fdeaea` | Erreur, rupture |
 | `--purple` / `--purple-l` | `#7c3aed` / `#f1ecfe` | Catégorie |
 | `--teal` / `--teal-l` | `#0d9488` / `#e3f5f3` | Catégorie |
+| `--orange` / `--orange-l` / `--orange-strong` | `#ea580c` / `#fff0e6` / `#c2410c` | Étiquette de segment client (Prospect par défaut, 19/12/2026) |
+| `--pink` / `--pink-l` / `--pink-strong` | `#db2777` / `#fdebf3` / `#be185d` | Étiquette de segment client (Occasionnel par défaut, 19/12/2026) |
 | Thème du centre d'impression | `#1e4d8f` (bleu, défaut) | États et rapports |
 
 Textes verts lisibles en mode clair (décision R5 du 05/12/2026) ; textes or revenus à l'or d'origine (choix A5 du 06/12/2026) :
@@ -83,6 +85,8 @@ shadcn/ui utilise ses propres noms ; ils pointent vers nos jetons :
 | `--red` / `--red-l` | `#f87171` / `#3a1717` |
 | `--purple` / `--purple-l` | `#a78bfa` / `#241a3d` |
 | `--teal` / `--teal-l` | `#2dd4bf` / `#0e2b2a` |
+| `--orange` / `--orange-l` / `--orange-strong` | `#fb923c` / `#3a2010` / `#fb923c` |
+| `--pink` / `--pink-l` / `--pink-strong` | `#f472b6` / `#3a1428` / `#f472b6` |
 
 ### Couleurs principales du sélecteur (validées le 25/11/2026)
 

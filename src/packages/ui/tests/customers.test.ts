@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_SEGMENT_COLORS,
   SEGMENTS,
   SEGMENT_RULES,
   applyDraft,
@@ -18,6 +19,7 @@ import {
   nextCustomerCode,
   nextSort,
   overviewFigures,
+  parseSegmentColors,
   segmentOf,
   segmentStats,
   sortCustomers,
@@ -41,18 +43,18 @@ describe("Clients — segments", () => {
     expect(segmentOf({ visits: r.regularVisits, lastDays: 3, firstDays: 900 })).toBe("regular");
   });
 
-  it("les 48 clients fictifs tombent dans les 7 segments prévus (5, 7, 10, 6, 8, 7, 5)", () => {
+  it("les 48 clients fictifs se répartissent dans les 8 segments (5, 7, 10, 0 occasionnel, 6, 8, 7, 5)", () => {
     expect(list).toHaveLength(48);
     const stats = segmentStats(list);
     expect(stats.map((s) => [s.segment, s.count])).toEqual([
       ["vip", 5],
       ["loyal", 7],
       ["regular", 10],
+      ["occasional", 0],
       ["new", 6],
       ["atRisk", 8],
       ["dormant", 7],
       ["prospect", 5],
-      ["occasional", 0],
     ]);
     expect(stats.find((s) => s.segment === "prospect")).toMatchObject({ revenue: 0, basket: 0, recency: null });
     expect(new Set(list.map((c) => c.code)).size).toBe(48);
@@ -151,6 +153,14 @@ describe("Clients — saisie de la fiche", () => {
     expect(draftErrors({ ...ok, phone: "123" })).toContain("phone");
     expect(draftErrors({ ...ok, email: "pas-un-email" })).toContain("email");
     expect(daysInMonth(2)).toBe(29);
-    expect(SEGMENTS).toHaveLength(7);
+    expect(SEGMENTS).toHaveLength(8);
+  });
+
+  it("couleurs des étiquettes : défaut de la maquette, choix lu prudemment (19/12/2026)", () => {
+    expect(DEFAULT_SEGMENT_COLORS).toMatchObject({ vip: "purple", prospect: "orange", occasional: "pink" });
+    expect(new Set(Object.values(DEFAULT_SEGMENT_COLORS)).size).toBe(8);
+    expect(parseSegmentColors(null)).toEqual(DEFAULT_SEGMENT_COLORS);
+    expect(parseSegmentColors("pas du json")).toEqual(DEFAULT_SEGMENT_COLORS);
+    expect(parseSegmentColors('{"vip":"red","loyal":"#ff0000","inconnu":"blue"}')).toEqual({ ...DEFAULT_SEGMENT_COLORS, vip: "red" });
   });
 });

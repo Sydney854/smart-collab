@@ -122,3 +122,6 @@ Dernière mise à jour : 26/11/2026.
 - Données inspirées d'un vrai fichier client : on reprend la structure (sites, familles, types de fournisseurs, ordres de grandeur), jamais les valeurs ni les noms ; tout nom qui pourrait correspondre au client lui est soumis avant le chargement (13/12/2026).
 - Droits par défaut : chaque rôle ne voit que ce dont il a besoin pour son travail (son site, ses clients) ; l'entreprise élargit dans Profils et droits (13/12/2026).
 - Un module = un métier : les fournisseurs dans le module Fournisseurs, les clients dans Clients et CRM, sans écran « Tiers » mélangé ; chaque module a sa vue d'ensemble de performance (classement, comparaison) puis sa fiche (14/12/2026).
+- Toute donnée a une place visible : pas de catégorie cachée ; un cas non prévu devient une catégorie nommée et réglable (19/12/2026).
+- Les couleurs d'étiquettes (segments, statuts…) sont personnalisables par l'entreprise, avec les couleurs de la maquette par défaut (19/12/2026).
+- Graphiques par mois : pas de mise en valeur des mois de la période ; tous les mois ont le même style (19/12/2026).

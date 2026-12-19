@@ -1347,7 +1347,7 @@
         "sellThrough": "Average sell-through",
         "sellThroughHint": "of its lots received",
         "seasonality": "Seasonality",
-        "seasonalityHint": "Revenue sold and value received, month by month ({year}) · months in the period in bold",
+        "seasonalityHint": "Revenue sold and value received, month by month ({year})",
         "seasonalityAria": "Month-by-month seasonality: revenue sold and value received",
         "seasonalityNote": "Comparing both curves shows the lag between buying and selling: goods received in January and sold in December tie up eleven months of cash.",
         "profitability": "Profitability",
@@ -1477,7 +1477,7 @@
         "repeat": "Repeat rate",
         "repeatHint": "customers who came back at least twice",
         "portfolio": "Customer base trend",
-        "portfolioHint": "Active customers per month ({year}) · period months darker",
+        "portfolioHint": "Active customers per month ({year})",
         "portfolioAria": "Active customers per month: returning and new",
         "returning": "Returning customers",
         "added": "New customers",
@@ -1731,7 +1731,7 @@
         "days": "{n} days",
         "frequencyHint": "on average between two visits",
         "seasonality": "Purchase seasonality",
-        "seasonalityHint": "Amount bought month by month ({year}) · period months darker",
+        "seasonalityHint": "Amount bought month by month ({year})",
         "seasonalityAria": "Customer purchases month by month",
         "bought": "Amount bought",
         "seasonalityNote": "This customer's strong months show the best time to follow up.",
@@ -1850,7 +1850,7 @@
           "atRisk": "Former regular with no purchase for {atRisk} days",
           "dormant": "No purchase for {dormant} days",
           "prospect": "No purchase",
-          "occasional": "Fewer than {regular} visits, recent purchase"
+          "occasional": "1 to {occasionalMax} visits, recent purchase"
         },
         "editRules": "Edit rules",
         "editRulesHint": "Coming soon: Settings → Customers (administrator)",
@@ -1885,6 +1885,25 @@
           "dormant": "Win-back campaign",
           "prospect": "First-visit offer",
           "occasional": "Invite them back"
+        },
+        "demoValues": "Demo values: each business will be able to set these thresholds (Settings → Customers, with the CRM).",
+        "colors": {
+          "title": "Label colours",
+          "hint": "One colour per segment, used for labels, charts and avatars. The default colours are those of the mock-up.",
+          "readOnly": "One colour per segment. Only an administrator can change them.",
+          "reset": "Default colours",
+          "pick": "Colour of the “{segment}” label",
+          "name": {
+            "purple": "Purple",
+            "teal": "Teal",
+            "blue": "Blue",
+            "pink": "Pink",
+            "green": "Green",
+            "amber": "Amber",
+            "orange": "Orange",
+            "red": "Red",
+            "grey": "Grey"
+          }
         }
       },
       "followups": {

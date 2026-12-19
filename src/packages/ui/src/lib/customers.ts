@@ -11,9 +11,41 @@ import { z } from "zod";
 /* Segments (règles du moteur de configuration, réglables plus tard)   */
 /* ------------------------------------------------------------------ */
 
-export const SEGMENTS = ["vip", "loyal", "regular", "new", "atRisk", "dormant", "prospect"] as const;
-/** « Occasionnel » : client qui échappe aux 7 règles (moins de 4 visites, ni nouveau, ni à risque, ni dormant) */
-export type Segment = (typeof SEGMENTS)[number] | "occasional";
+/** 8 segments ; « Occasionnel » (1 à 3 visites, achat récent) est un segment visible (décision du 19/12/2026) */
+export const SEGMENTS = ["vip", "loyal", "regular", "occasional", "new", "atRisk", "dormant", "prospect"] as const;
+export type Segment = (typeof SEGMENTS)[number];
+
+/** Couleurs proposées pour les étiquettes de segment (personnalisables, décision du 19/12/2026) */
+export const SEGMENT_COLORS = ["purple", "teal", "blue", "pink", "green", "amber", "orange", "red", "grey"] as const;
+export type SegmentColor = (typeof SEGMENT_COLORS)[number];
+/** Couleurs par défaut : celles de la maquette validée (VIP violet, Prospect orange) */
+export const DEFAULT_SEGMENT_COLORS: Record<Segment, SegmentColor> = {
+  vip: "purple",
+  loyal: "teal",
+  regular: "blue",
+  occasional: "pink",
+  new: "green",
+  atRisk: "amber",
+  dormant: "grey",
+  prospect: "orange",
+};
+/** Lecture prudente d'un choix enregistré : toute valeur inconnue reprend la couleur par défaut */
+export function parseSegmentColors(raw: string | null): Record<Segment, SegmentColor> {
+  const out = { ...DEFAULT_SEGMENT_COLORS };
+  if (!raw) return out;
+  try {
+    const v: unknown = JSON.parse(raw);
+    if (v && typeof v === "object") {
+      for (const s of SEGMENTS) {
+        const c = (v as Record<string, unknown>)[s];
+        if (typeof c === "string" && (SEGMENT_COLORS as readonly string[]).includes(c)) out[s] = c as SegmentColor;
+      }
+    }
+  } catch {
+    /* valeur illisible : couleurs par défaut */
+  }
+  return out;
+}
 
 /** Valeurs proposées (fiche validée) ; elles deviendront réglables par l'entreprise (07_MOTEUR_CONFIGURATION.md) */
 export const SEGMENT_RULES = { vipVisits: 30, loyalVisits: 12, regularVisits: 4, newDays: 90, atRiskDays: 60, dormantDays: 180 } as const;
@@ -201,7 +233,7 @@ export function demoPortfolio(count: number) {
 
 /** Segments : nombre de clients, CA, panier, récence moyenne */
 export function segmentStats(list: Customer[]) {
-  return [...SEGMENTS, "occasional" as const].map((s) => {
+  return SEGMENTS.map((s) => {
     const xs = list.filter((c) => segmentOf(c) === s);
     const revenue = sum(xs.map((c) => c.revenue));
     const visits = sum(xs.map((c) => c.visits));

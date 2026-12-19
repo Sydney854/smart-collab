@@ -223,7 +223,7 @@ function CustomersDemo({ connected }: { connected: boolean }) {
           <CustomerPerformance customer={customer} all={customers} sites={DEMO_SITES} today={today} period={perfPeriod} onPeriod={setPerfPeriod} periodIso={perfIso} />
         </>
       )}
-      {view === "segmentation" && <CustomersSegmentation customers={customers} onDirectory={(s) => goTab("directory", s)} />}
+      {view === "segmentation" && <CustomersSegmentation customers={customers} canCustomize={can("partners.settings.manage")} onDirectory={(s) => goTab("directory", s)} />}
       {view === "followups" && (
         <CustomersFollowUps
           customers={customers}

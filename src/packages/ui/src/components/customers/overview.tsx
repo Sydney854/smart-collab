@@ -34,12 +34,10 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Card, Note, compact } from "../suppliers/parts";
-import { Kpi, LastPurchase, SEGMENT_STYLE, ScoreBar, SegmentPill } from "./parts";
+import { Kpi, LastPurchase, ScoreBar, SegmentPill, useSegmentStyle } from "./parts";
 
 const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 const FOCUS_TONE: Record<Focus, string> = { reactivate: "text-amber-strong", newToConfirm: "text-teal", unusedWallet: "text-gold-strong", birthdays: "text-purple" };
-const RING_TOKENS = SEGMENTS.map((s) => SEGMENT_STYLE[s].token);
-const RING_BARS = SEGMENTS.map((s) => SEGMENT_STYLE[s].bar);
 /** Tableau « Meilleurs clients » : 15 premiers, sauf filtre ou recherche */
 const TOP = 15;
 
@@ -64,6 +62,10 @@ export function CustomersOverview({ customers, sites, today, month, period, onPe
   const o = useTranslations("ui.customers.overview");
   const format = useFormatter();
   const { colors, mode } = useScTheme();
+  // Anneau : couleurs des étiquettes choisies (tableaux stables tant que le choix ne change pas)
+  const segStyle = useSegmentStyle();
+  const ringKey = SEGMENTS.map((s) => segStyle(s).token).join();
+  const ring = useMemo(() => ({ tokens: SEGMENTS.map((s) => segStyle(s).token), bars: SEGMENTS.map((s) => segStyle(s).bar) }), [ringKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const [site, setSite] = useState("all");
   const [sort, setSort] = useState<CustomerSort>({ key: "revenue", dir: -1 });
   const [focus, setFocus] = useState<Focus | null>(null);
@@ -74,13 +76,9 @@ export function CustomersOverview({ customers, sites, today, month, period, onPe
   const days = periodDays(periodIso.from, periodIso.to);
   const fig = overviewFigures(pool, days);
 
-  // Évolution du portefeuille (12 mois de l'année de fin de période) ; mois de la période plus foncés
+  // Évolution du portefeuille (12 mois de l'année de fin de période) 
   const portfolio = demoPortfolio(pool.length);
   const year = Number(periodIso.to.slice(0, 4));
-  const fromM = Number(periodIso.from.slice(5, 7)) - 1;
-  const toM = Number(periodIso.to.slice(5, 7)) - 1;
-  const crossYear = Number(periodIso.from.slice(0, 4)) < year;
-  const inPeriod = (m: number) => (crossYear ? m >= fromM || m <= toM : m >= fromM && m <= toM);
   const months = Array.from({ length: 12 }, (_, m) => format.dateTime(new Date(year, m, 1), { month: "short" }));
   const monthKey = months.join();
   const options = useMemo<ApexOptions>(
@@ -94,7 +92,7 @@ export function CustomersOverview({ customers, sites, today, month, period, onPe
       grid: { borderColor: colors.line, strokeDashArray: 3 },
       xaxis: {
         categories: months,
-        labels: { style: { colors: months.map((_, m) => (inPeriod(m) ? colors.ink : colors.muted)) } },
+        labels: { style: { colors: colors.muted } },
         axisBorder: { show: false },
         axisTicks: { show: false },
       },
@@ -102,7 +100,7 @@ export function CustomersOverview({ customers, sites, today, month, period, onPe
       tooltip: { theme: mode, shared: true, intersect: false },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [colors, mode, monthKey, fromM, toM, crossYear],
+    [colors, mode, monthKey],
   );
   const series = [
     { name: o("returning"), data: portfolio.map((m) => m.returning) },
@@ -195,8 +193,8 @@ export function CustomersOverview({ customers, sites, today, month, period, onPe
             unit="FCFA"
             onSelect={(k) => onDirectory(k as Segment)}
             ariaLabel={o("bySegment")}
-            tokens={RING_TOKENS}
-            bars={RING_BARS}
+            tokens={ring.tokens}
+            bars={ring.bars}
           />
         </Card>
       </div>

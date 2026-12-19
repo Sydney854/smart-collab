@@ -56,6 +56,16 @@ test("répertoire : recherche, mosaïque, fiche, Ajuster, archivage avec motif, 
   await page.getByTestId("customer-search").fill("C0007");
   await expect(dir.locator("tr[data-customer]")).toHaveCount(1);
   await page.getByTestId("customer-search").fill("");
+  // Tri par en-tête : nom croissant, puis décroissant ; retour au CA décroissant
+  const names = () => dir.locator("tr[data-customer] td:nth-child(2) b").allInnerTexts();
+  await dir.locator("[data-sort=name]").click();
+  const asc = await names();
+  expect(asc).toEqual([...asc].sort((a, b) => a.localeCompare(b, "fr")));
+  await expect(dir.locator("th[aria-sort=ascending] [data-sort=name]")).toBeVisible();
+  await dir.locator("[data-sort=name]").click();
+  expect(await names()).toEqual([...asc].reverse());
+  await dir.locator("[data-sort=revenue]").click();
+  await expect(dir.locator("tr[data-customer]")).toHaveCount(48);
   await dir.getByRole("button", { name: "Mosaïque" }).click();
   await expect(page.getByTestId("customer-mosaic").locator("li")).toHaveCount(48);
   await dir.getByRole("button", { name: "Liste" }).click();
@@ -131,6 +141,19 @@ test("segmentation et relances : une ligne ouvre le répertoire filtré, tâche 
   const vip = seg.locator("tr[data-segment=vip]");
   const count = num(await vip.locator("td").nth(2).innerText());
   expect(count).toBe(5);
+  // « Occasionnel » est un segment visible, même vide ; valeurs de démonstration signalées
+  await expect(seg.locator("tr[data-segment]")).toHaveCount(8);
+  await expect(seg.locator("tr[data-segment=occasional] td").nth(2)).toHaveText("0");
+  await expect(page.getByTestId("segmentation-demo-values")).toBeVisible();
+  // Couleurs des étiquettes : Prospect orange par défaut, VIP passe en rouge puis retour aux couleurs par défaut
+  const colors = page.getByTestId("segmentation-colors");
+  await expect(colors.locator("[data-segment-color=prospect] span").first()).toHaveClass(/bg-orange-l/);
+  await colors.getByRole("combobox", { name: "Couleur de l'étiquette « VIP »" }).click();
+  await page.getByRole("option", { name: "Rouge" }).click();
+  await expect(vip.locator("td").first().locator("span")).toHaveClass(/bg-red-l/);
+  await page.getByTestId("segment-colors-reset").click();
+  await expect(vip.locator("td").first().locator("span")).toHaveClass(/bg-purple-l/);
+  await expect(page.getByTestId("segment-colors-reset")).toBeDisabled();
   await vip.click();
   await expect(page.getByTestId("customers-directory").locator("tr[data-customer]")).toHaveCount(5);
 

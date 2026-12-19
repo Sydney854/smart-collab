@@ -2,31 +2,41 @@
 
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { type Customer, type Segment, initials } from "../../lib/customers";
+import { useSegmentColors } from "../../hooks/use-segment-colors";
+import { type Customer, type Segment, type SegmentColor, initials } from "../../lib/customers";
 import type { ColorToken } from "../../tokens";
 import { useIsoDate } from "../../lib/dates";
 
-/** Couleur de chaque segment : pastille, barre (classes) et jeton (graphiques) */
-export const SEGMENT_STYLE: Record<Segment, { pill: string; bar: string; token: ColorToken }> = {
-  vip: { pill: "bg-purple-l text-purple", bar: "bg-purple", token: "purple" },
-  loyal: { pill: "bg-teal-l text-teal", bar: "bg-teal", token: "teal" },
-  regular: { pill: "bg-blue-l text-blue", bar: "bg-blue", token: "blue" },
-  new: { pill: "bg-green-l text-green-strong", bar: "bg-green", token: "green" },
-  atRisk: { pill: "bg-amber-l text-amber-strong", bar: "bg-amber", token: "amber" },
-  dormant: { pill: "bg-muted text-ink-2", bar: "bg-faint", token: "faint" },
-  prospect: { pill: "bg-red-l text-red-strong", bar: "bg-red", token: "red" },
-  occasional: { pill: "bg-muted text-muted-foreground", bar: "bg-muted-foreground", token: "muted" },
+/** Classes et jeton de chaque couleur d'étiquette (pastille, barre, graphiques) ; jamais de couleur en dur */
+export const COLOR_STYLE: Record<SegmentColor, { pill: string; bar: string; token: ColorToken }> = {
+  purple: { pill: "bg-purple-l text-purple", bar: "bg-purple", token: "purple" },
+  teal: { pill: "bg-teal-l text-teal", bar: "bg-teal", token: "teal" },
+  blue: { pill: "bg-blue-l text-blue", bar: "bg-blue", token: "blue" },
+  pink: { pill: "bg-pink-l text-pink-strong", bar: "bg-pink", token: "pink" },
+  green: { pill: "bg-green-l text-green-strong", bar: "bg-green", token: "green" },
+  amber: { pill: "bg-amber-l text-amber-strong", bar: "bg-amber", token: "amber" },
+  orange: { pill: "bg-orange-l text-orange-strong", bar: "bg-orange", token: "orange" },
+  red: { pill: "bg-red-l text-red-strong", bar: "bg-red", token: "red" },
+  grey: { pill: "bg-muted text-ink-2", bar: "bg-faint", token: "faint" },
 };
+
+/** Style d'un segment selon les couleurs choisies (par défaut : celles de la maquette) */
+export function useSegmentStyle() {
+  const { colors } = useSegmentColors();
+  return (s: Segment) => COLOR_STYLE[colors[s]];
+}
 
 export function SegmentPill({ segment }: { segment: Segment }) {
   const t = useTranslations("ui.customers.segment");
-  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] leading-4 font-semibold whitespace-nowrap ${SEGMENT_STYLE[segment].pill}`}>{t(segment)}</span>;
+  const style = useSegmentStyle();
+  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] leading-4 font-semibold whitespace-nowrap ${style(segment).pill}`}>{t(segment)}</span>;
 }
 
 export function Avatar({ customer, segment, size = "sm" }: { customer: Pick<Customer, "name">; segment: Segment; size?: "sm" | "lg" }) {
   const box = size === "lg" ? "size-16 text-xl" : "size-9 text-xs";
+  const style = useSegmentStyle();
   return (
-    <span aria-hidden className={`flex shrink-0 items-center justify-center rounded-full font-bold ${box} ${SEGMENT_STYLE[segment].pill}`}>
+    <span aria-hidden className={`flex shrink-0 items-center justify-center rounded-full font-bold ${box} ${style(segment).pill}`}>
       {initials(customer.name) || "?"}
     </span>
   );

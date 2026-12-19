@@ -110,6 +110,12 @@
   --color-purple-l: var(--sc-purple-l);
   --color-teal: var(--sc-teal);
   --color-teal-l: var(--sc-teal-l);
+  --color-orange: var(--sc-orange);
+  --color-orange-l: var(--sc-orange-l);
+  --color-orange-strong: var(--sc-orange-strong);
+  --color-pink: var(--sc-pink);
+  --color-pink-l: var(--sc-pink-l);
+  --color-pink-strong: var(--sc-pink-strong);
   --color-print: var(--sc-print);
   --color-overlay: var(--sc-overlay);
 }

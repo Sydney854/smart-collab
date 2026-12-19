@@ -82,10 +82,6 @@ function InsightPanel({ supplier: s, periodIso }: { supplier: Supplier; periodIs
   const i = demoInsight(s, periodIso.from, periodIso.to);
   const consignment = s.mode === "consignment";
   const year = Number(periodIso.to.slice(0, 4));
-  const fromM = Number(periodIso.from.slice(5, 7)) - 1;
-  const toM = Number(periodIso.to.slice(5, 7)) - 1;
-  const crossYear = Number(periodIso.from.slice(0, 4)) < year;
-  const inPeriod = (m: number) => (crossYear ? m >= fromM || m <= toM : m >= fromM && m <= toM);
   const months = Array.from({ length: 12 }, (_, m) => format.dateTime(new Date(year, m, 1), { month: "short" }));
   const monthKey = months.join();
   const options = useMemo<ApexOptions>(
@@ -101,7 +97,7 @@ function InsightPanel({ supplier: s, periodIso }: { supplier: Supplier; periodIs
       grid: { borderColor: colors.line, strokeDashArray: 3 },
       xaxis: {
         categories: months,
-        labels: { style: { colors: months.map((_, m) => (inPeriod(m) ? colors.ink : colors.muted)), fontWeight: 400 } },
+        labels: { style: { colors: colors.muted, fontWeight: 400 } },
         axisBorder: { show: false },
         axisTicks: { show: false },
       },
@@ -109,7 +105,7 @@ function InsightPanel({ supplier: s, periodIso }: { supplier: Supplier; periodIs
       tooltip: { theme: mode, y: { formatter: (v: number) => money(v) } },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [colors, mode, monthKey, fromM, toM, crossYear],
+    [colors, mode, monthKey],
   );
   const series = [
     { name: p("revenueSold"), type: "column", data: i.months.map((m) => m.revenue) },

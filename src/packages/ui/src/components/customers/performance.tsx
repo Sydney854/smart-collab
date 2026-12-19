@@ -84,10 +84,6 @@ function InsightPanel({ customer: c, all, periodIso }: { customer: Customer; all
   const { colors, mode } = useScTheme();
   const i = demoInsight(c, periodIso.from, periodIso.to, all);
   const year = Number(periodIso.to.slice(0, 4));
-  const fromM = Number(periodIso.from.slice(5, 7)) - 1;
-  const toM = Number(periodIso.to.slice(5, 7)) - 1;
-  const crossYear = Number(periodIso.from.slice(0, 4)) < year;
-  const inPeriod = (m: number) => (crossYear ? m >= fromM || m <= toM : m >= fromM && m <= toM);
   const months = Array.from({ length: 12 }, (_, m) => format.dateTime(new Date(year, m, 1), { month: "short" }));
   const monthKey = months.join();
   const options = useMemo<ApexOptions>(
@@ -100,7 +96,7 @@ function InsightPanel({ customer: c, all, periodIso }: { customer: Customer; all
       grid: { borderColor: colors.line, strokeDashArray: 3 },
       xaxis: {
         categories: months,
-        labels: { style: { colors: months.map((_, m) => (inPeriod(m) ? colors.ink : colors.muted)) } },
+        labels: { style: { colors: colors.muted } },
         axisBorder: { show: false },
         axisTicks: { show: false },
       },
@@ -108,7 +104,7 @@ function InsightPanel({ customer: c, all, periodIso }: { customer: Customer; all
       tooltip: { theme: mode, y: { formatter: (v: number) => money(v) } },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [colors, mode, monthKey, fromM, toM, crossYear],
+    [colors, mode, monthKey],
   );
   const firstVisit = c.firstDays === null ? "—" : format.dateTime(new Date(Date.parse(`${periodIso.to}T12:00:00`) - c.firstDays * 86_400_000), { month: "long", year: "numeric" });
   return (

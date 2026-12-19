@@ -1347,7 +1347,7 @@
         "sellThrough": "Écoulement moyen",
         "sellThroughHint": "de ses lots reçus",
         "seasonality": "Saisonnalité",
-        "seasonalityHint": "CA vendu et valeur reçue, mois par mois ({year}) · mois de la période en gras",
+        "seasonalityHint": "CA vendu et valeur reçue, mois par mois ({year})",
         "seasonalityAria": "Saisonnalité mois par mois : CA vendu et valeur reçue",
         "seasonalityNote": "Comparer les deux courbes montre le décalage entre l'achat et la vente : une marchandise reçue en janvier et vendue en décembre immobilise onze mois de trésorerie.",
         "profitability": "Rentabilité",
@@ -1477,7 +1477,7 @@
         "repeat": "Taux de réachat",
         "repeatHint": "clients revenus au moins 2 fois",
         "portfolio": "Évolution du portefeuille",
-        "portfolioHint": "Clients actifs par mois ({year}) · mois de la période plus foncés",
+        "portfolioHint": "Clients actifs par mois ({year})",
         "portfolioAria": "Clients actifs par mois : fidélisés et nouveaux",
         "returning": "Clients fidélisés (déjà venus)",
         "added": "Nouveaux clients",
@@ -1731,7 +1731,7 @@
         "days": "{n} jours",
         "frequencyHint": "en moyenne entre deux visites",
         "seasonality": "Saisonnalité de ses achats",
-        "seasonalityHint": "Montant acheté mois par mois ({year}) · mois de la période plus foncés",
+        "seasonalityHint": "Montant acheté mois par mois ({year})",
         "seasonalityAria": "Achats du client mois par mois",
         "bought": "Montant acheté",
         "seasonalityNote": "Les mois forts de ce client indiquent le meilleur moment pour le relancer.",
@@ -1850,7 +1850,7 @@
           "atRisk": "Ancien régulier sans achat depuis {atRisk} jours",
           "dormant": "Sans achat depuis {dormant} jours",
           "prospect": "Aucun achat",
-          "occasional": "Moins de {regular} visites, achat récent"
+          "occasional": "1 à {occasionalMax} visites, achat récent"
         },
         "editRules": "Modifier les règles",
         "editRulesHint": "Bientôt : Paramètres → Clients (administrateur)",
@@ -1885,6 +1885,25 @@
           "dormant": "Campagne de réactivation",
           "prospect": "Offre de première visite",
           "occasional": "Inviter à revenir"
+        },
+        "demoValues": "Valeurs de démonstration : chaque entreprise pourra régler ces seuils (Paramètres → Clients, avec le CRM).",
+        "colors": {
+          "title": "Couleurs des étiquettes",
+          "hint": "Une couleur par segment ; elle s'applique aux pastilles, aux graphiques et aux avatars. Les couleurs par défaut sont celles de la maquette.",
+          "readOnly": "Une couleur par segment. Seul un administrateur peut les modifier.",
+          "reset": "Couleurs par défaut",
+          "pick": "Couleur de l'étiquette « {segment} »",
+          "name": {
+            "purple": "Violet",
+            "teal": "Turquoise",
+            "blue": "Bleu",
+            "pink": "Rose",
+            "green": "Vert",
+            "amber": "Ambre",
+            "orange": "Orange",
+            "red": "Rouge",
+            "grey": "Gris"
+          }
         }
       },
       "followups": {

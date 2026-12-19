@@ -1,9 +1,9 @@
 "use client";
 
-import { LayoutGridIcon, ListIcon, PlusIcon, SearchIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, LayoutGridIcon, ListIcon, PlusIcon, SearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { type Customer, OLD_PURCHASE_DAYS, SEGMENTS, type Segment, WALLET_RULES, activeIn, matchesQuery, segmentOf } from "../../lib/customers";
+import { type ReactNode, useState } from "react";
+import { type Customer, type CustomerSort, OLD_PURCHASE_DAYS, SEGMENTS, type Segment, type SortKey, WALLET_RULES, activeIn, matchesQuery, nextSort, segmentOf, sortCustomers } from "../../lib/customers";
 import { useIsoDate } from "../../lib/dates";
 import { units } from "../products/parts";
 import { Button } from "../ui/button";
@@ -35,9 +35,20 @@ export function CustomersDirectory({ customers, days, period, today, segment, on
   const [query, setQuery] = useState("");
   const [view, setView] = useState<"list" | "mosaic">("list");
   const active = customers.filter((c) => c.active);
-  const list = active.filter((c) => (segment === "all" || segmentOf(c) === segment) && matchesQuery(c, query)).sort((a, b) => b.revenue - a.revenue || a.name.localeCompare(b.name, "fr"));
+  // Tri par clic sur les en-têtes (décision du 19/12/2026) ; liste continue sans pages, comme Produits
+  const [sort, setSort] = useState<CustomerSort>({ key: "revenue", dir: -1 });
+  const byName = active.filter((c) => (segment === "all" || segmentOf(c) === segment) && matchesQuery(c, query)).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  const list = sortCustomers(byName, sort);
   const archived = customers.filter((c) => !c.active && matchesQuery(c, query));
-  const ranked = segment === "all" && !query;
+  const ranked = segment === "all" && !query && sort.key === "revenue" && sort.dir === -1;
+  const th = (key: SortKey, label: ReactNode, numeric?: boolean) => (
+    <th className={numeric ? "text-right" : "text-left"} aria-sort={sort.key === key ? (sort.dir === 1 ? "ascending" : "descending") : undefined}>
+      <button type="button" className="inline-flex items-center gap-1 font-medium hover:text-foreground" onClick={() => setSort((cur) => nextSort(cur, key))} data-sort={key}>
+        {label}
+        {sort.key === key && (sort.dir === 1 ? <ArrowUpIcon className="size-3.5" /> : <ArrowDownIcon className="size-3.5" />)}
+      </button>
+    </th>
+  );
   const wallet = active.reduce((a, c) => a + c.wallet + c.points * WALLET_RULES.pointValue, 0);
 
   return (
@@ -106,18 +117,22 @@ export function CustomersDirectory({ customers, days, period, today, segment, on
               <thead className="border-b text-muted-foreground">
                 <tr className="[&>th]:px-2 [&>th]:py-2 [&>th]:font-medium">
                   <th className="text-left">#</th>
-                  <th className="text-left">{d("col.customer")}</th>
+                  {th("name", d("col.customer"))}
                   <th className="text-left">{d("col.segment")}</th>
                   <th className="text-left">{d("col.phone")}</th>
                   <th className="text-left">{d("col.site")}</th>
-                  <th className="text-right">{d("col.visits")}</th>
-                  <th className="text-right">
-                    {d("col.revenue")}
-                    <ExampleTag />
-                  </th>
-                  <th className="text-right">{d("col.basket")}</th>
-                  <th className="text-left">{d("col.last")}</th>
-                  <th className="text-right">{d("col.score")}</th>
+                  {th("visits", d("col.visits"), true)}
+                  {th(
+                    "revenue",
+                    <>
+                      {d("col.revenue")}
+                      <ExampleTag />
+                    </>,
+                    true,
+                  )}
+                  {th("basket", d("col.basket"), true)}
+                  {th("lastDays", d("col.last"))}
+                  {th("score", d("col.score"), true)}
                 </tr>
               </thead>
               <tbody>
